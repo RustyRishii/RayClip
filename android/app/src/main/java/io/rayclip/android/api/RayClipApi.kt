@@ -1,0 +1,129 @@
+package io.rayclip.android.api
+
+import android.content.Context
+import io.rayclip.android.RayClipConfig
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+/**
+ * Typed HTTP client for the RayClip relay server.
+ *
+ * Pairing (pairNew/pairClaim/pairStatus) plus room-scoped clip relay. The
+ * server URL is fixed (RayClipConfig); auth is the per-room bearer token.
+ */
+class RayClipApi(context: Context) {
+
+    private val appContext = context.applicationContext
+
+    // Separate threads so a clipboard upload can never queue behind a poll/fetch.
+    private val uploadExecutor = Executors.newSingleThreadExecutor()
+    private val fetchExecutor = Executors.newSingleThreadExecutor()
+    private val pairExecutor = Executors.newSingleThreadExecutor()
+
+    data class PairNew(val code: String, val roomId: String, val roomKey: String,
+                       val roomToken: String, val expiresInSec: Int)
+    data class PairClaim(val roomId: String, val roomKey: String,
+                         val roomToken: String, val peerDeviceName: String)
+    data class PairStatus(val status: String, val peerDeviceName: String)
+    data class Clip(val id: String, val ciphertext: String,
+                    val sourceDeviceId: String, val sourceDeviceName: String)
+
+    fun interface Callback<T> {
+        fun onComplete(result: Result<T>)
+    }
+
+    // ---- pairing ----
+
+    fun pairNew(deviceName: String, cb: Callback<PairNew>) = pairExecutor.execute {
+        cb.onComplete(runCatching {
+            val body = JSONObject().put("deviceName", deviceName)
+            val r = request("POST", "/v1/pair/new", body, null)
+            PairNew(
+                r.optString("code"), r.optString("roomId"), r.optString("roomKey"),
+                r.optString("roomToken"), r.optInt("expiresInSec", 120)
+            )
+        })
+    }
+
+    fun pairClaim(code: String, deviceName: String, cb: Callback<PairClaim>) = pairExecutor.execute {
+        cb.onComplete(runCatching {
+            val body = JSONObject().put("code", code).put("deviceName", deviceName)
+            val r = request("POST", "/v1/pair/claim", body, null)
+            PairClaim(
+                r.optString("roomId"), r.optString("roomKey"),
+                r.optString("roomToken"), r.optString("peerDeviceName")
+            )
+        })
+    }
+
+    fun pairStatus(code: String, roomToken: String, cb: Callback<PairStatus>) = pairExecutor.execute {
+        cb.onComplete(runCatching {
+            val r = request("GET", "/v1/pair/status?code=$code", null, roomToken)
+            PairStatus(r.optString("status"), r.optString("peerDeviceName"))
+        })
+    }
+
+    // ---- clips ----
+
+    fun postClip(
+        roomId: String, roomToken: String, ciphertext: String,
+        sourceDeviceId: String, sourceDeviceName: String, cb: Callback<Unit>? = null,
+    ) = uploadExecutor.execute {
+        val result = runCatching {
+            val body = JSONObject()
+                .put("ciphertext", ciphertext)
+                .put("sourceDeviceId", sourceDeviceId)
+                .put("sourceDeviceName", sourceDeviceName)
+            request("POST", "/v1/rooms/$roomId/clips", body, roomToken)
+            Unit
+        }
+        cb?.onComplete(result)
+    }
+
+    fun fetchLatest(roomId: String, roomToken: String, cb: Callback<Clip?>) = fetchExecutor.execute {
+        cb.onComplete(runCatching {
+            val r = request("GET", "/v1/rooms/$roomId/clips/latest", null, roomToken)
+            parseClip(r.optJSONObject("clip"))
+        })
+    }
+
+    // ---- plumbing ----
+
+    private fun request(method: String, path: String, body: JSONObject?, bearer: String?): JSONObject {
+        val url = URL(RayClipConfig.SERVER_URL.trimEnd('/') + path)
+        val conn = url.openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = method
+            conn.connectTimeout = 3000
+            conn.readTimeout = 3000
+            conn.setRequestProperty("Accept", "application/json")
+            if (bearer != null) conn.setRequestProperty("Authorization", "Bearer $bearer")
+
+            if (body != null) {
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            }
+
+            val status = conn.responseCode
+            val stream = if (status >= 400) conn.errorStream else conn.inputStream
+            val raw = BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { it.readText() }
+            check(status in 200..299) { "HTTP $status: $raw" }
+            return if (raw.isBlank()) JSONObject() else JSONObject(raw)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun parseClip(obj: JSONObject?): Clip? {
+        if (obj == null) return null
+        val id = obj.optString("id", "")
+        val ciphertext = obj.optString("ciphertext", "")
+        if (id.isEmpty() || ciphertext.isEmpty()) return null
+        return Clip(id, ciphertext, obj.optString("sourceDeviceId", ""), obj.optString("sourceDeviceName", ""))
+    }
+}

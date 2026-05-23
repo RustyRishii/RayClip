@@ -8,8 +8,15 @@ echo "Building RayClip native macOS app..."
 # Compile the Swift files into an executable
 swiftc -o RayClip \
     Sources/RayClipMacApp.swift \
+    Sources/AppDelegate.swift \
+    Sources/MenuBarPanelView.swift \
     Sources/SettingsView.swift \
-    Sources/SyncManager.swift
+    Sources/SyncManager.swift \
+    Sources/RayClipConfig.swift \
+    Sources/Keychain.swift \
+    Sources/PairStore.swift \
+    Sources/RayClipCrypto.swift \
+    Sources/RayClipAPI.swift
 
 # Create the standard macOS App Bundle structure
 APP_DIR="RayClip.app"
@@ -41,12 +48,22 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
-    <string>12.0</string>
+    <string>13.0</string>
     <key>LSUIElement</key>
     <true/>
 </dict>
 </plist>
 EOF
+
+# Code-sign the bundle with an identifier that matches the bundle id.
+# Without this, swiftc's ad-hoc "linker-signed" signature uses the bare
+# executable name as its identifier, which leaves LaunchServices/Spotlight
+# unable to register the app cleanly (it won't show up in search).
+codesign --force --sign - --identifier com.rayclip.mac "$APP_DIR"
+
+# Register the freshly built bundle with LaunchServices so Spotlight/Raycast
+# can find it.
+/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f "$APP_DIR"
 
 echo "Done! The app has been built at mac-app/RayClip.app"
 echo "You can double click it in Finder to start it."

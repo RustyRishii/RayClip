@@ -8,43 +8,66 @@ loadEnv();
 
 const host = process.env.RAYCLIP_HOST || "0.0.0.0";
 const port = Number(process.env.PORT || process.env.RAYCLIP_PORT || 8787);
-const token = process.env.RAYCLIP_TOKEN || "";
-const ttlSeconds = Number(process.env.RAYCLIP_TTL_SECONDS || 3600);
-const maxClipBytes = Number(process.env.RAYCLIP_MAX_CLIP_BYTES || 5242880);
-const dataFile = process.env.RAYCLIP_DATA_FILE || "./data/clips.jsonl";
-const dataPath = path.resolve(process.cwd(), dataFile);
+const maxClipBytes = Number(process.env.RAYCLIP_MAX_CLIP_BYTES || 262144);
+const clipTtlMs = Number(process.env.RAYCLIP_CLIP_TTL_SECONDS || 3600) * 1000;
+const pairTtlMs = Number(process.env.RAYCLIP_PAIR_TTL_SECONDS || 120) * 1000;
+const roomIdleMs = Number(process.env.RAYCLIP_ROOM_IDLE_SECONDS || 30 * 24 * 3600) * 1000;
+const maxClipsPerRoom = Number(process.env.RAYCLIP_MAX_CLIPS_PER_ROOM || 50);
+const maxPairAttempts = 5;
 
-if (!token || token === "change-me") {
-  console.warn("[rayclip] RAYCLIP_TOKEN is not set to a strong value. Set it before using this on a network.");
-}
+/**
+ * RayClip relay server.
+ *
+ * Devices pair into a "room" via a short-lived 6-digit code. Within a room the
+ * server only relays opaque, client-encrypted clip blobs — it generates the
+ * room key during pairing, hands it to both devices, then forgets it. After
+ * pairing the server holds only: roomId, roomToken (for auth), and recent
+ * ciphertext (in memory, TTL). It cannot read clipboard contents.
+ *
+ * Everything is in-memory: no database, no disk. A restart drops in-flight
+ * clips (transient by design) but devices stay paired — rooms are lazily
+ * re-created on the first authenticated request (trust-on-first-use of the
+ * high-entropy roomToken).
+ */
 
-const clips = [];
-const sseClients = new Set();
-
-loadPersistedClips();
+// roomId -> { token, clips: [], sseClients: Set, lastActive }
+const rooms = new Map();
+// code -> { roomId, roomKey, token, displayDeviceName, peerDeviceName, status, createdAt, attempts }
+const pairings = new Map();
 
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+    const method = req.method || "GET";
+    const pathname = url.pathname;
 
-    if (req.method === "GET" && url.pathname === "/health") {
-      return sendJson(res, 200, { ok: true, clipCount: clips.length });
+    if (method === "GET" && pathname === "/health") {
+      return sendJson(res, 200, { ok: true, rooms: rooms.size, pairings: pairings.size });
     }
 
-    if (!isAuthorized(req)) {
-      return sendJson(res, 401, { error: "unauthorized" });
+    // ---- pairing ----
+    if (method === "POST" && pathname === "/v1/pair/new") {
+      return handlePairNew(req, res);
+    }
+    if (method === "POST" && pathname === "/v1/pair/claim") {
+      return handlePairClaim(req, res);
+    }
+    if (method === "GET" && pathname === "/v1/pair/status") {
+      return handlePairStatus(req, res, url);
     }
 
-    if (req.method === "POST" && url.pathname === "/v1/clips") {
-      return handleCreateClip(req, res);
-    }
+    // ---- room-scoped clip endpoints ----
+    const roomMatch = pathname.match(/^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events)$/);
+    if (roomMatch) {
+      const roomId = roomMatch[1];
+      const sub = roomMatch[2];
+      const room = authorizeRoom(req, res, roomId);
+      if (!room) return; // response already sent
 
-    if (req.method === "GET" && url.pathname === "/v1/clips/latest") {
-      return sendJson(res, 200, { clip: getLatestClip() });
-    }
-
-    if (req.method === "GET" && url.pathname === "/v1/events") {
-      return handleEvents(req, res);
+      if (method === "POST" && sub === "clips") return handleCreateClip(req, res, room);
+      if (method === "GET" && sub === "clips/latest") return sendJson(res, 200, { clip: latestClip(room) });
+      if (method === "GET" && sub === "events") return handleEvents(req, res, room);
+      return sendJson(res, 405, { error: "method_not_allowed" });
     }
 
     sendJson(res, 404, { error: "not_found" });
@@ -58,226 +81,317 @@ server.listen(port, host, () => {
   console.log(`[rayclip] server listening at http://${host}:${port}`);
 });
 
-async function handleCreateClip(req, res) {
-  const rawBody = await readRequestBody(req, maxClipBytes);
-  let body;
+setInterval(pruneExpired, 30_000).unref();
 
-  try {
-    body = JSON.parse(rawBody);
-  } catch {
-    return sendJson(res, 400, { error: "invalid_json" });
+// ---------------- pairing ----------------
+
+async function handlePairNew(req, res) {
+  const body = await readJson(req, res);
+  if (body === undefined) return;
+
+  const displayDeviceName = sanitizeName(body.deviceName) || "A device";
+
+  const code = generateUniqueCode();
+  const roomId = base64url(crypto.randomBytes(24));
+  const roomKey = base64url(crypto.randomBytes(32)); // AES-256 key, handed to both devices
+  const token = base64url(crypto.randomBytes(32));   // room auth token
+
+  pairings.set(code, {
+    roomId,
+    roomKey,
+    token,
+    displayDeviceName,
+    peerDeviceName: "",
+    status: "waiting",
+    createdAt: Date.now(),
+    attempts: 0,
+  });
+
+  // Create the room now so the display device can subscribe immediately.
+  ensureRoom(roomId, token);
+
+  sendJson(res, 200, {
+    code,
+    roomId,
+    roomKey,
+    roomToken: token,
+    expiresInSec: Math.floor(pairTtlMs / 1000),
+  });
+}
+
+async function handlePairClaim(req, res) {
+  const body = await readJson(req, res);
+  if (body === undefined) return;
+
+  const code = String(body.code || "").trim();
+  const peerDeviceName = sanitizeName(body.deviceName) || "A device";
+
+  const pairing = pairings.get(code);
+  if (!pairing || Date.now() - pairing.createdAt > pairTtlMs) {
+    return sendJson(res, 404, { error: "invalid_or_expired_code" });
+  }
+  if (pairing.status === "claimed") {
+    return sendJson(res, 409, { error: "already_claimed" });
   }
 
-  const text = typeof body.text === "string" ? body.text : "";
-  const data = typeof body.data === "string" ? body.data : "";
-  const contentType = typeof body.contentType === "string" ? body.contentType : (data ? "image/png" : "text/plain");
+  pairing.status = "claimed";
+  pairing.peerDeviceName = peerDeviceName;
+  ensureRoom(pairing.roomId, pairing.token);
+
+  sendJson(res, 200, {
+    roomId: pairing.roomId,
+    roomKey: pairing.roomKey,
+    roomToken: pairing.token,
+    peerDeviceName: pairing.displayDeviceName,
+  });
+}
+
+function handlePairStatus(req, res, url) {
+  const code = String(url.searchParams.get("code") || "").trim();
+  const pairing = pairings.get(code);
+  if (!pairing || Date.now() - pairing.createdAt > pairTtlMs) {
+    return sendJson(res, 404, { error: "invalid_or_expired_code" });
+  }
+  // Only the display device (which holds the roomToken) may poll status.
+  if (!bearerEquals(req, pairing.token)) {
+    pairing.attempts += 1;
+    if (pairing.attempts >= maxPairAttempts) pairings.delete(code);
+    return sendJson(res, 401, { error: "unauthorized" });
+  }
+
+  if (pairing.status === "claimed") {
+    // Pairing done — the server no longer needs the key material. Forget it.
+    const peerDeviceName = pairing.peerDeviceName;
+    pairings.delete(code);
+    return sendJson(res, 200, { status: "claimed", peerDeviceName });
+  }
+  return sendJson(res, 200, { status: "waiting" });
+}
+
+// ---------------- clips ----------------
+
+async function handleCreateClip(req, res, room) {
+  const body = await readJson(req, res, maxClipBytes);
+  if (body === undefined) return;
+
+  const ciphertext = typeof body.ciphertext === "string" ? body.ciphertext : "";
   const sourceDeviceId = sanitizeId(body.sourceDeviceId);
   const sourceDeviceName = sanitizeName(body.sourceDeviceName);
 
-  if (!text && !data) {
-    return sendJson(res, 400, { error: "empty_content" });
-  }
+  if (!ciphertext) return sendJson(res, 400, { error: "empty_ciphertext" });
+  if (!sourceDeviceId) return sendJson(res, 400, { error: "missing_source_device_id" });
 
-  if (!sourceDeviceId) {
-    return sendJson(res, 400, { error: "missing_source_device_id" });
-  }
-
-  const now = new Date();
-  const contentHash = text ? sha256(text) : sha256(data);
   const clip = {
     id: crypto.randomUUID(),
-    text,
-    data,
-    contentType,
+    ciphertext,
     sourceDeviceId,
     sourceDeviceName,
-    sha256: contentHash,
-    createdAt: now.toISOString(),
-    expiresAt: new Date(now.getTime() + ttlSeconds * 1000).toISOString()
+    createdAt: Date.now(),
   };
 
-  clips.push(clip);
-  pruneClips();
-  persistClip(clip);
-  broadcastClip(clip);
+  room.clips.push(clip);
+  while (room.clips.length > maxClipsPerRoom) room.clips.shift();
+  room.lastActive = Date.now();
+  broadcast(room, clip);
 
-  sendJson(res, 201, { clip });
+  sendJson(res, 201, { clip: publicClip(clip) });
 }
 
-function handleEvents(req, res) {
+function latestClip(room) {
+  pruneRoomClips(room);
+  const clip = room.clips.at(-1);
+  return clip ? publicClip(clip) : null;
+}
+
+function handleEvents(req, res, room) {
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
     "Cache-Control": "no-cache, no-transform",
     Connection: "keep-alive",
-    "X-Accel-Buffering": "no"
+    "X-Accel-Buffering": "no",
   });
-
   res.write(": connected\n\n");
 
   const client = { res };
-  sseClients.add(client);
+  room.sseClients.add(client);
+  room.lastActive = Date.now();
 
-  const keepAlive = setInterval(() => {
-    res.write(": keep-alive\n\n");
-  }, 25000);
-
+  const keepAlive = setInterval(() => res.write(": keep-alive\n\n"), 25_000);
   req.on("close", () => {
     clearInterval(keepAlive);
-    sseClients.delete(client);
+    room.sseClients.delete(client);
   });
 }
 
-function broadcastClip(clip) {
-  const payload = `event: clip\ndata: ${JSON.stringify({ clip })}\n\n`;
-
-  for (const client of sseClients) {
-    client.res.write(payload);
+function broadcast(room, clip) {
+  const payload = `event: clip\ndata: ${JSON.stringify({ clip: publicClip(clip) })}\n\n`;
+  for (const client of room.sseClients) {
+    try { client.res.write(payload); } catch { /* dropped on next close */ }
   }
 }
 
-function getLatestClip() {
-  pruneClips();
-  return clips.at(-1) || null;
+function publicClip(clip) {
+  return {
+    id: clip.id,
+    ciphertext: clip.ciphertext,
+    sourceDeviceId: clip.sourceDeviceId,
+    sourceDeviceName: clip.sourceDeviceName,
+    createdAt: new Date(clip.createdAt).toISOString(),
+  };
 }
 
-function pruneClips() {
-  const now = Date.now();
+// ---------------- rooms / auth ----------------
 
-  while (clips.length > 0 && Date.parse(clips[0].expiresAt) <= now) {
-    clips.shift();
+function ensureRoom(roomId, token) {
+  let room = rooms.get(roomId);
+  if (!room) {
+    room = { token, clips: [], sseClients: new Set(), lastActive: Date.now() };
+    rooms.set(roomId, room);
   }
-
-  while (clips.length > 100) {
-    clips.shift();
-  }
+  return room;
 }
 
-function isAuthorized(req) {
+/**
+ * Authorize a room-scoped request. Lazily (re)creates the room on first
+ * authenticated contact so devices survive a server restart. Returns the room
+ * or null (and sends the error response) on failure.
+ */
+function authorizeRoom(req, res, roomId) {
+  const token = bearerToken(req);
   if (!token) {
-    return false;
+    sendJson(res, 401, { error: "unauthorized" });
+    return null;
   }
-
-  const expected = `Bearer ${token}`;
-  const actual = req.headers.authorization || "";
-
-  if (Buffer.byteLength(actual) !== Buffer.byteLength(expected)) {
-    return false;
+  const existing = rooms.get(roomId);
+  if (existing) {
+    if (!safeEqual(token, existing.token)) {
+      sendJson(res, 401, { error: "unauthorized" });
+      return null;
+    }
+    existing.lastActive = Date.now();
+    return existing;
   }
+  // Trust-on-first-use: re-establish a room after restart for whoever holds
+  // the high-entropy token (only paired devices do).
+  return ensureRoom(roomId, token);
+}
 
-  return crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(expected));
+// ---------------- helpers ----------------
+
+function generateUniqueCode() {
+  for (let i = 0; i < 50; i++) {
+    const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
+    if (!pairings.has(code)) return code;
+  }
+  throw new Error("could not allocate pairing code");
+}
+
+function bearerToken(req) {
+  const header = req.headers.authorization || "";
+  return header.startsWith("Bearer ") ? header.slice(7) : "";
+}
+
+function bearerEquals(req, expected) {
+  return safeEqual(bearerToken(req), expected);
+}
+
+function safeEqual(a, b) {
+  const ab = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ab.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ab, bb);
+}
+
+function pruneExpired() {
+  const now = Date.now();
+  for (const [code, p] of pairings) {
+    if (now - p.createdAt > pairTtlMs) pairings.delete(code);
+  }
+  for (const [roomId, room] of rooms) {
+    pruneRoomClips(room);
+    if (room.sseClients.size === 0 && now - room.lastActive > roomIdleMs) {
+      rooms.delete(roomId);
+    }
+  }
+}
+
+function pruneRoomClips(room) {
+  const now = Date.now();
+  while (room.clips.length > 0 && now - room.clips[0].createdAt > clipTtlMs) {
+    room.clips.shift();
+  }
+}
+
+function base64url(buf) {
+  return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 function sendJson(res, statusCode, body) {
   const payload = JSON.stringify(body);
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8",
-    "Content-Length": Buffer.byteLength(payload)
+    "Content-Length": Buffer.byteLength(payload),
   });
   res.end(payload);
+}
+
+async function readJson(req, res, maxBytes = 65536) {
+  let raw;
+  try {
+    raw = await readRequestBody(req, maxBytes);
+  } catch {
+    sendJson(res, 413, { error: "request_too_large" });
+    return undefined;
+  }
+  try {
+    return JSON.parse(raw || "{}");
+  } catch {
+    sendJson(res, 400, { error: "invalid_json" });
+    return undefined;
+  }
 }
 
 function readRequestBody(req, maxBytes) {
   return new Promise((resolve, reject) => {
     let total = 0;
     const chunks = [];
-
     req.on("data", (chunk) => {
       total += chunk.length;
-
       if (total > maxBytes) {
         reject(new Error("request_too_large"));
         req.destroy();
         return;
       }
-
       chunks.push(chunk);
     });
-
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
 }
 
 function sanitizeId(value) {
-  if (typeof value !== "string") {
-    return "";
-  }
-
+  if (typeof value !== "string") return "";
   return value.trim().replace(/[^a-zA-Z0-9._:-]/g, "").slice(0, 120);
 }
 
 function sanitizeName(value) {
-  if (typeof value !== "string") {
-    return "";
-  }
-
+  if (typeof value !== "string") return "";
   return value.trim().slice(0, 120);
-}
-
-function sha256(value) {
-  return crypto.createHash("sha256").update(value, "utf8").digest("hex");
-}
-
-function persistClip(clip) {
-  try {
-    fs.mkdirSync(path.dirname(dataPath), { recursive: true });
-    fs.appendFileSync(dataPath, `${JSON.stringify(clip)}\n`, "utf8");
-  } catch (error) {
-    console.warn("[rayclip] failed to persist clip", error.message);
-  }
-}
-
-function loadPersistedClips() {
-  if (!fs.existsSync(dataPath)) {
-    return;
-  }
-
-  try {
-    const rows = fs.readFileSync(dataPath, "utf8").split("\n").filter(Boolean);
-
-    for (const row of rows.slice(-100)) {
-      const clip = JSON.parse(row);
-
-      if (clip?.text && clip?.expiresAt && Date.parse(clip.expiresAt) > Date.now()) {
-        clips.push(clip);
-      }
-    }
-
-    pruneClips();
-  } catch (error) {
-    console.warn("[rayclip] failed to load persisted clips", error.message);
-  }
 }
 
 function loadEnv() {
   const cwdEnv = path.resolve(process.cwd(), ".env");
   const moduleEnv = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.env");
   const envPath = fs.existsSync(cwdEnv) ? cwdEnv : moduleEnv;
+  if (!fs.existsSync(envPath)) return;
 
-  if (!fs.existsSync(envPath)) {
-    return;
-  }
-
-  const rows = fs.readFileSync(envPath, "utf8").split("\n");
-
-  for (const row of rows) {
+  for (const row of fs.readFileSync(envPath, "utf8").split("\n")) {
     const trimmed = row.trim();
-
-    if (!trimmed || trimmed.startsWith("#")) {
-      continue;
-    }
-
-    const separatorIndex = trimmed.indexOf("=");
-
-    if (separatorIndex === -1) {
-      continue;
-    }
-
-    const key = trimmed.slice(0, separatorIndex).trim();
-    const value = trimmed.slice(separatorIndex + 1).trim();
-
-    if (key && process.env[key] === undefined) {
-      process.env[key] = value;
-    }
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const i = trimmed.indexOf("=");
+    if (i === -1) continue;
+    const key = trimmed.slice(0, i).trim();
+    const value = trimmed.slice(i + 1).trim();
+    if (key && process.env[key] === undefined) process.env[key] = value;
   }
 }

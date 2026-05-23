@@ -1,0 +1,281 @@
+package io.rayclip.android
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import io.rayclip.android.api.RayClipApi
+import io.rayclip.android.databinding.ActivityMainBinding
+import io.rayclip.android.settings.PairStore
+import io.rayclip.android.settings.Pairing
+import io.rayclip.android.settings.RayClipSettings
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var api: RayClipApi
+
+    private enum class UiState { CHOOSE, SHOWING, ENTERING }
+    private var uiState = UiState.CHOOSE
+
+    private val pollHandler = Handler(Looper.getMainLooper())
+    private var pollRunnable: Runnable? = null
+    private var pendingPairing: RayClipApi.PairNew? = null
+
+    private val notifPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { refreshUi() }
+
+    private val overlayLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { onOverlayPermissionResult() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        api = RayClipApi(this)
+
+        binding.deviceNameInput.setText(RayClipSettings.getDeviceName(this))
+
+        binding.showCodeButton.setOnClickListener { onShowCode() }
+        binding.enterCodeButton.setOnClickListener { uiState = UiState.ENTERING; refreshUi() }
+        binding.cancelCodeButton.setOnClickListener { stopPolling(); uiState = UiState.CHOOSE; refreshUi() }
+        binding.pairButton.setOnClickListener { onPair() }
+        binding.backButton.setOnClickListener { uiState = UiState.CHOOSE; binding.codeInput.text?.clear(); refreshUi() }
+        binding.unpairButton.setOnClickListener { onUnpair() }
+
+        binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
+        binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
+        binding.toggleSyncButton.setOnClickListener { onToggleSync() }
+
+        requestNotifPermissionIfNeeded()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshUi()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        persistDeviceName()
+    }
+
+    // ---------- pairing: show a code ----------
+
+    private fun onShowCode() {
+        persistDeviceName()
+        binding.showCodeButton.isEnabled = false
+        api.pairNew(RayClipSettings.getDeviceName(this)) { result ->
+            runOnUiThread {
+                binding.showCodeButton.isEnabled = true
+                result.fold(
+                    onSuccess = { pn ->
+                        pendingPairing = pn
+                        uiState = UiState.SHOWING
+                        binding.codeText.text = spaced(pn.code)
+                        refreshUi()
+                        startPolling(pn)
+                    },
+                    onFailure = { toast(getString(R.string.pair_error_network)) }
+                )
+            }
+        }
+    }
+
+    private fun startPolling(pn: RayClipApi.PairNew) {
+        stopPolling()
+        pendingPairing = pn
+        val deadline = System.currentTimeMillis() + pn.expiresInSec * 1000L
+        val runnable = object : Runnable {
+            override fun run() {
+                if (pendingPairing !== pn) return
+                if (System.currentTimeMillis() > deadline) {
+                    stopPolling(); uiState = UiState.CHOOSE
+                    toast(getString(R.string.pair_error_expired)); refreshUi()
+                    return
+                }
+                api.pairStatus(pn.code, pn.roomToken) { result ->
+                    runOnUiThread {
+                        if (pendingPairing !== pn) return@runOnUiThread
+                        val status = result.getOrNull()
+                        if (status?.status == "claimed") {
+                            completePairing(pn, status.peerDeviceName.ifEmpty { "Mac" })
+                        } else {
+                            pollHandler.postDelayed(this, 2000)
+                        }
+                    }
+                }
+            }
+        }
+        pollRunnable = runnable
+        pollHandler.postDelayed(runnable, 2000)
+    }
+
+    private fun stopPolling() {
+        pollRunnable?.let { pollHandler.removeCallbacks(it) }
+        pollRunnable = null
+        pendingPairing = null
+    }
+
+    private fun completePairing(pn: RayClipApi.PairNew, peerName: String) {
+        stopPolling()
+        PairStore.save(this, Pairing(pn.roomId, pn.roomKey, pn.roomToken, peerName))
+        RayClipSettings.setSyncEnabled(this, true)
+        ClipboardSyncService.start(this)
+        uiState = UiState.CHOOSE
+        refreshUi()
+    }
+
+    // ---------- pairing: enter a code ----------
+
+    private fun onPair() {
+        val code = binding.codeInput.text?.toString()?.trim().orEmpty()
+        if (code.length != 6) {
+            toast(getString(R.string.pair_need_six)); return
+        }
+        persistDeviceName()
+        binding.pairButton.isEnabled = false
+        api.pairClaim(code, RayClipSettings.getDeviceName(this)) { result ->
+            runOnUiThread {
+                binding.pairButton.isEnabled = true
+                result.fold(
+                    onSuccess = { pc ->
+                        PairStore.save(this, Pairing(pc.roomId, pc.roomKey, pc.roomToken,
+                            pc.peerDeviceName.ifEmpty { "Mac" }))
+                        RayClipSettings.setSyncEnabled(this, true)
+                        ClipboardSyncService.start(this)
+                        binding.codeInput.text?.clear()
+                        uiState = UiState.CHOOSE
+                        refreshUi()
+                    },
+                    onFailure = { toast(getString(R.string.pair_error_invalid)) }
+                )
+            }
+        }
+    }
+
+    private fun onUnpair() {
+        stopPolling()
+        ClipboardSyncService.stop(this)
+        PairStore.clear(this)
+        uiState = UiState.CHOOSE
+        refreshUi()
+    }
+
+    // ---------- paired controls ----------
+
+    private fun onToggleSync() {
+        val nowOn = !RayClipSettings.isSyncEnabled(this)
+        RayClipSettings.setSyncEnabled(this, nowOn)
+        if (nowOn) ClipboardSyncService.start(this) else ClipboardSyncService.stop(this)
+        refreshUi()
+    }
+
+    private fun onBubbleSwitchClicked() {
+        if (binding.bubbleSwitch.isChecked) {
+            if (!BubbleOverlay.canDrawOverlays(this)) {
+                toast(getString(R.string.btn_enable_overlay))
+                overlayLauncher.launch(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                )
+                binding.bubbleSwitch.isChecked = false
+                return
+            }
+            enableBubble()
+        } else {
+            RayClipSettings.setBubbleEnabled(this, false)
+            ClipboardSyncService.setBubble(this, false)
+        }
+        refreshUi()
+    }
+
+    private fun onOverlayPermissionResult() {
+        if (BubbleOverlay.canDrawOverlays(this)) {
+            binding.bubbleSwitch.isChecked = true
+            enableBubble()
+        }
+        refreshUi()
+    }
+
+    private fun enableBubble() {
+        RayClipSettings.setBubbleEnabled(this, true)
+        ClipboardSyncService.start(this)
+        ClipboardSyncService.setBubble(this, true)
+    }
+
+    // ---------- UI ----------
+
+    private fun refreshUi() {
+        val paired = PairStore.isPaired(this)
+        binding.chooseContainer.visibility = gone(!paired && uiState == UiState.CHOOSE)
+        binding.showCodeContainer.visibility = gone(!paired && uiState == UiState.SHOWING)
+        binding.enterCodeContainer.visibility = gone(!paired && uiState == UiState.ENTERING)
+        binding.pairedContainer.visibility = gone(paired)
+
+        if (paired) {
+            val peer = PairStore.load(this)?.peerDeviceName.orEmpty()
+            val syncOn = RayClipSettings.isSyncEnabled(this)
+            binding.statusText.text = when {
+                !syncOn -> getString(R.string.status_stopped)
+                peer.isNotEmpty() -> getString(R.string.status_paired_with, peer)
+                else -> getString(R.string.status_paired)
+            }
+            binding.toggleSyncButton.text =
+                getString(if (syncOn) R.string.btn_stop else R.string.btn_start)
+            binding.bubbleSwitch.isChecked =
+                RayClipSettings.isBubbleEnabled(this) && BubbleOverlay.canDrawOverlays(this)
+            // Keep the receive service alive whenever paired + sync enabled.
+            if (syncOn) ClipboardSyncService.start(this)
+        } else {
+            binding.statusText.text = getString(R.string.status_not_paired)
+        }
+    }
+
+    private fun gone(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
+
+    private fun persistDeviceName() {
+        val name = binding.deviceNameInput.text?.toString().orEmpty().trim()
+        if (name.isNotEmpty()) RayClipSettings.setDeviceName(this, name)
+    }
+
+    private fun spaced(code: String): String =
+        if (code.length == 6) "${code.substring(0, 3)} ${code.substring(3)}" else code
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
+    @Suppress("BatteryLife")
+    private fun requestIgnoreBattery() {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (pm.isIgnoringBatteryOptimizations(packageName)) {
+            toast("Already exempt"); return
+        }
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+            data = Uri.parse("package:$packageName")
+        }
+        try { startActivity(intent) } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+
+    private fun requestNotifPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val granted = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}

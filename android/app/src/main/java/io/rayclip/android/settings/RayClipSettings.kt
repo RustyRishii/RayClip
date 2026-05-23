@@ -1,0 +1,58 @@
+package io.rayclip.android.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.os.Build
+import java.util.UUID
+
+object RayClipSettings {
+    private const val PREFS_NAME = "rayclip_prefs"
+    private const val KEY_DEVICE_ID = "device_id"
+    private const val KEY_DEVICE_NAME = "device_name"
+    private const val KEY_SYNC_ENABLED = "sync_enabled"
+    private const val KEY_BUBBLE_ENABLED = "bubble_enabled"
+    private const val KEY_BUBBLE_SNOOZE_UNTIL = "bubble_snooze_until"
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun getDeviceId(context: Context): String {
+        val p = prefs(context)
+        val existing = p.getString(KEY_DEVICE_ID, "").orEmpty()
+        if (existing.isNotEmpty()) return existing
+        val generated = "android-" + UUID.randomUUID().toString().substring(0, 8)
+        p.edit().putString(KEY_DEVICE_ID, generated).apply()
+        return generated
+    }
+
+    fun getDeviceName(context: Context): String {
+        val saved = prefs(context).getString(KEY_DEVICE_NAME, "").orEmpty()
+        return if (saved.isNotEmpty()) saved else Build.MODEL
+    }
+
+    fun setDeviceName(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_DEVICE_NAME, value.trim()).apply()
+    }
+
+    fun isSyncEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SYNC_ENABLED, true)
+
+    fun setSyncEnabled(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SYNC_ENABLED, value).apply()
+    }
+
+    fun isBubbleEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_BUBBLE_ENABLED, true)
+
+    fun setBubbleEnabled(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY_BUBBLE_ENABLED, value).apply()
+    }
+
+    /** Epoch millis until which the floating bubble is snoozed (0 = not snoozed). */
+    fun getBubbleSnoozeUntil(context: Context): Long =
+        prefs(context).getLong(KEY_BUBBLE_SNOOZE_UNTIL, 0L)
+
+    fun setBubbleSnoozeUntil(context: Context, value: Long) {
+        prefs(context).edit().putLong(KEY_BUBBLE_SNOOZE_UNTIL, value).apply()
+    }
+}

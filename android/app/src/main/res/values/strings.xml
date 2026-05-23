@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RayClip</string>
+
+    <!-- Label shown for the "RayClip" item in the text-selection toolbar -->
+    <string name="process_text_label">RayClip</string>
+    <string name="bubble_desc">Send clipboard to RayClip</string>
+
+    <string name="hint_device_name">This device\'s name (e.g. Pixel 8)</string>
+
+    <!-- Status line -->
+    <string name="status_not_paired">Not paired yet.</string>
+    <string name="status_paired_with">Paired with %1$s.</string>
+    <string name="status_paired">Paired. Clipboard syncing.</string>
+    <string name="status_stopped">Sync is stopped.</string>
+
+    <!-- Pairing: choose -->
+    <string name="pair_intro">Link this phone with your Mac to sync your clipboard. No URLs to type — just a 6-digit code.</string>
+    <string name="btn_show_code">Show a pairing code</string>
+    <string name="btn_enter_code">Enter a code from my Mac</string>
+
+    <!-- Pairing: showing a code -->
+    <string name="show_code_help">On your Mac, open RayClip → \"Enter a code\" and type:</string>
+    <string name="waiting_for_peer">Waiting for your Mac… (expires in 2 min)</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <!-- Pairing: entering a code -->
+    <string name="enter_code_help">On your Mac, choose \"Show a pairing code\", then type it here.</string>
+    <string name="hint_code">6-digit code</string>
+    <string name="btn_pair">Pair</string>
+    <string name="btn_back">Back</string>
+
+    <!-- Paired -->
+    <string name="btn_unpair">Unpair this device</string>
+    <string name="title_send">Sending a clip</string>
+    <string name="send_help">Two ways to send your clipboard to your Mac:\n\n• Tap the floating RayClip button — it sends whatever you last copied.\n• Or select any text → tap \"RayClip\" in the pop-up toolbar.\n\nLong-press the floating button to snooze it for 10 minutes.\nReceiving from your Mac is automatic.</string>
+    <string name="btn_enable_overlay">Floating button (Display over other apps)</string>
+    <string name="btn_ignore_battery">Disable battery optimization</string>
+    <string name="btn_start">Start sync</string>
+    <string name="btn_stop">Stop sync</string>
+
+    <!-- Pairing toasts / errors -->
+    <string name="pair_error_network">Couldn\'t reach the server. Check your connection.</string>
+    <string name="pair_error_invalid">That code is invalid or expired.</string>
+    <string name="pair_error_expired">Code expired. Generate a new one.</string>
+    <string name="pair_need_six">Enter the 6-digit code.</string>
+
+    <!-- Send toasts -->
+    <string name="toast_sending">Sending…</string>
+    <string name="toast_sent">Clipboard sent ✓</string>
+    <string name="toast_send_failed">Send failed</string>
+    <string name="toast_clipboard_empty">Clipboard is empty</string>
+    <string name="toast_nothing_selected">Nothing selected</string>
+    <string name="toast_not_paired">Pair RayClip with your Mac first</string>
+    <string name="toast_snoozed">Floating button snoozed for 10 min</string>
+
+    <!-- Foreground notification -->
+    <string name="notif_channel">RayClip sync</string>
+    <string name="notif_title">RayClip running</string>
+    <string name="notif_body">Clipboard sync active</string>
+    <string name="notif_body_snoozed">Floating button snoozed for 10 min</string>
+    <string name="notif_action_snooze">Snooze 10 min</string>
+    <string name="notif_action_show">Show now</string>
+</resources>

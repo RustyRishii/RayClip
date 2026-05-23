@@ -1,98 +1,98 @@
 # RayClip
 
-RayClip is a frictionless, cross-device clipboard sync system designed to seamlessly bridge macOS and modern Android devices (Android 12+). 
+**Open-source, end-to-end-encrypted clipboard sync between macOS and Android.**
+Keep Gboard as your keyboard. Pair with a 6-digit code. Copy on one device,
+paste on the other.
 
-By leveraging native macOS Swift APIs and a custom open-source Android Keyboard (IME), RayClip completely bypasses modern background restrictions to deliver near-instant, invisible clipboard syncing without requiring you to open any apps.
+RayClip is not a SaaS — it's a project you can self-host, or use against a
+community relay kept alive by donations. The relay only ever sees encrypted
+bytes; it cannot read your clipboard.
 
-## The Architecture
+## How it works
 
-The system consists of three distinct components:
+Three components:
 
-1. **`server`**: A lightweight Node.js hub that stores the latest clip and broadcasts changes instantly using **Server-Sent Events (SSE)**.
-2. **`mac-app`**: A native Swift macOS Menu Bar app that monitors `NSPasteboard` and listens to the SSE stream for instant push updates.
-3. **`heliboard`**: A custom fork of the open-source Android keyboard. It uses the "Default IME" loophole to achieve true background clipboard polling on Android 12+.
+1. **`server/`** — a tiny Node relay (one file, no database). Brokers 6-digit
+   pairing and forwards encrypted clips between paired devices over SSE. Holds
+   nothing on disk.
+2. **`mac-app/`** — a native Swift menu-bar app. Watches the pasteboard, syncs
+   over an encrypted SSE stream.
+3. **`android/`** — a standalone app (Gboard stays default). Receives
+   automatically in the background; sends with one tap (a floating bubble, or
+   "RayClip" in the text-selection menu).
 
 ```text
-HeliBoard (Android 12+)
-  |-- Poll local clipboard every 2.5s
-  |-- POST /v1/clips
-  |
-Sync Server (Node.js)
-  |-- Saves latest clip (clips.jsonl)
-  |-- Broadcasts via SSE (Push)
-  |
-RayClip Mac App (Native Swift)
-  |-- Instant receive via SSE
-  |-- Writes to NSPasteboard
-  |-- Polls local clipboard every 1.0s
+Android  ──encrypted clip──▶  Server (relays ciphertext)  ──SSE──▶  Mac
+  ▲                                                                   │
+  └──────────────────────────  SSE  ◀──encrypted clip────────────────┘
 ```
 
-## The Engineering Challenge: Why a Custom Keyboard?
+See `architecture.md` for the full design and `PROTOCOL.md` for the wire format
+and crypto contract.
 
-Starting in Android 12, Google implemented strict privacy rules: **No app running in the background is allowed to read the clipboard.** If a standard app tries, the OS silently blocks it.
+## Why a 6-digit code (and one-tap send on Android)
 
-There is only one exception: The **Default Input Method Editor (IME)**. The operating system inherently trusts your active keyboard. 
+- **Pairing:** like connecting YouTube to a TV — one device shows a code, the
+  other types it. No URLs or tokens to copy. The code establishes an AES-256 key
+  held only by your two devices.
+- **One-tap send on Android:** Android 12+ forbids background apps from *reading*
+  the clipboard (only the default IME or the focused window may). Rather than
+  hijack your keyboard, RayClip sends on a single tap that briefly gives it
+  focus. *Receiving* is fully automatic (background clipboard *write* is allowed).
 
-By taking the open-source HeliBoard keyboard and injecting our `RayClipSyncManager` directly into its core, we inherit this system-level trust. When you set this custom HeliBoard as your default keyboard, Android grants it permission to monitor and write to the clipboard completely invisibly in the background.
+## Quick start
 
-*(Note: HeliBoard uses a specific trick—polling the `ClipDescription` timestamps instead of the actual `ClipData`—to prevent Android 13+ from showing a "HeliBoard pasted from your clipboard" privacy toast every 2.5 seconds).*
+### 1. Deploy the server
 
-## Universal Clipboard: Apple vs. RayClip
-
-Apple's native Universal Clipboard uses Bluetooth Low Energy (BLE) to detect proximity, and then establishes a peer-to-peer Wi-Fi Direct connection to transfer the clipboard exactly when you hit `Cmd+V`. It requires zero polling.
-
-Because we do not control the core Android OS, RayClip relies on a slightly different approach:
-* **Mac side:** Uses **Server-Sent Events (SSE)**. When your phone uploads a clip, the server instantly "pushes" it to the Mac app via the open stream. The latency is practically zero.
-* **Android side:** Because background streams are heavily restricted and killed by Android battery managers, HeliBoard relies on a highly efficient **2.5-second polling loop**.
-
-## Quick Start
-
-### 1. Start the Sync Server
-
-Deploy the `server` folder to a cloud provider like Render, Railway, or Fly.io (or run it locally on your Mac if you only want it to work on your home Wi-Fi).
+The server is dependency-free Node. Deploy `server/` to Render (a `render.yaml`
+blueprint is included) or run it anywhere with `npm start`. It needs no
+database and no disk — storage is in-memory by design.
 
 ```sh
-cd ~/projects/RayClip/server
-cp .env.example .env
-# Edit .env and set a strong RAYCLIP_TOKEN (e.g., openssl rand -hex 32)
-npm start
+cd server && npm start   # listens on $PORT (default 8787)
 ```
 
-### 2. Build and Install HeliBoard
+Then set the deployed URL in **one place per app**:
+- `mac-app/Sources/RayClipConfig.swift` → `serverURL`
+- `android/app/src/main/java/io/rayclip/android/RayClipConfig.kt` → `SERVER_URL`
 
-Open `heliboard` in Android Studio, or build it via Gradle:
+### 2. Build the Mac app (macOS 13+)
 
 ```sh
-cd ~/projects/RayClip/heliboard
-./gradlew assembleDebugNoMinify
+cd mac-app && ./build.sh      # produces RayClip.app
 ```
 
-1. Install the APK on your Android device.
-2. Go to Android Settings -> Keyboards and **enable** HeliBoard.
-3. Set HeliBoard as your **Default Keyboard**.
-4. Open the HeliBoard settings app -> **RayClip Sync**.
-5. Enter your server URL and token.
-6. **Crucial for Cellular Data:** Go to Android App Info for HeliBoard -> Mobile Data -> Enable "Allow background data usage".
+Open it → the paperclip menu-bar icon → **Settings** → **Show a pairing code**.
 
-### 3. Build and Run the Mac App
-
-The Mac app is completely native, requiring macOS 13+.
+### 3. Build & install the Android app
 
 ```sh
-cd ~/projects/RayClip/mac-app
-./build.sh
+cd android && ./gradlew assembleDebug
+# install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-This will compile the Swift code into a standalone `RayClip.app` bundle.
-1. Double-click `RayClip.app` (You can move it to your `/Applications` folder).
-2. Click the Paperclip icon in your Mac's Menu Bar.
-3. Enter your Server URL and Token, and enable "Launch at Login".
+Open it → **Enter a code from my Mac**, type the Mac's code. Done — both say
+"Paired". Then enable the floating button for one-tap sending.
 
-## Security Notes
+## Security
 
-This system authenticates the API but stores clipboard text as plaintext on the server. For personal production use, the next step should be end-to-end encryption (E2EE) where only your devices know the encryption key.
+- **End-to-end encrypted** (AES-256-GCM). The relay forwards ciphertext and
+  never persists it.
+- The server generates the room key and holds it only during the ≤120 s pairing
+  window, then forgets it. (A future PAKE upgrade removes even that, keeping the
+  6-digit UX.)
+- Per-room isolation: every pair gets its own room + token; rooms can't see
+  each other.
+- Don't sync password-manager fields; clips expire on the server after 1 hour.
 
-Recommended production hardening:
-- End-to-end encryption before upload.
-- Short clipboard TTL on the server (e.g., 5 minutes).
-- Never sync password manager fields.
+## Cost
+
+A single Render Starter instance (~$7/mo, always-on) comfortably serves well
+into the thousands of users — the relay is just an encrypted pipe. Self-hosting
+is free.
+
+## Status of `heliboard/`
+
+The `heliboard/` folder is the earlier fully-automatic (no-tap) approach: a
+HeliBoard fork that syncs invisibly by being the default IME. It's kept as a
+reference/fallback; the productized app is `android/` (keeps Gboard).

@@ -1,58 +1,104 @@
 # RayClip Architecture
 
-This document outlines the high-level architecture and data flow of the RayClip cross-device clipboard sync project.
+RayClip is an open-source, end-to-end-encrypted clipboard sync between macOS and
+Android. You keep **Gboard** as your default keyboard. Two devices pair with a
+**6-digit code** (like connecting YouTube to a TV); after that, clips sync
+through a relay server that only ever sees ciphertext.
 
-## Architecture Diagram
+See `PROTOCOL.md` for the exact wire format and crypto contract.
+
+## Diagram
 
 ```mermaid
 graph TD
-    subgraph Mac [Mac (macOS)]
-        agent[mac-agent<br/>Node.js Background Process]
-        pb[macOS Clipboard<br/>pbcopy / pbpaste]
-        
-        agent <-->|Polls every 1s| pb
+    subgraph Mac["💻 Mac app (Swift, menu bar)"]
+        pb[NSPasteboard]
+        mc[AES-GCM + Keychain]
+        pb <--> mc
     end
 
-    subgraph Server_Env [Sync Server Hub (Local or Cloud)]
-        server[Node.js HTTP API<br/>Port 8787]
-        db[(clips.jsonl<br/>Disk Persistence)]
-        
-        server -->|Saves state| db
+    subgraph Server["☁️ Relay server (Node on Render)"]
+        rooms[(Rooms: roomId → ciphertext<br/>in-memory, TTL, no disk)]
+        pair[6-digit pairing broker]
     end
 
-    subgraph Android_Env [Android Device]
-        ime[HeliBoard Custom Keyboard<br/>Default IME]
-        acl[Android ClipboardManager]
-
-        ime <-->|Reads/Writes & Polls every 2.5s| acl
+    subgraph Android["📱 Android app (Gboard stays default)"]
+        acl[Android Clipboard]
+        send[Bubble + text-selection<br/>one-tap send]
+        recv[Foreground service<br/>SSE receive]
+        acl <--> send
+        recv --> acl
     end
 
-    %% Network Connections
-    agent == "1. POST /v1/clips\n2. SSE Live Stream (/v1/events)" === server
-    ime == "1. POST /v1/clips\n2. Polls /v1/clips/latest (every 2.5s)" === server
+    mc == "POST encrypted clip / SSE receive" === Server
+    send == "POST encrypted clip" === Server
+    Server == "SSE encrypted clip" === recv
 
-    classDef mac fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#000;
-    classDef server fill:#fef08a,stroke:#ca8a04,stroke-width:2px,color:#000;
-    classDef android fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#000;
-    
-    class Mac mac;
-    class Server_Env server;
-    class Android_Env android;
+    zk["Server relays ciphertext only.<br/>Room key is held just during the<br/>2-min pairing window, then forgotten."]
+    Server -.-> zk
+
+    classDef mac fill:#e0f2fe,stroke:#0284c7,color:#000;
+    classDef server fill:#fef08a,stroke:#ca8a04,color:#000;
+    classDef android fill:#dcfce7,stroke:#16a34a,color:#000;
+    class Mac mac
+    class Server server
+    class Android android
 ```
 
-## Component Breakdown
+## Components
 
-### 1. Sync Server (`/server`)
-- **Role:** The central source of truth. It receives new clipboard text from devices, stores it in memory (and backs it up to `clips.jsonl`), and broadcasts it to other connected devices.
-- **Communication:** Provides standard HTTP endpoints (`POST /v1/clips`, `GET /v1/clips/latest`) and a Server-Sent Events (SSE) stream (`/v1/events`) for instant push notifications.
-- **Hosting:** Can be run locally on your Mac, or hosted in the cloud (e.g., Render.com or Fly.io) so devices don't need to be on the same Wi-Fi.
+### 1. Server (`/server`)
+A single-file Node relay. No database, no disk — clips live in memory with a
+1-hour TTL.
 
-### 2. Mac Agent (`/mac-agent`)
-- **Role:** Bridges your Mac's physical clipboard with the Sync Server.
-- **How it reads:** Uses the macOS `pbpaste` command every 1 second to detect if you copied something new. If so, it POSTs it to the server.
-- **How it writes:** Maintains a permanent SSE connection to the server. The moment the server receives a clip from your phone, it pushes it to the `mac-agent`, which instantly writes it to your Mac using `pbcopy`.
+- **Pairing:** `POST /v1/pair/new` mints a 6-digit code + a room (`roomId`,
+  `roomKey`, `roomToken`). `POST /v1/pair/claim` links the second device.
+  `GET /v1/pair/status` lets the first device poll for completion. The server
+  generates `roomKey`, hands it to both devices during the ≤120 s pairing
+  window, then **discards it** — after pairing it can't decrypt anything.
+- **Relay:** `POST/GET /v1/rooms/{roomId}/clips` and an SSE stream
+  `/v1/rooms/{roomId}/events`, all gated by the per-room `roomToken`.
+- **Resilience:** rooms are re-created on first authenticated request after a
+  restart (trust-on-first-use of the high-entropy `roomToken`), so a redeploy
+  never unpairs anyone.
 
-### 3. HeliBoard Keyboard (`/heliboard`)
-- **Role:** Bridges your Android's physical clipboard with the Sync Server. By integrating directly into a professional open-source keyboard (HeliBoard) and setting it as your default IME, we bypass Android 12+ background clipboard restrictions completely.
-- **How it reads:** Hooks into the clipboard change event. Even when closed, it polls the clipboard description timestamp to detect copies made in other apps without triggering privacy toasts, instantly POSTing new clips to the server.
-- **How it writes:** Polls the server's `/v1/clips/latest` endpoint every 2.5 seconds to pull new clips from the Mac and seamlessly write them to the Android clipboard.
+### 2. Mac app (`/mac-app`)
+Native Swift menu-bar app (LSUIElement, macOS 13+).
+
+- **Send:** watches `NSPasteboard` (1 s), AES-GCM encrypts, POSTs to the room.
+- **Receive:** holds an SSE stream, decrypts, writes `NSPasteboard`.
+- **Pairing UI:** show a 6-digit code or enter one. Creds live in the Keychain.
+
+### 3. Android app (`/android`)
+Standalone app — **Gboard stays your default keyboard**.
+
+- **Receive (automatic):** a foreground service holds the SSE stream and writes
+  incoming clips to the clipboard. *Writing* the clipboard is allowed from the
+  background.
+- **Send (one tap):** *reading* the clipboard in the background is **not**
+  allowed on Android 12+ — only the default IME or the currently focused window
+  may read it. So sending is triggered by the user:
+  - a **floating bubble** (overlay) whose tap launches a 0-pixel focused
+    activity that legally reads the clip, encrypts, and POSTs it; or
+  - the **text-selection toolbar** ("RayClip" in the Copy/Share popup), which
+    receives the selected text directly in the intent — no clipboard read needed.
+- Creds live in EncryptedSharedPreferences.
+
+## Why Android send is one tap (not automatic)
+
+Android grants background clipboard **read** to exactly one role we can't claim
+without replacing Gboard: the default IME. Everything else — services,
+accessibility, overlays — is blocked at the OS level. The one legal opening is
+that a **focused window** may read the clipboard, so a single tap (which gives
+our activity focus for ~50 ms) is the minimal honest trigger. Receiving is
+automatic because background clipboard **write** is permitted.
+
+## Security model
+
+- Clips are AES-256-GCM encrypted on-device with a key only the paired devices
+  hold. The server stores/forwards ciphertext and never writes to disk.
+- v1 trust assumption: the server generates and briefly holds the room key
+  during pairing. A future PAKE handshake can remove even that, with no change
+  to the 6-digit UX.
+- `sourceDeviceId`/`sourceDeviceName` travel as plaintext metadata (echo
+  suppression + "from My Mac" labels); clip text never does.

@@ -2,161 +2,274 @@ import Foundation
 import AppKit
 import CryptoKit
 
-class SyncManager: ObservableObject {
-    @Published var isConfigured = false
-    private var pollTimer: Timer?
+/// Orchestrates pairing + encrypted clipboard sync for the Mac.
+///
+/// - Pairing: 6-digit code (show or enter), brokered by the server.
+/// - Send: watch the local pasteboard, AES-GCM encrypt, POST to the room.
+/// - Receive: SSE stream of the room → decrypt → write the pasteboard.
+final class SyncManager: ObservableObject {
+    static let shared = SyncManager()
+
+    // Pairing / status (UI-facing)
+    @Published var isPaired = false
+    @Published var peerDeviceName = ""
+    @Published var displayedCode: String?
+    @Published var pairError: String?
+
+    // Last clip (menu bar panel)
+    @Published var lastClipText = ""
+    @Published var lastClipDeviceName = ""
+    @Published var lastClipDate: Date?
+
+    private let api = RayClipAPI(baseURL: RayClipConfig.serverURL)
+
+    private var pairing: Pairing?
+    private var pendingPairing: Pairing?
+
+    private var statusTask: Task<Void, Never>?
     private var sseTask: Task<Void, Never>?
+    private var lastSseActivity = Date()
+
     private var lastLocalHash = ""
     private var lastRemoteHash = ""
     private var lastRemoteId = ""
-    
+
     init() {
-        restartSync()
-        
-        // Timer to poll local clipboard (lightweight check every 1s)
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        if let p = PairStore.load() {
+            pairing = p
+            peerDeviceName = p.peerDeviceName
+            isPaired = true
+        }
+
+        // Watch the local clipboard (lightweight, every 1s).
+        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.checkLocalClipboard()
         }
+        // Fallback fetch every 10s in case SSE silently drops.
+        Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
+            guard let self, self.pairing != nil else { return }
+            Task { await self.fetchLatest() }
+        }
+        // SSE liveness watchdog: reconnect after >40s of silence.
+        Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
+            guard let self, self.pairing != nil else { return }
+            if Date().timeIntervalSince(self.lastSseActivity) > 40 {
+                self.lastSseActivity = Date()
+                self.sseTask?.cancel()
+                self.connectSSE()
+            }
+        }
+
+        if isPaired { startSync() }
     }
-    
-    func restartSync() {
-        let apiUrl = UserDefaults.standard.string(forKey: "apiUrl") ?? ""
-        let token = UserDefaults.standard.string(forKey: "token") ?? ""
-        
-        isConfigured = !apiUrl.isEmpty && !token.isEmpty
-        
-        sseTask?.cancel()
-        
-        if isConfigured {
-            connectSSE()
-            Task { await fetchLatest() }
+
+    // MARK: - Pairing: show a code
+
+    @MainActor
+    func generateCode() async {
+        pairError = nil
+        do {
+            let r = try await api.pairNew(deviceName: PairStore.deviceName)
+            pendingPairing = Pairing(roomId: r.roomId, roomKey: r.roomKey,
+                                     roomToken: r.roomToken, peerDeviceName: "")
+            displayedCode = r.code
+            startStatusPolling(code: r.code, token: r.roomToken, expiresInSec: r.expiresInSec)
+        } catch {
+            pairError = "Couldn't reach the server. Check your connection."
         }
     }
-    
-    private func checkLocalClipboard() {
-        guard isConfigured else { return }
-        
-        let pasteboard = NSPasteboard.general
-        // Only trigger if it's text for now
-        guard let text = pasteboard.string(forType: .string) else { return }
-        
-        let hash = SHA256.hash(data: Data(text.utf8)).compactMap { String(format: "%02x", $0) }.joined()
-        
-        if hash == lastLocalHash || hash == lastRemoteHash {
+
+    private func startStatusPolling(code: String, token: String, expiresInSec: Int) {
+        statusTask?.cancel()
+        statusTask = Task { [weak self] in
+            let deadline = Date().addingTimeInterval(TimeInterval(expiresInSec))
+            while !Task.isCancelled && Date() < deadline {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                if Task.isCancelled { return }
+                guard let self else { return }
+                if let status = try? await self.api.pairStatus(code: code, token: token),
+                   status.status == "claimed" {
+                    await self.completeShowPairing(peerName: status.peerDeviceName ?? "A device")
+                    return
+                }
+            }
+            await self?.expirePairing()
+        }
+    }
+
+    @MainActor
+    private func completeShowPairing(peerName: String) {
+        guard var p = pendingPairing else { return }
+        p.peerDeviceName = peerName
+        PairStore.save(p)
+        pairing = p
+        peerDeviceName = peerName
+        isPaired = true
+        displayedCode = nil
+        pendingPairing = nil
+        startSync()
+    }
+
+    @MainActor
+    private func expirePairing() {
+        guard !isPaired else { return }
+        displayedCode = nil
+        pendingPairing = nil
+        pairError = "Code expired. Generate a new one."
+    }
+
+    @MainActor
+    func cancelPairing() {
+        statusTask?.cancel()
+        displayedCode = nil
+        pendingPairing = nil
+        pairError = nil
+    }
+
+    // MARK: - Pairing: enter a code
+
+    @MainActor
+    func submitCode(_ rawCode: String) async {
+        pairError = nil
+        let code = rawCode.trimmingCharacters(in: .whitespaces)
+        guard code.count == 6, code.allSatisfy(\.isNumber) else {
+            pairError = "Enter the 6-digit code."
             return
         }
-        
-        lastLocalHash = hash
-        Task { await uploadClip(text: text, hash: hash) }
-    }
-    
-    private func uploadClip(text: String, hash: String) async {
-        let apiUrl = UserDefaults.standard.string(forKey: "apiUrl") ?? ""
-        let token = UserDefaults.standard.string(forKey: "token") ?? ""
-        let deviceId = UserDefaults.standard.string(forKey: "deviceId") ?? "macbook"
-        
-        guard let url = URL(string: "\(apiUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")))/v1/clips") else { return }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        let body: [String: String] = [
-            "text": text,
-            "sourceDeviceId": deviceId,
-            "sourceDeviceName": Host.current().localizedName ?? "Mac"
-        ]
-        
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        
         do {
-            let (_, response) = try await URLSession.shared.data(for: request)
-            if let http = response as? HTTPURLResponse, http.statusCode == 200 {
-                print("Uploaded clip to server")
-            }
+            let r = try await api.pairClaim(code: code, deviceName: PairStore.deviceName)
+            let p = Pairing(roomId: r.roomId, roomKey: r.roomKey,
+                            roomToken: r.roomToken, peerDeviceName: r.peerDeviceName)
+            PairStore.save(p)
+            pairing = p
+            peerDeviceName = r.peerDeviceName
+            isPaired = true
+            startSync()
+        } catch RayClipAPI.APIError.http(let status) where status == 404 {
+            pairError = "That code is invalid or expired."
         } catch {
-            print("Upload failed: \(error)")
+            pairError = "Pairing failed. Try again."
         }
     }
-    
+
+    // MARK: - Unpair
+
+    @MainActor
+    func unpair() {
+        statusTask?.cancel()
+        sseTask?.cancel()
+        PairStore.clear()
+        pairing = nil
+        isPaired = false
+        peerDeviceName = ""
+        displayedCode = nil
+        pairError = nil
+        lastClipText = ""
+        lastClipDeviceName = ""
+        lastClipDate = nil
+        lastLocalHash = ""
+        lastRemoteHash = ""
+        lastRemoteId = ""
+    }
+
+    // MARK: - Sync
+
+    private func startSync() {
+        connectSSE()
+        Task { await fetchLatest() }
+    }
+
+    private func checkLocalClipboard() {
+        guard let pairing else { return }
+        let pb = NSPasteboard.general
+        guard let text = pb.string(forType: .string), !text.isEmpty else { return }
+        let hash = Self.sha(text)
+        if hash == lastLocalHash || hash == lastRemoteHash { return }
+        lastLocalHash = hash
+        Task { await uploadClip(text: text, pairing: pairing) }
+    }
+
+    private func uploadClip(text: String, pairing: Pairing) async {
+        guard let ciphertext = RayClipCrypto.encrypt(text, keyBase64url: pairing.roomKey) else { return }
+        do {
+            try await api.postClip(roomId: pairing.roomId, token: pairing.roomToken,
+                                   ciphertext: ciphertext,
+                                   sourceDeviceId: PairStore.deviceId,
+                                   sourceDeviceName: PairStore.deviceName)
+            await recordLastClip(text: text, deviceName: "This Mac")
+        } catch {
+            // Keep lastLocalHash set; a later change will retry.
+        }
+    }
+
     private func connectSSE() {
-        sseTask = Task {
-            let apiUrl = UserDefaults.standard.string(forKey: "apiUrl") ?? ""
-            let token = UserDefaults.standard.string(forKey: "token") ?? ""
-            let deviceId = UserDefaults.standard.string(forKey: "deviceId") ?? ""
-            
-            guard let url = URL(string: "\(apiUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")))/v1/events") else { return }
-            
-            var request = URLRequest(url: url)
-            request.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            
+        guard let pairing else { return }
+        sseTask?.cancel()
+        sseTask = Task { [weak self] in
+            guard let self, let url = self.api.eventsURL(roomId: pairing.roomId) else { return }
+            var req = URLRequest(url: url)
+            req.addValue("Bearer \(pairing.roomToken)", forHTTPHeaderField: "Authorization")
+            req.timeoutInterval = 86_400
             do {
-                if #available(macOS 12.0, *) {
-                    let (bytes, _) = try await URLSession.shared.bytes(for: request)
-                    for try await line in bytes.lines {
-                        if Task.isCancelled { break }
-                        if line.hasPrefix("data: ") {
-                            let jsonString = String(line.dropFirst(6))
-                            if let data = jsonString.data(using: .utf8),
-                               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                               let clip = json["clip"] as? [String: Any],
-                               let text = clip["text"] as? String,
-                               let sourceDeviceId = clip["sourceDeviceId"] as? String,
-                               let id = clip["id"] as? String {
-                                
-                                let deviceId = UserDefaults.standard.string(forKey: "deviceId") ?? ""
-                                if sourceDeviceId != deviceId && id != self.lastRemoteId {
-                                    await applyRemoteClip(text: text, id: id, sha256: clip["sha256"] as? String)
-                                }
-                            }
-                        }
+                let (bytes, resp) = try await URLSession.shared.bytes(for: req)
+                if let http = resp as? HTTPURLResponse, http.statusCode != 200 {
+                    throw URLError(.userAuthenticationRequired)
+                }
+                self.lastSseActivity = Date()
+                for try await line in bytes.lines {
+                    if Task.isCancelled { break }
+                    self.lastSseActivity = Date()
+                    if line.hasPrefix("data: ") {
+                        await self.handleSSE(String(line.dropFirst(6)), pairing: pairing)
                     }
                 }
             } catch {
-                print("SSE stream disconnected: \(error)")
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
-                if !Task.isCancelled { connectSSE() }
+                if !Task.isCancelled { self.connectSSE() }
             }
         }
     }
-    
+
+    private func handleSSE(_ json: String, pairing: Pairing) async {
+        guard let data = json.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let clip = obj["clip"] as? [String: Any],
+              let id = clip["id"] as? String,
+              let ciphertext = clip["ciphertext"] as? String,
+              let sourceDeviceId = clip["sourceDeviceId"] as? String else { return }
+        let deviceName = clip["sourceDeviceName"] as? String ?? pairing.peerDeviceName
+        guard let text = RayClipCrypto.decrypt(ciphertext, keyBase64url: pairing.roomKey) else { return }
+        await applyRemoteClip(text: text, id: id, sourceDeviceId: sourceDeviceId, deviceName: deviceName)
+    }
+
     private func fetchLatest() async {
-        let apiUrl = UserDefaults.standard.string(forKey: "apiUrl") ?? ""
-        let token = UserDefaults.standard.string(forKey: "token") ?? ""
-        let deviceId = UserDefaults.standard.string(forKey: "deviceId") ?? ""
-        
-        guard let url = URL(string: "\(apiUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")))/v1/clips/latest") else { return }
-        
-        var request = URLRequest(url: url)
-        request.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        
-        do {
-            let (data, _) = try await URLSession.shared.data(for: request)
-            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let clip = json["clip"] as? [String: Any],
-               let text = clip["text"] as? String,
-               let sourceDeviceId = clip["sourceDeviceId"] as? String,
-               let id = clip["id"] as? String {
-                
-                if sourceDeviceId != deviceId && id != self.lastRemoteId {
-                    await applyRemoteClip(text: text, id: id, sha256: clip["sha256"] as? String)
-                }
-            }
-        } catch {
-            print("Fetch latest failed: \(error)")
-        }
+        guard let pairing else { return }
+        guard let dto = try? await api.fetchLatest(roomId: pairing.roomId, token: pairing.roomToken) else { return }
+        guard let text = RayClipCrypto.decrypt(dto.ciphertext, keyBase64url: pairing.roomKey) else { return }
+        await applyRemoteClip(text: text, id: dto.id, sourceDeviceId: dto.sourceDeviceId,
+                              deviceName: dto.sourceDeviceName ?? pairing.peerDeviceName)
     }
-    
+
     @MainActor
-    private func applyRemoteClip(text: String, id: String, sha256: String?) async {
-        self.lastRemoteId = id
-        self.lastRemoteHash = sha256 ?? SHA256.hash(data: Data(text.utf8)).compactMap { String(format: "%02x", $0) }.joined()
-        self.lastLocalHash = self.lastRemoteHash
-        
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
-        print("Applied remote clip from server")
+    private func applyRemoteClip(text: String, id: String, sourceDeviceId: String, deviceName: String) {
+        if sourceDeviceId == PairStore.deviceId || id == lastRemoteId { return }
+        lastRemoteId = id
+        lastRemoteHash = Self.sha(text)
+        lastLocalHash = lastRemoteHash
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(text, forType: .string)
+        recordLastClip(text: text, deviceName: deviceName)
+    }
+
+    @MainActor
+    private func recordLastClip(text: String, deviceName: String) {
+        lastClipText = text
+        lastClipDeviceName = deviceName
+        lastClipDate = Date()
+    }
+
+    private static func sha(_ s: String) -> String {
+        SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }

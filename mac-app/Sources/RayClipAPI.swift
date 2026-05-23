@@ -1,0 +1,80 @@
+import Foundation
+
+/// Typed async client for the RayClip relay server.
+struct RayClipAPI {
+    let baseURL: String
+
+    enum APIError: Error { case badURL, http(Int), decode }
+
+    struct PairNew: Decodable { let code, roomId, roomKey, roomToken: String; let expiresInSec: Int }
+    struct PairClaim: Decodable { let roomId, roomKey, roomToken, peerDeviceName: String }
+    struct PairStatus: Decodable { let status: String; let peerDeviceName: String? }
+    struct ClipDTO: Decodable { let id, ciphertext, sourceDeviceId: String; let sourceDeviceName: String? }
+    struct ClipEnvelope: Decodable { let clip: ClipDTO? }
+    private struct Ignored: Decodable {}
+
+    func pairNew(deviceName: String) async throws -> PairNew {
+        try await post("/v1/pair/new", body: ["deviceName": deviceName], token: nil)
+    }
+
+    func pairClaim(code: String, deviceName: String) async throws -> PairClaim {
+        try await post("/v1/pair/claim", body: ["code": code, "deviceName": deviceName], token: nil)
+    }
+
+    func pairStatus(code: String, token: String) async throws -> PairStatus {
+        var req = URLRequest(url: try makeURL("/v1/pair/status?code=\(code)"))
+        req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        return try await send(req)
+    }
+
+    func postClip(roomId: String, token: String, ciphertext: String,
+                  sourceDeviceId: String, sourceDeviceName: String) async throws {
+        let _: Ignored = try await post(
+            "/v1/rooms/\(roomId)/clips",
+            body: ["ciphertext": ciphertext,
+                   "sourceDeviceId": sourceDeviceId,
+                   "sourceDeviceName": sourceDeviceName],
+            token: token
+        )
+    }
+
+    func fetchLatest(roomId: String, token: String) async throws -> ClipDTO? {
+        var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/clips/latest"))
+        req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let env: ClipEnvelope = try await send(req)
+        return env.clip
+    }
+
+    // MARK: plumbing
+
+    func eventsURL(roomId: String) -> URL? {
+        URL(string: trimmed + "/v1/rooms/\(roomId)/events")
+    }
+
+    private var trimmed: String {
+        baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    }
+
+    private func makeURL(_ path: String) throws -> URL {
+        guard let u = URL(string: trimmed + path) else { throw APIError.badURL }
+        return u
+    }
+
+    private func post<T: Decodable>(_ path: String, body: [String: String], token: String?) async throws -> T {
+        var req = URLRequest(url: try makeURL(path))
+        req.httpMethod = "POST"
+        req.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token { req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return try await send(req)
+    }
+
+    private func send<T: Decodable>(_ req: URLRequest) async throws -> T {
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        if let http = resp as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw APIError.http(http.statusCode)
+        }
+        do { return try JSONDecoder().decode(T.self, from: data) }
+        catch { throw APIError.decode }
+    }
+}

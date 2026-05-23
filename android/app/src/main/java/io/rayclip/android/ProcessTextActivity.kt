@@ -1,0 +1,63 @@
+package io.rayclip.android
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
+import io.rayclip.android.api.RayClipApi
+import io.rayclip.android.settings.PairStore
+import io.rayclip.android.settings.RayClipSettings
+import io.rayclip.android.util.RayClipCrypto
+
+/**
+ * Handles ACTION_PROCESS_TEXT: select text anywhere → "RayClip" appears in the
+ * floating toolbar → tap. The selected text arrives in the intent (no clipboard
+ * read needed); we encrypt it and POST it.
+ */
+class ProcessTextActivity : Activity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val app = applicationContext
+        val selected = intent
+            ?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+            ?.toString()
+            .orEmpty()
+        val pairing = PairStore.load(this)
+
+        when {
+            pairing == null -> toast(app, getString(R.string.toast_not_paired))
+            selected.isEmpty() -> toast(app, getString(R.string.toast_nothing_selected))
+            else -> {
+                val ciphertext = RayClipCrypto.encrypt(selected, pairing.roomKey)
+                if (ciphertext == null) {
+                    toast(app, getString(R.string.toast_send_failed))
+                } else {
+                    val sent = getString(R.string.toast_sent)
+                    val failed = getString(R.string.toast_send_failed)
+                    toast(app, getString(R.string.toast_sending))
+                    RayClipApi(app).postClip(
+                        roomId = pairing.roomId,
+                        roomToken = pairing.roomToken,
+                        ciphertext = ciphertext,
+                        sourceDeviceId = RayClipSettings.getDeviceId(app),
+                        sourceDeviceName = RayClipSettings.getDeviceName(app),
+                    ) { result ->
+                        Handler(Looper.getMainLooper()).post {
+                            toast(app, if (result.isSuccess) sent else failed)
+                        }
+                    }
+                }
+            }
+        }
+        finish()
+    }
+
+    private fun toast(ctx: Context, msg: String) {
+        Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+    }
+}

@@ -1,0 +1,294 @@
+package io.rayclip.android
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.drawable.Icon
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.util.Log
+import android.widget.Toast
+import io.rayclip.android.api.RayClipApi
+import io.rayclip.android.api.RayClipSseClient
+import io.rayclip.android.settings.PairStore
+import io.rayclip.android.settings.Pairing
+import io.rayclip.android.settings.RayClipSettings
+import io.rayclip.android.util.RayClipCrypto
+
+/**
+ * Foreground service with two jobs:
+ *
+ *  1. RECEIVE — hold a persistent SSE stream to the server and write any
+ *     incoming clip from another device to the local clipboard. (Writing
+ *     the clipboard is permitted from the background; reading is not, which
+ *     is why sending is handled by explicit one-tap triggers instead.)
+ *
+ *  2. BUBBLE — host the floating overlay button (if enabled) that the user
+ *     taps to send their clipboard. The bubble can be snoozed for 10 minutes
+ *     (long-press it, or the notification action) and auto-returns.
+ *
+ * Sending is NOT done here — it lives in [SendClipActivity] (bubble tap) and
+ * [ProcessTextActivity] (text-selection toolbar), both of which run with
+ * window focus so they can legally read the clipboard.
+ */
+class ClipboardSyncService : Service() {
+
+    private lateinit var clipboard: ClipboardManager
+    private lateinit var api: RayClipApi
+    private val main = Handler(Looper.getMainLooper())
+    private var sse: RayClipSseClient? = null
+    private var bubble: BubbleOverlay? = null
+    private val unsnoozeRunnable = Runnable { onSnoozeElapsed() }
+
+    private var pairing: Pairing? = null
+    private var lastAppliedRemoteId = ""
+
+    override fun onCreate() {
+        super.onCreate()
+        clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        api = RayClipApi(this)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForegroundCompat()
+
+        when (intent?.action) {
+            ACTION_SHOW_BUBBLE -> {
+                clearSnooze()
+                showBubble()
+            }
+            ACTION_HIDE_BUBBLE -> hideBubble()
+            ACTION_SNOOZE_BUBBLE -> snoozeBubble()
+        }
+
+        startReceiver()
+        if (RayClipSettings.isBubbleEnabled(this)) showBubbleIfDue()
+        refreshNotification()
+
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        sse?.stop()
+        sse = null
+        main.removeCallbacks(unsnoozeRunnable)
+        hideBubble()
+        Log.d(TAG, "Service stopped.")
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    // ---------- receive (SSE -> clipboard) ----------
+
+    private fun startReceiver() {
+        if (sse != null) return
+        val p = PairStore.load(this)
+        if (p == null) {
+            Log.w(TAG, "Not paired; receiver idle.")
+            return
+        }
+        pairing = p
+        sse = RayClipSseClient(p.roomId, p.roomToken, object : RayClipSseClient.Listener {
+            override fun onConnected() = fetchLatestOnce()
+            override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
+        }).also { it.start() }
+        Log.d(TAG, "Receiver started for ${RayClipSettings.getDeviceId(this)}")
+    }
+
+    /** On (re)connect, pull the latest clip once to catch anything missed while offline. */
+    private fun fetchLatestOnce() {
+        val p = pairing ?: return
+        api.fetchLatest(p.roomId, p.roomToken) { result ->
+            result.getOrNull()?.let { clip ->
+                // Callback runs on the API thread; hop to main for the clipboard write.
+                main.post { applyRemoteClip(clip) }
+            }
+        }
+    }
+
+    private fun applyRemoteClip(clip: RayClipApi.Clip) {
+        val p = pairing ?: return
+        if (clip.id.isEmpty() || clip.ciphertext.isEmpty()) return
+        if (clip.id == lastAppliedRemoteId) return
+        if (clip.sourceDeviceId == RayClipSettings.getDeviceId(this)) return
+        val text = RayClipCrypto.decrypt(clip.ciphertext, p.roomKey)
+        if (text.isNullOrEmpty()) {
+            Log.w(TAG, "Could not decrypt incoming clip — key mismatch?")
+            return
+        }
+        try {
+            clipboard.setPrimaryClip(ClipData.newPlainText("RayClip", text))
+            lastAppliedRemoteId = clip.id
+            Log.d(TAG, "Applied remote clip from ${clip.sourceDeviceName} (${text.length} chars)")
+        } catch (e: Exception) {
+            Log.w(TAG, "Clipboard write failed: ${e.message}")
+        }
+    }
+
+    // ---------- bubble + snooze ----------
+
+    /** Show the bubble only if it isn't currently snoozed; otherwise re-arm the timer. */
+    private fun showBubbleIfDue() {
+        if (isSnoozed()) {
+            scheduleUnsnooze()
+            return
+        }
+        showBubble()
+    }
+
+    private fun showBubble() {
+        if (!BubbleOverlay.canDrawOverlays(this)) {
+            Log.w(TAG, "Overlay permission not granted; bubble not shown.")
+            return
+        }
+        if (bubble == null) bubble = BubbleOverlay(this) { snoozeBubble() }
+        bubble?.show()
+    }
+
+    private fun hideBubble() {
+        bubble?.hide()
+    }
+
+    private fun snoozeBubble() {
+        val until = System.currentTimeMillis() + SNOOZE_DURATION_MS
+        RayClipSettings.setBubbleSnoozeUntil(this, until)
+        hideBubble()
+        scheduleUnsnooze()
+        refreshNotification()
+        Toast.makeText(this, getString(R.string.toast_snoozed), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun onSnoozeElapsed() {
+        clearSnooze()
+        if (RayClipSettings.isBubbleEnabled(this)) showBubble()
+        refreshNotification()
+    }
+
+    private fun scheduleUnsnooze() {
+        main.removeCallbacks(unsnoozeRunnable)
+        val delay = (RayClipSettings.getBubbleSnoozeUntil(this) - System.currentTimeMillis())
+            .coerceAtLeast(0L)
+        main.postDelayed(unsnoozeRunnable, delay)
+    }
+
+    private fun clearSnooze() {
+        main.removeCallbacks(unsnoozeRunnable)
+        RayClipSettings.setBubbleSnoozeUntil(this, 0L)
+    }
+
+    private fun isSnoozed(): Boolean =
+        System.currentTimeMillis() < RayClipSettings.getBubbleSnoozeUntil(this)
+
+    // ---------- foreground notification ----------
+
+    private fun refreshNotification() {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.notify(NOTIF_ID, buildNotification())
+    }
+
+    private fun startForegroundCompat() {
+        ensureChannel()
+        val notification = buildNotification()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIF_ID, notification)
+        }
+    }
+
+    private fun buildNotification(): Notification {
+        val snoozed = isSnoozed()
+        val tap = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val builder = Notification.Builder(this, NOTIF_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_menu_send)
+            .setContentTitle(getString(R.string.notif_title))
+            .setContentText(
+                getString(if (snoozed) R.string.notif_body_snoozed else R.string.notif_body)
+            )
+            .setContentIntent(tap)
+            .setOngoing(true)
+
+        // Offer a snooze/show toggle only while the bubble feature is on.
+        if (RayClipSettings.isBubbleEnabled(this)) {
+            if (snoozed) {
+                builder.addAction(action(R.string.notif_action_show, ACTION_SHOW_BUBBLE))
+            } else {
+                builder.addAction(action(R.string.notif_action_snooze, ACTION_SNOOZE_BUBBLE))
+            }
+        }
+        return builder.build()
+    }
+
+    private fun action(labelRes: Int, action: String): Notification.Action {
+        val pi = PendingIntent.getForegroundService(
+            this, action.hashCode(),
+            Intent(this, ClipboardSyncService::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        return Notification.Action.Builder(
+            Icon.createWithResource(this, android.R.drawable.ic_menu_recent_history),
+            getString(labelRes),
+            pi
+        ).build()
+    }
+
+    private fun ensureChannel() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(NOTIF_CHANNEL_ID) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    NOTIF_CHANNEL_ID,
+                    getString(R.string.notif_channel),
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    setShowBadge(false)
+                    description = "Background clipboard sync"
+                }
+            )
+        }
+    }
+
+    companion object {
+        private const val TAG = "RayClipSync"
+        private const val NOTIF_ID = 4242
+        private const val NOTIF_CHANNEL_ID = "rayclip_sync"
+        private const val SNOOZE_DURATION_MS = 10 * 60 * 1000L
+
+        const val ACTION_SHOW_BUBBLE = "io.rayclip.android.SHOW_BUBBLE"
+        const val ACTION_HIDE_BUBBLE = "io.rayclip.android.HIDE_BUBBLE"
+        const val ACTION_SNOOZE_BUBBLE = "io.rayclip.android.SNOOZE_BUBBLE"
+
+        fun start(context: Context) = launch(context, null)
+
+        fun stop(context: Context) {
+            context.stopService(Intent(context, ClipboardSyncService::class.java))
+        }
+
+        fun setBubble(context: Context, show: Boolean) =
+            launch(context, if (show) ACTION_SHOW_BUBBLE else ACTION_HIDE_BUBBLE)
+
+        private fun launch(context: Context, action: String?) {
+            val intent = Intent(context, ClipboardSyncService::class.java)
+            if (action != null) intent.action = action
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+    }
+}
