@@ -15,6 +15,13 @@ const roomIdleMs = Number(process.env.RAYCLIP_ROOM_IDLE_SECONDS || 30 * 24 * 360
 const maxClipsPerRoom = Number(process.env.RAYCLIP_MAX_CLIPS_PER_ROOM || 50);
 const maxPairAttempts = 5;
 
+// Brute-force protection for the 6-digit pairing code. A failed /pair/claim is
+// a code guess; without caps an attacker could grind the 1e6 keyspace inside a
+// code's 120s lifetime to claim a victim's pairing and obtain its room key.
+const claimWindowMs = 60_000;
+const claimMaxPerIp = 10;    // best-effort (X-Forwarded-For is spoofable)
+const claimMaxGlobal = 300;  // hard backstop across all clients per window
+
 /**
  * RayClip relay server.
  *
@@ -34,6 +41,9 @@ const maxPairAttempts = 5;
 const rooms = new Map();
 // code -> { roomId, roomKey, token, displayDeviceName, peerDeviceName, status, createdAt, attempts }
 const pairings = new Map();
+// ip -> { count, resetAt } failed-claim counters; plus a global backstop.
+const claimFailures = new Map();
+let globalClaim = { count: 0, resetAt: 0 };
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -42,7 +52,8 @@ const server = http.createServer(async (req, res) => {
     const pathname = url.pathname;
 
     if (method === "GET" && pathname === "/health") {
-      return sendJson(res, 200, { ok: true, rooms: rooms.size, pairings: pairings.size });
+      // Keep this minimal — don't leak usage counts to anonymous callers.
+      return sendJson(res, 200, { ok: true });
     }
 
     // ---- pairing ----
@@ -120,6 +131,11 @@ async function handlePairNew(req, res) {
 }
 
 async function handlePairClaim(req, res) {
+  const ip = clientIp(req);
+  if (claimThrottled(ip)) {
+    return sendJson(res, 429, { error: "too_many_attempts" });
+  }
+
   const body = await readJson(req, res);
   if (body === undefined) return;
 
@@ -128,9 +144,11 @@ async function handlePairClaim(req, res) {
 
   const pairing = pairings.get(code);
   if (!pairing || Date.now() - pairing.createdAt > pairTtlMs) {
+    recordClaimFailure(ip);
     return sendJson(res, 404, { error: "invalid_or_expired_code" });
   }
   if (pairing.status === "claimed") {
+    recordClaimFailure(ip);
     return sendJson(res, 409, { error: "already_claimed" });
   }
 
@@ -311,6 +329,30 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ab, bb);
 }
 
+function clientIp(req) {
+  const xff = req.headers["x-forwarded-for"];
+  if (typeof xff === "string" && xff) return xff.split(",")[0].trim();
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function claimThrottled(ip) {
+  const now = Date.now();
+  if (now > globalClaim.resetAt) globalClaim = { count: 0, resetAt: now + claimWindowMs };
+  const rec = claimFailures.get(ip);
+  const ipCount = rec && now <= rec.resetAt ? rec.count : 0;
+  return globalClaim.count >= claimMaxGlobal || ipCount >= claimMaxPerIp;
+}
+
+function recordClaimFailure(ip) {
+  const now = Date.now();
+  if (now > globalClaim.resetAt) globalClaim = { count: 0, resetAt: now + claimWindowMs };
+  globalClaim.count += 1;
+  let rec = claimFailures.get(ip);
+  if (!rec || now > rec.resetAt) rec = { count: 0, resetAt: now + claimWindowMs };
+  rec.count += 1;
+  claimFailures.set(ip, rec);
+}
+
 function pruneExpired() {
   const now = Date.now();
   for (const [code, p] of pairings) {
@@ -321,6 +363,9 @@ function pruneExpired() {
     if (room.sseClients.size === 0 && now - room.lastActive > roomIdleMs) {
       rooms.delete(roomId);
     }
+  }
+  for (const [ip, rec] of claimFailures) {
+    if (now > rec.resetAt) claimFailures.delete(ip);
   }
 }
 
@@ -340,6 +385,10 @@ function sendJson(res, statusCode, body) {
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": Buffer.byteLength(payload),
+    // Responses can carry room keys/tokens and ciphertext — never cache them,
+    // and don't let content sniffing reinterpret the type.
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
   });
   res.end(payload);
 }
