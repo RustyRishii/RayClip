@@ -47,8 +47,9 @@ struct RayClipAPI {
 
     // MARK: plumbing
 
-    func eventsURL(roomId: String) -> URL? {
-        URL(string: trimmed + "/v1/rooms/\(roomId)/events")
+    func eventsURL(roomId: String, deviceId: String) -> URL? {
+        let dev = deviceId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? deviceId
+        return URL(string: trimmed + "/v1/rooms/\(roomId)/events?deviceId=\(dev)")
     }
 
     private var trimmed: String {

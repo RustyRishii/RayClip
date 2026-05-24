@@ -206,7 +206,7 @@ final class SyncManager: ObservableObject {
         guard let pairing else { return }
         sseTask?.cancel()
         sseTask = Task { [weak self] in
-            guard let self, let url = self.api.eventsURL(roomId: pairing.roomId) else { return }
+            guard let self, let url = self.api.eventsURL(roomId: pairing.roomId, deviceId: PairStore.deviceId) else { return }
             var req = URLRequest(url: url)
             req.addValue("Bearer \(pairing.roomToken)", forHTTPHeaderField: "Authorization")
             req.timeoutInterval = 86_400
