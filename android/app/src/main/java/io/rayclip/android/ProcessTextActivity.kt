@@ -37,8 +37,6 @@ class ProcessTextActivity : Activity() {
                 if (ciphertext == null) {
                     toast(app, getString(R.string.toast_send_failed))
                 } else {
-                    val sent = getString(R.string.toast_sent)
-                    val failed = getString(R.string.toast_send_failed)
                     toast(app, getString(R.string.toast_sending))
                     RayClipApi(app).postClip(
                         roomId = pairing.roomId,
@@ -48,7 +46,11 @@ class ProcessTextActivity : Activity() {
                         sourceDeviceName = RayClipSettings.getDeviceName(app),
                     ) { result ->
                         Handler(Looper.getMainLooper()).post {
-                            toast(app, if (result.isSuccess) sent else failed)
+                            val msg = result.fold(
+                                onSuccess = { if (it > 0) R.string.toast_sent else R.string.toast_sent_offline },
+                                onFailure = { R.string.toast_send_failed },
+                            )
+                            toast(app, getString(msg))
                         }
                     }
                 }

@@ -48,7 +48,8 @@
     <!-- Send toasts -->
     <string name="toast_sending">Sending…</string>
     <string name="toast_sent">Clipboard sent ✓</string>
-    <string name="toast_send_failed">Send failed</string>
+    <string name="toast_sent_offline">Saved — your Mac is offline. It\'ll sync when it reconnects.</string>
+    <string name="toast_send_failed">Send failed — check your connection</string>
     <string name="toast_clipboard_empty">Clipboard is empty</string>
     <string name="toast_nothing_selected">Nothing selected</string>
     <string name="toast_not_paired">Pair RayClip with your Mac first</string>

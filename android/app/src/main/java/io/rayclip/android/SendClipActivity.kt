@@ -45,9 +45,8 @@ class SendClipActivity : Activity() {
                     val ciphertext = RayClipCrypto.encrypt(text, pairing.roomKey)
                     if (ciphertext == null) {
                         toast(app, getString(R.string.toast_send_failed))
+                        ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_FAIL)
                     } else {
-                        val sent = getString(R.string.toast_sent)
-                        val failed = getString(R.string.toast_send_failed)
                         toast(app, getString(R.string.toast_sending))
                         RayClipApi(app).postClip(
                             roomId = pairing.roomId,
@@ -57,7 +56,21 @@ class SendClipActivity : Activity() {
                             sourceDeviceName = RayClipSettings.getDeviceName(app),
                         ) { result ->
                             Handler(Looper.getMainLooper()).post {
-                                toast(app, if (result.isSuccess) sent else failed)
+                                result.fold(
+                                    onSuccess = { delivered ->
+                                        if (delivered > 0) {
+                                            toast(app, getString(R.string.toast_sent))
+                                            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
+                                        } else {
+                                            toast(app, getString(R.string.toast_sent_offline))
+                                            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_WARN)
+                                        }
+                                    },
+                                    onFailure = {
+                                        toast(app, getString(R.string.toast_send_failed))
+                                        ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_FAIL)
+                                    },
+                                )
                             }
                         }
                     }

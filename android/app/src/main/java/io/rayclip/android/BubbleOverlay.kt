@@ -2,9 +2,7 @@ package io.rayclip.android
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -15,7 +13,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
-import android.widget.ImageView
 import kotlin.math.abs
 
 /**
@@ -35,7 +32,7 @@ class BubbleOverlay(
 
     private val windowManager =
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private var view: ImageView? = null
+    private var view: BubbleView? = null
     private lateinit var params: WindowManager.LayoutParams
 
     fun show() {
@@ -43,15 +40,7 @@ class BubbleOverlay(
         if (!canDrawOverlays(context)) return
 
         val size = dp(52)
-        val pad = dp(13)
-        val bubble = ImageView(context).apply {
-            setImageResource(android.R.drawable.ic_menu_send)
-            setColorFilter(Color.WHITE)
-            setPadding(pad, pad, pad, pad)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(BUBBLE_COLOR)
-            }
+        val bubble = BubbleView(context).apply {
             elevation = dp(6).toFloat()
             contentDescription = context.getString(R.string.bubble_desc)
         }
@@ -80,6 +69,11 @@ class BubbleOverlay(
         view = null
     }
 
+    /** Update the bubble after a send completes (called via the service). */
+    fun showResult(kind: BubbleView.Result) {
+        view?.showResult(kind)
+    }
+
     private fun attachTouchHandler(bubble: View, size: Int) {
         val slop = ViewConfiguration.get(context).scaledTouchSlop
         val longPressTimeout = ViewConfiguration.getLongPressTimeout().toLong()
@@ -96,7 +90,10 @@ class BubbleOverlay(
             onSnooze()
         }
 
-        bubble.setOnClickListener { launchSend() }
+        bubble.setOnClickListener {
+            (it as? BubbleView)?.setSending()   // instant feedback on tap
+            launchSend()
+        }
         bubble.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -161,8 +158,6 @@ class BubbleOverlay(
     ).toInt()
 
     companion object {
-        private val BUBBLE_COLOR = Color.parseColor("#1565C0")
-
         fun canDrawOverlays(context: Context): Boolean =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
     }

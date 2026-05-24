@@ -194,7 +194,13 @@ async function handleCreateClip(req, res, room) {
   room.lastActive = Date.now();
   broadcast(room, clip);
 
-  sendJson(res, 201, { clip: publicClip(clip) });
+  // How many *other* devices are connected right now (will receive this live).
+  let deliveredTo = 0;
+  for (const c of room.sseClients) {
+    if (c.deviceId && c.deviceId !== sourceDeviceId) deliveredTo += 1;
+  }
+
+  sendJson(res, 201, { clip: publicClip(clip), deliveredTo });
 }
 
 function latestClip(room) {
@@ -212,7 +218,10 @@ function handleEvents(req, res, room) {
   });
   res.write(": connected\n\n");
 
-  const client = { res };
+  // Track which device this stream belongs to, so we can report live delivery.
+  const u = new URL(req.url || "/", "http://localhost");
+  const deviceId = sanitizeId(u.searchParams.get("deviceId") || "");
+  const client = { res, deviceId };
   room.sseClients.add(client);
   room.lastActive = Date.now();
 

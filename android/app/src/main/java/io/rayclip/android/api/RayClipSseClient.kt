@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class RayClipSseClient(
     private val roomId: String,
     private val roomToken: String,
+    private val deviceId: String,
     private val listener: Listener,
 ) {
     interface Listener {
@@ -62,7 +63,8 @@ class RayClipSseClient(
     }
 
     private fun connectOnce() {
-        val url = URL(RayClipConfig.SERVER_URL.trimEnd('/') + "/v1/rooms/$roomId/events")
+        val dev = java.net.URLEncoder.encode(deviceId, "UTF-8")
+        val url = URL(RayClipConfig.SERVER_URL.trimEnd('/') + "/v1/rooms/$roomId/events?deviceId=$dev")
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MS

@@ -69,17 +69,17 @@ class RayClipApi(context: Context) {
 
     // ---- clips ----
 
+    /** Callback receives the number of *other* devices that were online to receive it. */
     fun postClip(
         roomId: String, roomToken: String, ciphertext: String,
-        sourceDeviceId: String, sourceDeviceName: String, cb: Callback<Unit>? = null,
+        sourceDeviceId: String, sourceDeviceName: String, cb: Callback<Int>? = null,
     ) = uploadExecutor.execute {
         val result = runCatching {
             val body = JSONObject()
                 .put("ciphertext", ciphertext)
                 .put("sourceDeviceId", sourceDeviceId)
                 .put("sourceDeviceName", sourceDeviceName)
-            request("POST", "/v1/rooms/$roomId/clips", body, roomToken)
-            Unit
+            request("POST", "/v1/rooms/$roomId/clips", body, roomToken).optInt("deliveredTo", 0)
         }
         cb?.onComplete(result)
     }

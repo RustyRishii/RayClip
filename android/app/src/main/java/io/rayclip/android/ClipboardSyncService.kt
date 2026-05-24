@@ -68,6 +68,7 @@ class ClipboardSyncService : Service() {
             }
             ACTION_HIDE_BUBBLE -> hideBubble()
             ACTION_SNOOZE_BUBBLE -> snoozeBubble()
+            ACTION_BUBBLE_RESULT -> showBubbleResult(intent.getStringExtra(EXTRA_RESULT))
         }
 
         startReceiver()
@@ -98,10 +99,11 @@ class ClipboardSyncService : Service() {
             return
         }
         pairing = p
-        sse = RayClipSseClient(p.roomId, p.roomToken, object : RayClipSseClient.Listener {
-            override fun onConnected() = fetchLatestOnce()
-            override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
-        }).also { it.start() }
+        sse = RayClipSseClient(p.roomId, p.roomToken, RayClipSettings.getDeviceId(this),
+            object : RayClipSseClient.Listener {
+                override fun onConnected() = fetchLatestOnce()
+                override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
+            }).also { it.start() }
         Log.d(TAG, "Receiver started for ${RayClipSettings.getDeviceId(this)}")
     }
 
@@ -157,6 +159,15 @@ class ClipboardSyncService : Service() {
 
     private fun hideBubble() {
         bubble?.hide()
+    }
+
+    private fun showBubbleResult(result: String?) {
+        val kind = when (result) {
+            RESULT_OK -> BubbleView.Result.OK
+            RESULT_WARN -> BubbleView.Result.WARN
+            else -> BubbleView.Result.FAIL
+        }
+        bubble?.showResult(kind)
     }
 
     private fun snoozeBubble() {
@@ -271,6 +282,11 @@ class ClipboardSyncService : Service() {
         const val ACTION_SHOW_BUBBLE = "io.rayclip.android.SHOW_BUBBLE"
         const val ACTION_HIDE_BUBBLE = "io.rayclip.android.HIDE_BUBBLE"
         const val ACTION_SNOOZE_BUBBLE = "io.rayclip.android.SNOOZE_BUBBLE"
+        const val ACTION_BUBBLE_RESULT = "io.rayclip.android.BUBBLE_RESULT"
+        const val EXTRA_RESULT = "result"
+        const val RESULT_OK = "ok"
+        const val RESULT_WARN = "warn"
+        const val RESULT_FAIL = "fail"
 
         fun start(context: Context) = launch(context, null)
 
@@ -280,6 +296,18 @@ class ClipboardSyncService : Service() {
 
         fun setBubble(context: Context, show: Boolean) =
             launch(context, if (show) ACTION_SHOW_BUBBLE else ACTION_HIDE_BUBBLE)
+
+        /** Called from the send paths to flash the bubble's delivery result. */
+        fun notifyBubble(context: Context, result: String) {
+            val intent = Intent(context, ClipboardSyncService::class.java)
+                .setAction(ACTION_BUBBLE_RESULT)
+                .putExtra(EXTRA_RESULT, result)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
 
         private fun launch(context: Context, action: String?) {
             val intent = Intent(context, ClipboardSyncService::class.java)
