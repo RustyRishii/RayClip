@@ -9,6 +9,10 @@ loadEnv();
 const host = process.env.RAYCLIP_HOST || "0.0.0.0";
 const port = Number(process.env.PORT || process.env.RAYCLIP_PORT || 8787);
 const maxClipBytes = Number(process.env.RAYCLIP_MAX_CLIP_BYTES || 262144);
+// Images are relayed on-demand: one latest image per room, short TTL, evicted
+// on fetch. The body limit allows ~5–6 MB of image after base64 expansion.
+const maxImageBytes = Number(process.env.RAYCLIP_MAX_IMAGE_BYTES || 8388608);
+const imageTtlMs = Number(process.env.RAYCLIP_IMAGE_TTL_SECONDS || 300) * 1000;
 const clipTtlMs = Number(process.env.RAYCLIP_CLIP_TTL_SECONDS || 3600) * 1000;
 const pairTtlMs = Number(process.env.RAYCLIP_PAIR_TTL_SECONDS || 120) * 1000;
 const roomIdleMs = Number(process.env.RAYCLIP_ROOM_IDLE_SECONDS || 30 * 24 * 3600) * 1000;
@@ -37,7 +41,7 @@ const claimMaxGlobal = 300;  // hard backstop across all clients per window
  * high-entropy roomToken).
  */
 
-// roomId -> { token, clips: [], sseClients: Set, lastActive }
+// roomId -> { token, clips: [], image: null, sseClients: Set, lastActive }
 const rooms = new Map();
 // code -> { roomId, roomKey, token, displayDeviceName, peerDeviceName, status, createdAt, attempts }
 const pairings = new Map();
@@ -68,7 +72,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ---- room-scoped clip endpoints ----
-    const roomMatch = pathname.match(/^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events)$/);
+    const roomMatch = pathname.match(/^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image)$/);
     if (roomMatch) {
       const roomId = roomMatch[1];
       const sub = roomMatch[2];
@@ -78,6 +82,8 @@ const server = http.createServer(async (req, res) => {
       if (method === "POST" && sub === "clips") return handleCreateClip(req, res, room);
       if (method === "GET" && sub === "clips/latest") return sendJson(res, 200, { clip: latestClip(room) });
       if (method === "GET" && sub === "events") return handleEvents(req, res, room);
+      if (method === "POST" && sub === "image") return handleCreateImage(req, res, room);
+      if (method === "GET" && sub === "image") return handleGetImage(res, room);
       return sendJson(res, 405, { error: "method_not_allowed" });
     }
 
@@ -227,6 +233,78 @@ function latestClip(room) {
   return clip ? publicClip(clip) : null;
 }
 
+// ---------------- images (on-demand) ----------------
+//
+// Images are NOT pushed like text. The sender uploads one (encrypted) image;
+// the server keeps only the single latest per room, broadcasts a metadata-only
+// "image" SSE event (no ciphertext), and serves the bytes once, on demand, via
+// GET .../image — evicting them after delivery. This keeps large blobs in
+// memory only for the brief window between upload and the peer fetching them.
+
+async function handleCreateImage(req, res, room) {
+  const body = await readJson(req, res, maxImageBytes);
+  if (body === undefined) return;
+
+  const ciphertext = typeof body.ciphertext === "string" ? body.ciphertext : "";
+  const contentType = sanitizeContentType(body.contentType) || "image/png";
+  const sourceDeviceId = sanitizeId(body.sourceDeviceId);
+  const sourceDeviceName = sanitizeName(body.sourceDeviceName);
+
+  if (!ciphertext) return sendJson(res, 400, { error: "empty_ciphertext" });
+  if (!sourceDeviceId) return sendJson(res, 400, { error: "missing_source_device_id" });
+
+  const image = {
+    id: crypto.randomUUID(),
+    ciphertext,
+    contentType,
+    byteSize: ciphertext.length,
+    sourceDeviceId,
+    sourceDeviceName,
+    createdAt: Date.now(),
+  };
+
+  room.image = image; // single latest image; replaces any previous
+  room.lastActive = Date.now();
+  broadcastImage(room, image);
+
+  let deliveredTo = 0;
+  for (const c of room.sseClients) {
+    if (c.deviceId && c.deviceId !== sourceDeviceId) deliveredTo += 1;
+  }
+
+  sendJson(res, 201, { imageId: image.id, deliveredTo });
+}
+
+function handleGetImage(res, room) {
+  const image = room.image;
+  if (!image || Date.now() - image.createdAt > imageTtlMs) {
+    room.image = null;
+    return sendJson(res, 404, { error: "no_image" });
+  }
+  const payload = { image: { ...imageMeta(image), ciphertext: image.ciphertext } };
+  room.image = null; // evict after delivery — on-demand, single fetch
+  sendJson(res, 200, payload);
+}
+
+function imageMeta(image) {
+  return {
+    id: image.id,
+    contentType: image.contentType,
+    byteSize: image.byteSize,
+    sourceDeviceId: image.sourceDeviceId,
+    sourceDeviceName: image.sourceDeviceName,
+    createdAt: new Date(image.createdAt).toISOString(),
+  };
+}
+
+function broadcastImage(room, image) {
+  // Metadata only — the ciphertext is fetched lazily via GET .../image.
+  const payload = `event: image\ndata: ${JSON.stringify({ image: imageMeta(image) })}\n\n`;
+  for (const client of room.sseClients) {
+    try { client.res.write(payload); } catch { /* dropped on next close */ }
+  }
+}
+
 function handleEvents(req, res, room) {
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
@@ -272,7 +350,7 @@ function publicClip(clip) {
 function ensureRoom(roomId, token) {
   let room = rooms.get(roomId);
   if (!room) {
-    room = { token, clips: [], sseClients: new Set(), lastActive: Date.now() };
+    room = { token, clips: [], image: null, sseClients: new Set(), lastActive: Date.now() };
     rooms.set(roomId, room);
   }
   return room;
@@ -360,6 +438,7 @@ function pruneExpired() {
   }
   for (const [roomId, room] of rooms) {
     pruneRoomClips(room);
+    if (room.image && now - room.image.createdAt > imageTtlMs) room.image = null;
     if (room.sseClients.size === 0 && now - room.lastActive > roomIdleMs) {
       rooms.delete(roomId);
     }
@@ -435,6 +514,12 @@ function sanitizeId(value) {
 function sanitizeName(value) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, 120);
+}
+
+function sanitizeContentType(value) {
+  if (typeof value !== "string") return "";
+  const v = value.trim().toLowerCase();
+  return /^image\/(png|jpeg|jpg|webp|gif)$/.test(v) ? v : "";
 }
 
 function loadEnv() {

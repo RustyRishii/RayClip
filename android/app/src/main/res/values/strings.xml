@@ -55,6 +55,22 @@
     <string name="toast_not_paired">Pair RayClip with your Mac first</string>
     <string name="toast_snoozed">Floating button snoozed for 10 min</string>
 
+    <!-- Screenshot sync -->
+    <string name="title_screenshots">Screenshot sync</string>
+    <string name="screenshots_help">When you take a screenshot, send it to your Mac. It arrives on the Mac on-demand — click it there to copy.</string>
+    <string name="screenshot_mode_off">Off</string>
+    <string name="screenshot_mode_one_tap">Ask each time</string>
+    <string name="screenshot_mode_auto">Send automatically</string>
+    <string name="shot_channel">Screenshot sync</string>
+    <string name="shot_prompt_title">New screenshot</string>
+    <string name="shot_prompt_body">Send it to your Mac?</string>
+    <string name="shot_action_send">Send to Mac</string>
+    <string name="shot_result_sent">Screenshot sent ✓</string>
+    <string name="shot_result_offline">Saved — your Mac is offline.</string>
+    <string name="shot_result_failed">Screenshot send failed</string>
+    <string name="shot_result_too_large">Screenshot too large to send</string>
+    <string name="perm_images_needed">Allow photo/media access to sync screenshots</string>
+
     <!-- Foreground notification -->
     <string name="notif_channel">RayClip sync</string>
     <string name="notif_title">RayClip running</string>

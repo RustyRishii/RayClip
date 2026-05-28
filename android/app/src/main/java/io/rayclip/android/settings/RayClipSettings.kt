@@ -12,6 +12,13 @@ object RayClipSettings {
     private const val KEY_SYNC_ENABLED = "sync_enabled"
     private const val KEY_BUBBLE_ENABLED = "bubble_enabled"
     private const val KEY_BUBBLE_SNOOZE_UNTIL = "bubble_snooze_until"
+    private const val KEY_SCREENSHOT_MODE = "screenshot_mode"
+    private const val KEY_LAST_SCREENSHOT_ID = "last_screenshot_id"
+
+    /** OFF = ignore screenshots · ONE_TAP = notify with a Send action · AUTO = send silently. */
+    const val SCREENSHOT_OFF = "off"
+    const val SCREENSHOT_ONE_TAP = "one_tap"
+    const val SCREENSHOT_AUTO = "auto"
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -54,5 +61,20 @@ object RayClipSettings {
 
     fun setBubbleSnoozeUntil(context: Context, value: Long) {
         prefs(context).edit().putLong(KEY_BUBBLE_SNOOZE_UNTIL, value).apply()
+    }
+
+    fun getScreenshotMode(context: Context): String =
+        prefs(context).getString(KEY_SCREENSHOT_MODE, SCREENSHOT_OFF).orEmpty()
+
+    fun setScreenshotMode(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_SCREENSHOT_MODE, value).apply()
+    }
+
+    /** Highest MediaStore image id already handled, so we never resend on restart. */
+    fun getLastScreenshotId(context: Context): Long =
+        prefs(context).getLong(KEY_LAST_SCREENSHOT_ID, 0L)
+
+    fun setLastScreenshotId(context: Context, value: Long) {
+        prefs(context).edit().putLong(KEY_LAST_SCREENSHOT_ID, value).apply()
     }
 }

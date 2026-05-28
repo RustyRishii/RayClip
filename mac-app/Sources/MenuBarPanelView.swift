@@ -11,11 +11,46 @@ struct MenuBarPanelView: View {
         VStack(spacing: 0) {
             header
             Divider()
+            if syncManager.pendingImageDeviceName != nil {
+                pendingImage
+                Divider()
+            }
             lastClip
             Divider()
             actions
         }
         .frame(width: 280)
+    }
+
+    // MARK: Pending screenshot (on-demand)
+
+    private var pendingImage: some View {
+        Button {
+            syncManager.fetchPendingImage()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "photo.badge.arrow.down")
+                    .font(.system(size: 16))
+                    .foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(syncManager.fetchingImage ? "Copying…" : "Screenshot from \(syncManager.pendingImageDeviceName ?? "phone")")
+                        .font(.system(size: 12, weight: .medium))
+                        .lineLimit(1)
+                    Text("Click to copy to clipboard")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if syncManager.fetchingImage {
+                    ProgressView().controlSize(.small)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(syncManager.fetchingImage)
     }
 
     // MARK: Header

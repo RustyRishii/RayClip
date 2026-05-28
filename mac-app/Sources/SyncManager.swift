@@ -21,6 +21,11 @@ final class SyncManager: ObservableObject {
     @Published var lastClipDeviceName = ""
     @Published var lastClipDate: Date?
 
+    // Pending on-demand image (Android → Mac screenshot). nil when none waiting.
+    @Published var pendingImageDeviceName: String?
+    @Published var pendingImageDate: Date?
+    @Published var fetchingImage = false
+
     private let api = RayClipAPI(baseURL: RayClipConfig.serverURL)
 
     private var pairing: Pairing?
@@ -167,6 +172,9 @@ final class SyncManager: ObservableObject {
         lastClipText = ""
         lastClipDeviceName = ""
         lastClipDate = nil
+        pendingImageDeviceName = nil
+        pendingImageDate = nil
+        fetchingImage = false
         lastLocalHash = ""
         lastRemoteHash = ""
         lastRemoteId = ""
@@ -232,14 +240,69 @@ final class SyncManager: ObservableObject {
 
     private func handleSSE(_ json: String, pairing: Pairing) async {
         guard let data = json.data(using: .utf8),
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let clip = obj["clip"] as? [String: Any],
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+
+        // Image notification: metadata only, no ciphertext. Don't auto-apply —
+        // surface it for on-demand fetch.
+        if let image = obj["image"] as? [String: Any] {
+            let sourceDeviceId = image["sourceDeviceId"] as? String ?? ""
+            if sourceDeviceId == PairStore.deviceId { return } // our own upload echoed back
+            let deviceName = image["sourceDeviceName"] as? String ?? pairing.peerDeviceName
+            await notePendingImage(deviceName: deviceName)
+            return
+        }
+
+        guard let clip = obj["clip"] as? [String: Any],
               let id = clip["id"] as? String,
               let ciphertext = clip["ciphertext"] as? String,
               let sourceDeviceId = clip["sourceDeviceId"] as? String else { return }
         let deviceName = clip["sourceDeviceName"] as? String ?? pairing.peerDeviceName
         guard let text = RayClipCrypto.decrypt(ciphertext, keyBase64url: pairing.roomKey) else { return }
         await applyRemoteClip(text: text, id: id, sourceDeviceId: sourceDeviceId, deviceName: deviceName)
+    }
+
+    @MainActor
+    private func notePendingImage(deviceName: String) {
+        pendingImageDeviceName = deviceName
+        pendingImageDate = Date()
+    }
+
+    /// Called from the menu bar when the user clicks the pending screenshot.
+    @MainActor
+    func fetchPendingImage() {
+        guard let pairing, !fetchingImage else { return }
+        fetchingImage = true
+        Task {
+            let dto = try? await api.fetchImage(roomId: pairing.roomId, token: pairing.roomToken)
+            if let ciphertext = dto?.ciphertext,
+               let bytes = RayClipCrypto.decryptToData(ciphertext, keyBase64url: pairing.roomKey),
+               let image = NSImage(data: bytes) {
+                self.applyImage(image, deviceName: dto?.sourceDeviceName ?? pairing.peerDeviceName)
+            } else {
+                self.failPendingImage()
+            }
+        }
+    }
+
+    @MainActor
+    private func applyImage(_ image: NSImage, deviceName: String) {
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.writeObjects([image])
+        pendingImageDeviceName = nil
+        pendingImageDate = nil
+        fetchingImage = false
+        lastClipText = "🖼 Screenshot"
+        lastClipDeviceName = deviceName
+        lastClipDate = Date()
+    }
+
+    @MainActor
+    private func failPendingImage() {
+        // Image gone (expired/already fetched) or undecryptable — clear the prompt.
+        pendingImageDeviceName = nil
+        pendingImageDate = nil
+        fetchingImage = false
     }
 
     private func fetchLatest() async {

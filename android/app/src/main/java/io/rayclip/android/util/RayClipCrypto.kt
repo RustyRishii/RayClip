@@ -20,21 +20,28 @@ object RayClipCrypto {
     private const val TAG_BITS = 128
     private val rng = SecureRandom()
 
-    fun encrypt(text: String, keyBase64url: String): String? {
+    fun encrypt(text: String, keyBase64url: String): String? =
+        encryptBytes(text.toByteArray(Charsets.UTF_8), keyBase64url)
+
+    fun decrypt(blobBase64: String, keyBase64url: String): String? =
+        decryptBytes(blobBase64, keyBase64url)?.let { String(it, Charsets.UTF_8) }
+
+    /** Encrypt arbitrary bytes (e.g. a screenshot) into the same nonce‖ct‖tag base64 blob. */
+    fun encryptBytes(plaintext: ByteArray, keyBase64url: String): String? {
         val key = base64urlDecode(keyBase64url) ?: return null
         if (key.size != 32) return null
         return try {
             val nonce = ByteArray(NONCE_LEN).also { rng.nextBytes(it) }
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
-            val ctTag = cipher.doFinal(text.toByteArray(Charsets.UTF_8))
+            val ctTag = cipher.doFinal(plaintext)
             Base64.encodeToString(nonce + ctTag, Base64.NO_WRAP)
         } catch (e: Exception) {
             null
         }
     }
 
-    fun decrypt(blobBase64: String, keyBase64url: String): String? {
+    fun decryptBytes(blobBase64: String, keyBase64url: String): ByteArray? {
         val key = base64urlDecode(keyBase64url) ?: return null
         if (key.size != 32) return null
         return try {
@@ -44,7 +51,7 @@ object RayClipCrypto {
             val ctTag = combined.copyOfRange(NONCE_LEN, combined.size)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
-            String(cipher.doFinal(ctTag), Charsets.UTF_8)
+            cipher.doFinal(ctTag)
         } catch (e: Exception) {
             null
         }

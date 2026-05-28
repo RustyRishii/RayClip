@@ -42,6 +42,23 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { onOverlayPermissionResult() }
 
+    // After the media-images grant returns, finalize the pending screenshot mode.
+    private var pendingScreenshotMode: String? = null
+    private val mediaPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val mode = pendingScreenshotMode ?: RayClipSettings.SCREENSHOT_OFF
+        pendingScreenshotMode = null
+        if (granted) {
+            RayClipSettings.setScreenshotMode(this, mode)
+            ClipboardSyncService.start(this)
+        } else {
+            RayClipSettings.setScreenshotMode(this, RayClipSettings.SCREENSHOT_OFF)
+            toast(getString(R.string.perm_images_needed))
+        }
+        refreshUi()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -60,6 +77,10 @@ class MainActivity : AppCompatActivity() {
         binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
         binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
         binding.toggleSyncButton.setOnClickListener { onToggleSync() }
+
+        binding.screenshotOff.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_OFF) }
+        binding.screenshotOneTap.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_ONE_TAP) }
+        binding.screenshotAuto.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_AUTO) }
 
         requestNotifPermissionIfNeeded()
     }
@@ -217,6 +238,33 @@ class MainActivity : AppCompatActivity() {
         ClipboardSyncService.setBubble(this, true)
     }
 
+    private fun onScreenshotModeChosen(mode: String) {
+        if (mode == RayClipSettings.SCREENSHOT_OFF) {
+            RayClipSettings.setScreenshotMode(this, mode)
+            ClipboardSyncService.start(this) // service re-reads mode and stops watching
+            refreshUi()
+            return
+        }
+        // One-tap / Auto need media-read permission.
+        if (hasImagePermission()) {
+            RayClipSettings.setScreenshotMode(this, mode)
+            ClipboardSyncService.start(this)
+        } else {
+            pendingScreenshotMode = mode
+            mediaPermissionLauncher.launch(imagePermission())
+        }
+        refreshUi()
+    }
+
+    private fun imagePermission(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            Manifest.permission.READ_MEDIA_IMAGES
+        else
+            Manifest.permission.READ_EXTERNAL_STORAGE
+
+    private fun hasImagePermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, imagePermission()) == PackageManager.PERMISSION_GRANTED
+
     // ---------- UI ----------
 
     private fun refreshUi() {
@@ -238,6 +286,17 @@ class MainActivity : AppCompatActivity() {
                 getString(if (syncOn) R.string.btn_stop else R.string.btn_start)
             binding.bubbleSwitch.isChecked =
                 RayClipSettings.isBubbleEnabled(this) && BubbleOverlay.canDrawOverlays(this)
+            // Reflect the saved screenshot mode (treat as Off if permission was revoked).
+            val mode = RayClipSettings.getScreenshotMode(this)
+            val effective = if (mode != RayClipSettings.SCREENSHOT_OFF && !hasImagePermission())
+                RayClipSettings.SCREENSHOT_OFF else mode
+            binding.screenshotModeGroup.check(
+                when (effective) {
+                    RayClipSettings.SCREENSHOT_ONE_TAP -> binding.screenshotOneTap.id
+                    RayClipSettings.SCREENSHOT_AUTO -> binding.screenshotAuto.id
+                    else -> binding.screenshotOff.id
+                }
+            )
             // Keep the receive service alive whenever paired + sync enabled.
             if (syncOn) ClipboardSyncService.start(this)
         } else {

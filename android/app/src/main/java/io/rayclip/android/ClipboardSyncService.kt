@@ -47,6 +47,7 @@ class ClipboardSyncService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var sse: RayClipSseClient? = null
     private var bubble: BubbleOverlay? = null
+    private var screenshotWatcher: ScreenshotWatcher? = null
     private val unsnoozeRunnable = Runnable { onSnoozeElapsed() }
 
     private var pairing: Pairing? = null
@@ -69,10 +70,14 @@ class ClipboardSyncService : Service() {
             ACTION_HIDE_BUBBLE -> hideBubble()
             ACTION_SNOOZE_BUBBLE -> snoozeBubble()
             ACTION_BUBBLE_RESULT -> showBubbleResult(intent.getStringExtra(EXTRA_RESULT))
+            ACTION_SEND_SCREENSHOT -> intent.data?.let { uri ->
+                ensureScreenshotWatcher().sendScreenshot(uri)
+            }
         }
 
         startReceiver()
         if (RayClipSettings.isBubbleEnabled(this)) showBubbleIfDue()
+        updateScreenshotWatcher()
         refreshNotification()
 
         return START_STICKY
@@ -82,6 +87,8 @@ class ClipboardSyncService : Service() {
         super.onDestroy()
         sse?.stop()
         sse = null
+        screenshotWatcher?.stop()
+        screenshotWatcher = null
         main.removeCallbacks(unsnoozeRunnable)
         hideBubble()
         Log.d(TAG, "Service stopped.")
@@ -135,6 +142,31 @@ class ClipboardSyncService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "Clipboard write failed: ${e.message}")
         }
+    }
+
+    // ---------- screenshots ----------
+
+    private fun ensureScreenshotWatcher(): ScreenshotWatcher =
+        screenshotWatcher ?: ScreenshotWatcher(this).also { screenshotWatcher = it }
+
+    /** Start/stop the screenshot observer to match the current mode + permission. */
+    private fun updateScreenshotWatcher() {
+        val wantWatch = RayClipSettings.getScreenshotMode(this) != RayClipSettings.SCREENSHOT_OFF &&
+            PairStore.isPaired(this) && hasImagePermission()
+        if (wantWatch) {
+            ensureScreenshotWatcher().start()
+        } else {
+            screenshotWatcher?.stop()
+            screenshotWatcher = null
+        }
+    }
+
+    private fun hasImagePermission(): Boolean {
+        val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            android.Manifest.permission.READ_MEDIA_IMAGES
+        else
+            android.Manifest.permission.READ_EXTERNAL_STORAGE
+        return checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
     // ---------- bubble + snooze ----------
@@ -283,6 +315,7 @@ class ClipboardSyncService : Service() {
         const val ACTION_HIDE_BUBBLE = "io.rayclip.android.HIDE_BUBBLE"
         const val ACTION_SNOOZE_BUBBLE = "io.rayclip.android.SNOOZE_BUBBLE"
         const val ACTION_BUBBLE_RESULT = "io.rayclip.android.BUBBLE_RESULT"
+        const val ACTION_SEND_SCREENSHOT = "io.rayclip.android.SEND_SCREENSHOT"
         const val EXTRA_RESULT = "result"
         const val RESULT_OK = "ok"
         const val RESULT_WARN = "warn"

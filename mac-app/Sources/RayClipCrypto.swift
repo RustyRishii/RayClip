@@ -15,11 +15,17 @@ enum RayClipCrypto {
     }
 
     static func decrypt(_ blobBase64: String, keyBase64url: String) -> String? {
+        guard let plain = decryptToData(blobBase64, keyBase64url: keyBase64url) else { return nil }
+        return String(data: plain, encoding: .utf8)
+    }
+
+    /// Decrypt to raw bytes (e.g. a received image).
+    static func decryptToData(_ blobBase64: String, keyBase64url: String) -> Data? {
         guard let keyData = base64urlDecode(keyBase64url), keyData.count == 32,
               let combined = Data(base64Encoded: blobBase64),
               let box = try? AES.GCM.SealedBox(combined: combined),
               let plain = try? AES.GCM.open(box, using: key(keyData)) else { return nil }
-        return String(data: plain, encoding: .utf8)
+        return plain
     }
 
     private static func key(_ data: Data) -> SymmetricKey { SymmetricKey(data: data) }

@@ -36,9 +36,30 @@ All require `Authorization: Bearer <roomToken>`.
 
 - `POST /v1/rooms/{roomId}/clips` `{ ciphertext, sourceDeviceId, sourceDeviceName }`
 - `GET  /v1/rooms/{roomId}/clips/latest` → `{ clip }`
-- `GET  /v1/rooms/{roomId}/events` → SSE stream of `event: clip`
+- `GET  /v1/rooms/{roomId}/events` → SSE stream of `event: clip` (text, full) and
+  `event: image` (image metadata only — see below)
 
 Server stores only ciphertext + the two metadata fields, in memory, TTL 1 h.
+
+## Images (on-demand)
+
+Text is pushed eagerly (small). Images are relayed **on demand** to keep server
+memory bounded and to avoid silently overwriting the receiver's clipboard:
+
+- `POST /v1/rooms/{roomId}/image` `{ ciphertext, contentType, sourceDeviceId,
+  sourceDeviceName }` → `{ imageId, deliveredTo }`. The server keeps only the
+  **single latest** image per room (short TTL, default 5 min).
+- The server then broadcasts an SSE **`event: image`** carrying *metadata only*
+  — `{ id, contentType, byteSize, sourceDeviceId, sourceDeviceName, createdAt }`,
+  **no ciphertext**. Receivers show "image available", they do not auto-apply it.
+- `GET /v1/rooms/{roomId}/image` → `{ image: { …meta, ciphertext } }`, fetched
+  **only when the user acts on it**. The server **evicts the image after this
+  single fetch** (and on TTL).
+
+`contentType` is plaintext metadata (`image/png`, `image/jpeg`, …) so the server
+can label/route; the image **bytes stay encrypted** exactly like clip text. The
+encryption format below is unchanged — for images the plaintext is the raw image
+bytes instead of UTF-8 text.
 
 ## Encryption (the part both apps MUST match byte-for-byte)
 
@@ -48,7 +69,8 @@ Server stores only ciphertext + the two metadata fields, in memory, TTL 1 h.
 - **Nonce:** 12 fresh random bytes per clip.
 - **Tag:** 16 bytes (128-bit), GCM default.
 - **Associated data:** none (v1).
-- **Plaintext:** the clip text, UTF-8.
+- **Plaintext:** the clip text as UTF-8 (text clips), or the raw image bytes
+  (image clips). Identical wire format either way.
 - **Wire blob (`ciphertext` field):** standard **base64** of
   `nonce(12) ‖ ciphertext ‖ tag(16)`.
 

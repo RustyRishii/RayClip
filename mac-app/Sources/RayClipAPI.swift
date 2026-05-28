@@ -11,6 +11,12 @@ struct RayClipAPI {
     struct PairStatus: Decodable { let status: String; let peerDeviceName: String? }
     struct ClipDTO: Decodable { let id, ciphertext, sourceDeviceId: String; let sourceDeviceName: String? }
     struct ClipEnvelope: Decodable { let clip: ClipDTO? }
+    struct ImageDTO: Decodable {
+        let id, contentType, sourceDeviceId: String
+        let sourceDeviceName: String?
+        let ciphertext: String?   // present only on the on-demand GET, not the SSE notification
+    }
+    struct ImageEnvelope: Decodable { let image: ImageDTO? }
     private struct Ignored: Decodable {}
 
     func pairNew(deviceName: String) async throws -> PairNew {
@@ -43,6 +49,15 @@ struct RayClipAPI {
         req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let env: ClipEnvelope = try await send(req)
         return env.clip
+    }
+
+    /// On-demand image fetch — returns the full (still-encrypted) image, and the
+    /// server evicts it after this call.
+    func fetchImage(roomId: String, token: String) async throws -> ImageDTO? {
+        var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/image"))
+        req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let env: ImageEnvelope = try await send(req)
+        return env.image
     }
 
     // MARK: plumbing
