@@ -16,7 +16,9 @@ swiftc -o RayClip \
     Sources/Keychain.swift \
     Sources/PairStore.swift \
     Sources/RayClipCrypto.swift \
-    Sources/RayClipAPI.swift
+    Sources/RayClipAPI.swift \
+    Sources/NotificationManager.swift \
+    Sources/PrivacyView.swift
 
 # Create the standard macOS App Bundle structure
 APP_DIR="RayClip.app"

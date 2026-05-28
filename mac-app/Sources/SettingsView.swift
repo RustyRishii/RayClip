@@ -10,6 +10,10 @@ struct SettingsView: View {
     @State private var mode: Mode = .choose
     @State private var working = false
 
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+    @State private var showPrivacy = false
+    @State private var notificationsAuthorized = true
+
     enum Mode { case choose, entering }
 
     var body: some View {
@@ -21,10 +25,18 @@ struct SettingsView: View {
             footer
         }
         .frame(width: 460, height: 560)
+        .sheet(isPresented: $showPrivacy) { PrivacyView(isPresented: $showPrivacy) }
         .onAppear {
             if #available(macOS 13.0, *) {
                 launchAtLogin = SMAppService.mainApp.status == .enabled
             }
+            refreshNotificationStatus()
+        }
+    }
+
+    private func refreshNotificationStatus() {
+        NotificationManager.shared.authorizationStatus { status in
+            notificationsAuthorized = (status == .authorized || status == .provisional)
         }
     }
 
@@ -32,7 +44,9 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var content: some View {
-        if syncManager.isPaired {
+        if !hasSeenWelcome && !syncManager.isPaired {
+            welcomeView
+        } else if syncManager.isPaired {
             pairedView
         } else if let code = syncManager.displayedCode {
             showingCodeView(code)
@@ -40,6 +54,57 @@ struct SettingsView: View {
             enteringView
         } else {
             chooseView
+        }
+    }
+
+    // MARK: Welcome (first run)
+
+    private var welcomeView: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: "paperclip.circle.fill")
+                    .font(.system(size: 44))
+                    .foregroundStyle(.tint)
+                Text("Your clipboard, on every device.")
+                    .font(.title2).fontWeight(.semibold)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Copy on your phone, paste on your Mac — and the other way around. No iCloud, no account.")
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            VStack(alignment: .leading, spacing: 14) {
+                welcomeRow("lock.shield.fill", "End-to-end encrypted",
+                           "Only your paired devices can read your clips.")
+                welcomeRow("number.circle.fill", "Pair with a 6-digit code",
+                           "Like setting up a TV. No email, no password.")
+                welcomeRow("photo.on.rectangle.angled", "Text and screenshots",
+                           "Send a screenshot from your phone, copy it here.")
+            }
+
+            Button {
+                hasSeenWelcome = true
+            } label: {
+                Text("Get started").frame(maxWidth: .infinity)
+            }
+            .controlSize(.large)
+            .buttonStyle(.borderedProminent)
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func welcomeRow(_ icon: String, _ title: String, _ subtitle: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 18))
+                .foregroundStyle(.tint)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline).fontWeight(.medium)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -174,8 +239,16 @@ struct SettingsView: View {
 
             deviceNameField
 
+            if !notificationsAuthorized { notificationsCallout }
+
             generalSection
-            privacyNote
+
+            Button {
+                showPrivacy = true
+            } label: {
+                Label("Privacy & permissions", systemImage: "lock.shield")
+            }
+            .buttonStyle(.link)
 
             Button(role: .destructive) {
                 syncManager.unpair()
@@ -188,6 +261,24 @@ struct SettingsView: View {
 
             Spacer(minLength: 0)
         }
+    }
+
+    private var notificationsCallout: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "bell.badge").foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Turn on notifications").font(.subheadline).fontWeight(.medium)
+                Text("Get an alert when a screenshot arrives from your phone — with a Copy button.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Enable notifications") {
+                    NotificationManager.shared.requestAuthorization { _ in refreshNotificationStatus() }
+                }
+                .controlSize(.small)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.1)))
     }
 
     // MARK: Shared pieces
@@ -208,15 +299,6 @@ struct SettingsView: View {
             get: { launchAtLogin },
             set: { launchAtLogin = $0; updateLaunchAtLogin($0) }
         ))
-    }
-
-    private var privacyNote: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "lock.shield.fill").foregroundStyle(.green)
-            Text("Clips are end-to-end encrypted with a key only your paired devices hold. The server only relays encrypted data and never stores it to disk.")
-                .font(.caption).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     @ViewBuilder

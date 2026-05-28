@@ -73,6 +73,11 @@ class MainActivity : AppCompatActivity() {
         binding.pairButton.setOnClickListener { onPair() }
         binding.backButton.setOnClickListener { uiState = UiState.CHOOSE; binding.codeInput.text?.clear(); refreshUi() }
         binding.unpairButton.setOnClickListener { onUnpair() }
+        binding.whyPermissionsButton.setOnClickListener {
+            startActivity(Intent(this, PermissionsActivity::class.java))
+        }
+
+        maybeShowOnboarding()
 
         binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
         binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
@@ -88,6 +93,13 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshUi()
+    }
+
+    /** Show the first-launch intro once, before the user has paired. */
+    private fun maybeShowOnboarding() {
+        if (!RayClipSettings.isOnboardingSeen(this) && !PairStore.isPaired(this)) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        }
     }
 
     override fun onPause() {

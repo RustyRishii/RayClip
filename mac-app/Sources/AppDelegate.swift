@@ -20,6 +20,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Register the notification category + delegate (the Copy action on the
+        // "screenshot received" banner). Authorization is requested during
+        // onboarding, not here, so we don't prompt before the user has paired.
+        NotificationManager.shared.configure()
+
         // First-run onboarding: if the app isn't configured yet, show Settings
         // so there's something to interact with. A configured app launches
         // quietly straight into the menu bar.

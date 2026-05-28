@@ -57,7 +57,7 @@
 
     <!-- Screenshot sync -->
     <string name="title_screenshots">Screenshot sync</string>
-    <string name="screenshots_help">When you take a screenshot, send it to your Mac. It arrives on the Mac on-demand — click it there to copy.</string>
+    <string name="screenshots_help">When you take a screenshot, send it to your Mac. It arrives on the Mac on-demand — click it there to copy.\n\nMake sure notifications are enabled for RayClip.</string>
     <string name="screenshot_mode_off">Off</string>
     <string name="screenshot_mode_one_tap">Ask each time</string>
     <string name="screenshot_mode_auto">Send automatically</string>
@@ -70,6 +70,32 @@
     <string name="shot_result_failed">Screenshot send failed</string>
     <string name="shot_result_too_large">Screenshot too large to send</string>
     <string name="perm_images_needed">Allow photo/media access to sync screenshots</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onb1_title">Your clipboard, everywhere</string>
+    <string name="onb1_body">Copy on your phone, paste on your Mac — and the other way around. No iCloud, no account.</string>
+    <string name="onb2_title">Pair with a 6-digit code</string>
+    <string name="onb2_body">Like setting up a TV. Your Mac shows a code, you type it here. That\'s the whole setup.</string>
+    <string name="onb3_title">Encrypted, and private</string>
+    <string name="onb3_body">Every clip is end-to-end encrypted — only your paired devices can read it. Send text with one tap, and screenshots too.</string>
+
+    <!-- Why permissions -->
+    <string name="title_why_permissions">Why these permissions?</string>
+    <string name="why_permissions_link">Why these permissions?</string>
+    <string name="perm_intro">RayClip asks for as little as possible, and explains each one. Nothing is required until you turn on the feature that needs it.</string>
+    <string name="perm_overlay_title">Display over other apps</string>
+    <string name="perm_overlay_body">Draws the floating send button so you can send your clipboard from any app with one tap. Also lets that tap work while another app is open.</string>
+    <string name="perm_notif_title">Notifications</string>
+    <string name="perm_notif_body">Shows the small "sync running" status, the screenshot prompt, and send confirmations.</string>
+    <string name="perm_images_title">Photos and media</string>
+    <string name="perm_images_body">Lets RayClip notice when you take a new screenshot, so it can offer to send it. Only used if you enable screenshot sync.</string>
+    <string name="perm_battery_title">Ignore battery optimization</string>
+    <string name="perm_battery_body">Keeps the background connection alive so clips from your Mac arrive reliably, even after your phone has been idle.</string>
+    <string name="perm_internet_title">Internet</string>
+    <string name="perm_internet_body">Talks to the relay server to pass encrypted clips between your devices. The server only ever sees encrypted data.</string>
 
     <!-- Foreground notification -->
     <string name="notif_channel">RayClip sync</string>

@@ -265,6 +265,7 @@ final class SyncManager: ObservableObject {
     private func notePendingImage(deviceName: String) {
         pendingImageDeviceName = deviceName
         pendingImageDate = Date()
+        NotificationManager.shared.showScreenshotReceived(deviceName: deviceName)
     }
 
     /// Called from the menu bar when the user clicks the pending screenshot.

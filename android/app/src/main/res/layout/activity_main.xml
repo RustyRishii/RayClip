@@ -272,11 +272,19 @@
                 android:text="@string/btn_start" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/unpairButton"
+                android:id="@+id/whyPermissionsButton"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:text="@string/why_permissions_link" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/unpairButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="@string/btn_unpair" />
         </LinearLayout>
     </LinearLayout>
