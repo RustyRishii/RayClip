@@ -53,6 +53,11 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <string>13.0</string>
     <key>LSUIElement</key>
     <true/>
+    <!-- Default notifications to persistent "Alerts" (with inline action buttons)
+         instead of transient "Banners". This sets the DEFAULT shown in System
+         Settings; the user can still override it there. -->
+    <key>NSUserNotificationAlertStyle</key>
+    <string>alert</string>
 </dict>
 </plist>
 EOF
