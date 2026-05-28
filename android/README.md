@@ -65,10 +65,25 @@ Clips are **end-to-end encrypted**: the pairing establishes an AES-256 key held
 only by your two devices. The server relays ciphertext and never stores it to
 disk.
 
-## Sending
+## Sending text
 
 - **Bubble:** copy → tap the floating button → "Clipboard sent ✓".
 - **Toolbar:** select text → tap **RayClip** → "Clipboard sent ✓".
+
+## Sending screenshots
+
+Under **Screenshot sync** pick a mode:
+
+- **Off** — ignore screenshots.
+- **Ask each time** — when you take a screenshot, a notification offers
+  "Send to Mac". One tap sends it.
+- **Send automatically** — every screenshot syncs silently.
+
+Either mode needs photo/media access (granted on first use). Screenshots arrive
+on the Mac **on demand**: they don't overwrite your Mac clipboard automatically —
+the Mac shows "Screenshot from <phone> — click to copy", and you click to put it
+on the clipboard. Image bytes are end-to-end encrypted just like text; the
+server keeps only the latest image briefly and drops it once fetched.
 
 ## Permissions used
 
@@ -76,8 +91,9 @@ disk.
 |------------|--------|
 | `INTERNET` | Talk to the sync server |
 | `SYSTEM_ALERT_WINDOW` | Draw the floating bubble (also exempts the bubble tap from background-launch limits) |
+| `READ_MEDIA_IMAGES` | Detect new screenshots (only if you enable screenshot sync) |
 | `FOREGROUND_SERVICE` + `_SPECIAL_USE` | Keep the receive (SSE) connection alive |
-| `POST_NOTIFICATIONS` | Show the foreground-service notification (Android 13+) |
+| `POST_NOTIFICATIONS` | Foreground-service + screenshot prompts (Android 13+) |
 | `RECEIVE_BOOT_COMPLETED` | Resume receiving after reboot |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Keep the service alive through Doze |
 
