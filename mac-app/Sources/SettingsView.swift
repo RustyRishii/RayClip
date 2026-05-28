@@ -1,5 +1,6 @@
 import SwiftUI
 import ServiceManagement
+import AppKit
 
 struct SettingsView: View {
     @ObservedObject var syncManager: SyncManager
@@ -37,6 +38,30 @@ struct SettingsView: View {
     private func refreshNotificationStatus() {
         NotificationManager.shared.authorizationStatus { status in
             notificationsAuthorized = (status == .authorized || status == .provisional)
+        }
+    }
+
+    private func enableNotificationsTapped() {
+        NotificationManager.shared.authorizationStatus { status in
+            if status == .notDetermined {
+                // First time — we can show the system prompt directly.
+                NotificationManager.shared.requestAuthorization { _ in refreshNotificationStatus() }
+            } else {
+                // Already decided (usually denied) — the OS won't re-prompt, so
+                // send the user to System Settings to flip it on.
+                openNotificationSettings()
+            }
+        }
+    }
+
+    private func openNotificationSettings() {
+        // Works on Ventura+ (new Settings) and older System Preferences.
+        let urls = [
+            "x-apple.systempreferences:com.apple.Notifications-Settings.extension",
+            "x-apple.systempreferences:com.apple.preference.notifications",
+        ]
+        for s in urls {
+            if let url = URL(string: s), NSWorkspace.shared.open(url) { return }
         }
     }
 
@@ -271,9 +296,7 @@ struct SettingsView: View {
                 Text("Get an alert when a screenshot arrives from your phone — with a Copy button.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Enable notifications") {
-                    NotificationManager.shared.requestAuthorization { _ in refreshNotificationStatus() }
-                }
+                Button("Enable notifications") { enableNotificationsTapped() }
                 .controlSize(.small)
             }
         }

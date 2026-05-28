@@ -268,42 +268,77 @@ final class SyncManager: ObservableObject {
         NotificationManager.shared.showScreenshotReceived(deviceName: deviceName)
     }
 
-    /// Called from the menu bar when the user clicks the pending screenshot.
+    private enum ImageAction { case copy, download }
+
+    /// Copy the pending screenshot to the clipboard (menu bar + notification).
+    @MainActor func fetchPendingImage() { performImageAction(.copy) }
+
+    /// Save the pending screenshot to ~/Downloads.
+    @MainActor func downloadPendingImage() { performImageAction(.download) }
+
     @MainActor
-    func fetchPendingImage() {
+    private func performImageAction(_ action: ImageAction) {
         guard let pairing, !fetchingImage else { return }
         fetchingImage = true
         Task {
             let dto = try? await api.fetchImage(roomId: pairing.roomId, token: pairing.roomToken)
-            if let ciphertext = dto?.ciphertext,
-               let bytes = RayClipCrypto.decryptToData(ciphertext, keyBase64url: pairing.roomKey),
-               let image = NSImage(data: bytes) {
-                self.applyImage(image, deviceName: dto?.sourceDeviceName ?? pairing.peerDeviceName)
-            } else {
+            guard let dto, let ciphertext = dto.ciphertext,
+                  let bytes = RayClipCrypto.decryptToData(ciphertext, keyBase64url: pairing.roomKey) else {
                 self.failPendingImage()
+                return
+            }
+            let deviceName = dto.sourceDeviceName ?? pairing.peerDeviceName
+            switch action {
+            case .copy:
+                if let image = NSImage(data: bytes) {
+                    self.applyImageCopy(image, deviceName: deviceName)
+                } else {
+                    self.failPendingImage()
+                }
+            case .download:
+                self.saveImageToDownloads(bytes, contentType: dto.contentType, deviceName: deviceName)
             }
         }
     }
 
     @MainActor
-    private func applyImage(_ image: NSImage, deviceName: String) {
+    private func applyImageCopy(_ image: NSImage, deviceName: String) {
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.writeObjects([image])
-        pendingImageDeviceName = nil
-        pendingImageDate = nil
-        fetchingImage = false
-        lastClipText = "🖼 Screenshot"
+        clearPendingImage()
+        lastClipText = "🖼 Screenshot copied"
         lastClipDeviceName = deviceName
         lastClipDate = Date()
     }
 
     @MainActor
-    private func failPendingImage() {
-        // Image gone (expired/already fetched) or undecryptable — clear the prompt.
+    private func saveImageToDownloads(_ data: Data, contentType: String, deviceName: String) {
+        let ext = (contentType.contains("jpeg") || contentType.contains("jpg")) ? "jpg"
+            : contentType.contains("webp") ? "webp" : "png"
+        let fmt = DateFormatter()
+        fmt.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+        let name = "RayClip Screenshot \(fmt.string(from: Date())).\(ext)"
+        if let dir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first {
+            try? data.write(to: dir.appendingPathComponent(name))
+        }
+        clearPendingImage()
+        lastClipText = "🖼 Screenshot saved to Downloads"
+        lastClipDeviceName = deviceName
+        lastClipDate = Date()
+    }
+
+    @MainActor
+    private func clearPendingImage() {
         pendingImageDeviceName = nil
         pendingImageDate = nil
         fetchingImage = false
+    }
+
+    @MainActor
+    private func failPendingImage() {
+        // Image gone (expired) or undecryptable — clear the prompt.
+        clearPendingImage()
     }
 
     private func fetchLatest() async {

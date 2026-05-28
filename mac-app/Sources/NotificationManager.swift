@@ -13,18 +13,18 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     private let center = UNUserNotificationCenter.current()
     private let categoryId = "rayclip.screenshot"
     private let copyActionId = "rayclip.copy"
+    private let downloadActionId = "rayclip.download"
 
-    /// Call once at launch: set the delegate and register the Copy action.
+    /// Call once at launch: set the delegate and register the Copy/Download actions.
     func configure() {
         center.delegate = self
-        let copy = UNNotificationAction(
-            identifier: copyActionId,
-            title: "Copy",
-            options: [.foreground]
-        )
+        // No .foreground option → the action runs in the background and does NOT
+        // open/activate RayClip. The menu-bar agent is always running to handle it.
+        let copy = UNNotificationAction(identifier: copyActionId, title: "Copy", options: [])
+        let download = UNNotificationAction(identifier: downloadActionId, title: "Download", options: [])
         let category = UNNotificationCategory(
             identifier: categoryId,
-            actions: [copy],
+            actions: [copy, download], // Copy first, then Download (left to right)
             intentIdentifiers: [],
             options: []
         )
@@ -64,15 +64,18 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         completionHandler([.banner, .sound])
     }
 
-    // Clicking the banner or the Copy action both copy the pending image.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        if response.actionIdentifier == copyActionId
-            || response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+        switch response.actionIdentifier {
+        case downloadActionId:
+            DispatchQueue.main.async { SyncManager.shared.downloadPendingImage() }
+        case copyActionId, UNNotificationDefaultActionIdentifier:
             DispatchQueue.main.async { SyncManager.shared.fetchPendingImage() }
+        default:
+            break
         }
         completionHandler()
     }

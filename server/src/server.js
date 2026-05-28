@@ -281,9 +281,10 @@ function handleGetImage(res, room) {
     room.image = null;
     return sendJson(res, 404, { error: "no_image" });
   }
-  const payload = { image: { ...imageMeta(image), ciphertext: image.ciphertext } };
-  room.image = null; // evict after delivery — on-demand, single fetch
-  sendJson(res, 200, payload);
+  // Don't evict on fetch: the receiver may both Copy and Download the same
+  // image (two fetches). Memory stays bounded — one image per room, dropped by
+  // TTL or replaced by the next screenshot.
+  sendJson(res, 200, { image: { ...imageMeta(image), ciphertext: image.ciphertext } });
 }
 
 function imageMeta(image) {

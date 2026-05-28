@@ -25,32 +25,43 @@ struct MenuBarPanelView: View {
     // MARK: Pending screenshot (on-demand)
 
     private var pendingImage: some View {
-        Button {
-            syncManager.fetchPendingImage()
-        } label: {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Image(systemName: "photo.badge.arrow.down")
                     .font(.system(size: 16))
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(syncManager.fetchingImage ? "Copying…" : "Screenshot from \(syncManager.pendingImageDeviceName ?? "phone")")
+                    Text("Screenshot from \(syncManager.pendingImageDeviceName ?? "phone")")
                         .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
-                    Text("Click to copy to clipboard")
+                    Text(syncManager.fetchingImage ? "Working…" : "Copy it, or save to Downloads")
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                if syncManager.fetchingImage {
-                    ProgressView().controlSize(.small)
-                }
+                if syncManager.fetchingImage { ProgressView().controlSize(.small) }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
+
+            HStack(spacing: 8) {
+                Button {
+                    syncManager.fetchPendingImage()
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc").frame(maxWidth: .infinity)
+                }
+                .controlSize(.small)
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    syncManager.downloadPendingImage()
+                } label: {
+                    Label("Download", systemImage: "arrow.down.circle").frame(maxWidth: .infinity)
+                }
+                .controlSize(.small)
+            }
+            .disabled(syncManager.fetchingImage)
         }
-        .buttonStyle(.plain)
-        .disabled(syncManager.fetchingImage)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
     }
 
     // MARK: Header
