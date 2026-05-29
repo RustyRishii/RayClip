@@ -72,7 +72,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ---- room-scoped clip endpoints ----
-    const roomMatch = pathname.match(/^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image)$/);
+    const roomMatch = pathname.match(/^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status)$/);
     if (roomMatch) {
       const roomId = roomMatch[1];
       const sub = roomMatch[2];
@@ -84,6 +84,8 @@ const server = http.createServer(async (req, res) => {
       if (method === "GET" && sub === "events") return handleEvents(req, res, room);
       if (method === "POST" && sub === "image") return handleCreateImage(req, res, room);
       if (method === "GET" && sub === "image") return handleGetImage(res, room);
+      if (method === "POST" && sub === "status") return handleSetStatus(req, res, room);
+      if (method === "GET" && sub === "status") return sendJson(res, 200, { status: room.status || null });
       return sendJson(res, 405, { error: "method_not_allowed" });
     }
 
@@ -292,6 +294,39 @@ function handleGetImage(res, room) {
   sendJson(res, 200, { image: { ...imageMeta(image), ciphertext: image.ciphertext } });
 }
 
+// ---------------- device status (battery) ----------------
+//
+// A tiny presence/battery ping the phone sends so the Mac notch can show the
+// phone's charge. Plaintext metadata (like sourceDeviceName) — non-sensitive,
+// not the clipboard content. Latest-only per room; relayed live over SSE.
+
+async function handleSetStatus(req, res, room) {
+  const body = await readJson(req, res);
+  if (body === undefined) return;
+
+  const battery = Number.isFinite(body.battery)
+    ? Math.max(0, Math.min(100, Math.round(body.battery))) : null;
+  if (battery === null) return sendJson(res, 400, { error: "invalid_battery" });
+
+  room.status = {
+    battery,
+    charging: !!body.charging,
+    sourceDeviceId: sanitizeId(body.sourceDeviceId),
+    sourceDeviceName: sanitizeName(body.sourceDeviceName),
+    at: new Date().toISOString(),
+  };
+  room.lastActive = Date.now();
+  broadcastStatus(room);
+  sendJson(res, 200, { ok: true });
+}
+
+function broadcastStatus(room) {
+  const payload = `event: status\ndata: ${JSON.stringify({ status: room.status })}\n\n`;
+  for (const client of room.sseClients) {
+    try { client.res.write(payload); } catch { /* dropped on next close */ }
+  }
+}
+
 function imageMeta(image) {
   return {
     id: image.id,
@@ -357,7 +392,7 @@ function publicClip(clip) {
 function ensureRoom(roomId, token) {
   let room = rooms.get(roomId);
   if (!room) {
-    room = { token, clips: [], image: null, sseClients: new Set(), lastActive: Date.now() };
+    room = { token, clips: [], image: null, status: null, sseClients: new Set(), lastActive: Date.now() };
     rooms.set(roomId, room);
   }
   return room;

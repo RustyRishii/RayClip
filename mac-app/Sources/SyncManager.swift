@@ -186,6 +186,7 @@ final class SyncManager: ObservableObject {
     private func startSync() {
         connectSSE()
         Task { await fetchLatest() }
+        Task { await fetchStatus() }
         DispatchQueue.main.async { NotchController.shared.activate() }
     }
 
@@ -246,6 +247,11 @@ final class SyncManager: ObservableObject {
 
         // Image notification: metadata only, no ciphertext. Don't auto-apply —
         // surface it for on-demand fetch.
+        if let status = obj["status"] as? [String: Any] {
+            await applyStatus(status)
+            return
+        }
+
         if let image = obj["image"] as? [String: Any] {
             let sourceDeviceId = image["sourceDeviceId"] as? String ?? ""
             if sourceDeviceId == PairStore.deviceId { return } // our own upload echoed back
@@ -267,6 +273,21 @@ final class SyncManager: ObservableObject {
         guard let text = RayClipCrypto.decrypt(ciphertext, keyBase64url: pairing.roomKey) else { return }
         await applyRemoteClip(text: text, id: id, sourceDeviceId: sourceDeviceId,
                               deviceName: deviceName, live: true)
+    }
+
+    @MainActor
+    private func applyStatus(_ status: [String: Any]) {
+        guard let battery = status["battery"] as? Int else { return }
+        let charging = status["charging"] as? Bool ?? false
+        NotchController.shared.setPhoneBattery(percent: battery, charging: charging)
+    }
+
+    private func fetchStatus() async {
+        guard let pairing else { return }
+        guard let s = try? await api.fetchStatus(roomId: pairing.roomId, token: pairing.roomToken) else { return }
+        await MainActor.run {
+            NotchController.shared.setPhoneBattery(percent: s.battery, charging: s.charging)
+        }
     }
 
     @MainActor

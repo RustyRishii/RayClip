@@ -102,6 +102,21 @@ class RayClipApi(context: Context) {
         cb?.onComplete(result)
     }
 
+    /** Report this device's battery to the room (fire-and-forget). */
+    fun postStatus(
+        roomId: String, roomToken: String, battery: Int, charging: Boolean,
+        sourceDeviceId: String, sourceDeviceName: String,
+    ) = fetchExecutor.execute {
+        runCatching {
+            val body = JSONObject()
+                .put("battery", battery)
+                .put("charging", charging)
+                .put("sourceDeviceId", sourceDeviceId)
+                .put("sourceDeviceName", sourceDeviceName)
+            request("POST", "/v1/rooms/$roomId/status", body, roomToken)
+        }
+    }
+
     fun fetchLatest(roomId: String, roomToken: String, cb: Callback<Clip?>) = fetchExecutor.execute {
         cb.onComplete(runCatching {
             val r = request("GET", "/v1/rooms/$roomId/clips/latest", null, roomToken)

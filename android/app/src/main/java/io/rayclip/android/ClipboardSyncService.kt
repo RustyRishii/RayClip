@@ -53,10 +53,21 @@ class ClipboardSyncService : Service() {
     private var pairing: Pairing? = null
     private var lastAppliedRemoteId = ""
 
+    // Battery reporting (so the Mac notch can show the phone's charge).
+    private var lastBatteryPct = -1
+    private var lastCharging: Boolean? = null
+    private val batteryReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context?, intent: Intent?) { reportBattery(intent) }
+    }
+
     override fun onCreate() {
         super.onCreate()
         clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         api = RayClipApi(this)
+        // Sticky broadcast: registering returns the current battery immediately.
+        val sticky = registerReceiver(batteryReceiver,
+            android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        reportBattery(sticky)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -89,6 +100,7 @@ class ClipboardSyncService : Service() {
         sse = null
         screenshotWatcher?.stop()
         screenshotWatcher = null
+        try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         main.removeCallbacks(unsnoozeRunnable)
         hideBubble()
         Log.d(TAG, "Service stopped.")
@@ -111,6 +123,9 @@ class ClipboardSyncService : Service() {
                 override fun onConnected() = fetchLatestOnce()
                 override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
             }).also { it.start() }
+        // Report current battery once now that we're paired (sticky read, no receiver).
+        reportBattery(registerReceiver(null,
+            android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
         Log.d(TAG, "Receiver started for ${RayClipSettings.getDeviceId(this)}")
     }
 
@@ -142,6 +157,31 @@ class ClipboardSyncService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "Clipboard write failed: ${e.message}")
         }
+    }
+
+    // ---------- battery ----------
+
+    private fun reportBattery(intent: Intent?) {
+        intent ?: return
+        val p = PairStore.load(this) ?: return
+        val level = intent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+        if (level < 0 || scale <= 0) return
+        val pct = (level * 100) / scale
+        val status = intent.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1)
+        val charging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == android.os.BatteryManager.BATTERY_STATUS_FULL
+
+        // Only send when something actually changed (battery broadcasts are frequent).
+        if (pct == lastBatteryPct && charging == lastCharging) return
+        lastBatteryPct = pct
+        lastCharging = charging
+        api.postStatus(
+            roomId = p.roomId, roomToken = p.roomToken,
+            battery = pct, charging = charging,
+            sourceDeviceId = RayClipSettings.getDeviceId(this),
+            sourceDeviceName = RayClipSettings.getDeviceName(this),
+        )
     }
 
     // ---------- screenshots ----------

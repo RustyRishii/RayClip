@@ -25,6 +25,10 @@ final class NotchController: ObservableObject {
     @Published var thumbnail: NSImage?
     @Published private(set) var compactSize = CGSize(width: 200, height: 32)
 
+    // Phone battery (from the paired device's status pings).
+    @Published var phoneBattery: Int?
+    @Published var phoneCharging = false
+
     private var lastScreenshotDevice: String?
     private var pinned: Content?
     private var pinnedWork: DispatchWorkItem?
@@ -84,7 +88,16 @@ final class NotchController: ObservableObject {
     func setHovering(_ value: Bool) {
         guard hovering != value else { return }
         hovering = value
+        if value {
+            // Trackpad haptic on hover-enter, like boring.notch.
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
         recompute()
+    }
+
+    func setPhoneBattery(percent: Int, charging: Bool) {
+        phoneBattery = percent
+        phoneCharging = charging
     }
 
     // MARK: - Internals

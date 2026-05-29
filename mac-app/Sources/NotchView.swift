@@ -25,7 +25,7 @@ struct NotchView: View {
                         .padding(.vertical, 12)
                         .frame(width: NotchController.expandedShapeSize.width,
                                height: NotchController.expandedShapeSize.height,
-                               alignment: .leading)
+                               alignment: .center)
                         .transition(.opacity)
                 }
             }
@@ -50,15 +50,44 @@ struct NotchView: View {
     // MARK: Idle (hovering, nothing pending)
 
     private var idleCard: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "paperclip")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.9))
-            Text("RayClip — clipboard synced")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
-                .foregroundStyle(.white.opacity(0.85))
-            Spacer(minLength: 0)
+        HStack(spacing: 12) {
+            if let pct = controller.phoneBattery {
+                Image(systemName: "iphone")
+                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.9))
+                HStack(spacing: 5) {
+                    Image(systemName: batterySymbol(pct, charging: controller.phoneCharging))
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(batteryColor(pct, charging: controller.phoneCharging))
+                    Text("\(pct)%")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                }
+            } else {
+                Image(systemName: "paperclip")
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.9))
+                Text("RayClip — clipboard synced")
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.85))
+            }
         }
+    }
+
+    private func batterySymbol(_ pct: Int, charging: Bool) -> String {
+        if charging { return "battery.100.bolt" }
+        switch pct {
+        case ...10: return "battery.0"
+        case ...35: return "battery.25"
+        case ...60: return "battery.50"
+        case ...85: return "battery.75"
+        default: return "battery.100"
+        }
+    }
+
+    private func batteryColor(_ pct: Int, charging: Bool) -> Color {
+        if charging { return .green }
+        return pct <= 15 ? .red : .white.opacity(0.9)
     }
 
     // MARK: Screenshot
@@ -82,7 +111,6 @@ struct NotchView: View {
                     }
                 }
             }
-            Spacer(minLength: 0)
         }
     }
 
@@ -113,7 +141,6 @@ struct NotchView: View {
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-            Spacer(minLength: 0)
         }
     }
 
@@ -135,7 +162,6 @@ struct NotchView: View {
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
     }
 

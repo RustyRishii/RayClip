@@ -17,6 +17,8 @@ struct RayClipAPI {
         let ciphertext: String?   // present only on the on-demand GET, not the SSE notification
     }
     struct ImageEnvelope: Decodable { let image: ImageDTO? }
+    struct StatusDTO: Decodable { let battery: Int; let charging: Bool; let sourceDeviceName: String? }
+    struct StatusEnvelope: Decodable { let status: StatusDTO? }
     private struct Ignored: Decodable {}
 
     func pairNew(deviceName: String) async throws -> PairNew {
@@ -58,6 +60,13 @@ struct RayClipAPI {
         req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let env: ImageEnvelope = try await send(req)
         return env.image
+    }
+
+    func fetchStatus(roomId: String, token: String) async throws -> StatusDTO? {
+        var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/status"))
+        req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let env: StatusEnvelope = try await send(req)
+        return env.status
     }
 
     // MARK: plumbing
