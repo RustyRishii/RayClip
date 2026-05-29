@@ -178,7 +178,8 @@ final class SyncManager: ObservableObject {
         lastLocalHash = ""
         lastRemoteHash = ""
         lastRemoteId = ""
-        NotchController.shared.deactivate()
+        // Keep the notch visible — it now shows a Pair button when unpaired.
+        NotchController.shared.setPaired(false, peerName: nil)
     }
 
     // MARK: - Sync
@@ -187,7 +188,8 @@ final class SyncManager: ObservableObject {
         connectSSE()
         Task { await fetchLatest() }
         Task { await fetchStatus() }
-        DispatchQueue.main.async { NotchController.shared.activate() }
+        let name = pairing?.peerDeviceName
+        DispatchQueue.main.async { NotchController.shared.setPaired(true, peerName: name) }
     }
 
     private func checkLocalClipboard() {

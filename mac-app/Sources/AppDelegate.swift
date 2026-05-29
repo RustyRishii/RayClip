@@ -23,6 +23,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Register the notification category + delegate (the Copy action on the
         // "screenshot received" banner). Authorization is requested during
         // onboarding, not here, so we don't prompt before the user has paired.
+        // Always show the notch, paired or not (unpaired shows a Pair button).
+        NotchController.shared.activate()
+
         // First launch ever: play the notch walkthrough so the user sees how
         // RayClip works before pairing.
         if !UserDefaults.standard.bool(forKey: "hasSeenNotchDemo") {

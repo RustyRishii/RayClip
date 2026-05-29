@@ -38,7 +38,41 @@ struct NotchView: View {
 
     // MARK: Panel (top bar + screen)
 
+    @ViewBuilder
     private var panelContent: some View {
+        if controller.isPaired {
+            pairedPanel
+        } else {
+            unpairedPanel
+        }
+    }
+
+    // Unpaired: centered prompt + Pair button (opens the app).
+    private var unpairedPanel: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "iphone.gen3.radiowaves.left.and.right")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white)
+            Text("Pair your phone to start syncing")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            Button { controller.openSettings() } label: {
+                Text("Pair")
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .padding(.horizontal, 26).padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
+                    .foregroundStyle(.black)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.top, max(controller.compactSize.height, 30)) // clear the notch
+        .padding(.bottom, 14)
+        .padding(.horizontal, 18)
+    }
+
+    private var pairedPanel: some View {
         VStack(spacing: 0) {
             // Top bar aligned with the menu bar, flanking the physical notch.
             menuBarRow

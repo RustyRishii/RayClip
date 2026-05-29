@@ -18,6 +18,7 @@ final class NotchController: ObservableObject {
     @Published var tab: Tab = .home
 
     // Top-bar state
+    @Published var isPaired = false
     @Published var peerName = "your phone"
     @Published var phoneBattery: Int?
     @Published var phoneCharging = false
@@ -46,6 +47,7 @@ final class NotchController: ObservableObject {
     // MARK: - Lifecycle
 
     func activate() {
+        isPaired = PairStore.load() != nil
         peerName = PairStore.load()?.peerDeviceName.nilIfEmpty ?? "your phone"
         guard !active else { return }
         active = true
@@ -100,6 +102,16 @@ final class NotchController: ObservableObject {
     func setPhoneBattery(percent: Int, charging: Bool) {
         phoneBattery = percent
         phoneCharging = charging
+    }
+
+    /// Reflect pairing state in the notch (keeps the notch visible either way).
+    func setPaired(_ paired: Bool, peerName: String?) {
+        activate() // ensure the window exists even before first pairing
+        isPaired = paired
+        if let n = peerName?.nilIfEmpty { self.peerName = n }
+        if !paired {
+            thumbnail = nil; hasScreenshot = false; phoneBattery = nil
+        }
     }
 
     func setHovering(_ value: Bool) {
