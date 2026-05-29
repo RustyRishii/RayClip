@@ -1,128 +1,174 @@
 import SwiftUI
 import AppKit
 
-/// Drives the Dynamic-Island-style notch panel. SyncManager calls into the
-/// shared instance to present events; the controller owns the floating window
-/// and an auto-dismiss timer.
+/// Drives the Dynamic-Island-style notch. Persistent while paired: a compact
+/// notch sits at the top center and **expands on hover** (or when an event
+/// arrives), à la boring.notch.
+///
+/// The hosting window stays a FIXED size; the notch *shape* animates its frame
+/// inside it. That keeps the grow/shrink buttery (no window-resize jank), and
+/// the empty area around the shape isn't hit-testable, so clicks pass straight
+/// through to the apps behind when the notch is collapsed.
 final class NotchController: ObservableObject {
     static let shared = NotchController()
 
     enum Content: Equatable {
-        case hidden
-        case screenshot(deviceName: String)         // thumbnail held separately
-        case message(symbol: String, text: String)  // brief status (copied / sent)
+        case idle
+        case screenshot(deviceName: String)
+        case message(symbol: String, text: String)
         case demo(step: Int)
     }
 
-    @Published var content: Content = .hidden
+    @Published private(set) var hovering = false
+    @Published private(set) var expanded = false
+    @Published private(set) var content: Content = .idle
     @Published var thumbnail: NSImage?
-    @Published var expanded = false
+    @Published private(set) var compactSize = CGSize(width: 200, height: 32)
 
-    private var window: NotchWindow?
-    private var dismissWorkItem: DispatchWorkItem?
+    private var lastScreenshotDevice: String?
+    private var pinned: Content?
+    private var pinnedWork: DispatchWorkItem?
+    private var window: NotchPanel?
+    private var active = false
 
-    // Expanded panel size (the window is sized to this; the shape animates inside).
-    static let panelWidth: CGFloat = 380
-    static let panelHeight: CGFloat = 124
+    /// Fixed window size — must be ≥ the largest expanded shape.
+    static let windowSize = CGSize(width: 420, height: 180)
+    static let expandedShapeSize = CGSize(width: 380, height: 150)
 
-    // MARK: - Public API (call on main thread)
+    // MARK: - Lifecycle
+
+    func activate() {
+        guard !active else { return }
+        active = true
+        measureNotch()
+        ensureWindow()
+        position()
+        window?.orderFrontRegardless()
+    }
+
+    func deactivate() {
+        active = false
+        pinnedWork?.cancel(); pinned = nil
+        thumbnail = nil; lastScreenshotDevice = nil
+        hovering = false; expanded = false
+        window?.orderOut(nil)
+    }
+
+    // MARK: - Events (main thread)
 
     func showScreenshot(thumbnail: NSImage?, deviceName: String) {
         self.thumbnail = thumbnail
-        present(.screenshot(deviceName: deviceName), autoDismiss: 8)
+        self.lastScreenshotDevice = deviceName
+        pin(.screenshot(deviceName: deviceName), seconds: 6)
     }
 
     func showMessage(symbol: String, text: String) {
-        thumbnail = nil
-        present(.message(symbol: symbol, text: text), autoDismiss: 2.5)
+        pin(.message(symbol: symbol, text: text), seconds: 2.5)
     }
 
-    /// Self-playing first-run walkthrough.
     func playDemo() {
+        activate()
+        pin(.demo(step: 0), seconds: 8)
+        stepDemo(1, after: 2.4)
+        stepDemo(2, after: 4.8)
+    }
+
+    /// User copied/downloaded the screenshot — stop offering it on hover.
+    func clearScreenshot() {
         thumbnail = nil
-        present(.demo(step: 0), autoDismiss: nil)
-        stepDemo(1, after: 2.2)
-        stepDemo(2, after: 4.6)
-        // Auto-dismiss after the last step lingers.
-        let done = DispatchWorkItem { [weak self] in self?.dismiss() }
-        dismissWorkItem = done
-        DispatchQueue.main.asyncAfter(deadline: .now() + 7.5, execute: done)
+        lastScreenshotDevice = nil
+        if case .screenshot = pinned { pinnedWork?.cancel(); pinned = nil }
+        recompute()
     }
 
-    private func stepDemo(_ step: Int, after: TimeInterval) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
-            guard let self, case .demo = self.content else { return }
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                self.content = .demo(step: step)
-            }
-        }
-    }
-
-    func dismiss() {
-        dismissWorkItem?.cancel()
-        dismissWorkItem = nil
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-            expanded = false
-        }
-        // Tear the window down after the collapse animation.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-            guard let self, !self.expanded else { return }
-            self.content = .hidden
-            self.window?.orderOut(nil)
-        }
+    func setHovering(_ value: Bool) {
+        guard hovering != value else { return }
+        hovering = value
+        recompute()
     }
 
     // MARK: - Internals
 
-    private func present(_ content: Content, autoDismiss: TimeInterval?) {
-        ensureWindow()
-        positionWindow()
-        self.content = content
-        window?.orderFrontRegardless()
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) {
-            expanded = true
+    private func pin(_ c: Content, seconds: TimeInterval) {
+        activate()
+        pinnedWork?.cancel()
+        pinned = c
+        recompute()
+        let work = DispatchWorkItem { [weak self] in
+            self?.pinned = nil
+            self?.recompute()
         }
-        dismissWorkItem?.cancel()
-        if let secs = autoDismiss {
-            let work = DispatchWorkItem { [weak self] in self?.dismiss() }
-            dismissWorkItem = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + secs, execute: work)
+        pinnedWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+
+    private func stepDemo(_ step: Int, after: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
+            guard let self, case .demo = self.pinned else { return }
+            self.pinned = .demo(step: step)
+            self.recompute()
+        }
+    }
+
+    private func recompute() {
+        let newContent: Content
+        let shouldExpand: Bool
+        if let pinned {
+            newContent = pinned; shouldExpand = true
+        } else if hovering {
+            newContent = lastScreenshotDevice.map { .screenshot(deviceName: $0) } ?? .idle
+            shouldExpand = true
+        } else {
+            newContent = .idle; shouldExpand = false
+        }
+        withAnimation(.notch) {
+            content = newContent
+            expanded = shouldExpand
         }
     }
 
     private func ensureWindow() {
         if window != nil { return }
-        let w = NotchWindow(
-            contentRect: NSRect(x: 0, y: 0, width: Self.panelWidth, height: Self.panelHeight)
-        )
-        w.contentView = NSHostingView(rootView: NotchView(controller: self))
-        window = w
+        let panel = NotchPanel(contentRect: NSRect(origin: .zero, size: Self.windowSize))
+        panel.contentView = NSHostingView(rootView: NotchView(controller: self))
+        window = panel
     }
 
-    private func positionWindow() {
+    private func position() {
         guard let window, let screen = NSScreen.main else { return }
-        let f = screen.frame
-        let x = f.midX - Self.panelWidth / 2
-        let y = f.maxY - Self.panelHeight // flush to the top edge
-        window.setFrame(NSRect(x: x, y: y, width: Self.panelWidth, height: Self.panelHeight),
-                        display: true)
+        let s = Self.windowSize
+        let x = screen.frame.midX - s.width / 2
+        let y = screen.frame.maxY - s.height
+        window.setFrame(NSRect(x: x, y: y, width: s.width, height: s.height), display: true)
+    }
+
+    private func measureNotch() {
+        guard let screen = NSScreen.main else { return }
+        let topInset = screen.safeAreaInsets.top
+        if topInset > 0,
+           let left = screen.auxiliaryTopLeftArea,
+           let right = screen.auxiliaryTopRightArea {
+            let notchWidth = screen.frame.width - left.width - right.width
+            compactSize = CGSize(width: max(notchWidth, 180), height: max(topInset, 32))
+        } else {
+            compactSize = CGSize(width: 200, height: 32)
+        }
     }
 }
 
-/// Borderless, transparent, always-on-top window that hosts the notch panel.
-final class NotchWindow: NSWindow {
+/// Borderless, non-activating, always-on-top panel hosting the notch.
+final class NotchPanel: NSPanel {
     init(contentRect: NSRect) {
-        super.init(contentRect: contentRect, styleMask: [.borderless],
+        super.init(contentRect: contentRect,
+                   styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
-        level = .statusBar
-        isMovableByWindowBackground = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        isFloatingPanel = true
+        level = NSWindow.Level(rawValue: Int(NSWindow.Level.mainMenu.rawValue) + 3)
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
     }
-
-    // Must become key so the Copy/Download buttons receive clicks.
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 }

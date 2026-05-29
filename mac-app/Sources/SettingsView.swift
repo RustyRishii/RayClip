@@ -13,7 +13,6 @@ struct SettingsView: View {
 
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @State private var showPrivacy = false
-    @State private var notificationsAuthorized = true
 
     enum Mode { case choose, entering }
 
@@ -31,37 +30,6 @@ struct SettingsView: View {
             if #available(macOS 13.0, *) {
                 launchAtLogin = SMAppService.mainApp.status == .enabled
             }
-            refreshNotificationStatus()
-        }
-    }
-
-    private func refreshNotificationStatus() {
-        NotificationManager.shared.authorizationStatus { status in
-            notificationsAuthorized = (status == .authorized || status == .provisional)
-        }
-    }
-
-    private func enableNotificationsTapped() {
-        NotificationManager.shared.authorizationStatus { status in
-            if status == .notDetermined {
-                // First time — we can show the system prompt directly.
-                NotificationManager.shared.requestAuthorization { _ in refreshNotificationStatus() }
-            } else {
-                // Already decided (usually denied) — the OS won't re-prompt, so
-                // send the user to System Settings to flip it on.
-                openNotificationSettings()
-            }
-        }
-    }
-
-    private func openNotificationSettings() {
-        // Works on Ventura+ (new Settings) and older System Preferences.
-        let urls = [
-            "x-apple.systempreferences:com.apple.Notifications-Settings.extension",
-            "x-apple.systempreferences:com.apple.preference.notifications",
-        ]
-        for s in urls {
-            if let url = URL(string: s), NSWorkspace.shared.open(url) { return }
         }
     }
 
@@ -264,8 +232,6 @@ struct SettingsView: View {
 
             deviceNameField
 
-            if !notificationsAuthorized { notificationsCallout }
-
             generalSection
 
             Button {
@@ -286,22 +252,6 @@ struct SettingsView: View {
 
             Spacer(minLength: 0)
         }
-    }
-
-    private var notificationsCallout: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "bell.badge").foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Turn on notifications").font(.subheadline).fontWeight(.medium)
-                Text("Get an alert when a screenshot arrives from your phone — with a Copy button.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button("Enable notifications") { enableNotificationsTapped() }
-                .controlSize(.small)
-            }
-        }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.1)))
     }
 
     // MARK: Shared pieces

@@ -178,6 +178,7 @@ final class SyncManager: ObservableObject {
         lastLocalHash = ""
         lastRemoteHash = ""
         lastRemoteId = ""
+        NotchController.shared.deactivate()
     }
 
     // MARK: - Sync
@@ -185,6 +186,7 @@ final class SyncManager: ObservableObject {
     private func startSync() {
         connectSSE()
         Task { await fetchLatest() }
+        DispatchQueue.main.async { NotchController.shared.activate() }
     }
 
     private func checkLocalClipboard() {
@@ -271,7 +273,6 @@ final class SyncManager: ObservableObject {
     private func notePendingImage(deviceName: String, thumbnail: NSImage?) {
         pendingImageDeviceName = deviceName
         pendingImageDate = Date()
-        NotificationManager.shared.showScreenshotReceived(deviceName: deviceName)
         NotchController.shared.showScreenshot(thumbnail: thumbnail, deviceName: deviceName)
     }
 

@@ -17,8 +17,8 @@ swiftc -o RayClip \
     Sources/PairStore.swift \
     Sources/RayClipCrypto.swift \
     Sources/RayClipAPI.swift \
-    Sources/NotificationManager.swift \
     Sources/PrivacyView.swift \
+    Sources/NotchShape.swift \
     Sources/NotchController.swift \
     Sources/NotchView.swift
 
@@ -55,11 +55,6 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <string>13.0</string>
     <key>LSUIElement</key>
     <true/>
-    <!-- Default notifications to persistent "Alerts" (with inline action buttons)
-         instead of transient "Banners". This sets the DEFAULT shown in System
-         Settings; the user can still override it there. -->
-    <key>NSUserNotificationAlertStyle</key>
-    <string>alert</string>
 </dict>
 </plist>
 EOF

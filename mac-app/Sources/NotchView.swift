@@ -1,74 +1,84 @@
 import SwiftUI
 
-/// The black, rounded panel that drops down from the notch and renders the
-/// current NotchController content. Collapsed = a thin lozenge flush with the
-/// top; expanded = a card with the screenshot/message/demo.
+/// The notch panel content. A black `NotchShape` sits at the top center; its
+/// frame animates between compact and expanded with the bouncy notch spring.
+/// Only the shape is hit-testable — the surrounding area passes clicks through.
 struct NotchView: View {
     @ObservedObject var controller: NotchController
 
-    var body: some View {
-        VStack {
-            panel
-                .frame(width: controller.expanded ? NotchController.panelWidth - 12 : 200,
-                       height: controller.expanded ? NotchController.panelHeight - 14 : 32)
-                .animation(.spring(response: 0.45, dampingFraction: 0.78), value: controller.expanded)
-            Spacer(minLength: 0)
-        }
-        .frame(width: NotchController.panelWidth, height: NotchController.panelHeight)
+    private var shapeSize: CGSize {
+        controller.expanded ? NotchController.expandedShapeSize : controller.compactSize
     }
 
-    private var panel: some View {
-        ZStack {
-            // The notch body: black, rounded, hard top corners so it reads as
-            // "hanging from the top edge."
-            UnevenRoundedRectangle(
-                topLeadingRadius: 0, bottomLeadingRadius: 22,
-                bottomTrailingRadius: 22, topTrailingRadius: 0
+    var body: some View {
+        VStack(spacing: 0) {
+            NotchShape(
+                topCornerRadius: controller.expanded ? 12 : 6,
+                bottomCornerRadius: controller.expanded ? 24 : 14
             )
             .fill(Color.black)
-
-            if controller.expanded {
-                content
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            .frame(width: shapeSize.width, height: shapeSize.height)
+            .overlay(alignment: .top) {
+                if controller.expanded {
+                    expandedContent
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .frame(width: NotchController.expandedShapeSize.width,
+                               height: NotchController.expandedShapeSize.height,
+                               alignment: .leading)
+                        .transition(.opacity)
+                }
             }
+            .onHover { controller.setHovering($0) }
+            .animation(.notch, value: controller.expanded)
+
+            Spacer(minLength: 0) // empty → not hit-testable → clicks pass through
         }
-        .clipShape(UnevenRoundedRectangle(
-            topLeadingRadius: 0, bottomLeadingRadius: 22,
-            bottomTrailingRadius: 22, topTrailingRadius: 0))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder
-    private var content: some View {
+    private var expandedContent: some View {
         switch controller.content {
-        case .hidden:
-            EmptyView()
-        case .screenshot(let device):
-            screenshotCard(device: device)
-        case .message(let symbol, let text):
-            messageCard(symbol: symbol, text: text)
-        case .demo(let step):
-            demoCard(step: step)
+        case .idle:            idleCard
+        case .screenshot(let d): screenshotCard(device: d)
+        case .message(let s, let t): messageCard(symbol: s, text: t)
+        case .demo(let step):  demoCard(step: step)
+        }
+    }
+
+    // MARK: Idle (hovering, nothing pending)
+
+    private var idleCard: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "paperclip")
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.9))
+            Text("RayClip — clipboard synced")
+                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .foregroundStyle(.white.opacity(0.85))
+            Spacer(minLength: 0)
         }
     }
 
     // MARK: Screenshot
 
     private func screenshotCard(device: String) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             thumb
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Screenshot from \(device)")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 HStack(spacing: 8) {
                     notchButton("Copy", "doc.on.doc", prominent: true) {
-                        controller.dismiss(); SyncManager.shared.fetchPendingImage()
+                        SyncManager.shared.fetchPendingImage()
+                        controller.clearScreenshot()
                     }
                     notchButton("Download", "arrow.down.circle", prominent: false) {
-                        controller.dismiss(); SyncManager.shared.downloadPendingImage()
+                        SyncManager.shared.downloadPendingImage()
+                        controller.clearScreenshot()
                     }
                 }
             }
@@ -87,20 +97,20 @@ struct NotchView: View {
                 }
             }
         }
-        .frame(width: 64, height: 64)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.12)))
+        .frame(width: 72, height: 72)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.12)))
     }
 
     // MARK: Message
 
     private func messageCard(symbol: String, text: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 18, weight: .semibold, design: .rounded))
                 .foregroundStyle(.green)
             Text(text)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
                 .lineLimit(1)
             Spacer(minLength: 0)
@@ -113,16 +123,16 @@ struct NotchView: View {
         let steps = [
             ("paperclip", "RayClip keeps your clipboard in sync"),
             ("doc.on.doc", "Copy on your phone — it lands here"),
-            ("photo", "Screenshots arrive right here, in the notch"),
+            ("photo", "Screenshots drop in right here. Hover anytime."),
         ]
         let s = steps[min(step, steps.count - 1)]
-        return HStack(spacing: 12) {
+        return HStack(spacing: 14) {
             Image(systemName: s.0)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.tint)
-                .frame(width: 40)
+                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 42)
             Text(s.1)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -135,14 +145,14 @@ struct NotchView: View {
                              _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 10, weight: .semibold))
-                Text(title).font(.system(size: 11, weight: .semibold))
+                Image(systemName: symbol).font(.system(size: 10, weight: .bold))
+                Text(title).font(.system(size: 11, weight: .semibold, design: .rounded))
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 11)
             .padding(.vertical, 5)
             .background(
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(prominent ? Color.white : Color.white.opacity(0.14))
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(prominent ? Color.white : Color.white.opacity(0.16))
             )
             .foregroundStyle(prominent ? Color.black : Color.white)
         }
