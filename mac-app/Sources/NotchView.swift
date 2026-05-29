@@ -21,7 +21,8 @@ struct NotchView: View {
             .fill(Color.black)
             .frame(width: shapeSize.width, height: shapeSize.height)
             .overlay(alignment: .top) {
-                if controller.expanded {
+                // Render the inner UI only after the notch has finished opening.
+                if controller.contentReady {
                     panelContent
                         .frame(width: NotchController.expandedShapeSize.width,
                                height: NotchController.expandedShapeSize.height)
@@ -164,20 +165,18 @@ struct NotchView: View {
     // MARK: Screenshot card
 
     private func screenshotCard(device: String) -> some View {
-        HStack(spacing: 14) {
+        VStack(spacing: 10) {
             thumb
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Screenshot from \(device)")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                HStack(spacing: 8) {
-                    notchButton("Copy", "doc.on.doc", prominent: true) {
-                        SyncManager.shared.fetchPendingImage(); controller.clearScreenshot()
-                    }
-                    notchButton("Download", "arrow.down.circle", prominent: false) {
-                        SyncManager.shared.downloadPendingImage(); controller.clearScreenshot()
-                    }
+            Text("Screenshot from \(device)")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            HStack(spacing: 12) {
+                notchButton("Copy", "doc.on.doc", prominent: true) {
+                    SyncManager.shared.fetchPendingImage(); controller.clearScreenshot()
+                }
+                notchButton("Download", "arrow.down.circle", prominent: false) {
+                    SyncManager.shared.downloadPendingImage(); controller.clearScreenshot()
                 }
             }
         }
@@ -191,7 +190,7 @@ struct NotchView: View {
                 ZStack { Color.white.opacity(0.1); Image(systemName: "photo").foregroundStyle(.white.opacity(0.6)) }
             }
         }
-        .frame(width: 64, height: 64)
+        .frame(width: 58, height: 58)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.12)))
     }
@@ -238,12 +237,12 @@ struct NotchView: View {
     private func notchButton(_ title: String, _ symbol: String, prominent: Bool,
                              _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 10, weight: .bold))
-                Text(title).font(.system(size: 11, weight: .semibold, design: .rounded))
+            HStack(spacing: 5) {
+                Image(systemName: symbol).font(.system(size: 12, weight: .bold))
+                Text(title).font(.system(size: 13, weight: .semibold, design: .rounded))
             }
-            .padding(.horizontal, 11).padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: 8)
+            .padding(.horizontal, 18).padding(.vertical, 8)
+            .background(RoundedRectangle(cornerRadius: 9)
                 .fill(prominent ? Color.white : Color.white.opacity(0.16)))
             .foregroundStyle(prominent ? Color.black : Color.white)
         }

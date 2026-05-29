@@ -34,14 +34,18 @@ final class NotchController: ObservableObject {
 
     @Published private(set) var compactSize = CGSize(width: 200, height: 32)
 
+    // Content fades in only AFTER the notch has finished expanding.
+    @Published private(set) var contentReady = false
+
     private var pinned = false
     private var pinnedWork: DispatchWorkItem?
     private var bannerWork: DispatchWorkItem?
+    private var contentWork: DispatchWorkItem?
     private var window: NotchPanel?
     private var active = false
 
-    static let windowSize = CGSize(width: 500, height: 220)
-    static let expandedShapeSize = CGSize(width: 460, height: 184)
+    static let windowSize = CGSize(width: 520, height: 250)
+    static let expandedShapeSize = CGSize(width: 480, height: 210)
 
     // MARK: - Lifecycle
 
@@ -59,6 +63,7 @@ final class NotchController: ObservableObject {
         active = false
         pinnedWork?.cancel(); pinned = false
         bannerWork?.cancel(); banner = nil
+        contentWork?.cancel(); contentReady = false
         thumbnail = nil; hasScreenshot = false
         hovering = false; expanded = false
         window?.orderOut(nil)
@@ -141,7 +146,22 @@ final class NotchController: ObservableObject {
     }
 
     private func recompute() {
-        withAnimation(.notch) { expanded = hovering || pinned }
+        let shouldExpand = hovering || pinned
+        withAnimation(.notch) { expanded = shouldExpand }
+
+        // Render the inner content only once the notch has opened (and hide it
+        // immediately on collapse, before the shape shrinks).
+        contentWork?.cancel()
+        if shouldExpand {
+            let work = DispatchWorkItem { [weak self] in
+                guard let self, self.expanded else { return }
+                withAnimation(.easeOut(duration: 0.18)) { self.contentReady = true }
+            }
+            contentWork = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.40, execute: work)
+        } else {
+            contentReady = false
+        }
     }
 
     private func ensureWindow() {
