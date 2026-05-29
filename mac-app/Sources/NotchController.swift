@@ -34,13 +34,9 @@ final class NotchController: ObservableObject {
 
     @Published private(set) var compactSize = CGSize(width: 200, height: 32)
 
-    // Content fades in only AFTER the notch has finished expanding.
-    @Published private(set) var contentReady = false
-
     private var pinned = false
     private var pinnedWork: DispatchWorkItem?
     private var bannerWork: DispatchWorkItem?
-    private var contentWork: DispatchWorkItem?
     private var window: NotchPanel?
     private var active = false
 
@@ -63,7 +59,6 @@ final class NotchController: ObservableObject {
         active = false
         pinnedWork?.cancel(); pinned = false
         bannerWork?.cancel(); banner = nil
-        contentWork?.cancel(); contentReady = false
         thumbnail = nil; hasScreenshot = false
         hovering = false; expanded = false
         window?.orderOut(nil)
@@ -82,8 +77,10 @@ final class NotchController: ObservableObject {
     func noteClip(text: String, deviceName: String) {
         lastClipText = text
         lastClipDevice = deviceName
-        flashBanner(Banner(symbol: "doc.on.doc.fill", text: "Copied from \(deviceName)"), seconds: 2.5)
-        pin(seconds: 2.5)
+        // Show the actual clipboard text, not a "copied from" label.
+        let preview = text.count > 140 ? String(text.prefix(140)) + "…" : text
+        flashBanner(Banner(symbol: "doc.on.clipboard.fill", text: preview), seconds: 4)
+        pin(seconds: 4)
     }
 
     func playDemo() {
@@ -146,22 +143,7 @@ final class NotchController: ObservableObject {
     }
 
     private func recompute() {
-        let shouldExpand = hovering || pinned
-        withAnimation(.notch) { expanded = shouldExpand }
-
-        // Render the inner content only once the notch has opened (and hide it
-        // immediately on collapse, before the shape shrinks).
-        contentWork?.cancel()
-        if shouldExpand {
-            let work = DispatchWorkItem { [weak self] in
-                guard let self, self.expanded else { return }
-                withAnimation(.easeOut(duration: 0.18)) { self.contentReady = true }
-            }
-            contentWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.40, execute: work)
-        } else {
-            contentReady = false
-        }
+        withAnimation(.notch) { expanded = hovering || pinned }
     }
 
     private func ensureWindow() {

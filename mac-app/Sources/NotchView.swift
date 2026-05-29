@@ -21,8 +21,7 @@ struct NotchView: View {
             .fill(Color.black)
             .frame(width: shapeSize.width, height: shapeSize.height)
             .overlay(alignment: .top) {
-                // Render the inner UI only after the notch has finished opening.
-                if controller.contentReady {
+                if controller.expanded {
                     panelContent
                         .frame(width: NotchController.expandedShapeSize.width,
                                height: NotchController.expandedShapeSize.height)
@@ -46,9 +45,9 @@ struct NotchView: View {
                 .frame(height: max(controller.compactSize.height, 30))
 
             // Below the notch line: centered device label + the active screen.
-            VStack(spacing: 8) {
+            VStack(spacing: 10) {
                 Text("Connected to \(controller.peerName)")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1)
 
@@ -80,27 +79,27 @@ struct NotchView: View {
             }
             Spacer()
             // Right: Settings first, then battery.
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 Button { controller.openSettings() } label: {
                     Image(systemName: "gearshape.fill")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 .buttonStyle(.plain)
                 batteryView
             }
         }
-        .padding(.horizontal, 22) // horizontal margin for the icons
+        .padding(.horizontal, 24) // horizontal margin for the icons
     }
 
     private func tabButton(_ symbol: String, tab: NotchController.Tab) -> some View {
         let selected = controller.tab == tab
         return Button { controller.tab = tab } label: {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(selected ? Color.white : Color.white.opacity(0.45))
-                .frame(width: 26, height: 22)
-                .background(RoundedRectangle(cornerRadius: 6)
+                .frame(width: 32, height: 26)
+                .background(RoundedRectangle(cornerRadius: 7)
                     .fill(selected ? Color.white.opacity(0.16) : Color.clear))
         }
         .buttonStyle(.plain)
@@ -109,12 +108,12 @@ struct NotchView: View {
     @ViewBuilder
     private var batteryView: some View {
         if let pct = controller.phoneBattery {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 Text("\(pct)%")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                 Image(systemName: batterySymbol(pct, charging: controller.phoneCharging))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(batteryColor(pct, charging: controller.phoneCharging))
             }
         }
@@ -135,17 +134,19 @@ struct NotchView: View {
     }
 
     private var lastClipRow: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "doc.on.clipboard")
-                .font(.system(size: 16))
-                .foregroundStyle(.white.opacity(0.8))
+        VStack(spacing: 10) {
+            Image(systemName: "doc.on.clipboard.fill")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
             Text(controller.lastClipText)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundStyle(.white.opacity(0.9))
-                .lineLimit(2)
-            Spacer(minLength: 0)
+                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .foregroundStyle(.white.opacity(0.92))
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 8)
     }
 
     // MARK: Files screen
@@ -168,7 +169,7 @@ struct NotchView: View {
         VStack(spacing: 10) {
             thumb
             Text("Screenshot from \(device)")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
                 .lineLimit(1)
             HStack(spacing: 12) {
@@ -198,22 +199,26 @@ struct NotchView: View {
     // MARK: Banner / hint
 
     private func bannerView(_ b: NotchController.Banner) -> some View {
-        HStack(spacing: 12) {
+        VStack(spacing: 10) {
             Image(systemName: b.symbol)
-                .font(.system(size: 18, weight: .semibold, design: .rounded))
+                .font(.system(size: 24, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
             Text(b.text)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity)
     }
 
     private func centeredHint(_ symbol: String, _ text: String, _ color: Color) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(color)
-            Text(text).font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.85))
+        VStack(spacing: 8) {
+            Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(color)
+            Text(text).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.9))
         }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Bits
