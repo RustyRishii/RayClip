@@ -248,7 +248,12 @@ final class SyncManager: ObservableObject {
             let sourceDeviceId = image["sourceDeviceId"] as? String ?? ""
             if sourceDeviceId == PairStore.deviceId { return } // our own upload echoed back
             let deviceName = image["sourceDeviceName"] as? String ?? pairing.peerDeviceName
-            await notePendingImage(deviceName: deviceName)
+            var thumb: NSImage?
+            if let tb = image["thumbnail"] as? String, !tb.isEmpty,
+               let data = RayClipCrypto.decryptToData(tb, keyBase64url: pairing.roomKey) {
+                thumb = NSImage(data: data)
+            }
+            await notePendingImage(deviceName: deviceName, thumbnail: thumb)
             return
         }
 
@@ -258,14 +263,16 @@ final class SyncManager: ObservableObject {
               let sourceDeviceId = clip["sourceDeviceId"] as? String else { return }
         let deviceName = clip["sourceDeviceName"] as? String ?? pairing.peerDeviceName
         guard let text = RayClipCrypto.decrypt(ciphertext, keyBase64url: pairing.roomKey) else { return }
-        await applyRemoteClip(text: text, id: id, sourceDeviceId: sourceDeviceId, deviceName: deviceName)
+        await applyRemoteClip(text: text, id: id, sourceDeviceId: sourceDeviceId,
+                              deviceName: deviceName, live: true)
     }
 
     @MainActor
-    private func notePendingImage(deviceName: String) {
+    private func notePendingImage(deviceName: String, thumbnail: NSImage?) {
         pendingImageDeviceName = deviceName
         pendingImageDate = Date()
         NotificationManager.shared.showScreenshotReceived(deviceName: deviceName)
+        NotchController.shared.showScreenshot(thumbnail: thumbnail, deviceName: deviceName)
     }
 
     private enum ImageAction { case copy, download }
@@ -350,7 +357,8 @@ final class SyncManager: ObservableObject {
     }
 
     @MainActor
-    private func applyRemoteClip(text: String, id: String, sourceDeviceId: String, deviceName: String) {
+    private func applyRemoteClip(text: String, id: String, sourceDeviceId: String,
+                                 deviceName: String, live: Bool = false) {
         if sourceDeviceId == PairStore.deviceId || id == lastRemoteId { return }
         lastRemoteId = id
         lastRemoteHash = Self.sha(text)
@@ -359,6 +367,12 @@ final class SyncManager: ObservableObject {
         pb.clearContents()
         pb.setString(text, forType: .string)
         recordLastClip(text: text, deviceName: deviceName)
+        // Flash the notch only for clips that arrive live (not catch-up fetches
+        // on connect), so it doesn't pop on every launch.
+        if live {
+            NotchController.shared.showMessage(symbol: "doc.on.doc.fill",
+                                               text: "Copied from \(deviceName)")
+        }
     }
 
     @MainActor

@@ -49,9 +49,12 @@ memory bounded and to avoid silently overwriting the receiver's clipboard:
 - `POST /v1/rooms/{roomId}/image` `{ ciphertext, contentType, sourceDeviceId,
   sourceDeviceName }` → `{ imageId, deliveredTo }`. The server keeps only the
   **single latest** image per room (short TTL, default 5 min).
-- The server then broadcasts an SSE **`event: image`** carrying *metadata only*
-  — `{ id, contentType, byteSize, sourceDeviceId, sourceDeviceName, createdAt }`,
-  **no ciphertext**. Receivers show "image available", they do not auto-apply it.
+- The server then broadcasts an SSE **`event: image`** carrying *metadata* —
+  `{ id, contentType, byteSize, sourceDeviceId, sourceDeviceName, createdAt,
+  thumbnail }`, **but not the full ciphertext**. `thumbnail` is a small (≤128 KB)
+  **encrypted** JPEG preview (same AES-GCM format/key as the clip) so the
+  receiver can show a preview without fetching the full image. Receivers do not
+  auto-apply the full image.
 - `GET /v1/rooms/{roomId}/image` → `{ image: { …meta, ciphertext } }`, fetched
   **only when the user acts on it**. The server **evicts the image after this
   single fetch** (and on TTL).

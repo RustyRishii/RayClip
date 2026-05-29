@@ -84,10 +84,11 @@ class RayClipApi(context: Context) {
         cb?.onComplete(result)
     }
 
-    /** Upload an encrypted image. Callback receives deliveredTo (online peers). */
+    /** Upload an encrypted image (+ optional encrypted thumbnail). Callback receives deliveredTo. */
     fun postImage(
         roomId: String, roomToken: String, ciphertext: String, contentType: String,
-        sourceDeviceId: String, sourceDeviceName: String, cb: Callback<Int>? = null,
+        sourceDeviceId: String, sourceDeviceName: String, thumbnail: String? = null,
+        cb: Callback<Int>? = null,
     ) = uploadExecutor.execute {
         val result = runCatching {
             val body = JSONObject()
@@ -95,6 +96,7 @@ class RayClipApi(context: Context) {
                 .put("contentType", contentType)
                 .put("sourceDeviceId", sourceDeviceId)
                 .put("sourceDeviceName", sourceDeviceName)
+            if (!thumbnail.isNullOrEmpty()) body.put("thumbnail", thumbnail)
             request("POST", "/v1/rooms/$roomId/image", body, roomToken).optInt("deliveredTo", 0)
         }
         cb?.onComplete(result)

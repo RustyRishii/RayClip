@@ -93,6 +93,9 @@ class ScreenshotWatcher(private val context: Context) {
         }
 
         val ciphertext = RayClipCrypto.encryptBytes(bytes, pairing.roomKey) ?: return
+        // A tiny encrypted thumbnail rides along so the Mac's notch can show a
+        // preview without fetching the full image (which stays on-demand).
+        val thumbnail = makeThumbnail(bytes)?.let { RayClipCrypto.encryptBytes(it, pairing.roomKey) }
         api.postImage(
             roomId = pairing.roomId,
             roomToken = pairing.roomToken,
@@ -100,6 +103,7 @@ class ScreenshotWatcher(private val context: Context) {
             contentType = "image/png",
             sourceDeviceId = RayClipSettings.getDeviceId(context),
             sourceDeviceName = RayClipSettings.getDeviceName(context),
+            thumbnail = thumbnail,
         ) { result ->
             val msg = result.fold(
                 onSuccess = { delivered ->
@@ -109,6 +113,25 @@ class ScreenshotWatcher(private val context: Context) {
             )
             ScreenshotNotifier.result(context, msg)
         }
+    }
+
+    /** Downscale to a small JPEG (~a few KB) for the Mac notch preview. */
+    private fun makeThumbnail(bytes: ByteArray): ByteArray? = try {
+        val full = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        if (full == null) null else {
+            val maxDim = 240
+            val scale = minOf(maxDim.toFloat() / full.width, maxDim.toFloat() / full.height, 1f)
+            val w = (full.width * scale).toInt().coerceAtLeast(1)
+            val h = (full.height * scale).toInt().coerceAtLeast(1)
+            val scaled = android.graphics.Bitmap.createScaledBitmap(full, w, h, true)
+            val out = java.io.ByteArrayOutputStream()
+            scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 55, out)
+            if (scaled !== full) scaled.recycle()
+            full.recycle()
+            out.toByteArray()
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "Thumbnail failed: ${e.message}"); null
     }
 
     private fun queryLatestScreenshot(): Screenshot? {

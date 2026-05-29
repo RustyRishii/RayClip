@@ -249,6 +249,10 @@ async function handleCreateImage(req, res, room) {
   const contentType = sanitizeContentType(body.contentType) || "image/png";
   const sourceDeviceId = sanitizeId(body.sourceDeviceId);
   const sourceDeviceName = sanitizeName(body.sourceDeviceName);
+  // Optional small encrypted thumbnail, relayed opaquely (a few KB). Capped so
+  // it can't be abused to push a large payload through the notification.
+  const thumbnail = typeof body.thumbnail === "string" && body.thumbnail.length <= 131072
+    ? body.thumbnail : "";
 
   if (!ciphertext) return sendJson(res, 400, { error: "empty_ciphertext" });
   if (!sourceDeviceId) return sendJson(res, 400, { error: "missing_source_device_id" });
@@ -256,6 +260,7 @@ async function handleCreateImage(req, res, room) {
   const image = {
     id: crypto.randomUUID(),
     ciphertext,
+    thumbnail,
     contentType,
     byteSize: ciphertext.length,
     sourceDeviceId,
@@ -292,6 +297,7 @@ function imageMeta(image) {
     id: image.id,
     contentType: image.contentType,
     byteSize: image.byteSize,
+    thumbnail: image.thumbnail || "", // small encrypted preview, sent with the notification
     sourceDeviceId: image.sourceDeviceId,
     sourceDeviceName: image.sourceDeviceName,
     createdAt: new Date(image.createdAt).toISOString(),

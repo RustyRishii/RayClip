@@ -25,6 +25,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // onboarding, not here, so we don't prompt before the user has paired.
         NotificationManager.shared.configure()
 
+        // First launch ever: play the notch walkthrough so the user sees how
+        // RayClip works before pairing.
+        if !UserDefaults.standard.bool(forKey: "hasSeenNotchDemo") {
+            UserDefaults.standard.set(true, forKey: "hasSeenNotchDemo")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                NotchController.shared.playDemo()
+            }
+        }
+
         // First-run onboarding: if the app isn't configured yet, show Settings
         // so there's something to interact with. A configured app launches
         // quietly straight into the menu bar.
