@@ -97,7 +97,10 @@ class RayClipApi(context: Context) {
                 .put("sourceDeviceId", sourceDeviceId)
                 .put("sourceDeviceName", sourceDeviceName)
             if (!thumbnail.isNullOrEmpty()) body.put("thumbnail", thumbnail)
-            request("POST", "/v1/rooms/$roomId/image", body, roomToken).optInt("deliveredTo", 0)
+            // Images are multi-MB — a 3s timeout trips mid-upload (the server
+            // often still receives it, hence "failed but delivered"). Give it room.
+            request("POST", "/v1/rooms/$roomId/image", body, roomToken,
+                connectMs = 10_000, readMs = 60_000).optInt("deliveredTo", 0)
         }
         cb?.onComplete(result)
     }
@@ -126,13 +129,16 @@ class RayClipApi(context: Context) {
 
     // ---- plumbing ----
 
-    private fun request(method: String, path: String, body: JSONObject?, bearer: String?): JSONObject {
+    private fun request(
+        method: String, path: String, body: JSONObject?, bearer: String?,
+        connectMs: Int = 3000, readMs: Int = 3000,
+    ): JSONObject {
         val url = URL(RayClipConfig.SERVER_URL.trimEnd('/') + path)
         val conn = url.openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
-            conn.connectTimeout = 3000
-            conn.readTimeout = 3000
+            conn.connectTimeout = connectMs
+            conn.readTimeout = readMs
             conn.setRequestProperty("Accept", "application/json")
             if (bearer != null) conn.setRequestProperty("Authorization", "Bearer $bearer")
 
