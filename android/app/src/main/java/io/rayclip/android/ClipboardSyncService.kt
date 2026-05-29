@@ -120,12 +120,14 @@ class ClipboardSyncService : Service() {
         pairing = p
         sse = RayClipSseClient(p.roomId, p.roomToken, RayClipSettings.getDeviceId(this),
             object : RayClipSseClient.Listener {
-                override fun onConnected() = fetchLatestOnce()
+                override fun onConnected() {
+                    fetchLatestOnce()
+                    // Re-post battery on every (re)connect so it survives server
+                    // restarts — the server keeps status only in memory.
+                    reportBatteryNow()
+                }
                 override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
             }).also { it.start() }
-        // Report current battery once now that we're paired (sticky read, no receiver).
-        reportBattery(registerReceiver(null,
-            android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
         Log.d(TAG, "Receiver started for ${RayClipSettings.getDeviceId(this)}")
     }
 
@@ -160,6 +162,14 @@ class ClipboardSyncService : Service() {
     }
 
     // ---------- battery ----------
+
+    /** Force a battery report regardless of the change-dedupe (used on (re)connect). */
+    private fun reportBatteryNow() {
+        lastBatteryPct = -1
+        lastCharging = null
+        reportBattery(registerReceiver(null,
+            android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
+    }
 
     private fun reportBattery(intent: Intent?) {
         intent ?: return

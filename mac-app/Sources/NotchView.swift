@@ -39,55 +39,57 @@ struct NotchView: View {
     // MARK: Panel (top bar + screen)
 
     private var panelContent: some View {
-        VStack(spacing: 8) {
-            topBar
-            Group {
-                if let b = controller.banner {
-                    bannerView(b)
-                } else if controller.tab == .home {
-                    homeScreen
-                } else {
-                    filesScreen
+        VStack(spacing: 0) {
+            // Top bar aligned with the menu bar, flanking the physical notch.
+            menuBarRow
+                .frame(height: max(controller.compactSize.height, 30))
+
+            // Below the notch line: centered device label + the active screen.
+            VStack(spacing: 8) {
+                Text("Connected to \(controller.peerName)")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+
+                Group {
+                    if let b = controller.banner {
+                        bannerView(b)
+                    } else if controller.tab == .home {
+                        homeScreen
+                    } else {
+                        filesScreen
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 18)
+            .padding(.top, 6)
+            .padding(.bottom, 12)
         }
-        // Push everything below the physical notch / menu bar.
-        .padding(.top, 30)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 12)
     }
 
-    // MARK: Top bar
+    // MARK: Top bar (menu-bar level)
 
-    private var topBar: some View {
-        ZStack {
-            // Center: always-present connection label.
-            Text("Connected to \(controller.peerName)")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.9))
-                .lineLimit(1)
-
-            HStack(spacing: 0) {
-                // Left: Home / Files tabs
-                HStack(spacing: 4) {
-                    tabButton("house.fill", tab: .home)
-                    tabButton("folder.fill", tab: .files)
+    private var menuBarRow: some View {
+        HStack(spacing: 0) {
+            // Left: Home / Files tabs
+            HStack(spacing: 8) {
+                tabButton("house.fill", tab: .home)
+                tabButton("folder.fill", tab: .files)
+            }
+            Spacer()
+            // Right: Settings first, then battery.
+            HStack(spacing: 12) {
+                Button { controller.openSettings() } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.85))
                 }
-                Spacer()
-                // Right: phone battery + settings
-                HStack(spacing: 10) {
-                    batteryView
-                    Button { controller.openSettings() } label: {
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.85))
-                    }
-                    .buttonStyle(.plain)
-                }
+                .buttonStyle(.plain)
+                batteryView
             }
         }
-        .frame(height: 22)
+        .padding(.horizontal, 22) // horizontal margin for the icons
     }
 
     private func tabButton(_ symbol: String, tab: NotchController.Tab) -> some View {
@@ -178,7 +180,6 @@ struct NotchView: View {
                     }
                 }
             }
-            Spacer(minLength: 0)
         }
     }
 
