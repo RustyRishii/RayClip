@@ -2,7 +2,9 @@ import SwiftUI
 
 /// The notch panel content. A black `NotchShape` sits at the top center; its
 /// frame animates between compact and expanded with the bouncy notch spring.
-/// Only the shape is hit-testable — the surrounding area passes clicks through.
+/// Expanded, it shows a persistent top bar (tabs · device · battery+settings)
+/// over a Home or Files screen. Only the shape is hit-testable — the surrounding
+/// area passes clicks through.
 struct NotchView: View {
     @ObservedObject var controller: NotchController
 
@@ -20,12 +22,9 @@ struct NotchView: View {
             .frame(width: shapeSize.width, height: shapeSize.height)
             .overlay(alignment: .top) {
                 if controller.expanded {
-                    expandedContent
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
+                    panelContent
                         .frame(width: NotchController.expandedShapeSize.width,
-                               height: NotchController.expandedShapeSize.height,
-                               alignment: .center)
+                               height: NotchController.expandedShapeSize.height)
                         .transition(.opacity)
                 }
             }
@@ -37,42 +36,187 @@ struct NotchView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    @ViewBuilder
-    private var expandedContent: some View {
-        switch controller.content {
-        case .idle:            idleCard
-        case .screenshot(let d): screenshotCard(device: d)
-        case .message(let s, let t): messageCard(symbol: s, text: t)
-        case .demo(let step):  demoCard(step: step)
+    // MARK: Panel (top bar + screen)
+
+    private var panelContent: some View {
+        VStack(spacing: 8) {
+            topBar
+            Group {
+                if let b = controller.banner {
+                    bannerView(b)
+                } else if controller.tab == .home {
+                    homeScreen
+                } else {
+                    filesScreen
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        // Push everything below the physical notch / menu bar.
+        .padding(.top, 30)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 12)
     }
 
-    // MARK: Idle (hovering, nothing pending)
+    // MARK: Top bar
 
-    private var idleCard: some View {
-        HStack(spacing: 12) {
-            if let pct = controller.phoneBattery {
-                Image(systemName: "iphone")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.9))
-                HStack(spacing: 5) {
-                    Image(systemName: batterySymbol(pct, charging: controller.phoneCharging))
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(batteryColor(pct, charging: controller.phoneCharging))
-                    Text("\(pct)%")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
+    private var topBar: some View {
+        ZStack {
+            // Center: always-present connection label.
+            Text("Connected to \(controller.peerName)")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.9))
+                .lineLimit(1)
+
+            HStack(spacing: 0) {
+                // Left: Home / Files tabs
+                HStack(spacing: 4) {
+                    tabButton("house.fill", tab: .home)
+                    tabButton("folder.fill", tab: .files)
                 }
-            } else {
-                Image(systemName: "paperclip")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.9))
-                Text("RayClip — clipboard synced")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.85))
+                Spacer()
+                // Right: phone battery + settings
+                HStack(spacing: 10) {
+                    batteryView
+                    Button { controller.openSettings() } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .frame(height: 22)
+    }
+
+    private func tabButton(_ symbol: String, tab: NotchController.Tab) -> some View {
+        let selected = controller.tab == tab
+        return Button { controller.tab = tab } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(selected ? Color.white : Color.white.opacity(0.45))
+                .frame(width: 26, height: 22)
+                .background(RoundedRectangle(cornerRadius: 6)
+                    .fill(selected ? Color.white.opacity(0.16) : Color.clear))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var batteryView: some View {
+        if let pct = controller.phoneBattery {
+            HStack(spacing: 4) {
+                Text("\(pct)%")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                Image(systemName: batterySymbol(pct, charging: controller.phoneCharging))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(batteryColor(pct, charging: controller.phoneCharging))
             }
         }
     }
+
+    // MARK: Home screen
+
+    private var homeScreen: some View {
+        Group {
+            if controller.hasScreenshot {
+                screenshotCard(device: controller.screenshotDevice)
+            } else if !controller.lastClipText.isEmpty {
+                lastClipRow
+            } else {
+                centeredHint("checkmark.circle.fill", "All synced", .green)
+            }
+        }
+    }
+
+    private var lastClipRow: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "doc.on.clipboard")
+                .font(.system(size: 16))
+                .foregroundStyle(.white.opacity(0.8))
+            Text(controller.lastClipText)
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .foregroundStyle(.white.opacity(0.9))
+                .lineLimit(2)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+    }
+
+    // MARK: Files screen
+
+    private var filesScreen: some View {
+        Group {
+            if controller.hasScreenshot {
+                screenshotCard(device: controller.screenshotDevice)
+            } else if !controller.lastClipText.isEmpty {
+                lastClipRow
+            } else {
+                centeredHint("tray", "No recent files yet", .white.opacity(0.5))
+            }
+        }
+    }
+
+    // MARK: Screenshot card
+
+    private func screenshotCard(device: String) -> some View {
+        HStack(spacing: 14) {
+            thumb
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Screenshot from \(device)")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                HStack(spacing: 8) {
+                    notchButton("Copy", "doc.on.doc", prominent: true) {
+                        SyncManager.shared.fetchPendingImage(); controller.clearScreenshot()
+                    }
+                    notchButton("Download", "arrow.down.circle", prominent: false) {
+                        SyncManager.shared.downloadPendingImage(); controller.clearScreenshot()
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var thumb: some View {
+        Group {
+            if let img = controller.thumbnail {
+                Image(nsImage: img).resizable().aspectRatio(contentMode: .fill)
+            } else {
+                ZStack { Color.white.opacity(0.1); Image(systemName: "photo").foregroundStyle(.white.opacity(0.6)) }
+            }
+        }
+        .frame(width: 64, height: 64)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.12)))
+    }
+
+    // MARK: Banner / hint
+
+    private func bannerView(_ b: NotchController.Banner) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: b.symbol)
+                .font(.system(size: 18, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+            Text(b.text)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func centeredHint(_ symbol: String, _ text: String, _ color: Color) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(color)
+            Text(text).font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.85))
+        }
+    }
+
+    // MARK: Bits
 
     private func batterySymbol(_ pct: Int, charging: Bool) -> String {
         if charging { return "battery.100.bolt" }
@@ -90,83 +234,6 @@ struct NotchView: View {
         return pct <= 15 ? .red : .white.opacity(0.9)
     }
 
-    // MARK: Screenshot
-
-    private func screenshotCard(device: String) -> some View {
-        HStack(spacing: 14) {
-            thumb
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Screenshot from \(device)")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                HStack(spacing: 8) {
-                    notchButton("Copy", "doc.on.doc", prominent: true) {
-                        SyncManager.shared.fetchPendingImage()
-                        controller.clearScreenshot()
-                    }
-                    notchButton("Download", "arrow.down.circle", prominent: false) {
-                        SyncManager.shared.downloadPendingImage()
-                        controller.clearScreenshot()
-                    }
-                }
-            }
-        }
-    }
-
-    private var thumb: some View {
-        Group {
-            if let img = controller.thumbnail {
-                Image(nsImage: img).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                ZStack {
-                    Color.white.opacity(0.1)
-                    Image(systemName: "photo").foregroundStyle(.white.opacity(0.6))
-                }
-            }
-        }
-        .frame(width: 72, height: 72)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.12)))
-    }
-
-    // MARK: Message
-
-    private func messageCard(symbol: String, text: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold, design: .rounded))
-                .foregroundStyle(.green)
-            Text(text)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-        }
-    }
-
-    // MARK: Demo
-
-    private func demoCard(step: Int) -> some View {
-        let steps = [
-            ("paperclip", "RayClip keeps your clipboard in sync"),
-            ("doc.on.doc", "Copy on your phone — it lands here"),
-            ("photo", "Screenshots drop in right here. Hover anytime."),
-        ]
-        let s = steps[min(step, steps.count - 1)]
-        return HStack(spacing: 14) {
-            Image(systemName: s.0)
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: 42)
-            Text(s.1)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    // MARK: Button
-
     private func notchButton(_ title: String, _ symbol: String, prominent: Bool,
                              _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -174,12 +241,9 @@ struct NotchView: View {
                 Image(systemName: symbol).font(.system(size: 10, weight: .bold))
                 Text(title).font(.system(size: 11, weight: .semibold, design: .rounded))
             }
-            .padding(.horizontal, 11)
-            .padding(.vertical, 5)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(prominent ? Color.white : Color.white.opacity(0.16))
-            )
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(RoundedRectangle(cornerRadius: 8)
+                .fill(prominent ? Color.white : Color.white.opacity(0.16)))
             .foregroundStyle(prominent ? Color.black : Color.white)
         }
         .buttonStyle(.plain)

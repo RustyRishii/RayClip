@@ -389,11 +389,10 @@ final class SyncManager: ObservableObject {
         pb.clearContents()
         pb.setString(text, forType: .string)
         recordLastClip(text: text, deviceName: deviceName)
-        // Flash the notch only for clips that arrive live (not catch-up fetches
+        // Notify the notch only for clips that arrive live (not catch-up fetches
         // on connect), so it doesn't pop on every launch.
         if live {
-            NotchController.shared.showMessage(symbol: "doc.on.doc.fill",
-                                               text: "Copied from \(deviceName)")
+            NotchController.shared.noteClip(text: text, deviceName: deviceName)
         }
     }
 

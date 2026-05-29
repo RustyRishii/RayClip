@@ -15,7 +15,8 @@ const maxImageBytes = Number(process.env.RAYCLIP_MAX_IMAGE_BYTES || 8388608);
 const imageTtlMs = Number(process.env.RAYCLIP_IMAGE_TTL_SECONDS || 300) * 1000;
 const clipTtlMs = Number(process.env.RAYCLIP_CLIP_TTL_SECONDS || 3600) * 1000;
 const pairTtlMs = Number(process.env.RAYCLIP_PAIR_TTL_SECONDS || 120) * 1000;
-const roomIdleMs = Number(process.env.RAYCLIP_ROOM_IDLE_SECONDS || 30 * 24 * 3600) * 1000;
+const roomIdleMs =
+  Number(process.env.RAYCLIP_ROOM_IDLE_SECONDS || 30 * 24 * 3600) * 1000;
 const maxClipsPerRoom = Number(process.env.RAYCLIP_MAX_CLIPS_PER_ROOM || 50);
 const maxPairAttempts = 5;
 
@@ -23,8 +24,8 @@ const maxPairAttempts = 5;
 // a code guess; without caps an attacker could grind the 1e6 keyspace inside a
 // code's 120s lifetime to claim a victim's pairing and obtain its room key.
 const claimWindowMs = 60_000;
-const claimMaxPerIp = 10;    // best-effort (X-Forwarded-For is spoofable)
-const claimMaxGlobal = 300;  // hard backstop across all clients per window
+const claimMaxPerIp = 10; // best-effort (X-Forwarded-For is spoofable)
+const claimMaxGlobal = 300; // hard backstop across all clients per window
 
 /**
  * RayClip relay server.
@@ -51,7 +52,10 @@ let globalClaim = { count: 0, resetAt: 0 };
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+    const url = new URL(
+      req.url || "/",
+      `http://${req.headers.host || "localhost"}`,
+    );
     const method = req.method || "GET";
     const pathname = url.pathname;
 
@@ -72,20 +76,28 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ---- room-scoped clip endpoints ----
-    const roomMatch = pathname.match(/^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status)$/);
+    const roomMatch = pathname.match(
+      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status)$/,
+    );
     if (roomMatch) {
       const roomId = roomMatch[1];
       const sub = roomMatch[2];
       const room = authorizeRoom(req, res, roomId);
       if (!room) return; // response already sent
 
-      if (method === "POST" && sub === "clips") return handleCreateClip(req, res, room);
-      if (method === "GET" && sub === "clips/latest") return sendJson(res, 200, { clip: latestClip(room) });
-      if (method === "GET" && sub === "events") return handleEvents(req, res, room);
-      if (method === "POST" && sub === "image") return handleCreateImage(req, res, room);
+      if (method === "POST" && sub === "clips")
+        return handleCreateClip(req, res, room);
+      if (method === "GET" && sub === "clips/latest")
+        return sendJson(res, 200, { clip: latestClip(room) });
+      if (method === "GET" && sub === "events")
+        return handleEvents(req, res, room);
+      if (method === "POST" && sub === "image")
+        return handleCreateImage(req, res, room);
       if (method === "GET" && sub === "image") return handleGetImage(res, room);
-      if (method === "POST" && sub === "status") return handleSetStatus(req, res, room);
-      if (method === "GET" && sub === "status") return sendJson(res, 200, { status: room.status || null });
+      if (method === "POST" && sub === "status")
+        return handleSetStatus(req, res, room);
+      if (method === "GET" && sub === "status")
+        return sendJson(res, 200, { status: room.status || null });
       return sendJson(res, 405, { error: "method_not_allowed" });
     }
 
@@ -113,7 +125,7 @@ async function handlePairNew(req, res) {
   const code = generateUniqueCode();
   const roomId = base64url(crypto.randomBytes(24));
   const roomKey = base64url(crypto.randomBytes(32)); // AES-256 key, handed to both devices
-  const token = base64url(crypto.randomBytes(32));   // room auth token
+  const token = base64url(crypto.randomBytes(32)); // room auth token
 
   pairings.set(code, {
     roomId,
@@ -205,7 +217,8 @@ async function handleCreateClip(req, res, room) {
   const sourceDeviceName = sanitizeName(body.sourceDeviceName);
 
   if (!ciphertext) return sendJson(res, 400, { error: "empty_ciphertext" });
-  if (!sourceDeviceId) return sendJson(res, 400, { error: "missing_source_device_id" });
+  if (!sourceDeviceId)
+    return sendJson(res, 400, { error: "missing_source_device_id" });
 
   const clip = {
     id: crypto.randomUUID(),
@@ -253,11 +266,14 @@ async function handleCreateImage(req, res, room) {
   const sourceDeviceName = sanitizeName(body.sourceDeviceName);
   // Optional small encrypted thumbnail, relayed opaquely (a few KB). Capped so
   // it can't be abused to push a large payload through the notification.
-  const thumbnail = typeof body.thumbnail === "string" && body.thumbnail.length <= 131072
-    ? body.thumbnail : "";
+  const thumbnail =
+    typeof body.thumbnail === "string" && body.thumbnail.length <= 131072
+      ? body.thumbnail
+      : "";
 
   if (!ciphertext) return sendJson(res, 400, { error: "empty_ciphertext" });
-  if (!sourceDeviceId) return sendJson(res, 400, { error: "missing_source_device_id" });
+  if (!sourceDeviceId)
+    return sendJson(res, 400, { error: "missing_source_device_id" });
 
   const image = {
     id: crypto.randomUUID(),
@@ -291,7 +307,9 @@ function handleGetImage(res, room) {
   // Don't evict on fetch: the receiver may both Copy and Download the same
   // image (two fetches). Memory stays bounded — one image per room, dropped by
   // TTL or replaced by the next screenshot.
-  sendJson(res, 200, { image: { ...imageMeta(image), ciphertext: image.ciphertext } });
+  sendJson(res, 200, {
+    image: { ...imageMeta(image), ciphertext: image.ciphertext },
+  });
 }
 
 // ---------------- device status (battery) ----------------
@@ -305,7 +323,8 @@ async function handleSetStatus(req, res, room) {
   if (body === undefined) return;
 
   const battery = Number.isFinite(body.battery)
-    ? Math.max(0, Math.min(100, Math.round(body.battery))) : null;
+    ? Math.max(0, Math.min(100, Math.round(body.battery)))
+    : null;
   if (battery === null) return sendJson(res, 400, { error: "invalid_battery" });
 
   room.status = {
@@ -323,7 +342,11 @@ async function handleSetStatus(req, res, room) {
 function broadcastStatus(room) {
   const payload = `event: status\ndata: ${JSON.stringify({ status: room.status })}\n\n`;
   for (const client of room.sseClients) {
-    try { client.res.write(payload); } catch { /* dropped on next close */ }
+    try {
+      client.res.write(payload);
+    } catch {
+      /* dropped on next close */
+    }
   }
 }
 
@@ -343,7 +366,11 @@ function broadcastImage(room, image) {
   // Metadata only — the ciphertext is fetched lazily via GET .../image.
   const payload = `event: image\ndata: ${JSON.stringify({ image: imageMeta(image) })}\n\n`;
   for (const client of room.sseClients) {
-    try { client.res.write(payload); } catch { /* dropped on next close */ }
+    try {
+      client.res.write(payload);
+    } catch {
+      /* dropped on next close */
+    }
   }
 }
 
@@ -373,7 +400,11 @@ function handleEvents(req, res, room) {
 function broadcast(room, clip) {
   const payload = `event: clip\ndata: ${JSON.stringify({ clip: publicClip(clip) })}\n\n`;
   for (const client of room.sseClients) {
-    try { client.res.write(payload); } catch { /* dropped on next close */ }
+    try {
+      client.res.write(payload);
+    } catch {
+      /* dropped on next close */
+    }
   }
 }
 
@@ -392,7 +423,14 @@ function publicClip(clip) {
 function ensureRoom(roomId, token) {
   let room = rooms.get(roomId);
   if (!room) {
-    room = { token, clips: [], image: null, status: null, sseClients: new Set(), lastActive: Date.now() };
+    room = {
+      token,
+      clips: [],
+      image: null,
+      status: null,
+      sseClients: new Set(),
+      lastActive: Date.now(),
+    };
     rooms.set(roomId, room);
   }
   return room;
@@ -457,7 +495,8 @@ function clientIp(req) {
 
 function claimThrottled(ip) {
   const now = Date.now();
-  if (now > globalClaim.resetAt) globalClaim = { count: 0, resetAt: now + claimWindowMs };
+  if (now > globalClaim.resetAt)
+    globalClaim = { count: 0, resetAt: now + claimWindowMs };
   const rec = claimFailures.get(ip);
   const ipCount = rec && now <= rec.resetAt ? rec.count : 0;
   return globalClaim.count >= claimMaxGlobal || ipCount >= claimMaxPerIp;
@@ -465,10 +504,12 @@ function claimThrottled(ip) {
 
 function recordClaimFailure(ip) {
   const now = Date.now();
-  if (now > globalClaim.resetAt) globalClaim = { count: 0, resetAt: now + claimWindowMs };
+  if (now > globalClaim.resetAt)
+    globalClaim = { count: 0, resetAt: now + claimWindowMs };
   globalClaim.count += 1;
   let rec = claimFailures.get(ip);
-  if (!rec || now > rec.resetAt) rec = { count: 0, resetAt: now + claimWindowMs };
+  if (!rec || now > rec.resetAt)
+    rec = { count: 0, resetAt: now + claimWindowMs };
   rec.count += 1;
   claimFailures.set(ip, rec);
 }
@@ -480,7 +521,8 @@ function pruneExpired() {
   }
   for (const [roomId, room] of rooms) {
     pruneRoomClips(room);
-    if (room.image && now - room.image.createdAt > imageTtlMs) room.image = null;
+    if (room.image && now - room.image.createdAt > imageTtlMs)
+      room.image = null;
     if (room.sseClients.size === 0 && now - room.lastActive > roomIdleMs) {
       rooms.delete(roomId);
     }
@@ -498,7 +540,11 @@ function pruneRoomClips(room) {
 }
 
 function base64url(buf) {
-  return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return buf
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 }
 
 function sendJson(res, statusCode, body) {
@@ -550,7 +596,10 @@ function readRequestBody(req, maxBytes) {
 
 function sanitizeId(value) {
   if (typeof value !== "string") return "";
-  return value.trim().replace(/[^a-zA-Z0-9._:-]/g, "").slice(0, 120);
+  return value
+    .trim()
+    .replace(/[^a-zA-Z0-9._:-]/g, "")
+    .slice(0, 120);
 }
 
 function sanitizeName(value) {
@@ -566,7 +615,10 @@ function sanitizeContentType(value) {
 
 function loadEnv() {
   const cwdEnv = path.resolve(process.cwd(), ".env");
-  const moduleEnv = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.env");
+  const moduleEnv = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../.env",
+  );
   const envPath = fs.existsSync(cwdEnv) ? cwdEnv : moduleEnv;
   if (!fs.existsSync(envPath)) return;
 

@@ -3,45 +3,50 @@ import AppKit
 
 /// Drives the Dynamic-Island-style notch. Persistent while paired: a compact
 /// notch sits at the top center and **expands on hover** (or when an event
-/// arrives), à la boring.notch.
+/// arrives) into a two-screen panel (Home / Files) with a persistent top bar.
 ///
 /// The hosting window stays a FIXED size; the notch *shape* animates its frame
-/// inside it. That keeps the grow/shrink buttery (no window-resize jank), and
-/// the empty area around the shape isn't hit-testable, so clicks pass straight
-/// through to the apps behind when the notch is collapsed.
+/// inside it — smooth grow/shrink, and the empty area passes clicks through.
 final class NotchController: ObservableObject {
     static let shared = NotchController()
 
-    enum Content: Equatable {
-        case idle
-        case screenshot(deviceName: String)
-        case message(symbol: String, text: String)
-        case demo(step: Int)
-    }
+    enum Tab { case home, files }
+    struct Banner: Equatable { let symbol: String; let text: String }
 
     @Published private(set) var hovering = false
     @Published private(set) var expanded = false
-    @Published private(set) var content: Content = .idle
-    @Published var thumbnail: NSImage?
-    @Published private(set) var compactSize = CGSize(width: 200, height: 32)
+    @Published var tab: Tab = .home
 
-    // Phone battery (from the paired device's status pings).
+    // Top-bar state
+    @Published var peerName = "your phone"
     @Published var phoneBattery: Int?
     @Published var phoneCharging = false
 
-    private var lastScreenshotDevice: String?
-    private var pinned: Content?
+    // Retained recent items (for Home / Files)
+    @Published var thumbnail: NSImage?
+    @Published private(set) var hasScreenshot = false
+    @Published private(set) var screenshotDevice = ""
+    @Published private(set) var lastClipText = ""
+    @Published private(set) var lastClipDevice = ""
+
+    // Transient banner (demo steps, "Copied from…", "Sent")
+    @Published private(set) var banner: Banner?
+
+    @Published private(set) var compactSize = CGSize(width: 200, height: 32)
+
+    private var pinned = false
     private var pinnedWork: DispatchWorkItem?
+    private var bannerWork: DispatchWorkItem?
     private var window: NotchPanel?
     private var active = false
 
-    /// Fixed window size — must be ≥ the largest expanded shape.
-    static let windowSize = CGSize(width: 420, height: 180)
-    static let expandedShapeSize = CGSize(width: 380, height: 150)
+    static let windowSize = CGSize(width: 500, height: 220)
+    static let expandedShapeSize = CGSize(width: 460, height: 184)
 
     // MARK: - Lifecycle
 
     func activate() {
+        peerName = PairStore.load()?.peerDeviceName.nilIfEmpty ?? "your phone"
         guard !active else { return }
         active = true
         measureNotch()
@@ -52,8 +57,9 @@ final class NotchController: ObservableObject {
 
     func deactivate() {
         active = false
-        pinnedWork?.cancel(); pinned = nil
-        thumbnail = nil; lastScreenshotDevice = nil
+        pinnedWork?.cancel(); pinned = false
+        bannerWork?.cancel(); banner = nil
+        thumbnail = nil; hasScreenshot = false
         hovering = false; expanded = false
         window?.orderOut(nil)
     }
@@ -62,36 +68,30 @@ final class NotchController: ObservableObject {
 
     func showScreenshot(thumbnail: NSImage?, deviceName: String) {
         self.thumbnail = thumbnail
-        self.lastScreenshotDevice = deviceName
-        pin(.screenshot(deviceName: deviceName), seconds: 6)
+        self.hasScreenshot = true
+        self.screenshotDevice = deviceName
+        tab = .home
+        pin(seconds: 6)
     }
 
-    func showMessage(symbol: String, text: String) {
-        pin(.message(symbol: symbol, text: text), seconds: 2.5)
+    func noteClip(text: String, deviceName: String) {
+        lastClipText = text
+        lastClipDevice = deviceName
+        flashBanner(Banner(symbol: "doc.on.doc.fill", text: "Copied from \(deviceName)"), seconds: 2.5)
+        pin(seconds: 2.5)
     }
 
     func playDemo() {
         activate()
-        pin(.demo(step: 0), seconds: 8)
-        stepDemo(1, after: 2.4)
-        stepDemo(2, after: 4.8)
+        flashBanner(Banner(symbol: "paperclip", text: "RayClip keeps your clipboard in sync"), seconds: 8)
+        pin(seconds: 8)
+        demoStep("doc.on.doc", "Copy on your phone — it lands here", after: 2.6)
+        demoStep("photo", "Screenshots drop in right here. Hover anytime.", after: 5.0)
     }
 
-    /// User copied/downloaded the screenshot — stop offering it on hover.
     func clearScreenshot() {
+        hasScreenshot = false
         thumbnail = nil
-        lastScreenshotDevice = nil
-        if case .screenshot = pinned { pinnedWork?.cancel(); pinned = nil }
-        recompute()
-    }
-
-    func setHovering(_ value: Bool) {
-        guard hovering != value else { return }
-        hovering = value
-        if value {
-            // Trackpad haptic on hover-enter, like boring.notch.
-            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
-        }
         recompute()
     }
 
@@ -100,44 +100,48 @@ final class NotchController: ObservableObject {
         phoneCharging = charging
     }
 
+    func setHovering(_ value: Bool) {
+        guard hovering != value else { return }
+        hovering = value
+        if value {
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
+        recompute()
+    }
+
+    func openSettings() {
+        AppDelegate.shared?.showSettings()
+    }
+
     // MARK: - Internals
 
-    private func pin(_ c: Content, seconds: TimeInterval) {
+    private func pin(seconds: TimeInterval) {
         activate()
-        pinnedWork?.cancel()
-        pinned = c
+        pinned = true
         recompute()
-        let work = DispatchWorkItem { [weak self] in
-            self?.pinned = nil
-            self?.recompute()
-        }
+        pinnedWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.pinned = false; self?.recompute() }
         pinnedWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
-    private func stepDemo(_ step: Int, after: TimeInterval) {
+    private func flashBanner(_ b: Banner, seconds: TimeInterval) {
+        withAnimation(.notch) { banner = b }
+        bannerWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in withAnimation(.notch) { self?.banner = nil } }
+        bannerWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+
+    private func demoStep(_ symbol: String, _ text: String, after: TimeInterval) {
         DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
-            guard let self, case .demo = self.pinned else { return }
-            self.pinned = .demo(step: step)
-            self.recompute()
+            guard let self, self.pinned else { return }
+            self.flashBanner(Banner(symbol: symbol, text: text), seconds: 3)
         }
     }
 
     private func recompute() {
-        let newContent: Content
-        let shouldExpand: Bool
-        if let pinned {
-            newContent = pinned; shouldExpand = true
-        } else if hovering {
-            newContent = lastScreenshotDevice.map { .screenshot(deviceName: $0) } ?? .idle
-            shouldExpand = true
-        } else {
-            newContent = .idle; shouldExpand = false
-        }
-        withAnimation(.notch) {
-            content = newContent
-            expanded = shouldExpand
-        }
+        withAnimation(.notch) { expanded = hovering || pinned }
     }
 
     private func ensureWindow() {
@@ -150,9 +154,9 @@ final class NotchController: ObservableObject {
     private func position() {
         guard let window, let screen = NSScreen.main else { return }
         let s = Self.windowSize
-        let x = screen.frame.midX - s.width / 2
-        let y = screen.frame.maxY - s.height
-        window.setFrame(NSRect(x: x, y: y, width: s.width, height: s.height), display: true)
+        window.setFrame(NSRect(x: screen.frame.midX - s.width / 2,
+                               y: screen.frame.maxY - s.height,
+                               width: s.width, height: s.height), display: true)
     }
 
     private func measureNotch() {
@@ -167,6 +171,10 @@ final class NotchController: ObservableObject {
             compactSize = CGSize(width: 200, height: 32)
         }
     }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 /// Borderless, non-activating, always-on-top panel hosting the notch.
