@@ -62,6 +62,12 @@ struct RayClipAPI {
         return env.image
     }
 
+    /// Tell the room the device is unpairing; the server broadcasts an `unpair`
+    /// SSE event to the peer and discards the room.
+    func unpair(roomId: String, token: String) async throws {
+        let _: Ignored = try await post("/v1/rooms/\(roomId)/unpair", body: [:], token: token)
+    }
+
     func fetchStatus(roomId: String, token: String) async throws -> StatusDTO? {
         var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/status"))
         req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

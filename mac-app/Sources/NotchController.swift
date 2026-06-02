@@ -10,18 +10,23 @@ import AppKit
 final class NotchController: ObservableObject {
     static let shared = NotchController()
 
-    enum Tab { case home, files }
+    enum Tab: Int { case home, downloads }
     struct Banner: Equatable { let symbol: String; let text: String }
 
     @Published private(set) var hovering = false
     @Published private(set) var expanded = false
-    @Published var tab: Tab = .home
+    @Published private(set) var tab: Tab = .home
+    /// Direction of the last tab change, so the screens can slide the right way.
+    @Published private(set) var slideForward = true
 
     // Top-bar state
     @Published var isPaired = false
     @Published var peerName = "your phone"
     @Published var phoneBattery: Int?
     @Published var phoneCharging = false
+    @Published private(set) var isOffline = false
+    /// Whether the paired peer currently has a live connection to the relay.
+    @Published private(set) var peerOnline = true
 
     // Retained recent items (for Home / Files)
     @Published var thumbnail: NSImage?
@@ -38,11 +43,21 @@ final class NotchController: ObservableObject {
     private var pinned = false
     private var pinnedWork: DispatchWorkItem?
     private var bannerWork: DispatchWorkItem?
+    private var peerOfflineWork: DispatchWorkItem?
     private var window: NotchPanel?
     private var active = false
 
-    static let windowSize = CGSize(width: 520, height: 250)
-    static let expandedShapeSize = CGSize(width: 480, height: 210)
+    static let windowSize = CGSize(width: 560, height: 540)
+
+    /// The expanded notch grows *taller* on the Downloads screen to fit the
+    /// list — but keeps the same width as Home so the top bar doesn't shift.
+    var expandedSize: CGSize {
+        if isOffline { return CGSize(width: 480, height: 190) }
+        switch tab {
+        case .home: return CGSize(width: 480, height: 220)
+        case .downloads: return CGSize(width: 480, height: 460)
+        }
+    }
 
     // MARK: - Lifecycle
 
@@ -72,25 +87,26 @@ final class NotchController: ObservableObject {
         self.thumbnail = thumbnail
         self.hasScreenshot = true
         self.screenshotDevice = deviceName
-        tab = .home
+        select(tab: .home)
         pin(seconds: 6)
     }
 
     func noteClip(text: String, deviceName: String) {
         lastClipText = text
         lastClipDevice = deviceName
+        select(tab: .home)
         // Show the actual clipboard text, not a "copied from" label.
         let preview = text.count > 140 ? String(text.prefix(140)) + "…" : text
         flashBanner(Banner(symbol: "doc.on.clipboard.fill", text: preview), seconds: 4)
         pin(seconds: 4)
     }
 
+    /// First-run welcome: open the notch so the unpaired Home screen (the
+    /// "RayClip" title + tagline + Pair button) is visible right away.
     func playDemo() {
         activate()
-        flashBanner(Banner(symbol: "paperclip", text: "RayClip keeps your clipboard in sync"), seconds: 8)
+        select(tab: .home)
         pin(seconds: 8)
-        demoStep("doc.on.doc", "Copy on your phone — it lands here", after: 2.6)
-        demoStep("photo", "Screenshots drop in right here. Hover anytime.", after: 5.0)
     }
 
     func clearScreenshot() {
@@ -104,14 +120,83 @@ final class NotchController: ObservableObject {
         phoneCharging = charging
     }
 
+    /// Reflect the peer's live connection. When it drops, the top line switches
+    /// to "{Device} disconnected" and the notch pops to announce it; pairing is
+    /// untouched and it reconnects on its own. The "offline" edge is debounced so
+    /// a brief reconnect on the peer doesn't flap the status.
+    func setPeerOnline(_ online: Bool) {
+        guard isPaired else { peerOnline = online; return }
+        peerOfflineWork?.cancel()
+        if online {
+            applyPeerOnline(true)
+        } else {
+            let work = DispatchWorkItem { [weak self] in self?.applyPeerOnline(false) }
+            peerOfflineWork = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: work)
+        }
+    }
+
+    private func applyPeerOnline(_ online: Bool) {
+        guard peerOnline != online else { return }
+        peerOnline = online
+        activate()
+        select(tab: .home)
+        let banner = online
+            ? Banner(symbol: "checkmark.circle.fill", text: "\(peerName) reconnected")
+            : Banner(symbol: "iphone.slash", text: "\(peerName) disconnected")
+        flashBanner(banner, seconds: online ? 3 : 4)
+        pin(seconds: online ? 3 : 4)
+    }
+
+    /// Reflect internet reachability. Going offline pops the notch with a
+    /// "Please connect to internet" message (and hides the "Connected to…" line).
+    func setOffline(_ offline: Bool) {
+        guard isOffline != offline else { return }
+        withAnimation(.notch) { isOffline = offline }
+        if offline {
+            activate()
+            pin(seconds: 5) // announce, then it stays available on hover
+        } else {
+            recompute()
+        }
+    }
+
     /// Reflect pairing state in the notch (keeps the notch visible either way).
     func setPaired(_ paired: Bool, peerName: String?) {
         activate() // ensure the window exists even before first pairing
         isPaired = paired
         if let n = peerName?.nilIfEmpty { self.peerName = n }
+        peerOfflineWork?.cancel()
+        peerOnline = true // re-assessed by the next presence event
         if !paired {
             thumbnail = nil; hasScreenshot = false; phoneBattery = nil
         }
+    }
+
+    /// Switch screens, remembering the direction so the slide animates correctly.
+    func select(tab newTab: Tab) {
+        guard newTab != tab else {
+            if newTab == .downloads { DownloadsManager.shared.refresh() }
+            return
+        }
+        slideForward = newTab.rawValue > tab.rawValue
+        tab = newTab
+        if newTab == .downloads { DownloadsManager.shared.refresh() }
+    }
+
+    /// Send a Downloads file to the paired phone. (Transfer is not wired yet —
+    /// the UI ships first; the send path lands with file sharing.)
+    func sendDownload(_ item: DownloadItem) {
+        // TODO: encrypt + relay the file to Android.
+    }
+
+    /// Pop the notch with a pairing confirmation ("Paired with…" / "Device
+    /// unpaired"). Shown on the Home screen as a transient banner.
+    func flashPairing(_ text: String, symbol: String) {
+        activate()
+        select(tab: .home)
+        flashBanner(Banner(symbol: symbol, text: text), seconds: 4)
+        pin(seconds: 4)
     }
 
     func setHovering(_ value: Bool) {
@@ -147,15 +232,12 @@ final class NotchController: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
-    private func demoStep(_ symbol: String, _ text: String, after: TimeInterval) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
-            guard let self, self.pinned else { return }
-            self.flashBanner(Banner(symbol: symbol, text: text), seconds: 3)
-        }
-    }
-
     private func recompute() {
-        withAnimation(.notch) { expanded = hovering || pinned }
+        let nowExpanded = hovering || pinned
+        if nowExpanded && !expanded && tab == .downloads {
+            DownloadsManager.shared.refresh()
+        }
+        withAnimation(.notch) { expanded = nowExpanded }
     }
 
     private func ensureWindow() {

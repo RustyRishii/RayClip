@@ -306,6 +306,12 @@ struct SettingsView: View {
             Text(syncManager.isPaired ? "Sync active" : "Not paired")
                 .font(.subheadline).foregroundStyle(.secondary)
             Spacer()
+            if let url = URL(string: RayClipConfig.appURL) {
+                Link(destination: url) {
+                    Label("rayclip", systemImage: "link")
+                        .font(.subheadline)
+                }
+            }
         }
         .padding(16)
         .background(Color(NSColor.windowBackgroundColor))

@@ -1,15 +1,18 @@
 import SwiftUI
+import AppKit
 
 /// The notch panel content. A black `NotchShape` sits at the top center; its
 /// frame animates between compact and expanded with the bouncy notch spring.
-/// Expanded, it shows a persistent top bar (tabs · device · battery+settings)
-/// over a Home or Files screen. Only the shape is hit-testable — the surrounding
-/// area passes clicks through.
+/// Expanded, it shows a persistent top bar (Home/Downloads tabs · device ·
+/// battery+settings) over a Home or Downloads screen that slides in/out. Only
+/// the shape is hit-testable — the surrounding area passes clicks through.
 struct NotchView: View {
     @ObservedObject var controller: NotchController
+    @ObservedObject private var downloads = DownloadsManager.shared
+    @Namespace private var tabPill
 
     private var shapeSize: CGSize {
-        controller.expanded ? NotchController.expandedShapeSize : controller.compactSize
+        controller.expanded ? controller.expandedSize : controller.compactSize
     }
 
     var body: some View {
@@ -23,78 +26,50 @@ struct NotchView: View {
             .overlay(alignment: .top) {
                 if controller.expanded {
                     panelContent
-                        .frame(width: NotchController.expandedShapeSize.width,
-                               height: NotchController.expandedShapeSize.height)
+                        // Top-align so the toolbar stays pinned to the very top
+                        // while the panel grows/shrinks between screens.
+                        .frame(width: controller.expandedSize.width,
+                               height: controller.expandedSize.height,
+                               alignment: .top)
                         .transition(.opacity)
                 }
             }
             .onHover { controller.setHovering($0) }
             .animation(.notch, value: controller.expanded)
+            .animation(.notch, value: controller.tab)
+            .animation(.notch, value: controller.isOffline)
 
             Spacer(minLength: 0) // empty → not hit-testable → clicks pass through
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    // MARK: Panel (top bar + screen)
+    // MARK: Panel (top bar + sliding screen)
 
-    @ViewBuilder
     private var panelContent: some View {
-        if controller.isPaired {
-            pairedPanel
-        } else {
-            unpairedPanel
-        }
-    }
-
-    // Unpaired: centered prompt + Pair button (opens the app).
-    private var unpairedPanel: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(.white)
-            Text("Pair your phone to start syncing")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-            Button { controller.openSettings() } label: {
-                Text("Pair")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .padding(.horizontal, 26).padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
-                    .foregroundStyle(.black)
-            }
-            .buttonStyle(.plain)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.top, max(controller.compactSize.height, 30)) // clear the notch
-        .padding(.bottom, 14)
-        .padding(.horizontal, 18)
-    }
-
-    private var pairedPanel: some View {
         VStack(spacing: 0) {
             // Top bar aligned with the menu bar, flanking the physical notch.
             menuBarRow
                 .frame(height: max(controller.compactSize.height, 30))
 
-            // Below the notch line: centered device label + the active screen.
-            VStack(spacing: 10) {
-                Text("Connected to \(controller.peerName)")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .lineLimit(1)
-
-                Group {
-                    if let b = controller.banner {
-                        bannerView(b)
-                    } else if controller.tab == .home {
-                        homeScreen
-                    } else {
-                        filesScreen
+            VStack(spacing: 8) {
+                // Hidden while offline — the panel shows the connectivity prompt.
+                if controller.isPaired && !controller.isOffline {
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(controller.peerOnline ? Color.green : Color.orange)
+                            .frame(width: 6, height: 6)
+                        Text(controller.peerOnline
+                             ? "Connected to \(controller.peerName)"
+                             : "\(controller.peerName) disconnected")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.9))
+                            .lineLimit(1)
                     }
+                    .transition(.opacity)
+                    .animation(.notch, value: controller.peerOnline)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                screenStack
             }
             .padding(.horizontal, 18)
             .padding(.top, 6)
@@ -102,14 +77,55 @@ struct NotchView: View {
         }
     }
 
+    /// The active screen, sliding left/right when the tab changes. Offline takes
+    /// over the whole area with a gentle pop.
+    private var screenStack: some View {
+        ZStack {
+            if controller.isOffline {
+                offlineView.transition(.scale(scale: 0.92).combined(with: .opacity))
+            } else {
+                switch controller.tab {
+                case .home:
+                    homeOrPair.transition(slide)
+                case .downloads:
+                    downloadsScreen.transition(slide)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .animation(.notch, value: controller.tab)
+        .animation(.notch, value: controller.isOffline)
+    }
+
+    private var offlineView: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "wifi.slash")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white)
+            Text("Please connect to internet")
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var slide: AnyTransition {
+        let f = controller.slideForward
+        return .asymmetric(
+            insertion: .move(edge: f ? .trailing : .leading).combined(with: .opacity),
+            removal: .move(edge: f ? .leading : .trailing).combined(with: .opacity))
+    }
+
     // MARK: Top bar (menu-bar level)
 
     private var menuBarRow: some View {
         HStack(spacing: 0) {
-            // Left: Home / Files tabs
+            // Left: Home / Downloads tabs (always shown, paired or not).
             HStack(spacing: 8) {
                 tabButton("house.fill", tab: .home)
-                tabButton("folder.fill", tab: .files)
+                tabButton("arrow.down.circle.fill", tab: .downloads)
             }
             Spacer()
             // Right: Settings first, then battery.
@@ -120,6 +136,7 @@ struct NotchView: View {
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 .buttonStyle(.plain)
+                .pointingHand()
                 batteryView
             }
         }
@@ -128,15 +145,22 @@ struct NotchView: View {
 
     private func tabButton(_ symbol: String, tab: NotchController.Tab) -> some View {
         let selected = controller.tab == tab
-        return Button { controller.tab = tab } label: {
+        return Button { controller.select(tab: tab) } label: {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(selected ? Color.white : Color.white.opacity(0.45))
                 .frame(width: 32, height: 26)
-                .background(RoundedRectangle(cornerRadius: 7)
-                    .fill(selected ? Color.white.opacity(0.16) : Color.clear))
+                .background {
+                    if selected {
+                        RoundedRectangle(cornerRadius: 7)
+                            .fill(Color.white.opacity(0.16))
+                            .matchedGeometryEffect(id: "tabPill", in: tabPill)
+                    }
+                }
         }
         .buttonStyle(.plain)
+        .pointingHand()
+        .animation(.notch, value: controller.tab)
     }
 
     @ViewBuilder
@@ -155,16 +179,76 @@ struct NotchView: View {
 
     // MARK: Home screen
 
+    @ViewBuilder
+    private var homeOrPair: some View {
+        if let b = controller.banner {
+            bannerView(b)
+        } else if controller.isPaired {
+            homeScreen
+        } else {
+            pairPrompt
+        }
+    }
+
+    // Unpaired: the RayClip welcome (or an unpair confirmation) + a Pair button
+    // that opens the app. The Pair button is always present here.
+    private var pairPrompt: some View {
+        VStack(spacing: 8) {
+            if let b = controller.banner {
+                Image(systemName: b.symbol)
+                    .font(.system(size: 26, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text(b.text)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                pairButton.padding(.top, 4)
+            } else {
+                Image(systemName: "paperclip")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text("RayClip")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                Text("Sync clipboard, screenshots & share files with your Android phone")
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                pairButton.padding(.top, 6)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 24)
+    }
+
+    private var pairButton: some View {
+        Button { controller.openSettings() } label: {
+            Text("Pair")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .padding(.horizontal, 26).padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
+                .foregroundStyle(.black)
+        }
+        .buttonStyle(.plain)
+        .pointingHand()
+    }
+
     private var homeScreen: some View {
         Group {
             if controller.hasScreenshot {
                 screenshotCard(device: controller.screenshotDevice)
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
             } else if !controller.lastClipText.isEmpty {
                 lastClipRow
+                    .transition(.scale(scale: 0.95).combined(with: .opacity))
             } else {
                 centeredHint("checkmark.circle.fill", "All synced", .green)
+                    .transition(.opacity)
             }
         }
+        .animation(.notch, value: controller.hasScreenshot)
+        .animation(.notch, value: controller.lastClipText)
     }
 
     private var lastClipRow: some View {
@@ -183,18 +267,65 @@ struct NotchView: View {
         .padding(.horizontal, 8)
     }
 
-    // MARK: Files screen
+    // MARK: Downloads screen
 
-    private var filesScreen: some View {
-        Group {
-            if controller.hasScreenshot {
-                screenshotCard(device: controller.screenshotDevice)
-            } else if !controller.lastClipText.isEmpty {
-                lastClipRow
-            } else {
-                centeredHint("tray", "No recent files yet", .white.opacity(0.5))
+    private var downloadsScreen: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 6) {
+                Circle().fill(Color.green).frame(width: 7, height: 7)
+                Text("Latest 5 from Downloads")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.85))
             }
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .background(Capsule().fill(Color.white.opacity(0.08)))
+
+            if !downloads.hasAccess {
+                downloadsAccessPrompt
+            } else if downloads.items.isEmpty {
+                centeredHint("tray", "No downloads yet", .white.opacity(0.5))
+            } else {
+                VStack(spacing: 7) {
+                    ForEach(Array(downloads.items.enumerated()), id: \.element.id) { idx, item in
+                        DownloadRowView(
+                            item: item, index: idx,
+                            paired: controller.isPaired, peerName: controller.peerName,
+                            onOpen: { NSWorkspace.shared.open(item.url) },
+                            onSend: { controller.sendDownload(item) })
+                    }
+                }
+                Text("Click a file to open · Send moves it to Android")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .padding(.top, 2)
+            }
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var downloadsAccessPrompt: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "folder.badge.questionmark")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white)
+            Text("Let RayClip see your Downloads")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            Button { downloads.requestAccess() } label: {
+                Text("Allow access")
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .padding(.horizontal, 22).padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
+                    .foregroundStyle(.black)
+            }
+            .buttonStyle(.plain)
+            .pointingHand()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: Screenshot card
@@ -252,7 +383,7 @@ struct NotchView: View {
             Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(color)
             Text(text).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.9))
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: Bits
@@ -286,5 +417,75 @@ struct NotchView: View {
             .foregroundStyle(prominent ? Color.black : Color.white)
         }
         .buttonStyle(.plain)
+        .pointingHand()
+    }
+}
+
+/// One Downloads row. Animates itself in with a staggered rise+fade (staging /
+/// overlapping action), so the list cascades when the screen opens.
+private struct DownloadRowView: View {
+    let item: DownloadItem
+    let index: Int
+    let paired: Bool
+    let peerName: String
+    let onOpen: () -> Void
+    let onSend: () -> Void
+
+    @State private var shown = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(item.badge)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 38, height: 38)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.12)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1).truncationMode(.middle)
+                Text("\(item.sizeText) · downloaded \(item.timeAgoText)")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            sendButton
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.05)))
+        .contentShape(Rectangle())
+        .onTapGesture { onOpen() }
+        .pointingHand()
+        .opacity(shown ? 1 : 0)
+        .offset(y: shown ? 0 : 10)
+        .onAppear {
+            withAnimation(.notch.delay(Double(index) * 0.05)) { shown = true }
+        }
+    }
+
+    private var sendButton: some View {
+        Button { if paired { onSend() } } label: {
+            Text("Send")
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .padding(.horizontal, 16).padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 9)
+                    .fill(paired ? Color.white : Color.white.opacity(0.12)))
+                .foregroundStyle(paired ? Color.black : Color.white.opacity(0.4))
+        }
+        .buttonStyle(.plain)
+        .help(paired ? "Send to \(peerName)" : "Pair your phone")
+        .pointingHand()
+    }
+}
+
+private extension View {
+    /// Show the pointing-hand cursor while hovered. SwiftUI doesn't do this for
+    /// `.onTapGesture`/plain buttons, so the notch sets it manually.
+    func pointingHand() -> some View {
+        onHover { inside in
+            if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
+        }
     }
 }

@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import CryptoKit
+import Network
 
 /// Orchestrates pairing + encrypted clipboard sync for the Mac.
 ///
@@ -35,6 +36,8 @@ final class SyncManager: ObservableObject {
     private var sseTask: Task<Void, Never>?
     private var lastSseActivity = Date()
 
+    private let pathMonitor = NWPathMonitor()
+
     private var lastLocalHash = ""
     private var lastRemoteHash = ""
     private var lastRemoteId = ""
@@ -64,6 +67,13 @@ final class SyncManager: ObservableObject {
                 self.connectSSE()
             }
         }
+
+        // Watch internet reachability so the notch can prompt when offline.
+        pathMonitor.pathUpdateHandler = { path in
+            let offline = path.status != .satisfied
+            DispatchQueue.main.async { NotchController.shared.setOffline(offline) }
+        }
+        pathMonitor.start(queue: DispatchQueue.global(qos: .utility))
 
         if isPaired { startSync() }
     }
@@ -113,6 +123,7 @@ final class SyncManager: ObservableObject {
         displayedCode = nil
         pendingPairing = nil
         startSync()
+        NotchController.shared.flashPairing("Paired with \(peerName)", symbol: "checkmark.circle.fill")
     }
 
     @MainActor
@@ -150,6 +161,7 @@ final class SyncManager: ObservableObject {
             peerDeviceName = r.peerDeviceName
             isPaired = true
             startSync()
+            NotchController.shared.flashPairing("Paired with \(r.peerDeviceName)", symbol: "checkmark.circle.fill")
         } catch RayClipAPI.APIError.http(let status) where status == 404 {
             pairError = "That code is invalid or expired."
         } catch {
@@ -161,6 +173,26 @@ final class SyncManager: ObservableObject {
 
     @MainActor
     func unpair() {
+        // Tell the peer (so its notch/UI can show "Device unpaired" too), then
+        // tear down locally.
+        if let p = pairing {
+            let api = self.api
+            Task { try? await api.unpair(roomId: p.roomId, token: p.roomToken) }
+        }
+        clearPairingState()
+        NotchController.shared.flashPairing("Device unpaired", symbol: "iphone.slash")
+    }
+
+    /// The peer unpaired us (SSE `unpair` event). Tear down and tell the user.
+    @MainActor
+    private func handleRemoteUnpair() {
+        guard isPaired else { return }
+        clearPairingState()
+        NotchController.shared.flashPairing("Device unpaired", symbol: "iphone.slash")
+    }
+
+    @MainActor
+    private func clearPairingState() {
         statusTask?.cancel()
         sseTask?.cancel()
         PairStore.clear()
@@ -246,6 +278,21 @@ final class SyncManager: ObservableObject {
     private func handleSSE(_ json: String, pairing: Pairing) async {
         guard let data = json.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+
+        // The peer unpaired — drop our pairing too.
+        if obj["unpaired"] as? Bool == true {
+            await handleRemoteUnpair()
+            return
+        }
+
+        // Presence: which devices are connected right now. Peer is online if any
+        // connected device isn't us.
+        if let presence = obj["presence"] as? [String: Any] {
+            let devices = presence["devices"] as? [String] ?? []
+            let peerOnline = devices.contains { $0 != PairStore.deviceId }
+            await MainActor.run { NotchController.shared.setPeerOnline(peerOnline) }
+            return
+        }
 
         // Image notification: metadata only, no ciphertext. Don't auto-apply —
         // surface it for on-demand fetch.
