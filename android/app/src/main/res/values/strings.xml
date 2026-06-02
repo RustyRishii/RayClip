@@ -54,6 +54,13 @@
     <string name="toast_nothing_selected">Nothing selected</string>
     <string name="toast_not_paired">Pair RayClip with your Mac first</string>
     <string name="toast_snoozed">Floating button snoozed for 10 min</string>
+    <string name="toast_unpaired">Device unpaired</string>
+    <string name="toast_peer_disconnected">%1$s disconnected</string>
+    <string name="notif_peer_disconnected">%1$s is disconnected</string>
+    <string name="peer_fallback">Your other device</string>
+    <string name="notif_unpaired_title">RayClip unpaired</string>
+    <string name="notif_unpaired_body">%1$s unpaired this device. Tap to pair again.</string>
+    <string name="notif_events_channel">Pairing &amp; alerts</string>
 
     <!-- Screenshot sync -->
     <string name="title_screenshots">Screenshot sync</string>

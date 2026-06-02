@@ -1,8 +1,10 @@
 package io.rayclip.android
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -33,6 +35,16 @@ class MainActivity : AppCompatActivity() {
     private val pollHandler = Handler(Looper.getMainLooper())
     private var pollRunnable: Runnable? = null
     private var pendingPairing: RayClipApi.PairNew? = null
+
+    // The Mac unpaired us while the app is open → snap back to the pairing screen.
+    private val unpairReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            stopPolling()
+            uiState = UiState.CHOOSE
+            binding.codeInput.text?.clear()
+            refreshUi()
+        }
+    }
 
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -92,6 +104,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val filter = IntentFilter(ClipboardSyncService.ACTION_UNPAIRED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(unpairReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(unpairReceiver, filter)
+        }
         refreshUi()
     }
 
@@ -105,6 +124,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         persistDeviceName()
+        try { unregisterReceiver(unpairReceiver) } catch (_: Exception) {}
     }
 
     // ---------- pairing: show a code ----------
@@ -202,6 +222,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onUnpair() {
+        // Notify the Mac (so its notch shows "Device unpaired") before tearing down.
+        PairStore.load(this)?.let { api.unpair(it.roomId, it.roomToken) }
         stopPolling()
         ClipboardSyncService.stop(this)
         PairStore.clear(this)

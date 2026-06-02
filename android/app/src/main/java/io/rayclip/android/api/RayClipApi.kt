@@ -41,7 +41,9 @@ class RayClipApi(context: Context) {
     fun pairNew(deviceName: String, cb: Callback<PairNew>) = pairExecutor.execute {
         cb.onComplete(runCatching {
             val body = JSONObject().put("deviceName", deviceName)
-            val r = request("POST", "/v1/pair/new", body, null)
+            // Generous timeouts: a sleeping (free-tier) relay can take 30–60s to
+            // cold-start, and a 3s timeout would surface a false "internet error".
+            val r = request("POST", "/v1/pair/new", body, null, connectMs = 10_000, readMs = 45_000)
             PairNew(
                 r.optString("code"), r.optString("roomId"), r.optString("roomKey"),
                 r.optString("roomToken"), r.optInt("expiresInSec", 120)
@@ -52,7 +54,7 @@ class RayClipApi(context: Context) {
     fun pairClaim(code: String, deviceName: String, cb: Callback<PairClaim>) = pairExecutor.execute {
         cb.onComplete(runCatching {
             val body = JSONObject().put("code", code).put("deviceName", deviceName)
-            val r = request("POST", "/v1/pair/claim", body, null)
+            val r = request("POST", "/v1/pair/claim", body, null, connectMs = 10_000, readMs = 45_000)
             PairClaim(
                 r.optString("roomId"), r.optString("roomKey"),
                 r.optString("roomToken"), r.optString("peerDeviceName")
@@ -62,7 +64,10 @@ class RayClipApi(context: Context) {
 
     fun pairStatus(code: String, roomToken: String, cb: Callback<PairStatus>) = pairExecutor.execute {
         cb.onComplete(runCatching {
-            val r = request("GET", "/v1/pair/status?code=$code", null, roomToken)
+            // Long read timeout so a slow/waking relay still delivers the
+            // "claimed" response instead of timing out and missing it.
+            val r = request("GET", "/v1/pair/status?code=$code", null, roomToken,
+                connectMs = 10_000, readMs = 20_000)
             PairStatus(r.optString("status"), r.optString("peerDeviceName"))
         })
     }
@@ -118,6 +123,11 @@ class RayClipApi(context: Context) {
                 .put("sourceDeviceName", sourceDeviceName)
             request("POST", "/v1/rooms/$roomId/status", body, roomToken)
         }
+    }
+
+    /** Tell the room we're unpairing; the server notifies the peer and drops the room. */
+    fun unpair(roomId: String, roomToken: String) = pairExecutor.execute {
+        runCatching { request("POST", "/v1/rooms/$roomId/unpair", null, roomToken) }
     }
 
     fun fetchLatest(roomId: String, roomToken: String, cb: Callback<Clip?>) = fetchExecutor.execute {

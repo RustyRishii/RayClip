@@ -14,6 +14,7 @@ import android.util.TypedValue
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
+import android.view.animation.OvershootInterpolator
 import androidx.core.content.ContextCompat
 
 /**
@@ -58,6 +59,8 @@ class BubbleView(context: Context) : View(context) {
     private var completion = 0f
     private var spinner: ValueAnimator? = null
     private var completer: ValueAnimator? = null
+    // Overshoot the glyph so the check/✕/! "pops" in with a little exaggeration.
+    private val glyphOvershoot = OvershootInterpolator(2.2f)
     private val main = Handler(Looper.getMainLooper())
     private val revert = Runnable { state = State.IDLE; invalidate() }
 
@@ -147,9 +150,10 @@ class BubbleView(context: Context) : View(context) {
         val ringP = (completion / 0.6f).coerceAtMost(1f)
         canvas.drawArc(ringRect, -90f, 360f * ringP, false, ringPaint)
 
-        // Glyph pops in over the last 40%.
-        val g = ((completion - 0.6f) / 0.4f).coerceIn(0f, 1f)
-        if (g <= 0f) return
+        // Glyph pops in over the last 40%, with an overshoot for that satisfying snap.
+        val gRaw = ((completion - 0.6f) / 0.4f).coerceIn(0f, 1f)
+        if (gRaw <= 0f) return
+        val g = glyphOvershoot.getInterpolation(gRaw)
         val r = minOf(width, height) * 0.17f * g
         glyphPath.reset()
         when (resultKind) {

@@ -27,6 +27,8 @@ class RayClipSseClient(
     interface Listener {
         fun onConnected()
         fun onClip(clip: RayClipApi.Clip)
+        fun onUnpaired()
+        fun onPresence(peerOnline: Boolean)
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -91,7 +93,23 @@ class RayClipSseClient(
 
     private fun handleData(jsonString: String) {
         try {
-            val clipJson = JSONObject(jsonString).optJSONObject("clip") ?: return
+            val obj = JSONObject(jsonString)
+            if (obj.optBoolean("unpaired", false)) {
+                main.post { listener.onUnpaired() }
+                return
+            }
+            obj.optJSONObject("presence")?.let { presence ->
+                val devices = presence.optJSONArray("devices")
+                var peerOnline = false
+                if (devices != null) {
+                    for (i in 0 until devices.length()) {
+                        if (devices.optString(i) != deviceId) { peerOnline = true; break }
+                    }
+                }
+                main.post { listener.onPresence(peerOnline) }
+                return
+            }
+            val clipJson = obj.optJSONObject("clip") ?: return
             val clip = RayClipApi.Clip(
                 id = clipJson.optString("id", ""),
                 ciphertext = clipJson.optString("ciphertext", ""),

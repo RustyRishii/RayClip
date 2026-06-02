@@ -13,6 +13,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.view.animation.AnticipateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import kotlin.math.abs
 
 /**
@@ -60,13 +63,29 @@ class BubbleOverlay(
         attachTouchHandler(bubble, size)
         windowManager.addView(bubble, params)
         view = bubble
+
+        // Entrance: pop in from nothing with an overshoot (anticipation + a
+        // little exaggeration), so it feels alive rather than just appearing.
+        bubble.scaleX = 0f
+        bubble.scaleY = 0f
+        bubble.alpha = 0f
+        bubble.animate()
+            .scaleX(1f).scaleY(1f).alpha(1f)
+            .setInterpolator(OvershootInterpolator(2f))
+            .setDuration(360)
+            .start()
     }
 
     fun hide() {
-        view?.let {
-            try { windowManager.removeView(it) } catch (_: Exception) {}
-        }
+        val v = view ?: return
         view = null
+        // Exit: a quick anticipate-and-shrink, then remove once it's gone.
+        v.animate()
+            .scaleX(0f).scaleY(0f).alpha(0f)
+            .setInterpolator(AnticipateInterpolator(1.4f))
+            .setDuration(200)
+            .withEndAction { try { windowManager.removeView(v) } catch (_: Exception) {} }
+            .start()
     }
 
     /** Update the bubble after a send completes (called via the service). */
@@ -104,6 +123,9 @@ class BubbleOverlay(
                     moved = false
                     longPressed = false
                     handler.postDelayed(longPressRunnable, longPressTimeout)
+                    // Squash slightly on press — anticipation before the action.
+                    v.animate().scaleX(0.86f).scaleY(0.86f)
+                        .setInterpolator(DecelerateInterpolator()).setDuration(120).start()
                     false
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -120,6 +142,9 @@ class BubbleOverlay(
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(longPressRunnable)
+                    // Spring back with an overshoot — the release "pop".
+                    v.animate().scaleX(1f).scaleY(1f)
+                        .setInterpolator(OvershootInterpolator(3f)).setDuration(260).start()
                     when {
                         longPressed -> true   // snooze already fired; swallow the click
                         moved -> { snapToEdge(v, size); true }

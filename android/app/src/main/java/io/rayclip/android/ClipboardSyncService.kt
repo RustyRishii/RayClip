@@ -53,6 +53,11 @@ class ClipboardSyncService : Service() {
     private var pairing: Pairing? = null
     private var lastAppliedRemoteId = ""
 
+    // Peer presence (is the Mac connected to the relay right now). Debounced so a
+    // brief SSE reconnect on the peer doesn't flap the status.
+    private var peerOnline = true
+    private val peerOfflineRunnable = Runnable { applyPeerOffline() }
+
     // Battery reporting (so the Mac notch can show the phone's charge).
     private var lastBatteryPct = -1
     private var lastCharging: Boolean? = null
@@ -102,6 +107,7 @@ class ClipboardSyncService : Service() {
         screenshotWatcher = null
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         main.removeCallbacks(unsnoozeRunnable)
+        main.removeCallbacks(peerOfflineRunnable)
         hideBubble()
         Log.d(TAG, "Service stopped.")
     }
@@ -127,6 +133,8 @@ class ClipboardSyncService : Service() {
                     reportBatteryNow()
                 }
                 override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
+                override fun onUnpaired() = handleRemoteUnpair()
+                override fun onPresence(peerOnline: Boolean) = handlePresence(peerOnline)
             }).also { it.start() }
         Log.d(TAG, "Receiver started for ${RayClipSettings.getDeviceId(this)}")
     }
@@ -158,6 +166,69 @@ class ClipboardSyncService : Service() {
             Log.d(TAG, "Applied remote clip from ${clip.sourceDeviceName} (${text.length} chars)")
         } catch (e: Exception) {
             Log.w(TAG, "Clipboard write failed: ${e.message}")
+        }
+    }
+
+    /** Peer connected/disconnected from the relay. Debounce the "offline" edge. */
+    private fun handlePresence(online: Boolean) {
+        main.removeCallbacks(peerOfflineRunnable)
+        if (online) {
+            if (!peerOnline) { peerOnline = true; refreshNotification() }
+        } else {
+            main.postDelayed(peerOfflineRunnable, PEER_OFFLINE_DEBOUNCE_MS)
+        }
+    }
+
+    private fun applyPeerOffline() {
+        if (!peerOnline) return
+        peerOnline = false
+        val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { getString(R.string.peer_fallback) }
+            ?: getString(R.string.peer_fallback)
+        Toast.makeText(this, getString(R.string.toast_peer_disconnected, peer), Toast.LENGTH_SHORT).show()
+        refreshNotification()
+    }
+
+    /** The Mac unpaired us — drop our pairing, notify the user, refresh the UI,
+     *  and stop. */
+    private fun handleRemoteUnpair() {
+        if (!PairStore.isPaired(this)) return
+        val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { getString(R.string.peer_fallback) }
+            ?: getString(R.string.peer_fallback)
+        PairStore.clear(this)
+        RayClipSettings.setSyncEnabled(this, false)
+        postUnpairedNotification(peer)
+        // Tell MainActivity (if open) to return to the pairing screen.
+        sendBroadcast(Intent(ACTION_UNPAIRED).setPackage(packageName))
+        stopSelf()
+    }
+
+    /** A standalone (non-foreground) notification announcing a remote unpair. */
+    private fun postUnpairedNotification(peer: String) {
+        ensureEventsChannel()
+        val tap = PendingIntent.getActivity(
+            this, 1, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = Notification.Builder(this, EVENTS_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_menu_send)
+            .setContentTitle(getString(R.string.notif_unpaired_title))
+            .setContentText(getString(R.string.notif_unpaired_body, peer))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        getSystemService(NotificationManager::class.java).notify(NOTIF_UNPAIRED_ID, n)
+    }
+
+    private fun ensureEventsChannel() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(EVENTS_CHANNEL_ID) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    EVENTS_CHANNEL_ID,
+                    getString(R.string.notif_events_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply { description = "Pairing & connection alerts" }
+            )
         }
     }
 
@@ -306,12 +377,19 @@ class ClipboardSyncService : Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val body = when {
+            !peerOnline -> {
+                val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { getString(R.string.peer_fallback) }
+                    ?: getString(R.string.peer_fallback)
+                getString(R.string.notif_peer_disconnected, peer)
+            }
+            snoozed -> getString(R.string.notif_body_snoozed)
+            else -> getString(R.string.notif_body)
+        }
         val builder = Notification.Builder(this, NOTIF_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_send)
             .setContentTitle(getString(R.string.notif_title))
-            .setContentText(
-                getString(if (snoozed) R.string.notif_body_snoozed else R.string.notif_body)
-            )
+            .setContentText(body)
             .setContentIntent(tap)
             .setOngoing(true)
 
@@ -358,8 +436,12 @@ class ClipboardSyncService : Service() {
     companion object {
         private const val TAG = "RayClipSync"
         private const val NOTIF_ID = 4242
+        private const val NOTIF_UNPAIRED_ID = 4243
         private const val NOTIF_CHANNEL_ID = "rayclip_sync"
+        private const val EVENTS_CHANNEL_ID = "rayclip_events"
+        const val ACTION_UNPAIRED = "io.rayclip.android.UNPAIRED"
         private const val SNOOZE_DURATION_MS = 10 * 60 * 1000L
+        private const val PEER_OFFLINE_DEBOUNCE_MS = 5000L
 
         const val ACTION_SHOW_BUBBLE = "io.rayclip.android.SHOW_BUBBLE"
         const val ACTION_HIDE_BUBBLE = "io.rayclip.android.HIDE_BUBBLE"
