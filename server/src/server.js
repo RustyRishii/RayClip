@@ -77,7 +77,7 @@ const server = http.createServer(async (req, res) => {
 
     // ---- room-scoped clip endpoints ----
     const roomMatch = pathname.match(
-      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status)$/,
+      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status|unpair)$/,
     );
     if (roomMatch) {
       const roomId = roomMatch[1];
@@ -98,6 +98,8 @@ const server = http.createServer(async (req, res) => {
         return handleSetStatus(req, res, room);
       if (method === "GET" && sub === "status")
         return sendJson(res, 200, { status: room.status || null });
+      if (method === "POST" && sub === "unpair")
+        return handleUnpair(res, room, roomId);
       return sendJson(res, 405, { error: "method_not_allowed" });
     }
 
@@ -339,6 +341,26 @@ async function handleSetStatus(req, res, room) {
   sendJson(res, 200, { ok: true });
 }
 
+// ---------------- unpair ----------------
+//
+// Either device can tear down the pairing. We notify the peer over SSE so its
+// UI can react ("Device unpaired"), then drop the room entirely. An offline
+// peer won't see the event; it learns lazily (its next request re-creates an
+// empty room) — acceptable for v1.
+
+function handleUnpair(res, room, roomId) {
+  const payload = `event: unpair\ndata: ${JSON.stringify({ unpaired: true })}\n\n`;
+  for (const client of room.sseClients) {
+    try {
+      client.res.write(payload);
+    } catch {
+      /* dropped on next close */
+    }
+  }
+  rooms.delete(roomId);
+  sendJson(res, 200, { ok: true });
+}
+
 function broadcastStatus(room) {
   const payload = `event: status\ndata: ${JSON.stringify({ status: room.status })}\n\n`;
   for (const client of room.sseClients) {
@@ -389,12 +411,36 @@ function handleEvents(req, res, room) {
   const client = { res, deviceId };
   room.sseClients.add(client);
   room.lastActive = Date.now();
+  // Tell everyone (including this new client) who's connected now, so each
+  // device can show its peer as connected/disconnected.
+  broadcastPresence(room);
 
   const keepAlive = setInterval(() => res.write(": keep-alive\n\n"), 25_000);
   req.on("close", () => {
     clearInterval(keepAlive);
     room.sseClients.delete(client);
+    broadcastPresence(room);
   });
+}
+
+/** The distinct device IDs with a live SSE connection to this room. */
+function connectedDeviceIds(room) {
+  const ids = new Set();
+  for (const c of room.sseClients) if (c.deviceId) ids.add(c.deviceId);
+  return [...ids];
+}
+
+function broadcastPresence(room) {
+  const payload = `event: presence\ndata: ${JSON.stringify({
+    presence: { devices: connectedDeviceIds(room) },
+  })}\n\n`;
+  for (const client of room.sseClients) {
+    try {
+      client.res.write(payload);
+    } catch {
+      /* dropped on next close */
+    }
+  }
 }
 
 function broadcast(room, clip) {

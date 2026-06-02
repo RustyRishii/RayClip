@@ -36,8 +36,13 @@ All require `Authorization: Bearer <roomToken>`.
 
 - `POST /v1/rooms/{roomId}/clips` `{ ciphertext, sourceDeviceId, sourceDeviceName }`
 - `GET  /v1/rooms/{roomId}/clips/latest` → `{ clip }`
-- `GET  /v1/rooms/{roomId}/events` → SSE stream of `event: clip` (text, full) and
-  `event: image` (image metadata only — see below)
+- `GET  /v1/rooms/{roomId}/events` → SSE stream of `event: clip` (text, full),
+  `event: image` (image metadata only — see below), `event: status` (battery),
+  and `event: unpair` (`{ unpaired: true }` — see below)
+- `POST /v1/rooms/{roomId}/unpair` → broadcasts `event: unpair` to the peer, then
+  drops the room. Either device calls this when the user unpairs, so the other
+  side can clear its pairing and tell the user ("Device unpaired"). An offline
+  peer misses the event and learns lazily on its next request.
 
 Server stores only ciphertext + the two metadata fields, in memory, TTL 1 h.
 
@@ -47,11 +52,11 @@ Text is pushed eagerly (small). Images are relayed **on demand** to keep server
 memory bounded and to avoid silently overwriting the receiver's clipboard:
 
 - `POST /v1/rooms/{roomId}/image` `{ ciphertext, contentType, sourceDeviceId,
-  sourceDeviceName }` → `{ imageId, deliveredTo }`. The server keeps only the
+sourceDeviceName }` → `{ imageId, deliveredTo }`. The server keeps only the
   **single latest** image per room (short TTL, default 5 min).
-- The server then broadcasts an SSE **`event: image`** carrying *metadata* —
+- The server then broadcasts an SSE **`event: image`** carrying _metadata_ —
   `{ id, contentType, byteSize, sourceDeviceId, sourceDeviceName, createdAt,
-  thumbnail }`, **but not the full ciphertext**. `thumbnail` is a small (≤128 KB)
+thumbnail }`, **but not the full ciphertext**. `thumbnail` is a small (≤128 KB)
   **encrypted** JPEG preview (same AES-GCM format/key as the clip) so the
   receiver can show a preview without fetching the full image. Receivers do not
   auto-apply the full image.
