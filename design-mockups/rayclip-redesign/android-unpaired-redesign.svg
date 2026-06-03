@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="936" viewBox="0 0 432 936">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#203040" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#203040" flood-opacity="0.14"/>
+    </filter>
+    <filter id="softShadow" x="-18%" y="-18%" width="136%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0A2240" flood-opacity="0.12"/>
+    </filter>
+    <linearGradient id="macWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8FCFF"/>
+      <stop offset="1" stop-color="#EEF5FC"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A84FF"/>
+      <stop offset="1" stop-color="#0063D7"/>
+    </linearGradient>
+    <linearGradient id="androidWash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FAFCFF"/>
+      <stop offset="1" stop-color="#F1F6FC"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="432" height="936" fill="#F6F9FC"/>
+  
+    <rect width="432" height="936" fill="#DCE6F2"/>
+    <rect x="12" y="12" width="408" height="912" rx="36" fill="#0B1220" />
+    <rect x="18" y="18" width="396" height="900" rx="31" fill="url(#androidWash)" />
+    <rect x="159" y="28" width="114" height="24" rx="12" fill="#0B1220" />
+    <text x="44" y="55" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#1B1B20" >9:38</text>
+    <circle cx="362" cy="50" r="4" fill="#1B1B20" />
+    <circle cx="376" cy="50" r="4" fill="#1B1B20" />
+    <rect x="389" y="45" width="18" height="9" rx="3" fill="none" stroke="#1B1B20" stroke-width="1.5" />
+    <g transform="translate(36 88)">
+    <rect x="0" y="0" width="360" height="52" rx="0" fill="transparent" />
+    <g transform="translate(0 2) scale(1.0625)" fill="none" stroke="#116DCA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 17.5 20.4 7.1a5.1 5.1 0 0 1 7.2 7.2L14.8 27.1a8.4 8.4 0 1 1-11.9-11.9L16.6 1.5"/>
+    <path d="M21.9 12.8 9.2 25.5a3.1 3.1 0 0 1-4.4-4.4L17.4 8.5"/>
+  </g>
+    <text x="46" y="31" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="30" font-weight="760" fill="#1B1B20" >RayClip</text>
+    <rect x="224" y="3" width="118" height="34" rx="17" fill="#FFF3DF" />
+    <circle cx="242" cy="20" r="5.5" fill="#FF9F0A" />
+    <text x="256" y="25" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="15" font-weight="650" fill="#8C5200" >Not paired</text>
+
+    <rect x="0" y="86" width="360" height="128" rx="8" fill="#FFFFFF" stroke="#E0E7F0" stroke-width="1" />
+    <text x="20" y="123" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#626874" >This phone</text>
+    <text x="20" y="162" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="24" font-weight="650" fill="#1B1B20" >Rishi Pixel 9a</text>
+    <rect x="276" y="120" width="48" height="48" rx="24" fill="#DDEEFF" />
+    <g fill="none" stroke="#116DCA" stroke-width="1.7" stroke-linecap="round">
+      <rect x="292" y="132" width="16" height="24" rx="4"/>
+      <line x1="298" y1="152" x2="302" y2="152"/>
+    </g>
+
+    <rect x="0" y="238" width="360" height="292" rx="8" fill="#FFFFFF" stroke="#E0E7F0" stroke-width="1" filter="url(#softShadow)"/>
+    <text x="20" y="279" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="25" font-weight="760" fill="#1B1B20" >Pair a device</text>
+    <text x="20" y="309" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="15" font-weight="450" fill="#626874" >Use a short code from your Mac or show one here.</text>
+    <rect x="20" y="344" width="320" height="52" rx="26" fill="#116DCA" />
+    <text x="180" y="377" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="16" font-weight="760" fill="#FFFFFF" text-anchor="middle">Show phone code</text>
+    <rect x="20" y="412" width="320" height="52" rx="26" fill="#DDEEFF" />
+    <text x="180" y="445" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="16" font-weight="760" fill="#116DCA" text-anchor="middle">Enter Mac code</text>
+    <line x1="20" y1="492" x2="340" y2="492" stroke="#E2E8F0" stroke-width="1" />
+    <g fill="none" stroke="#17803B" stroke-width="1.8" stroke-linecap="round">
+      <rect x="24" y="515" width="22" height="17" rx="4"/>
+      <path d="M29 515V512a6 6 0 0 1 12 0v3"/>
+    </g>
+    <text x="58" y="526" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#1B1B20" >Private after pairing</text>
+    <text x="58" y="549" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="13" font-weight="450" fill="#626874" >Keys stay on your devices.</text>
+
+    <rect x="0" y="562" width="360" height="92" rx="8" fill="#F8FBFF" stroke="#E0E7F0" stroke-width="1" />
+    <text x="20" y="598" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#626874" >Server</text>
+    <text x="20" y="630" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="17" font-weight="560" fill="#1B1B20" >rayclip.onrender.com</text>
+    <rect x="272" y="592" width="68" height="32" rx="16" fill="#EEF3F8" />
+    <text x="306" y="613" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="13" font-weight="740" fill="#116DCA" text-anchor="middle">Edit</text>
+
+    <text x="180" y="772" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="14" font-weight="500" fill="#626874" text-anchor="middle">Sync starts after one successful pairing.</text>
+  </g>
+  
+</svg>

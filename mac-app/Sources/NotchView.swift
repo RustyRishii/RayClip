@@ -10,6 +10,7 @@ struct NotchView: View {
     @ObservedObject var controller: NotchController
     @ObservedObject private var downloads = DownloadsManager.shared
     @Namespace private var tabPill
+    @Namespace private var homePill
 
     private var shapeSize: CGSize {
         controller.expanded ? controller.expandedSize : controller.compactSize
@@ -37,6 +38,7 @@ struct NotchView: View {
             .onHover { controller.setHovering($0) }
             .animation(.notch, value: controller.expanded)
             .animation(.notch, value: controller.tab)
+            .animation(.notch, value: controller.homeTab)
             .animation(.notch, value: controller.isOffline)
 
             Spacer(minLength: 0) // empty → not hit-testable → clicks pass through
@@ -56,9 +58,7 @@ struct NotchView: View {
                 // Hidden while offline — the panel shows the connectivity prompt.
                 if controller.isPaired && !controller.isOffline {
                     HStack(spacing: 5) {
-                        Circle()
-                            .fill(controller.peerOnline ? Color.green : Color.orange)
-                            .frame(width: 6, height: 6)
+                        StatusDot(online: controller.peerOnline)
                         Text(controller.peerOnline
                              ? "Connected to \(controller.peerName)"
                              : "\(controller.peerName) disconnected")
@@ -135,7 +135,7 @@ struct NotchView: View {
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.85))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
                 .pointingHand()
                 batteryView
             }
@@ -158,7 +158,7 @@ struct NotchView: View {
                     }
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .pointingHand()
         .animation(.notch, value: controller.tab)
     }
@@ -230,25 +230,82 @@ struct NotchView: View {
                 .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
                 .foregroundStyle(.black)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .pointingHand()
     }
 
+    // Two pills (Text · Screenshot) over a sliding sub-view, so the latest clip
+    // and the latest screenshot are both kept and reachable — a new clip no
+    // longer erases a screenshot you forgot to save.
     private var homeScreen: some View {
+        VStack(spacing: 10) {
+            homePills
+            ZStack {
+                switch controller.homeTab {
+                case .text:       textSubview.transition(homeSlide)
+                case .screenshot: screenshotSubview.transition(homeSlide)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            .animation(.notch, value: controller.homeTab)
+        }
+    }
+
+    private var homePills: some View {
+        HStack(spacing: 8) {
+            homePillButton("Text", "doc.on.clipboard.fill", .text)
+            homePillButton("Screenshot", "photo.fill", .screenshot)
+        }
+    }
+
+    private func homePillButton(_ title: String, _ icon: String,
+                                _ tab: NotchController.HomeTab) -> some View {
+        let selected = controller.homeTab == tab
+        return Button { controller.selectHome(tab) } label: {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 10, weight: .bold))
+                Text(title).font(.system(size: 12, weight: .semibold, design: .rounded))
+            }
+            .foregroundStyle(selected ? Color.white : Color.white.opacity(0.5))
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background {
+                if selected {
+                    Capsule().fill(Color.white.opacity(0.16))
+                        .matchedGeometryEffect(id: "homePill", in: homePill)
+                }
+            }
+        }
+        .buttonStyle(PressableButtonStyle())
+        .pointingHand()
+        .animation(.notch, value: controller.homeTab)
+    }
+
+    private var textSubview: some View {
+        Group {
+            if !controller.lastClipText.isEmpty {
+                lastClipRow
+            } else {
+                centeredHint("doc.on.clipboard", "No copied text yet", .white.opacity(0.5))
+            }
+        }
+    }
+
+    private var screenshotSubview: some View {
         Group {
             if controller.hasScreenshot {
                 screenshotCard(device: controller.screenshotDevice)
-                    .transition(.scale(scale: 0.9).combined(with: .opacity))
-            } else if !controller.lastClipText.isEmpty {
-                lastClipRow
-                    .transition(.scale(scale: 0.95).combined(with: .opacity))
             } else {
-                centeredHint("checkmark.circle.fill", "All synced", .green)
-                    .transition(.opacity)
+                centeredHint("photo", "No screenshot yet", .white.opacity(0.5))
             }
         }
-        .animation(.notch, value: controller.hasScreenshot)
-        .animation(.notch, value: controller.lastClipText)
+    }
+
+    private var homeSlide: AnyTransition {
+        let f = controller.homeSlideForward
+        return .asymmetric(
+            insertion: .move(edge: f ? .trailing : .leading).combined(with: .opacity),
+            removal: .move(edge: f ? .leading : .trailing).combined(with: .opacity))
     }
 
     private var lastClipRow: some View {
@@ -322,7 +379,7 @@ struct NotchView: View {
                     .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
                     .foregroundStyle(.black)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .pointingHand()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -332,33 +389,23 @@ struct NotchView: View {
 
     private func screenshotCard(device: String) -> some View {
         VStack(spacing: 10) {
-            thumb
+            ScreenshotThumb(image: controller.thumbnail)
             Text("Screenshot from \(device)")
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 notchButton("Copy", "doc.on.doc", prominent: true) {
                     SyncManager.shared.fetchPendingImage(); controller.clearScreenshot()
+                }
+                notchButton("Edit", "pencil.tip.crop.circle", prominent: false) {
+                    SyncManager.shared.editPendingImage(); controller.clearScreenshot()
                 }
                 notchButton("Download", "arrow.down.circle", prominent: false) {
                     SyncManager.shared.downloadPendingImage(); controller.clearScreenshot()
                 }
             }
         }
-    }
-
-    private var thumb: some View {
-        Group {
-            if let img = controller.thumbnail {
-                Image(nsImage: img).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                ZStack { Color.white.opacity(0.1); Image(systemName: "photo").foregroundStyle(.white.opacity(0.6)) }
-            }
-        }
-        .frame(width: 58, height: 58)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.12)))
     }
 
     // MARK: Banner / hint
@@ -416,7 +463,7 @@ struct NotchView: View {
                 .fill(prominent ? Color.white : Color.white.opacity(0.16)))
             .foregroundStyle(prominent ? Color.black : Color.white)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .pointingHand()
     }
 }
@@ -474,7 +521,7 @@ private struct DownloadRowView: View {
                     .fill(paired ? Color.white : Color.white.opacity(0.12)))
                 .foregroundStyle(paired ? Color.black : Color.white.opacity(0.4))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .help(paired ? "Send to \(peerName)" : "Pair your phone")
         .pointingHand()
     }
@@ -487,5 +534,58 @@ private extension View {
         onHover { inside in
             if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
         }
+    }
+}
+
+/// Tactile button press: squashes on press, then springs back past 1.0 — squash
+/// & stretch + anticipation + follow-through, with slow-in/out from the spring.
+private struct PressableButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.5), value: configuration.isPressed)
+    }
+}
+
+/// The screenshot thumbnail. Pops in slightly after its card (secondary action /
+/// overlapping action) so the focal image draws the eye.
+private struct ScreenshotThumb: View {
+    let image: NSImage?
+    @State private var shown = false
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+            } else {
+                ZStack { Color.white.opacity(0.1); Image(systemName: "photo").foregroundStyle(.white.opacity(0.6)) }
+            }
+        }
+        .frame(width: 58, height: 58)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.12)))
+        .scaleEffect(shown ? 1 : 0.85)
+        .opacity(shown ? 1 : 0)
+        .onAppear { withAnimation(.notch.delay(0.08)) { shown = true } }
+    }
+}
+
+/// Connection dot. Steady green when connected; a slow attention-pulse in orange
+/// when the peer is offline (staging — directs the eye to the status change).
+private struct StatusDot: View {
+    let online: Bool
+    @State private var pulse = false
+
+    var body: some View {
+        Circle()
+            .fill(online ? Color.green : Color.orange)
+            .frame(width: 7, height: 7)
+            .scaleEffect(pulse && !online ? 1.6 : 1.0)
+            .opacity(pulse && !online ? 0.35 : 1.0)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
+                    pulse = true
+                }
+            }
     }
 }

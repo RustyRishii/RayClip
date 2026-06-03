@@ -346,13 +346,18 @@ final class SyncManager: ObservableObject {
         NotchController.shared.showScreenshot(thumbnail: thumbnail, deviceName: deviceName)
     }
 
-    private enum ImageAction { case copy, download }
+    private enum ImageAction { case copy, download, edit }
 
     /// Copy the pending screenshot to the clipboard (menu bar + notification).
     @MainActor func fetchPendingImage() { performImageAction(.copy) }
 
     /// Save the pending screenshot to ~/Downloads.
     @MainActor func downloadPendingImage() { performImageAction(.download) }
+
+    /// Save the screenshot and open it for editing. For now this hands off to
+    /// the system image editor (Preview's markup: arrows, shapes, crop, …);
+    /// a built-in annotation editor will replace this later.
+    @MainActor func editPendingImage() { performImageAction(.edit) }
 
     @MainActor
     private func performImageAction(_ action: ImageAction) {
@@ -375,6 +380,8 @@ final class SyncManager: ObservableObject {
                 }
             case .download:
                 self.saveImageToDownloads(bytes, contentType: dto.contentType, deviceName: deviceName)
+            case .edit:
+                self.openImageForEditing(bytes, contentType: dto.contentType, deviceName: deviceName)
             }
         }
     }
@@ -392,18 +399,37 @@ final class SyncManager: ObservableObject {
 
     @MainActor
     private func saveImageToDownloads(_ data: Data, contentType: String, deviceName: String) {
+        _ = writeScreenshot(data, contentType: contentType)
+        clearPendingImage()
+        lastClipText = "🖼 Screenshot saved to Downloads"
+        lastClipDeviceName = deviceName
+        lastClipDate = Date()
+    }
+
+    @MainActor
+    private func openImageForEditing(_ data: Data, contentType: String, deviceName: String) {
+        if let url = writeScreenshot(data, contentType: contentType) {
+            // Interim: open in the system editor. TODO: replace with the built-in
+            // RayClip annotation editor (arrows, blur, censor, crop, lines).
+            NSWorkspace.shared.open(url)
+        }
+        clearPendingImage()
+        lastClipText = "🖼 Screenshot opened for editing"
+        lastClipDeviceName = deviceName
+        lastClipDate = Date()
+    }
+
+    /// Write the screenshot to ~/Downloads with a timestamped name; returns the URL.
+    @MainActor
+    private func writeScreenshot(_ data: Data, contentType: String) -> URL? {
         let ext = (contentType.contains("jpeg") || contentType.contains("jpg")) ? "jpg"
             : contentType.contains("webp") ? "webp" : "png"
         let fmt = DateFormatter()
         fmt.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
         let name = "RayClip Screenshot \(fmt.string(from: Date())).\(ext)"
-        if let dir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first {
-            try? data.write(to: dir.appendingPathComponent(name))
-        }
-        clearPendingImage()
-        lastClipText = "🖼 Screenshot saved to Downloads"
-        lastClipDeviceName = deviceName
-        lastClipDate = Date()
+        guard let dir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return nil }
+        let url = dir.appendingPathComponent(name)
+        do { try data.write(to: url); return url } catch { return nil }
     }
 
     @MainActor

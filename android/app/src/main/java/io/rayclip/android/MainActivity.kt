@@ -35,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     private val pollHandler = Handler(Looper.getMainLooper())
     private var pollRunnable: Runnable? = null
     private var pendingPairing: RayClipApi.PairNew? = null
+    private var lastScreenKey: String? = null
 
     // The Mac unpaired us while the app is open → snap back to the pairing screen.
     private val unpairReceiver = object : BroadcastReceiver() {
@@ -303,6 +304,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshUi() {
         val paired = PairStore.isPaired(this)
+        // Animate the swap between pairing screens (staging + slow-in/out) — only
+        // when the visible screen actually changes, so a plain refresh is silent.
+        val screenKey = if (paired) "paired" else uiState.name
+        if (screenKey != lastScreenKey) {
+            lastScreenKey = screenKey
+            android.transition.TransitionManager.beginDelayedTransition(
+                binding.root as android.view.ViewGroup,
+                android.transition.AutoTransition().apply { duration = 220 }
+            )
+        }
         binding.chooseContainer.visibility = gone(!paired && uiState == UiState.CHOOSE)
         binding.showCodeContainer.visibility = gone(!paired && uiState == UiState.SHOWING)
         binding.enterCodeContainer.visibility = gone(!paired && uiState == UiState.ENTERING)

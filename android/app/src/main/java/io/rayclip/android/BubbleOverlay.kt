@@ -1,5 +1,6 @@
 package io.rayclip.android
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
@@ -36,6 +37,7 @@ class BubbleOverlay(
     private val windowManager =
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var view: BubbleView? = null
+    private var snapAnim: ValueAnimator? = null
     private lateinit var params: WindowManager.LayoutParams
 
     fun show() {
@@ -79,6 +81,7 @@ class BubbleOverlay(
     fun hide() {
         val v = view ?: return
         view = null
+        snapAnim?.cancel(); snapAnim = null
         // Exit: a quick anticipate-and-shrink, then remove once it's gone.
         v.animate()
             .scaleX(0f).scaleY(0f).alpha(0f)
@@ -116,6 +119,7 @@ class BubbleOverlay(
         bubble.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    snapAnim?.cancel()
                     initialX = params.x
                     initialY = params.y
                     touchX = event.rawX
@@ -124,7 +128,7 @@ class BubbleOverlay(
                     longPressed = false
                     handler.postDelayed(longPressRunnable, longPressTimeout)
                     // Squash slightly on press — anticipation before the action.
-                    v.animate().scaleX(0.86f).scaleY(0.86f)
+                    v.animate().scaleX(0.9f).scaleY(0.9f)
                         .setInterpolator(DecelerateInterpolator()).setDuration(120).start()
                     false
                 }
@@ -132,6 +136,11 @@ class BubbleOverlay(
                     val dx = event.rawX - touchX
                     val dy = event.rawY - touchY
                     if (abs(dx) > slop || abs(dy) > slop) {
+                        if (!moved) {
+                            // First real movement: "lift" the bubble (secondary action).
+                            v.animate().scaleX(1.08f).scaleY(1.08f)
+                                .setInterpolator(DecelerateInterpolator()).setDuration(140).start()
+                        }
                         moved = true
                         handler.removeCallbacks(longPressRunnable) // a drag, not a long-press
                     }
@@ -160,8 +169,19 @@ class BubbleOverlay(
         val screenWidth = context.resources.displayMetrics.widthPixels
         val margin = dp(8)
         val center = params.x + size / 2
-        params.x = if (center < screenWidth / 2) margin else screenWidth - size - margin
-        try { windowManager.updateViewLayout(v, params) } catch (_: Exception) {}
+        val target = if (center < screenWidth / 2) margin else screenWidth - size - margin
+        // Glide to the edge with a slight overshoot (slow-in/out + follow-through),
+        // instead of teleporting there.
+        snapAnim?.cancel()
+        snapAnim = ValueAnimator.ofInt(params.x, target).apply {
+            duration = 340
+            interpolator = OvershootInterpolator(1.2f)
+            addUpdateListener {
+                params.x = it.animatedValue as Int
+                try { windowManager.updateViewLayout(v, params) } catch (_: Exception) {}
+            }
+            start()
+        }
     }
 
     private fun launchSend() {

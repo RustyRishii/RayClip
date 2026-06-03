@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#203040" flood-opacity="0.18"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#203040" flood-opacity="0.14"/>
+    </filter>
+    <filter id="softShadow" x="-18%" y="-18%" width="136%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0A2240" flood-opacity="0.12"/>
+    </filter>
+    <linearGradient id="macWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8FCFF"/>
+      <stop offset="1" stop-color="#EEF5FC"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A84FF"/>
+      <stop offset="1" stop-color="#0063D7"/>
+    </linearGradient>
+    <linearGradient id="androidWash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FAFCFF"/>
+      <stop offset="1" stop-color="#F1F6FC"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="1600" height="480" fill="#F6F9FC"/>
+  
+    <rect width="1600" height="480" fill="#EAF1F8"/>
+    <rect x="0" y="0" width="1600" height="44" rx="0" fill="#0A5CBF" />
+    <text x="56" y="30" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" >RayClip</text>
+    <text x="1430" y="30" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="16" font-weight="650" fill="#FFFFFF" >Sat 30 May 09:38</text>
+    <rect x="485" y="0" width="630" height="248" rx="0" fill="#050607" />
+    <rect x="485" y="0" width="630" height="248" rx="28" fill="#050607" />
+    <circle cx="525" cy="28" r="17" fill="#1B1D21" />
+    <circle cx="1074" cy="28" r="17" fill="#1B1D21" />
+    <text x="800" y="72" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="19" font-weight="750" fill="#FFFFFF" text-anchor="middle">Copied from Rishi Pixel 9a</text>
+    <rect x="666" y="100" width="268" height="32" rx="16" fill="#132E22" />
+    <circle cx="688" cy="116" r="6" fill="#30D158" />
+    <text x="716" y="122" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="14" font-weight="650" fill="#BCE8C9" >Encrypted clipboard sync</text>
+    <text x="800" y="186" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="21" font-weight="720" fill="#FFFFFF" text-anchor="middle">https://x.com/i/status/2060039966982316269</text>
+    <text x="800" y="216" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="15" font-weight="520" fill="#AEB7C2" text-anchor="middle">Ready to paste on this Mac</text>
+  
+</svg>

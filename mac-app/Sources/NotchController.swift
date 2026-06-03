@@ -11,6 +11,8 @@ final class NotchController: ObservableObject {
     static let shared = NotchController()
 
     enum Tab: Int { case home, downloads }
+    /// The Home screen's two sub-views: latest copied text, latest screenshot.
+    enum HomeTab: Int { case text, screenshot }
     struct Banner: Equatable { let symbol: String; let text: String }
 
     @Published private(set) var hovering = false
@@ -18,6 +20,9 @@ final class NotchController: ObservableObject {
     @Published private(set) var tab: Tab = .home
     /// Direction of the last tab change, so the screens can slide the right way.
     @Published private(set) var slideForward = true
+
+    @Published private(set) var homeTab: HomeTab = .text
+    @Published private(set) var homeSlideForward = true
 
     // Top-bar state
     @Published var isPaired = false
@@ -54,7 +59,9 @@ final class NotchController: ObservableObject {
     var expandedSize: CGSize {
         if isOffline { return CGSize(width: 480, height: 190) }
         switch tab {
-        case .home: return CGSize(width: 480, height: 220)
+        // Home grows for the screenshot sub-view (thumbnail + buttons), shrinks
+        // for the lighter text sub-view.
+        case .home: return CGSize(width: 480, height: homeTab == .screenshot ? 285 : 215)
         case .downloads: return CGSize(width: 480, height: 460)
         }
     }
@@ -88,6 +95,7 @@ final class NotchController: ObservableObject {
         self.hasScreenshot = true
         self.screenshotDevice = deviceName
         select(tab: .home)
+        selectHome(.screenshot) // pop to the screenshot sub-view
         pin(seconds: 6)
     }
 
@@ -95,10 +103,15 @@ final class NotchController: ObservableObject {
         lastClipText = text
         lastClipDevice = deviceName
         select(tab: .home)
-        // Show the actual clipboard text, not a "copied from" label.
-        let preview = text.count > 140 ? String(text.prefix(140)) + "…" : text
-        flashBanner(Banner(symbol: "doc.on.clipboard.fill", text: preview), seconds: 4)
+        selectHome(.text) // pop to the text sub-view (the latest clip lives here now)
         pin(seconds: 4)
+    }
+
+    /// Switch the Home sub-view (text ↔ screenshot), remembering slide direction.
+    func selectHome(_ newTab: HomeTab) {
+        guard newTab != homeTab else { return }
+        homeSlideForward = newTab.rawValue > homeTab.rawValue
+        homeTab = newTab
     }
 
     /// First-run welcome: open the notch so the unpaired Home screen (the
@@ -112,6 +125,9 @@ final class NotchController: ObservableObject {
     func clearScreenshot() {
         hasScreenshot = false
         thumbnail = nil
+        // After acting on the screenshot, fall back to the text sub-view if there
+        // is one, so we don't sit on an empty "no screenshot" panel.
+        if !lastClipText.isEmpty { selectHome(.text) }
         recompute()
     }
 
@@ -170,6 +186,7 @@ final class NotchController: ObservableObject {
         peerOnline = true // re-assessed by the next presence event
         if !paired {
             thumbnail = nil; hasScreenshot = false; phoneBattery = nil
+            homeTab = .text
         }
     }
 

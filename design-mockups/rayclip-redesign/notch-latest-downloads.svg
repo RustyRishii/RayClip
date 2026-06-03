@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760">
+  <defs>
+    <filter id="notchShadow" x="-20%" y="-10%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="24" stdDeviation="34" flood-color="#020305" flood-opacity="0.34"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#020305" flood-opacity="0.30"/>
+    </filter>
+    <filter id="rowShadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="screenWash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EEF6FE"/>
+      <stop offset="1" stop-color="#DCEAF7"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0C0D10"/>
+      <stop offset="1" stop-color="#050607"/>
+    </linearGradient>
+    <linearGradient id="blueAction" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A91FF"/>
+      <stop offset="1" stop-color="#0068E6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="760" fill="url(#screenWash)"/>
+  <rect width="1600" height="44" fill="#095EBE"/>
+  <text x="54" y="29" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">RayClip</text>
+  <text x="1394" y="29" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="16" font-weight="650" fill="#FFFFFF">Tue 2 Jun 10:12</text>
+
+  <!-- Expanded notch panel -->
+  <g filter="url(#notchShadow)">
+    <rect x="454" y="0" width="692" height="540" rx="34" fill="url(#panel)"/>
+    <rect x="454" y="0" width="692" height="58" fill="#050607"/>
+    <circle cx="504" cy="29" r="17" fill="#1B1D22"/>
+    <circle cx="1096" cy="29" r="17" fill="#1B1D22"/>
+  </g>
+
+  <!-- Header -->
+  <text x="800" y="76" text-anchor="middle" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="19" font-weight="750" fill="#FFFFFF">Downloads on this Mac</text>
+  <g>
+    <rect x="684" y="96" width="232" height="34" rx="17" fill="#102A3F"/>
+    <circle cx="706" cy="113" r="6" fill="#30D158"/>
+    <text x="724" y="119" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="13" font-weight="650" fill="#BFE6FF">Latest 5 from Downloads</text>
+  </g>
+
+  <!-- Download rows -->
+  <g font-family="SF Pro Text, Inter, Arial, sans-serif">
+    <rect x="512" y="158" width="576" height="58" rx="14" fill="#15181E" stroke="#252A33" filter="url(#rowShadow)"/>
+    <rect x="532" y="174" width="30" height="30" rx="8" fill="#233A57"/>
+    <text x="547" y="195" text-anchor="middle" font-size="11" font-weight="800" fill="#7CC2FF">PDF</text>
+    <text x="580" y="184" font-size="15" font-weight="720" fill="#FFFFFF">Invoice-May-2026.pdf</text>
+    <text x="580" y="205" font-size="12" font-weight="450" fill="#9EA7B3">2.4 MB · downloaded 1 min ago</text>
+    <rect x="1007" y="173" width="58" height="30" rx="15" fill="url(#blueAction)"/>
+    <text x="1036" y="193" text-anchor="middle" font-size="12" font-weight="760" fill="#FFFFFF">Send</text>
+
+    <rect x="512" y="228" width="576" height="58" rx="14" fill="#11141A" stroke="#242932"/>
+    <rect x="532" y="244" width="30" height="30" rx="8" fill="#1F3C2C"/>
+    <text x="547" y="265" text-anchor="middle" font-size="11" font-weight="800" fill="#7EE09A">IMG</text>
+    <text x="580" y="254" font-size="15" font-weight="720" fill="#FFFFFF">Screenshot 2026-06-02.png</text>
+    <text x="580" y="275" font-size="12" font-weight="450" fill="#9EA7B3">1.1 MB · downloaded 4 min ago</text>
+    <rect x="1007" y="243" width="58" height="30" rx="15" fill="#202833"/>
+    <text x="1036" y="263" text-anchor="middle" font-size="12" font-weight="760" fill="#C9D4E2">Send</text>
+
+    <rect x="512" y="298" width="576" height="58" rx="14" fill="#11141A" stroke="#242932"/>
+    <rect x="532" y="314" width="30" height="30" rx="8" fill="#3D3320"/>
+    <text x="547" y="335" text-anchor="middle" font-size="11" font-weight="800" fill="#FFD482">ZIP</text>
+    <text x="580" y="324" font-size="15" font-weight="720" fill="#FFFFFF">website-assets.zip</text>
+    <text x="580" y="345" font-size="12" font-weight="450" fill="#9EA7B3">18.6 MB · downloaded 18 min ago</text>
+    <rect x="1007" y="313" width="58" height="30" rx="15" fill="#202833"/>
+    <text x="1036" y="333" text-anchor="middle" font-size="12" font-weight="760" fill="#C9D4E2">Send</text>
+
+    <rect x="512" y="368" width="576" height="58" rx="14" fill="#11141A" stroke="#242932"/>
+    <rect x="532" y="384" width="30" height="30" rx="8" fill="#322A4A"/>
+    <text x="547" y="405" text-anchor="middle" font-size="11" font-weight="800" fill="#C7B5FF">DMG</text>
+    <text x="580" y="394" font-size="15" font-weight="720" fill="#FFFFFF">RayClip-0.1.0.dmg</text>
+    <text x="580" y="415" font-size="12" font-weight="450" fill="#9EA7B3">42.8 MB · downloaded 31 min ago</text>
+    <rect x="1007" y="383" width="58" height="30" rx="15" fill="#202833"/>
+    <text x="1036" y="403" text-anchor="middle" font-size="12" font-weight="760" fill="#C9D4E2">Send</text>
+
+    <rect x="512" y="438" width="576" height="58" rx="14" fill="#11141A" stroke="#242932"/>
+    <rect x="532" y="454" width="30" height="30" rx="8" fill="#26323F"/>
+    <text x="547" y="475" text-anchor="middle" font-size="11" font-weight="800" fill="#B8C6D6">TXT</text>
+    <text x="580" y="464" font-size="15" font-weight="720" fill="#FFFFFF">server-notes.txt</text>
+    <text x="580" y="485" font-size="12" font-weight="450" fill="#9EA7B3">12 KB · downloaded 52 min ago</text>
+    <rect x="1007" y="453" width="58" height="30" rx="15" fill="#202833"/>
+    <text x="1036" y="473" text-anchor="middle" font-size="12" font-weight="760" fill="#C9D4E2">Send</text>
+  </g>
+
+  <!-- Footer affordance -->
+  <g>
+    <rect x="664" y="510" width="272" height="34" rx="17" fill="#101319"/>
+    <text x="800" y="532" text-anchor="middle" font-family="SF Pro Text, Inter, Arial, sans-serif" font-size="13" font-weight="560" fill="#9EA7B3">Click a file to open · Send moves it to Android</text>
+  </g>
+</svg>
