@@ -23,6 +23,9 @@ class RayClipApi(context: Context) {
     private val uploadExecutor = Executors.newSingleThreadExecutor()
     private val fetchExecutor = Executors.newSingleThreadExecutor()
     private val pairExecutor = Executors.newSingleThreadExecutor()
+    // Heartbeats run on their own thread so a frequent ping never queues behind
+    // (or delays) a slow clip fetch — stale heartbeats would look like offline.
+    private val pingExecutor = Executors.newSingleThreadExecutor()
 
     data class PairNew(val code: String, val roomId: String, val roomKey: String,
                        val roomToken: String, val expiresInSec: Int)
@@ -122,6 +125,18 @@ class RayClipApi(context: Context) {
                 .put("sourceDeviceId", sourceDeviceId)
                 .put("sourceDeviceName", sourceDeviceName)
             request("POST", "/v1/rooms/$roomId/status", body, roomToken)
+        }
+    }
+
+    /**
+     * Liveness heartbeat (fire-and-forget). The server derives peer presence
+     * from these — a phone that loses Wi-Fi never closes its SSE socket, so a
+     * run of missed pings is how the Mac learns this device went offline.
+     */
+    fun ping(roomId: String, roomToken: String, deviceId: String) = pingExecutor.execute {
+        runCatching {
+            val body = JSONObject().put("deviceId", deviceId)
+            request("POST", "/v1/rooms/$roomId/ping", body, roomToken)
         }
     }
 
