@@ -159,7 +159,7 @@ final class NotchController: ObservableObject {
         select(tab: .home)
         let banner = online
             ? Banner(symbol: "checkmark.circle.fill", text: "\(peerName) reconnected")
-            : Banner(symbol: "iphone.slash", text: "\(peerName) disconnected")
+            : Banner(symbol: "wifi.slash", text: "\(peerName) disconnected — check internet on both devices")
         flashBanner(banner, seconds: online ? 3 : 4)
         pin(seconds: online ? 3 : 4)
     }

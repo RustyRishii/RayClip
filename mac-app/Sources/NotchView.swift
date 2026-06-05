@@ -328,14 +328,11 @@ struct NotchView: View {
 
     private var downloadsScreen: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 6) {
-                Circle().fill(Color.green).frame(width: 7, height: 7)
-                Text("Latest 5 from Downloads")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.85))
-            }
-            .padding(.horizontal, 14).padding(.vertical, 6)
-            .background(Capsule().fill(Color.white.opacity(0.08)))
+            Text("Latest 5 from Downloads")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(.horizontal, 14).padding(.vertical, 6)
+                .background(Capsule().fill(Color.white.opacity(0.08)))
 
             if !downloads.hasAccess {
                 downloadsAccessPrompt
@@ -351,14 +348,17 @@ struct NotchView: View {
                             onSend: { controller.sendDownload(item) })
                     }
                 }
-                Text("Click a file to open · Send moves it to Android")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.45))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .padding(.top, 2)
             }
             Spacer(minLength: 0)
+            HStack(spacing: 6) {
+                Circle().fill(Color.green).frame(width: 7, height: 7)
+                Text("Keep both devices on the same Wi-Fi to share files")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
     }

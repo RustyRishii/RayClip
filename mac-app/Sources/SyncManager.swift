@@ -58,6 +58,13 @@ final class SyncManager: ObservableObject {
             guard let self, self.pairing != nil else { return }
             Task { await self.fetchLatest() }
         }
+        // Liveness heartbeat (every 6s while paired): lets the server detect an
+        // abrupt disconnect — a dropped network never closes the SSE socket — and
+        // lets the phone see *this* Mac go offline the same way.
+        Timer.scheduledTimer(withTimeInterval: 6.0, repeats: true) { [weak self] _ in
+            guard let self, let p = self.pairing else { return }
+            Task { try? await self.api.ping(roomId: p.roomId, token: p.roomToken, deviceId: PairStore.deviceId) }
+        }
         // SSE liveness watchdog: reconnect after >40s of silence.
         Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
             guard let self, self.pairing != nil else { return }
