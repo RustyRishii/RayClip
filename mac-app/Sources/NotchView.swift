@@ -81,17 +81,20 @@ struct NotchView: View {
     /// over the whole area with a gentle pop.
     private var screenStack: some View {
         ZStack {
-            if controller.isOffline {
-                offlineView.transition(.scale(scale: 0.92).combined(with: .opacity))
-            } else {
-                switch controller.tab {
-                case .home:
+            switch controller.tab {
+            case .home:
+                // Only Home depends on the internet; the offline prompt lives here.
+                if controller.isOffline {
+                    offlineView.transition(.scale(scale: 0.92).combined(with: .opacity))
+                } else {
                     homeOrPair.transition(slide)
-                case .files:
-                    filesScreen.transition(slide)
-                case .downloads:
-                    downloadsScreen.transition(slide)
                 }
+            case .files:
+                // Local — always available, even with no internet.
+                filesScreen.transition(slide)
+            case .downloads:
+                // Local files — has nothing to do with the internet, always shown.
+                downloadsScreen.transition(slide)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -160,6 +163,7 @@ struct NotchView: View {
                             .matchedGeometryEffect(id: "tabPill", in: tabPill)
                     }
                 }
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()
@@ -271,13 +275,16 @@ struct NotchView: View {
                 Text(title).font(.system(size: 12, weight: .semibold, design: .rounded))
             }
             .foregroundStyle(selected ? Color.white : Color.white.opacity(0.5))
-            .padding(.horizontal, 12).padding(.vertical, 6)
+            .padding(.horizontal, 16).padding(.vertical, 8)
             .background {
                 if selected {
                     Capsule().fill(Color.white.opacity(0.16))
                         .matchedGeometryEffect(id: "homePill", in: homePill)
                 }
             }
+            // Make the whole pill tappable, not just the glyphs — an unselected
+            // pill has no background, so without this only the text registered.
+            .contentShape(Capsule())
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()

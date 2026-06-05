@@ -57,11 +57,14 @@ final class NotchController: ObservableObject {
     /// The expanded notch grows *taller* on the Downloads screen to fit the
     /// list — but keeps the same width as Home so the top bar doesn't shift.
     var expandedSize: CGSize {
-        if isOffline { return CGSize(width: 480, height: 190) }
         switch tab {
-        // Home grows for the screenshot sub-view (thumbnail + buttons), shrinks
-        // for the lighter text sub-view.
-        case .home: return CGSize(width: 480, height: homeTab == .screenshot ? 285 : 215)
+        // Home grows for the screenshot sub-view (thumbnail + buttons); the text
+        // sub-view matches the Files screen height for a consistent default.
+        // Only Home shows the offline prompt — Downloads/Files are local and stay
+        // available with no internet.
+        case .home:
+            if isOffline { return CGSize(width: 480, height: 190) }
+            return CGSize(width: 480, height: homeTab == .screenshot ? 285 : 230)
         case .files: return CGSize(width: 480, height: 230)
         case .downloads: return CGSize(width: 480, height: 440)
         }
@@ -97,7 +100,7 @@ final class NotchController: ObservableObject {
         self.screenshotDevice = deviceName
         select(tab: .home)
         selectHome(.screenshot) // pop to the screenshot sub-view
-        pin(seconds: 6)
+        pin(seconds: 4.5)
     }
 
     func noteClip(text: String, deviceName: String) {
@@ -105,7 +108,7 @@ final class NotchController: ObservableObject {
         lastClipDevice = deviceName
         select(tab: .home)
         selectHome(.text) // pop to the text sub-view (the latest clip lives here now)
-        pin(seconds: 4)
+        pin(seconds: 3)
     }
 
     /// Switch the Home sub-view (text ↔ screenshot), remembering slide direction.
@@ -149,9 +152,12 @@ final class NotchController: ObservableObject {
         } else {
             let work = DispatchWorkItem { [weak self] in self?.applyPeerOnline(false) }
             peerOfflineWork = work
-            // Short debounce: the server already only emits presence on a real
-            // change (it won't flap), so this just absorbs a single late event.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
+            // Only pop "disconnected" for a *sustained* absence. A real internet
+            // loss persists; transient gaps — a server cold-start, an SSE
+            // reconnect race, or one late heartbeat while the phone briefly
+            // dozes — clear well within this window (a follow-up presence cancels
+            // it), so the notch never pops a false alarm.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: work)
         }
     }
 

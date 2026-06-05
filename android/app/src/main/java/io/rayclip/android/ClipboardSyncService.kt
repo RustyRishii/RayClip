@@ -457,7 +457,7 @@ class ClipboardSyncService : Service() {
         private const val EVENTS_CHANNEL_ID = "rayclip_events"
         const val ACTION_UNPAIRED = "io.rayclip.android.UNPAIRED"
         private const val SNOOZE_DURATION_MS = 10 * 60 * 1000L
-        private const val PEER_OFFLINE_DEBOUNCE_MS = 1500L
+        private const val PEER_OFFLINE_DEBOUNCE_MS = 8000L
         private const val HEARTBEAT_MS = 6000L
 
         const val ACTION_SHOW_BUBBLE = "io.rayclip.android.SHOW_BUBBLE"
