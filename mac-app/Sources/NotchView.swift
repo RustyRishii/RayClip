@@ -87,6 +87,8 @@ struct NotchView: View {
                 switch controller.tab {
                 case .home:
                     homeOrPair.transition(slide)
+                case .files:
+                    filesScreen.transition(slide)
                 case .downloads:
                     downloadsScreen.transition(slide)
                 }
@@ -125,6 +127,7 @@ struct NotchView: View {
             // Left: Home / Downloads tabs (always shown, paired or not).
             HStack(spacing: 8) {
                 tabButton("house.fill", tab: .home)
+                tabButton("folder.fill", tab: .files)
                 tabButton("arrow.down.circle.fill", tab: .downloads)
             }
             Spacer()
@@ -324,16 +327,32 @@ struct NotchView: View {
         .padding(.horizontal, 8)
     }
 
+    // MARK: Files screen
+
+    // Placeholder hub for the upcoming file-sharing feature — files sent and
+    // received between this Mac and the phone will live here.
+    private var filesScreen: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white)
+            Text("Shared files")
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+            Text("Files you send and receive will show up here. Coming soon.")
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .foregroundStyle(.white.opacity(0.6))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 20)
+    }
+
     // MARK: Downloads screen
 
     private var downloadsScreen: some View {
         VStack(spacing: 10) {
-            Text("Latest 5 from Downloads")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.85))
-                .padding(.horizontal, 14).padding(.vertical, 6)
-                .background(Capsule().fill(Color.white.opacity(0.08)))
-
             if !downloads.hasAccess {
                 downloadsAccessPrompt
             } else if downloads.items.isEmpty {
@@ -349,7 +368,11 @@ struct NotchView: View {
                     }
                 }
             }
-            Spacer(minLength: 0)
+            Text("Latest 5 from Downloads")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(.horizontal, 14).padding(.vertical, 6)
+                .background(Capsule().fill(Color.white.opacity(0.08)))
             HStack(spacing: 6) {
                 Circle().fill(Color.green).frame(width: 7, height: 7)
                 Text("Keep both devices on the same Wi-Fi to share files")
@@ -358,9 +381,10 @@ struct NotchView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .padding(.top, 2)
         }
-        .frame(maxWidth: .infinity)
+        // Top-align so the list hugs the top and the labels sit right beneath it
+        // (any spare height falls below the labels, not as a gap above them).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var downloadsAccessPrompt: some View {
@@ -389,7 +413,12 @@ struct NotchView: View {
 
     private func screenshotCard(device: String) -> some View {
         VStack(spacing: 10) {
-            ScreenshotThumb(image: controller.thumbnail)
+            Button { SyncManager.shared.openPendingImage() } label: {
+                ScreenshotThumb(image: controller.thumbnail)
+            }
+            .buttonStyle(PressableButtonStyle())
+            .pointingHand()
+            .help("Open the full screenshot")
             Text("Screenshot from \(device)")
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)

@@ -353,10 +353,16 @@ final class SyncManager: ObservableObject {
         NotchController.shared.showScreenshot(thumbnail: thumbnail, deviceName: deviceName)
     }
 
-    private enum ImageAction { case copy, download, edit }
+    private enum ImageAction { case copy, download, edit, open }
 
     /// Copy the pending screenshot to the clipboard (menu bar + notification).
     @MainActor func fetchPendingImage() { performImageAction(.copy) }
+
+    /// Fetch the full screenshot and open it in the default image viewer.
+    /// Unlike Copy/Edit/Download this does NOT consume the notch's screenshot —
+    /// the user can still act on it afterwards. (Opening needs the bytes, so the
+    /// image is downloaded to ~/Downloads first; that's the file we open.)
+    @MainActor func openPendingImage() { performImageAction(.open) }
 
     /// Save the pending screenshot to ~/Downloads.
     @MainActor func downloadPendingImage() { performImageAction(.download) }
@@ -389,6 +395,8 @@ final class SyncManager: ObservableObject {
                 self.saveImageToDownloads(bytes, contentType: dto.contentType, deviceName: deviceName)
             case .edit:
                 self.openImageForEditing(bytes, contentType: dto.contentType, deviceName: deviceName)
+            case .open:
+                self.openImageForViewing(bytes, contentType: dto.contentType)
             }
         }
     }
@@ -424,6 +432,16 @@ final class SyncManager: ObservableObject {
         lastClipText = "🖼 Screenshot opened for editing"
         lastClipDeviceName = deviceName
         lastClipDate = Date()
+    }
+
+    /// Download the screenshot and open it in the default viewer (Preview).
+    /// Leaves the pending image intact so the notch keeps showing it.
+    @MainActor
+    private func openImageForViewing(_ data: Data, contentType: String) {
+        if let url = writeScreenshot(data, contentType: contentType) {
+            NSWorkspace.shared.open(url)
+        }
+        fetchingImage = false // release the in-flight guard; don't clear the screenshot
     }
 
     /// Write the screenshot to ~/Downloads with a timestamped name; returns the URL.

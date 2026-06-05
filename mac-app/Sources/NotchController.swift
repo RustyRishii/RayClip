@@ -10,7 +10,7 @@ import AppKit
 final class NotchController: ObservableObject {
     static let shared = NotchController()
 
-    enum Tab: Int { case home, downloads }
+    enum Tab: Int { case home, files, downloads }
     /// The Home screen's two sub-views: latest copied text, latest screenshot.
     enum HomeTab: Int { case text, screenshot }
     struct Banner: Equatable { let symbol: String; let text: String }
@@ -62,7 +62,8 @@ final class NotchController: ObservableObject {
         // Home grows for the screenshot sub-view (thumbnail + buttons), shrinks
         // for the lighter text sub-view.
         case .home: return CGSize(width: 480, height: homeTab == .screenshot ? 285 : 215)
-        case .downloads: return CGSize(width: 480, height: 460)
+        case .files: return CGSize(width: 480, height: 230)
+        case .downloads: return CGSize(width: 480, height: 440)
         }
     }
 
@@ -148,7 +149,9 @@ final class NotchController: ObservableObject {
         } else {
             let work = DispatchWorkItem { [weak self] in self?.applyPeerOnline(false) }
             peerOfflineWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: work)
+            // Short debounce: the server already only emits presence on a real
+            // change (it won't flap), so this just absorbs a single late event.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
         }
     }
 
