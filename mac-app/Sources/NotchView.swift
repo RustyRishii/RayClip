@@ -58,16 +58,13 @@ struct NotchView: View {
                 // Hidden while offline — the panel shows the connectivity prompt.
                 if controller.isPaired && !controller.isOffline {
                     HStack(spacing: 5) {
-                        StatusDot(online: controller.peerOnline)
-                        Text(controller.peerOnline
-                             ? "Connected to \(controller.peerName)"
-                             : "\(controller.peerName) disconnected")
+                        StatusDot()
+                        Text("Connected to \(controller.peerName)")
                             .font(.system(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white.opacity(0.9))
                             .lineLimit(1)
                     }
                     .transition(.opacity)
-                    .animation(.notch, value: controller.peerOnline)
                 }
                 screenStack
             }
@@ -329,6 +326,12 @@ struct NotchView: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
+            if let url = controller.lastClipURL {
+                notchButton("Open", "safari", prominent: true) {
+                    NSWorkspace.shared.open(url)
+                }
+                .padding(.top, 2)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 8)
@@ -606,22 +609,11 @@ private struct ScreenshotThumb: View {
     }
 }
 
-/// Connection dot. Steady green when connected; a slow attention-pulse in orange
-/// when the peer is offline (staging — directs the eye to the status change).
+/// Steady green "paired" dot shown next to "Connected to {peer}".
 private struct StatusDot: View {
-    let online: Bool
-    @State private var pulse = false
-
     var body: some View {
         Circle()
-            .fill(online ? Color.green : Color.orange)
+            .fill(Color.green)
             .frame(width: 7, height: 7)
-            .scaleEffect(pulse && !online ? 1.6 : 1.0)
-            .opacity(pulse && !online ? 0.35 : 1.0)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                    pulse = true
-                }
-            }
     }
 }

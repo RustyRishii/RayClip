@@ -58,13 +58,6 @@ final class SyncManager: ObservableObject {
             guard let self, self.pairing != nil else { return }
             Task { await self.fetchLatest() }
         }
-        // Liveness heartbeat (every 6s while paired): lets the server detect an
-        // abrupt disconnect — a dropped network never closes the SSE socket — and
-        // lets the phone see *this* Mac go offline the same way.
-        Timer.scheduledTimer(withTimeInterval: 6.0, repeats: true) { [weak self] _ in
-            guard let self, let p = self.pairing else { return }
-            Task { try? await self.api.ping(roomId: p.roomId, token: p.roomToken, deviceId: PairStore.deviceId) }
-        }
         // SSE liveness watchdog: reconnect after >40s of silence.
         Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
             guard let self, self.pairing != nil else { return }
@@ -289,15 +282,6 @@ final class SyncManager: ObservableObject {
         // The peer unpaired — drop our pairing too.
         if obj["unpaired"] as? Bool == true {
             await handleRemoteUnpair()
-            return
-        }
-
-        // Presence: which devices are connected right now. Peer is online if any
-        // connected device isn't us.
-        if let presence = obj["presence"] as? [String: Any] {
-            let devices = presence["devices"] as? [String] ?? []
-            let peerOnline = devices.contains { $0 != PairStore.deviceId }
-            await MainActor.run { NotchController.shared.setPeerOnline(peerOnline) }
             return
         }
 

@@ -30,8 +30,6 @@ final class NotchController: ObservableObject {
     @Published var phoneBattery: Int?
     @Published var phoneCharging = false
     @Published private(set) var isOffline = false
-    /// Whether the paired peer currently has a live connection to the relay.
-    @Published private(set) var peerOnline = true
 
     // Retained recent items (for Home / Files)
     @Published var thumbnail: NSImage?
@@ -39,6 +37,9 @@ final class NotchController: ObservableObject {
     @Published private(set) var screenshotDevice = ""
     @Published private(set) var lastClipText = ""
     @Published private(set) var lastClipDevice = ""
+    /// Set when the latest clip is (or contains) a web link, so Home can offer
+    /// an Open button. Computed once per clip — not on every layout pass.
+    @Published private(set) var lastClipURL: URL?
 
     // Transient banner (demo steps, "Copied from…", "Sent")
     @Published private(set) var banner: Banner?
@@ -48,7 +49,6 @@ final class NotchController: ObservableObject {
     private var pinned = false
     private var pinnedWork: DispatchWorkItem?
     private var bannerWork: DispatchWorkItem?
-    private var peerOfflineWork: DispatchWorkItem?
     private var window: NotchPanel?
     private var active = false
 
@@ -64,7 +64,9 @@ final class NotchController: ObservableObject {
         // available with no internet.
         case .home:
             if isOffline { return CGSize(width: 480, height: 190) }
-            return CGSize(width: 480, height: homeTab == .screenshot ? 285 : 230)
+            if homeTab == .screenshot { return CGSize(width: 480, height: 285) }
+            // Text sub-view grows a little when there's a link, for the Open button.
+            return CGSize(width: 480, height: lastClipURL != nil ? 268 : 230)
         case .files: return CGSize(width: 480, height: 230)
         case .downloads: return CGSize(width: 480, height: 440)
         }
@@ -106,6 +108,7 @@ final class NotchController: ObservableObject {
     func noteClip(text: String, deviceName: String) {
         lastClipText = text
         lastClipDevice = deviceName
+        lastClipURL = Self.firstWebURL(in: text)
         select(tab: .home)
         selectHome(.text) // pop to the text sub-view (the latest clip lives here now)
         pin(seconds: 3)
@@ -140,39 +143,6 @@ final class NotchController: ObservableObject {
         phoneCharging = charging
     }
 
-    /// Reflect the peer's live connection. When it drops, the top line switches
-    /// to "{Device} disconnected" and the notch pops to announce it; pairing is
-    /// untouched and it reconnects on its own. The "offline" edge is debounced so
-    /// a brief reconnect on the peer doesn't flap the status.
-    func setPeerOnline(_ online: Bool) {
-        guard isPaired else { peerOnline = online; return }
-        peerOfflineWork?.cancel()
-        if online {
-            applyPeerOnline(true)
-        } else {
-            let work = DispatchWorkItem { [weak self] in self?.applyPeerOnline(false) }
-            peerOfflineWork = work
-            // Only pop "disconnected" for a *sustained* absence. A real internet
-            // loss persists; transient gaps — a server cold-start, an SSE
-            // reconnect race, or one late heartbeat while the phone briefly
-            // dozes — clear well within this window (a follow-up presence cancels
-            // it), so the notch never pops a false alarm.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: work)
-        }
-    }
-
-    private func applyPeerOnline(_ online: Bool) {
-        guard peerOnline != online else { return }
-        peerOnline = online
-        activate()
-        select(tab: .home)
-        let banner = online
-            ? Banner(symbol: "checkmark.circle.fill", text: "\(peerName) reconnected")
-            : Banner(symbol: "wifi.slash", text: "\(peerName) disconnected — check internet on both devices")
-        flashBanner(banner, seconds: online ? 3 : 4)
-        pin(seconds: online ? 3 : 4)
-    }
-
     /// Reflect internet reachability. Going offline pops the notch with a
     /// "Please connect to internet" message (and hides the "Connected to…" line).
     func setOffline(_ offline: Bool) {
@@ -191,8 +161,6 @@ final class NotchController: ObservableObject {
         activate() // ensure the window exists even before first pairing
         isPaired = paired
         if let n = peerName?.nilIfEmpty { self.peerName = n }
-        peerOfflineWork?.cancel()
-        peerOnline = true // re-assessed by the next presence event
         if !paired {
             thumbnail = nil; hasScreenshot = false; phoneBattery = nil
             homeTab = .text
@@ -279,6 +247,23 @@ final class NotchController: ObservableObject {
         window.setFrame(NSRect(x: screen.frame.midX - s.width / 2,
                                y: screen.frame.maxY - s.height,
                                width: s.width, height: s.height), display: true)
+    }
+
+    /// The first http(s) link in `text`, if any. Uses the system link detector,
+    /// so it catches "https://…", "www.…", and bare domains alike.
+    static func firstWebURL(in text: String) -> URL? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= 2048,
+              let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+        else { return nil }
+        let range = NSRange(trimmed.startIndex..<trimmed.endIndex, in: trimmed)
+        for match in detector.matches(in: trimmed, options: [], range: range) {
+            if let url = match.url, let scheme = url.scheme?.lowercased(),
+               scheme == "http" || scheme == "https" {
+                return url
+            }
+        }
+        return nil
     }
 
     private func measureNotch() {

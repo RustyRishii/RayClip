@@ -68,14 +68,6 @@ struct RayClipAPI {
         let _: Ignored = try await post("/v1/rooms/\(roomId)/unpair", body: [:], token: token)
     }
 
-    /// Liveness heartbeat. The server derives peer presence from these (an
-    /// abrupt network drop never closes the SSE socket promptly), so missing a
-    /// few in a row is how the peer learns we went offline.
-    func ping(roomId: String, token: String, deviceId: String) async throws {
-        let _: Ignored = try await post("/v1/rooms/\(roomId)/ping",
-                                        body: ["deviceId": deviceId], token: token)
-    }
-
     func fetchStatus(roomId: String, token: String) async throws -> StatusDTO? {
         var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/status"))
         req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

@@ -53,24 +53,6 @@ class ClipboardSyncService : Service() {
     private var pairing: Pairing? = null
     private var lastAppliedRemoteId = ""
 
-    // Peer presence (is the Mac connected to the relay right now). Debounced so a
-    // brief SSE reconnect on the peer doesn't flap the status.
-    private var peerOnline = true
-    private val peerOfflineRunnable = Runnable { applyPeerOffline() }
-
-    // Liveness heartbeat: ping the relay every 6s while paired so it (and the
-    // Mac) can detect an abrupt disconnect via missed pings rather than a TCP
-    // close, which a dropped network never sends.
-    private val heartbeatRunnable = object : Runnable {
-        override fun run() {
-            val p = pairing ?: PairStore.load(this@ClipboardSyncService)
-            if (p != null) {
-                api.ping(p.roomId, p.roomToken, RayClipSettings.getDeviceId(this@ClipboardSyncService))
-            }
-            main.postDelayed(this, HEARTBEAT_MS)
-        }
-    }
-
     // Battery reporting (so the Mac notch can show the phone's charge).
     private var lastBatteryPct = -1
     private var lastCharging: Boolean? = null
@@ -120,8 +102,6 @@ class ClipboardSyncService : Service() {
         screenshotWatcher = null
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         main.removeCallbacks(unsnoozeRunnable)
-        main.removeCallbacks(peerOfflineRunnable)
-        main.removeCallbacks(heartbeatRunnable)
         hideBubble()
         Log.d(TAG, "Service stopped.")
     }
@@ -148,10 +128,7 @@ class ClipboardSyncService : Service() {
                 }
                 override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
                 override fun onUnpaired() = handleRemoteUnpair()
-                override fun onPresence(peerOnline: Boolean) = handlePresence(peerOnline)
             }).also { it.start() }
-        main.removeCallbacks(heartbeatRunnable)
-        main.post(heartbeatRunnable)
         Log.d(TAG, "Receiver started for ${RayClipSettings.getDeviceId(this)}")
     }
 
@@ -183,25 +160,6 @@ class ClipboardSyncService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "Clipboard write failed: ${e.message}")
         }
-    }
-
-    /** Peer connected/disconnected from the relay. Debounce the "offline" edge. */
-    private fun handlePresence(online: Boolean) {
-        main.removeCallbacks(peerOfflineRunnable)
-        if (online) {
-            if (!peerOnline) { peerOnline = true; refreshNotification() }
-        } else {
-            main.postDelayed(peerOfflineRunnable, PEER_OFFLINE_DEBOUNCE_MS)
-        }
-    }
-
-    private fun applyPeerOffline() {
-        if (!peerOnline) return
-        peerOnline = false
-        val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { getString(R.string.peer_fallback) }
-            ?: getString(R.string.peer_fallback)
-        Toast.makeText(this, getString(R.string.toast_peer_disconnected, peer), Toast.LENGTH_SHORT).show()
-        refreshNotification()
     }
 
     /** The Mac unpaired us — drop our pairing, notify the user, refresh the UI,
@@ -394,11 +352,6 @@ class ClipboardSyncService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val body = when {
-            !peerOnline -> {
-                val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { getString(R.string.peer_fallback) }
-                    ?: getString(R.string.peer_fallback)
-                getString(R.string.notif_peer_disconnected, peer)
-            }
             snoozed -> getString(R.string.notif_body_snoozed)
             else -> getString(R.string.notif_body)
         }
@@ -457,8 +410,6 @@ class ClipboardSyncService : Service() {
         private const val EVENTS_CHANNEL_ID = "rayclip_events"
         const val ACTION_UNPAIRED = "io.rayclip.android.UNPAIRED"
         private const val SNOOZE_DURATION_MS = 10 * 60 * 1000L
-        private const val PEER_OFFLINE_DEBOUNCE_MS = 8000L
-        private const val HEARTBEAT_MS = 6000L
 
         const val ACTION_SHOW_BUBBLE = "io.rayclip.android.SHOW_BUBBLE"
         const val ACTION_HIDE_BUBBLE = "io.rayclip.android.HIDE_BUBBLE"
