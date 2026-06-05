@@ -24,7 +24,7 @@ const maxPairAttempts = 5;
 // phone that loses Wi-Fi never sends a TCP close, so an abrupt drop is only
 // visible as missed heartbeats. Must be comfortably larger than the client
 // heartbeat interval (6s) so one slow/dropped ping doesn't flap the status.
-const presenceTtlMs = Number(process.env.RAYCLIP_PRESENCE_TTL_MS || 16000);
+const presenceTtlMs = Number(process.env.RAYCLIP_PRESENCE_TTL_MS || 14000);
 
 // Brute-force protection for the 6-digit pairing code. A failed /pair/claim is
 // a code guess; without caps an attacker could grind the 1e6 keyspace inside a
@@ -128,7 +128,7 @@ setInterval(pruneExpired, 30_000).unref();
 // and broadcast the change to whoever's still listening.
 setInterval(() => {
   for (const room of rooms.values()) broadcastPresenceIfChanged(room);
-}, 4_000).unref();
+}, 2_000).unref();
 
 // ---------------- pairing ----------------
 
