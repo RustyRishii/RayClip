@@ -19,6 +19,12 @@ const roomIdleMs =
   Number(process.env.RAYCLIP_ROOM_IDLE_SECONDS || 30 * 24 * 3600) * 1000;
 const maxClipsPerRoom = Number(process.env.RAYCLIP_MAX_CLIPS_PER_ROOM || 50);
 const maxPairAttempts = 5;
+// A device counts as "present" while it has pinged (or (re)connected its SSE)
+// within this window. Heartbeats — not socket teardown — drive presence: a
+// phone that loses Wi-Fi never sends a TCP close, so an abrupt drop is only
+// visible as missed heartbeats. Must be comfortably larger than the client
+// heartbeat interval (6s) so one slow/dropped ping doesn't flap the status.
+const presenceTtlMs = Number(process.env.RAYCLIP_PRESENCE_TTL_MS || 16000);
 
 // Brute-force protection for the 6-digit pairing code. A failed /pair/claim is
 // a code guess; without caps an attacker could grind the 1e6 keyspace inside a
@@ -77,7 +83,7 @@ const server = http.createServer(async (req, res) => {
 
     // ---- room-scoped clip endpoints ----
     const roomMatch = pathname.match(
-      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status|unpair)$/,
+      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status|unpair|ping)$/,
     );
     if (roomMatch) {
       const roomId = roomMatch[1];
@@ -100,6 +106,8 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { status: room.status || null });
       if (method === "POST" && sub === "unpair")
         return handleUnpair(res, room, roomId);
+      if (method === "POST" && sub === "ping")
+        return handlePing(req, res, room);
       return sendJson(res, 405, { error: "method_not_allowed" });
     }
 
@@ -115,6 +123,12 @@ server.listen(port, host, () => {
 });
 
 setInterval(pruneExpired, 30_000).unref();
+
+// Presence sweep: age out devices whose heartbeats stopped (abrupt disconnect)
+// and broadcast the change to whoever's still listening.
+setInterval(() => {
+  for (const room of rooms.values()) broadcastPresenceIfChanged(room);
+}, 4_000).unref();
 
 // ---------------- pairing ----------------
 
@@ -411,28 +425,55 @@ function handleEvents(req, res, room) {
   const client = { res, deviceId };
   room.sseClients.add(client);
   room.lastActive = Date.now();
-  // Tell everyone (including this new client) who's connected now, so each
-  // device can show its peer as connected/disconnected.
-  broadcastPresence(room);
+  // Count the (re)connect as a heartbeat so this device shows present at once.
+  markSeen(room, deviceId);
 
   const keepAlive = setInterval(() => res.write(": keep-alive\n\n"), 25_000);
   req.on("close", () => {
     clearInterval(keepAlive);
     room.sseClients.delete(client);
-    broadcastPresence(room);
+    // Don't drop presence here: a clean close can be a reconnect, and an
+    // *abrupt* drop never fires this at all. Presence ages out via missed
+    // heartbeats (the sweep), which covers both cases uniformly.
   });
 }
 
-/** The distinct device IDs with a live SSE connection to this room. */
-function connectedDeviceIds(room) {
-  const ids = new Set();
-  for (const c of room.sseClients) if (c.deviceId) ids.add(c.deviceId);
-  return [...ids];
+// ---------------- presence (heartbeat-driven) ----------------
+//
+// Presence is derived from per-device heartbeats, not from SSE socket teardown:
+// a device that drops off the network never closes its TCP connection cleanly
+// (and behind a proxy the close can lag by minutes), so the only reliable
+// "still here" signal is a recent ping or SSE (re)connect. A device is present
+// while it was seen within presenceTtlMs; a periodic sweep ages out the silent.
+
+/** Device IDs seen (heartbeat or SSE connect) within the presence window. */
+function liveDeviceIds(room) {
+  const now = Date.now();
+  const ids = [];
+  for (const [id, ts] of room.seen) {
+    if (now - ts <= presenceTtlMs) ids.push(id);
+    else room.seen.delete(id);
+  }
+  return ids;
+}
+
+/** Record liveness for a device and announce presence only if it changed. */
+function markSeen(room, deviceId) {
+  if (!deviceId) return;
+  room.seen.set(deviceId, Date.now());
+  broadcastPresenceIfChanged(room);
+}
+
+function broadcastPresenceIfChanged(room) {
+  const key = liveDeviceIds(room).sort().join(",");
+  if (key === room.lastPresenceKey) return;
+  room.lastPresenceKey = key;
+  broadcastPresence(room);
 }
 
 function broadcastPresence(room) {
   const payload = `event: presence\ndata: ${JSON.stringify({
-    presence: { devices: connectedDeviceIds(room) },
+    presence: { devices: liveDeviceIds(room) },
   })}\n\n`;
   for (const client of room.sseClients) {
     try {
@@ -441,6 +482,16 @@ function broadcastPresence(room) {
       /* dropped on next close */
     }
   }
+}
+
+async function handlePing(req, res, room) {
+  const body = await readJson(req, res);
+  if (body === undefined) return;
+  const deviceId = sanitizeId(body.deviceId);
+  if (!deviceId) return sendJson(res, 400, { error: "missing_device_id" });
+  room.lastActive = Date.now();
+  markSeen(room, deviceId);
+  sendJson(res, 200, { ok: true, devices: liveDeviceIds(room) });
 }
 
 function broadcast(room, clip) {
@@ -475,6 +526,8 @@ function ensureRoom(roomId, token) {
       image: null,
       status: null,
       sseClients: new Set(),
+      seen: new Map(), // deviceId -> last-seen ms (presence)
+      lastPresenceKey: "", // last broadcast presence set, to suppress no-op events
       lastActive: Date.now(),
     };
     rooms.set(roomId, room);
