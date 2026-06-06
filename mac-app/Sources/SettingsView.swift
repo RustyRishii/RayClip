@@ -1,6 +1,8 @@
 import SwiftUI
 import ServiceManagement
 import AppKit
+import CoreImage
+import CoreImage.CIFilterBuiltins
 
 struct SettingsView: View {
     @ObservedObject var syncManager: SyncManager
@@ -11,6 +13,7 @@ struct SettingsView: View {
     @State private var mode: Mode = .choose
     @State private var working = false
     @State private var showUnpairConfirmation = false
+    private let ciContext = CIContext()
 
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @State private var showPrivacy = false
@@ -120,7 +123,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Pair with your phone")
                     .font(.title3).fontWeight(.semibold)
-                Text("Link this Mac and your Android phone to start syncing your clipboard. Nothing to type — just a 6-digit code.")
+                Text("Link this Mac and your Android phone to start syncing your clipboard. Scan a QR in one step, or use the 6-digit code.")
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -131,7 +134,7 @@ struct SettingsView: View {
                 Button {
                     Task { working = true; await syncManager.generateCode(); working = false }
                 } label: {
-                    Label("Show a pairing code", systemImage: "number.circle.fill")
+                    Label("Show pairing QR", systemImage: "qrcode.viewfinder")
                         .frame(maxWidth: .infinity)
                 }
                 .controlSize(.large)
@@ -148,6 +151,7 @@ struct SettingsView: View {
                 .controlSize(.large)
             }
 
+            proTipBanner
             if working { ProgressView().controlSize(.small) }
             errorText
             Spacer(minLength: 0)
@@ -157,17 +161,42 @@ struct SettingsView: View {
     // MARK: Not paired — showing a code
 
     private func showingCodeView(_ code: String) -> some View {
-        VStack(spacing: 18) {
-            Text("On your phone, open RayClip → \"Enter a code\" and type:")
+        let qrValue = syncManager.displayedPairQRValue ?? "rayclip://pair?code=\(code)&v=1"
+        return VStack(spacing: 16) {
+            Text("On your phone, open RayClip and tap “Scan QR to pair”.")
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
+            if let qrImage = makeBrandedQRCode(from: qrValue, moduleScale: 8) {
+                VStack(spacing: 8) {
+                    Image(nsImage: qrImage)
+                        .interpolation(.none)
+                        .resizable()
+                        .frame(width: 216, height: 216)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(.white)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.rayClipBrand.opacity(0.35), lineWidth: 1)
+                        )
+                    Text("Scan this QR from your Android device")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Text("Code fallback")
+                .font(.caption).foregroundStyle(.secondary)
             Text(spaced(code))
                 .font(.system(size: 44, weight: .bold, design: .monospaced))
                 .tracking(4)
                 .textSelection(.enabled)
-                .padding(.vertical, 8)
+                .padding(.top, -2)
+                .padding(.bottom, 2)
 
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
@@ -175,6 +204,7 @@ struct SettingsView: View {
             }
             Text("This code expires in 2 minutes.")
                 .font(.caption).foregroundStyle(.tertiary)
+            proTipBanner
 
             Button("Cancel") { syncManager.cancelPairing() }
                 .controlSize(.large)
@@ -215,6 +245,7 @@ struct SettingsView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(enteredCode.count != 6 || working)
             }
+            proTipBanner
             errorText
             Spacer(minLength: 0)
         }
@@ -260,6 +291,7 @@ struct SettingsView: View {
             }
             .controlSize(.large)
 
+            proTipBanner
             Spacer(minLength: 0)
         }
     }
@@ -289,6 +321,48 @@ struct SettingsView: View {
         if let err = syncManager.pairError {
             Text(err).font(.callout).foregroundStyle(.red)
         }
+    }
+
+    private var proTipBanner: some View {
+        HStack(alignment: .center, spacing: 9) {
+            Image(systemName: "wifi")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Color.rayClipBrand)
+            Text("Pro tip: Keep both devices on same Wi-Fi for faster sync")
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.primary.opacity(0.86))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.rayClipBrand.opacity(0.08))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.rayClipBrand.opacity(0.26), lineWidth: 1)
+        )
+    }
+
+    private func makeBrandedQRCode(from text: String, moduleScale: CGFloat) -> NSImage? {
+        guard let data = text.data(using: .utf8), moduleScale > 0 else { return nil }
+
+        let qr = CIFilter.qrCodeGenerator()
+        qr.setValue(data, forKey: "inputMessage")
+        qr.setValue("Q", forKey: "inputCorrectionLevel")
+        guard let raw = qr.outputImage else { return nil }
+
+        let falseColor = CIFilter.falseColor()
+        falseColor.inputImage = raw
+        falseColor.color0 = CIColor(red: 1.0, green: 4.0 / 255.0, blue: 54.0 / 255.0)
+        falseColor.color1 = CIColor(red: 1, green: 1, blue: 1)
+        let colored = falseColor.outputImage ?? raw
+        let scaled = colored.transformed(by: CGAffineTransform(scaleX: moduleScale, y: moduleScale))
+
+        guard let cg = ciContext.createCGImage(scaled, from: scaled.extent) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: scaled.extent.width, height: scaled.extent.height))
     }
 
     // MARK: Header / footer

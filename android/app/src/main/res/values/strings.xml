@@ -16,17 +16,20 @@
     <string name="status_stopped">Sync is stopped.</string>
 
     <!-- Pairing: choose -->
-    <string name="pair_intro">Link this phone with your Mac to sync your clipboard. No URLs to type — just a 6-digit code.</string>
-    <string name="btn_show_code">Show a pairing code</string>
+    <string name="pair_intro">Link this phone with your Mac to sync your clipboard. Scan the QR for quickest setup, or use a 6-digit code.</string>
+    <string name="btn_scan_qr">Scan QR to pair</string>
+    <string name="btn_show_code">Show pairing QR</string>
     <string name="btn_enter_code">Enter a code from my Mac</string>
+    <string name="pro_tip_wifi">Pro tip: Keep both devices on same Wi-Fi for faster sync</string>
 
     <!-- Pairing: showing a code -->
-    <string name="show_code_help">On your Mac, open RayClip → \"Enter a code\" and type:</string>
+    <string name="show_code_help">On your Mac, open RayClip and scan this QR. You can still use the code below.</string>
+    <string name="qr_code_content_desc">Pairing QR code</string>
     <string name="waiting_for_peer">Waiting for your Mac… (expires in 2 min)</string>
     <string name="btn_cancel">Cancel</string>
 
     <!-- Pairing: entering a code -->
-    <string name="enter_code_help">On your Mac, choose \"Show a pairing code\", then type it here.</string>
+    <string name="enter_code_help">On your Mac, choose \"Show pairing QR\", then scan it here or type the 6-digit code.</string>
     <string name="hint_code">6-digit code</string>
     <string name="btn_pair">Pair</string>
     <string name="btn_back">Back</string>
@@ -57,6 +60,7 @@
     <string name="pair_error_invalid">That code is invalid or expired.</string>
     <string name="pair_error_expired">Code expired. Generate a new one.</string>
     <string name="pair_need_six">Enter the 6-digit code.</string>
+    <string name="pair_error_qr_invalid">This QR code is not a RayClip pairing code.</string>
 
     <!-- Send toasts -->
     <string name="toast_sending">Sending…</string>

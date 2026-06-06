@@ -53,6 +53,9 @@ final class NotchController: ObservableObject {
     private var active = false
 
     static let windowSize = CGSize(width: 560, height: 540)
+    private static let incomingAutoCloseScale: TimeInterval = 0.65
+    private static let incomingScreenshotPinSeconds: TimeInterval = 3.6 * incomingAutoCloseScale
+    private static let incomingClipboardPinSeconds: TimeInterval = 2.4 * incomingAutoCloseScale
 
     /// The expanded notch grows *taller* on the Downloads screen to fit the
     /// list — but keeps the same width as Home so the top bar doesn't shift.
@@ -70,7 +73,7 @@ final class NotchController: ObservableObject {
         case .files:
             let files = LocalFileTransferManager.shared
             if files.busy || !files.pendingFiles.isEmpty || !files.lastReceivedFiles.isEmpty {
-                return CGSize(width: 480, height: 316)
+                return CGSize(width: 480, height: 338)
             }
             return CGSize(width: 480, height: 230)
         case .downloads: return CGSize(width: 480, height: 440)
@@ -107,7 +110,7 @@ final class NotchController: ObservableObject {
         self.screenshotDevice = deviceName
         select(tab: .home)
         selectHome(.screenshot) // pop to the screenshot sub-view
-        pin(seconds: 3.6)
+        pin(seconds: Self.incomingScreenshotPinSeconds)
     }
 
     func noteClip(text: String, deviceName: String) {
@@ -116,7 +119,7 @@ final class NotchController: ObservableObject {
         lastClipURL = Self.firstWebURL(in: text)
         select(tab: .home)
         selectHome(.text) // pop to the text sub-view (the latest clip lives here now)
-        pin(seconds: 2.4)
+        pin(seconds: Self.incomingClipboardPinSeconds)
     }
 
     /// Switch the Home sub-view (text ↔ screenshot), remembering slide direction.

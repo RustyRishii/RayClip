@@ -48,4 +48,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-service:2.8.7")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    implementation("com.google.zxing:core:3.5.3")
 }

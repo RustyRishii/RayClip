@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 struct LocalTransferFile: Identifiable, Equatable {
     let id: String
     let url: URL
-    let name: String
+    var name: String
     let size: Int64
     let sizeText: String
     let badge: String
@@ -28,6 +28,9 @@ final class LocalFileTransferManager: ObservableObject {
     private static let maxClipboardBytes: Int64 = 256 * 1024
     private static let maxFileSendRetries = 3
     private static let partialsFolder = ".rayclip-partials"
+    private static let stagedPathsDefaultsKey = "rayclip.local-files.staged-paths.v1"
+    private static let fixedPortProbeTimeout: TimeInterval = 0.8
+    private static let fileReceivedRevealSeconds: TimeInterval = 6.4 * 0.65
 
     @Published private(set) var dropTargeted = false
     @Published private(set) var pendingFiles: [LocalTransferFile] = []
@@ -36,14 +39,22 @@ final class LocalFileTransferManager: ObservableObject {
     @Published private(set) var statusText = "Drop files here"
     @Published private(set) var lastReceivedFiles: [LocalTransferFile] = []
     @Published private(set) var lastReceivedDeviceName = ""
+    @Published private(set) var queuedFiles: [LocalTransferFile] = []
+    @Published private(set) var sendCompletionToken = 0
 
     private let queue = DispatchQueue(label: "rayclip.local-files", qos: .utility)
     private var listener: NWListener?
     private var browser: NWBrowser?
     private var peerEndpoint: NWEndpoint?
     private var activeRoomId = ""
+    private let outboundLock = NSLock()
+    private var outboundTransferID = UUID()
+    private var activeOutboundConnection: NWConnection?
+    private var activeOutgoingFileIDs = Set<String>()
 
-    private init() {}
+    private init() {
+        restoreStagedState()
+    }
 
     func start() {
         guard let pairing = PairStore.load() else { stop(); return }
@@ -55,6 +66,7 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     func stop() {
+        cancelOutgoingTransfer()
         listener?.cancel()
         listener = nil
         browser?.cancel()
@@ -111,15 +123,16 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     func stage(urls: [URL]) {
-        guard !busy else {
-            statusText = "Wait for this transfer to finish"
-            return
-        }
-
         let incoming = preparedFiles(from: urls)
         guard !incoming.isEmpty else {
             statusText = pendingFiles.isEmpty ? "Drop up to 5 files" : selectionStatus(for: pendingFiles.count)
             NotchController.shared.revealFiles(seconds: 4)
+            return
+        }
+
+        if busy {
+            queueIncomingFilesForNextSend(incoming)
+            NotchController.shared.revealFiles(seconds: 5)
             return
         }
 
@@ -165,13 +178,26 @@ final class LocalFileTransferManager: ObservableObject {
             statusText = selectionStatus(for: merged.count)
         }
         progress = nil
+        persistStagedState()
         NotchController.shared.revealFiles(seconds: 6)
     }
 
     func clearPending() {
+        let canceled = busy
+        if canceled {
+            cancelOutgoingTransfer()
+            busy = false
+            statusText = "Transfer canceled"
+        }
         pendingFiles = []
+        queuedFiles = []
+        activeOutgoingFileIDs = []
         progress = nil
-        statusText = "Drop files here"
+        persistStagedState()
+        if !canceled {
+            statusText = "Drop up to 5 files"
+        }
+        NotchController.shared.revealFiles(seconds: 3)
     }
 
     func removePendingFile(id: String) {
@@ -182,10 +208,51 @@ final class LocalFileTransferManager: ObservableObject {
         pendingFiles.removeAll { $0.id == id }
         statusText = selectionStatus(for: pendingFiles.count)
         progress = nil
+        persistStagedState()
         NotchController.shared.revealFiles(seconds: pendingFiles.isEmpty ? 3 : 5)
     }
 
+    func renamePendingFile(id: String, baseName: String) {
+        guard !busy else {
+            statusText = "Wait for this transfer to finish"
+            return
+        }
+        guard let idx = pendingFiles.firstIndex(where: { $0.id == id }) else { return }
+
+        let trimmed = baseName
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+            .replacingOccurrences(of: "\n", with: " ")
+        guard !trimmed.isEmpty else {
+            statusText = "Name can't be empty"
+            return
+        }
+
+        let ext = (pendingFiles[idx].name as NSString).pathExtension
+        let proposed = ext.isEmpty ? trimmed : "\(trimmed).\(ext)"
+        var candidate = proposed
+        var suffix = 2
+        while pendingFiles.contains(where: { $0.id != id && $0.name.caseInsensitiveCompare(candidate) == .orderedSame }) {
+            candidate = ext.isEmpty ? "\(trimmed) \(suffix)" : "\(trimmed) \(suffix).\(ext)"
+            suffix += 1
+        }
+        pendingFiles[idx].name = candidate
+        persistStagedState()
+        statusText = selectionStatus(for: pendingFiles.count)
+        NotchController.shared.revealFiles(seconds: 4)
+    }
+
     func sendPending() {
+        guard !busy else {
+            statusText = "Wait for this transfer to finish"
+            return
+        }
+        guard !pendingFiles.isEmpty else {
+            statusText = "Drop up to 5 files"
+            NotchController.shared.revealFiles(seconds: 3)
+            return
+        }
         send(files: pendingFiles, clearWhenDone: true)
     }
 
@@ -256,67 +323,190 @@ final class LocalFileTransferManager: ObservableObject {
         }
     }
 
+    private func queueIncomingFilesForNextSend(_ incoming: [LocalTransferFile]) {
+        var queued = queuedFiles
+        var seen = Set(queued.map(\.id))
+        seen.formUnion(pendingFiles.map(\.id))
+        seen.formUnion(activeOutgoingFileIDs)
+
+        var added = 0
+        var overflow = 0
+        var duplicates = 0
+
+        for file in incoming {
+            guard seen.insert(file.id).inserted else {
+                duplicates += 1
+                continue
+            }
+            guard queued.count < Self.maxFiles else {
+                overflow += 1
+                continue
+            }
+            queued.append(file)
+            added += 1
+        }
+
+        queuedFiles = queued
+        persistStagedState()
+        if added > 0 {
+            return
+        } else if overflow > 0 {
+            statusText = "Queue full (max 5 files)"
+        } else if duplicates > 0 {
+            statusText = "Already queued"
+        } else {
+            statusText = "Wait for this transfer to finish"
+        }
+    }
+
+    private func mergeQueuedIntoPending() {
+        guard !queuedFiles.isEmpty else { return }
+        var merged = pendingFiles
+        var seen = Set(merged.map(\.id))
+        var carry: [LocalTransferFile] = []
+
+        for file in queuedFiles {
+            if seen.contains(file.id) { continue }
+            if merged.count < Self.maxFiles {
+                merged.append(file)
+                seen.insert(file.id)
+            } else {
+                carry.append(file)
+            }
+        }
+
+        pendingFiles = merged
+        queuedFiles = carry
+        persistStagedState()
+    }
+
+    private func beginOutgoingTransfer() -> UUID {
+        outboundLock.lock()
+        defer { outboundLock.unlock() }
+        let id = UUID()
+        outboundTransferID = id
+        return id
+    }
+
+    private func isOutgoingTransferCurrent(_ transferID: UUID) -> Bool {
+        outboundLock.lock()
+        defer { outboundLock.unlock() }
+        return outboundTransferID == transferID
+    }
+
+    private func setActiveOutboundConnection(_ connection: NWConnection?) {
+        outboundLock.lock()
+        activeOutboundConnection = connection
+        outboundLock.unlock()
+    }
+
+    private func clearActiveOutboundConnection(_ connection: NWConnection? = nil) {
+        outboundLock.lock()
+        if connection == nil || activeOutboundConnection === connection {
+            activeOutboundConnection = nil
+        }
+        outboundLock.unlock()
+    }
+
+    private func cancelOutgoingTransfer() {
+        let replacementID = UUID()
+        outboundLock.lock()
+        outboundTransferID = replacementID
+        let connection = activeOutboundConnection
+        activeOutboundConnection = nil
+        outboundLock.unlock()
+        activeOutgoingFileIDs = []
+        connection?.cancel()
+    }
+
     private func send(files: [LocalTransferFile], clearWhenDone: Bool) {
+        guard !busy else {
+            statusText = "Wait for this transfer to finish"
+            return
+        }
         guard let pairing = PairStore.load() else {
             statusText = "Pair your phone first"
             return
         }
+        guard !files.isEmpty else {
+            statusText = "Drop up to 5 files"
+            return
+        }
+
+        let transferID = beginOutgoingTransfer()
         let transferIDs = Dictionary(uniqueKeysWithValues: files.map { ($0.id, UUID().uuidString) })
         start()
         NotchController.shared.revealFiles(seconds: 6)
         busy = true
         progress = 0
+        activeOutgoingFileIDs = Set(files.map(\.id))
         lastReceivedFiles = []
         lastReceivedDeviceName = ""
         statusText = "Finding phone on Wi-Fi..."
         startFileSendAttempt(files: files, transferIDs: transferIDs, pairing: pairing,
-                             clearWhenDone: clearWhenDone, attempt: 0)
+                             clearWhenDone: clearWhenDone, attempt: 0, transferID: transferID)
     }
 
     private func startFileSendAttempt(files: [LocalTransferFile], transferIDs: [String: String],
-                                      pairing: Pairing, clearWhenDone: Bool, attempt: Int) {
+                                      pairing: Pairing, clearWhenDone: Bool, attempt: Int, transferID: UUID) {
         let delay: TimeInterval = attempt == 0 ? 1.1 : 0.4 * Double(attempt)
         queue.asyncAfter(deadline: .now() + delay) {
-            if let endpoint = self.peerEndpoint {
+            guard self.isOutgoingTransferCurrent(transferID) else { return }
+            if attempt == 0, let endpoint = self.peerEndpoint {
                 self.openAndSend(files: files, transferIDs: transferIDs, endpoint: endpoint,
-                                 pairing: pairing, clearWhenDone: clearWhenDone, attempt: attempt)
+                                 pairing: pairing, clearWhenDone: clearWhenDone, attempt: attempt,
+                                 transferID: transferID)
             } else {
                 DispatchQueue.main.async {
                     self.statusText = attempt == 0 ? "Scanning local Wi-Fi..." : "Retrying local link (\(attempt)/\(Self.maxFileSendRetries))..."
                 }
                 self.findFixedPortPeer { endpoint in
+                    guard self.isOutgoingTransferCurrent(transferID) else { return }
                     guard let endpoint else {
                         if attempt < Self.maxFileSendRetries {
                             self.startFileSendAttempt(files: files, transferIDs: transferIDs,
                                                       pairing: pairing, clearWhenDone: clearWhenDone,
-                                                      attempt: attempt + 1)
+                                                    attempt: attempt + 1, transferID: transferID)
                         } else {
-                            self.finishSend(success: false, message: "Please connect your Android device to same Wi-Fi")
+                            self.finishSend(success: false, message: "Couldn't reach your phone on local Wi-Fi. Tap Send to retry.",
+                                            clearWhenDone: clearWhenDone, transferID: transferID)
                         }
                         return
                     }
+                    self.peerEndpoint = endpoint
                     self.openAndSend(files: files, transferIDs: transferIDs, endpoint: endpoint,
-                                     pairing: pairing, clearWhenDone: clearWhenDone, attempt: attempt)
+                                     pairing: pairing, clearWhenDone: clearWhenDone, attempt: attempt,
+                                     transferID: transferID)
                 }
             }
         }
     }
 
     private func openAndSend(files: [LocalTransferFile], transferIDs: [String: String], endpoint: NWEndpoint,
-                             pairing: Pairing, clearWhenDone: Bool, attempt: Int) {
+                             pairing: Pairing, clearWhenDone: Bool, attempt: Int, transferID: UUID) {
+        guard isOutgoingTransferCurrent(transferID) else { return }
         let connection = NWConnection(to: endpoint, using: .tcp)
+        setActiveOutboundConnection(connection)
         connection.stateUpdateHandler = { [weak self] state in
             guard let self else { return }
+            guard self.isOutgoingTransferCurrent(transferID) else {
+                connection.cancel()
+                self.clearActiveOutboundConnection(connection)
+                return
+            }
             switch state {
             case .ready:
                 self.sendTransfer(files: files, transferIDs: transferIDs, pairing: pairing, on: connection,
-                                  clearWhenDone: clearWhenDone, attempt: attempt)
+                                  clearWhenDone: clearWhenDone, attempt: attempt, transferID: transferID)
             case .failed(let error):
                 connection.cancel()
+                self.clearActiveOutboundConnection(connection)
+                self.peerEndpoint = nil
                 self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
                                  clearWhenDone: clearWhenDone, attempt: attempt,
-                                 message: "Send failed: \(error.localizedDescription)")
+                                 message: "Send failed: \(error.localizedDescription)", transferID: transferID)
             case .cancelled:
+                self.clearActiveOutboundConnection(connection)
                 break
             default:
                 break
@@ -443,7 +633,12 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     private func sendTransfer(files: [LocalTransferFile], transferIDs: [String: String], pairing: Pairing,
-                              on connection: NWConnection, clearWhenDone: Bool, attempt: Int) {
+                              on connection: NWConnection, clearWhenDone: Bool, attempt: Int, transferID: UUID) {
+        guard isOutgoingTransferCurrent(transferID) else {
+            connection.cancel()
+            clearActiveOutboundConnection(connection)
+            return
+        }
         let totalBytes = files.reduce(Int64(0)) { $0 + $1.size }
         guard let auth = RayClipCrypto.fileTransferAuth(
             roomId: pairing.roomId,
@@ -453,8 +648,10 @@ final class LocalFileTransferManager: ObservableObject {
             totalBytes: totalBytes,
             keyBase64url: pairing.roomKey
         ) else {
-            finishSend(success: false, message: "Could not prepare files")
+            finishSend(success: false, message: "Could not prepare files",
+                       clearWhenDone: clearWhenDone, transferID: transferID)
             connection.cancel()
+            clearActiveOutboundConnection(connection)
             return
         }
         let header = TransferHeader(
@@ -470,35 +667,45 @@ final class LocalFileTransferManager: ObservableObject {
         guard let headerData = try? JSONEncoder().encode(header) else {
             retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
                         clearWhenDone: clearWhenDone, attempt: attempt,
-                        message: "Could not prepare files")
+                        message: "Could not prepare files", transferID: transferID)
             connection.cancel()
+            clearActiveOutboundConnection(connection)
             return
         }
 
         sendFrame(headerData, on: connection) { ok in
+            guard self.isOutgoingTransferCurrent(transferID) else {
+                connection.cancel()
+                self.clearActiveOutboundConnection(connection)
+                return
+            }
             guard ok else {
                 connection.cancel()
                 self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
-                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed")
+                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed",
+                                 transferID: transferID)
                 return
             }
             self.sendFile(at: 0, files: files, totalBytes: totalBytes, sentBytes: 0,
                           transferIDs: transferIDs, pairing: pairing, on: connection,
-                          clearWhenDone: clearWhenDone, attempt: attempt)
+                          clearWhenDone: clearWhenDone, attempt: attempt, transferID: transferID)
         }
     }
 
     private func sendFile(at index: Int, files: [LocalTransferFile], totalBytes: Int64,
                           sentBytes: Int64, transferIDs: [String: String], pairing: Pairing,
-                          on connection: NWConnection, clearWhenDone: Bool, attempt: Int) {
+                          on connection: NWConnection, clearWhenDone: Bool, attempt: Int, transferID: UUID) {
+        guard isOutgoingTransferCurrent(transferID) else {
+            connection.cancel()
+            clearActiveOutboundConnection(connection)
+            return
+        }
         guard index < files.count else {
             connection.cancel()
+            clearActiveOutboundConnection(connection)
             finishSend(success: true,
-                       message: files.count == 1 ? "Sent \(files[0].name)" : "Sent \(files.count) files")
-            DispatchQueue.main.async {
-                if clearWhenDone { self.pendingFiles = [] }
-                self.progress = nil
-            }
+                       message: files.count == 1 ? "Sent \(files[0].name)" : "Sent \(files.count) files",
+                       clearWhenDone: clearWhenDone, transferID: transferID)
             return
         }
 
@@ -513,18 +720,29 @@ final class LocalFileTransferManager: ObservableObject {
             connection.cancel()
             retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
                         clearWhenDone: clearWhenDone, attempt: attempt,
-                        message: "Could not read \(file.name)")
+                        message: "Could not read \(file.name)", transferID: transferID)
             return
         }
 
         sendFrame(encryptedMetadataData, on: connection) { ok in
+            guard self.isOutgoingTransferCurrent(transferID) else {
+                connection.cancel()
+                self.clearActiveOutboundConnection(connection)
+                return
+            }
             guard ok else {
                 connection.cancel()
                 self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
-                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed")
+                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed",
+                                 transferID: transferID)
                 return
             }
             self.receiveFrame(on: connection) { resumeData in
+                guard self.isOutgoingTransferCurrent(transferID) else {
+                    connection.cancel()
+                    self.clearActiveOutboundConnection(connection)
+                    return
+                }
                 guard let resumeData,
                       let obj = try? JSONSerialization.jsonObject(with: resumeData) as? [String: Any],
                       let resumeOffset = obj["resumeOffset"] as? Int64,
@@ -533,7 +751,7 @@ final class LocalFileTransferManager: ObservableObject {
                     connection.cancel()
                     self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
                                      clearWhenDone: clearWhenDone, attempt: attempt,
-                                     message: "Could not resume \(file.name)")
+                                     message: "Could not resume \(file.name)", transferID: transferID)
                     return
                 }
                 if resumeOffset > 0 {
@@ -547,7 +765,7 @@ final class LocalFileTransferManager: ObservableObject {
                 self.sendChunks(from: handle, file: file, fileOffset: resumeOffset, files: files,
                                 fileIndex: index, totalBytes: totalBytes, sentBytes: sentBytes + resumeOffset,
                                 transferIDs: transferIDs, pairing: pairing, on: connection,
-                                clearWhenDone: clearWhenDone, attempt: attempt)
+                                clearWhenDone: clearWhenDone, attempt: attempt, transferID: transferID)
             }
         }
     }
@@ -555,23 +773,34 @@ final class LocalFileTransferManager: ObservableObject {
     private func sendChunks(from handle: FileHandle, file: LocalTransferFile, fileOffset: Int64,
                             files: [LocalTransferFile], fileIndex: Int, totalBytes: Int64,
                             sentBytes: Int64, transferIDs: [String: String], pairing: Pairing,
-                            on connection: NWConnection, clearWhenDone: Bool, attempt: Int) {
+                            on connection: NWConnection, clearWhenDone: Bool, attempt: Int, transferID: UUID) {
+        guard isOutgoingTransferCurrent(transferID) else {
+            try? handle.close()
+            connection.cancel()
+            clearActiveOutboundConnection(connection)
+            return
+        }
         if fileOffset >= file.size {
             try? handle.close()
             receiveFrame(on: connection) { ackData in
+                guard self.isOutgoingTransferCurrent(transferID) else {
+                    connection.cancel()
+                    self.clearActiveOutboundConnection(connection)
+                    return
+                }
                 guard let ackData,
                       let obj = try? JSONSerialization.jsonObject(with: ackData) as? [String: Any],
                       obj["ok"] as? Bool == true else {
                     connection.cancel()
                     self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
                                      clearWhenDone: clearWhenDone, attempt: attempt,
-                                     message: "Transfer interrupted")
+                                     message: "Transfer interrupted", transferID: transferID)
                     return
                 }
                 self.sendFile(at: fileIndex + 1, files: files, totalBytes: totalBytes,
                               sentBytes: sentBytes + (file.size - fileOffset), transferIDs: transferIDs,
                               pairing: pairing, on: connection, clearWhenDone: clearWhenDone,
-                              attempt: attempt)
+                              attempt: attempt, transferID: transferID)
             }
             return
         }
@@ -584,54 +813,110 @@ final class LocalFileTransferManager: ObservableObject {
             connection.cancel()
             retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
                         clearWhenDone: clearWhenDone, attempt: attempt,
-                        message: "Could not read \(file.name)")
+                        message: "Could not read \(file.name)", transferID: transferID)
             return
         }
 
         sendFrame(encryptedData, on: connection) { ok in
+            guard self.isOutgoingTransferCurrent(transferID) else {
+                try? handle.close()
+                connection.cancel()
+                self.clearActiveOutboundConnection(connection)
+                return
+            }
             guard ok else {
                 try? handle.close()
                 connection.cancel()
                 self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
-                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed")
+                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed",
+                                 transferID: transferID)
                 return
             }
             let nextFileOffset = fileOffset + Int64(chunk.count)
             let nextSent = sentBytes + Int64(chunk.count)
             DispatchQueue.main.async {
                 self.statusText = "Queue \(fileIndex + 1)/\(files.count): sending \(file.name)"
-                self.progress = totalBytes == 0 ? 1 : Double(nextSent) / Double(totalBytes)
+                let ratio = totalBytes == 0 ? 1 : Double(nextSent) / Double(totalBytes)
+                self.progress = max(0, min(1, ratio))
             }
             self.sendChunks(from: handle, file: file, fileOffset: nextFileOffset,
                             files: files, fileIndex: fileIndex, totalBytes: totalBytes,
                             sentBytes: nextSent, transferIDs: transferIDs, pairing: pairing, on: connection,
-                            clearWhenDone: clearWhenDone, attempt: attempt)
+                            clearWhenDone: clearWhenDone, attempt: attempt, transferID: transferID)
         }
     }
 
     private func retryOrFail(files: [LocalTransferFile], transferIDs: [String: String], pairing: Pairing,
-                             clearWhenDone: Bool, attempt: Int, message: String) {
+                             clearWhenDone: Bool, attempt: Int, message: String, transferID: UUID) {
+        guard isOutgoingTransferCurrent(transferID) else { return }
         guard attempt < Self.maxFileSendRetries else {
             let normalized = message.lowercased()
             let fileIssue = normalized.contains("could not read") || normalized.contains("could not prepare")
             finishSend(success: false,
-                       message: fileIssue ? message : "Please connect your Android device to same Wi-Fi")
+                       message: fileIssue ? message : "Couldn't reach your phone on local Wi-Fi. Tap Send to retry.",
+                       clearWhenDone: clearWhenDone, transferID: transferID)
             return
         }
+        peerEndpoint = nil
         let nextAttempt = attempt + 1
         DispatchQueue.main.async {
             self.statusText = "Reconnecting (\(nextAttempt)/\(Self.maxFileSendRetries))..."
         }
         startFileSendAttempt(files: files, transferIDs: transferIDs, pairing: pairing,
-                             clearWhenDone: clearWhenDone, attempt: nextAttempt)
+                             clearWhenDone: clearWhenDone, attempt: nextAttempt, transferID: transferID)
     }
 
-    private func finishSend(success: Bool, message: String) {
+    private func finishSend(success: Bool, message: String, clearWhenDone: Bool, transferID: UUID) {
+        guard isOutgoingTransferCurrent(transferID) else { return }
+        clearActiveOutboundConnection()
         DispatchQueue.main.async {
             self.busy = false
-            self.statusText = message
-            self.progress = success ? nil : self.progress
+            self.activeOutgoingFileIDs = []
+            self.progress = nil
+            if success && clearWhenDone {
+                self.pendingFiles = []
+            }
+            self.mergeQueuedIntoPending()
+            if !success {
+                self.statusText = message
+            } else if !self.pendingFiles.isEmpty {
+                self.statusText = self.selectionStatus(for: self.pendingFiles.count)
+            } else if !self.queuedFiles.isEmpty {
+                let label = self.queuedFiles.count == 1 ? "1 file queued for next send" : "\(self.queuedFiles.count) files queued for next send"
+                self.statusText = label
+            } else {
+                self.statusText = message
+            }
+            if success {
+                self.sendCompletionToken = self.sendCompletionToken == Int.max ? 0 : self.sendCompletionToken + 1
+            }
+            self.persistStagedState()
             NotchController.shared.revealFiles(seconds: success ? 3 : 5)
+        }
+    }
+
+    private func persistStagedState() {
+        let paths = Array(Set((pendingFiles + queuedFiles).map { $0.url.path })).sorted()
+        let defaults = UserDefaults.standard
+        if paths.isEmpty {
+            defaults.removeObject(forKey: Self.stagedPathsDefaultsKey)
+            return
+        }
+        defaults.set(paths, forKey: Self.stagedPathsDefaultsKey)
+    }
+
+    private func restoreStagedState() {
+        let defaults = UserDefaults.standard
+        let paths = defaults.stringArray(forKey: Self.stagedPathsDefaultsKey) ?? []
+        guard !paths.isEmpty else { return }
+        let urls = paths.map { URL(fileURLWithPath: $0) }
+        let restored = preparedFiles(from: urls)
+        pendingFiles = restored
+        queuedFiles = []
+        if pendingFiles.isEmpty {
+            statusText = "Drop up to 5 files"
+        } else {
+            statusText = selectionStatus(for: pendingFiles.count)
         }
     }
 
@@ -735,7 +1020,7 @@ final class LocalFileTransferManager: ObservableObject {
                 }
             }
             connection.start(queue: queue)
-            queue.asyncAfter(deadline: .now() + 0.45) {
+            queue.asyncAfter(deadline: .now() + Self.fixedPortProbeTimeout) {
                 settle(nil)
             }
         }
@@ -802,7 +1087,7 @@ final class LocalFileTransferManager: ObservableObject {
                 self.lastReceivedDeviceName = header.sourceDeviceName
                 self.statusText = saved.count == 1 ? "File received from \(header.sourceDeviceName)" : "\(saved.count) files received from \(header.sourceDeviceName)"
                 DownloadsManager.shared.refresh()
-                NotchController.shared.revealFiles(seconds: 6.4)
+                NotchController.shared.revealFiles(seconds: Self.fileReceivedRevealSeconds)
             }
             return
         }
@@ -979,7 +1264,8 @@ final class LocalFileTransferManager: ObservableObject {
             let nextReceived = receivedBytes + Int64(chunk.count)
             DispatchQueue.main.async {
                 self.statusText = fileOffset > 0 ? "Resuming \(metadata.name)" : "Receiving \(metadata.name)"
-                self.progress = header.totalBytes == 0 ? 1 : Double(nextReceived) / Double(header.totalBytes)
+                let ratio = header.totalBytes == 0 ? 1 : Double(nextReceived) / Double(header.totalBytes)
+                self.progress = max(0, min(1, ratio))
             }
             self.receiveResumableChunks(for: metadata, partURL: partURL, handle: handle, fileOffset: nextOffset,
                                         index: index, header: header, receivedBytes: nextReceived, pairing: pairing,
@@ -1035,7 +1321,8 @@ final class LocalFileTransferManager: ObservableObject {
             nextBuffer.append(chunk)
             DispatchQueue.main.async {
                 self.statusText = "Receiving screenshot"
-                self.progress = header.totalBytes == 0 ? 1 : Double(nextOffset) / Double(header.totalBytes)
+                let ratio = header.totalBytes == 0 ? 1 : Double(nextOffset) / Double(header.totalBytes)
+                self.progress = max(0, min(1, ratio))
             }
             self.receiveScreenshotChunks(for: metadata, buffer: nextBuffer, fileOffset: nextOffset,
                                          header: header, pairing: pairing, on: connection)
@@ -1099,7 +1386,8 @@ final class LocalFileTransferManager: ObservableObject {
             nextBuffer.append(chunk)
             DispatchQueue.main.async {
                 self.statusText = "Receiving clipboard"
-                self.progress = header.totalBytes == 0 ? 1 : Double(nextOffset) / Double(header.totalBytes)
+                let ratio = header.totalBytes == 0 ? 1 : Double(nextOffset) / Double(header.totalBytes)
+                self.progress = max(0, min(1, ratio))
             }
             self.receiveClipboardChunks(for: metadata, buffer: nextBuffer, fileOffset: nextOffset,
                                         header: header, pairing: pairing, on: connection)
@@ -1136,7 +1424,8 @@ final class LocalFileTransferManager: ObservableObject {
             let nextReceived = receivedBytes + Int64(chunk.count)
             DispatchQueue.main.async {
                 self.statusText = "Receiving \(metadata.name)"
-                self.progress = header.totalBytes == 0 ? 1 : Double(nextReceived) / Double(header.totalBytes)
+                let ratio = header.totalBytes == 0 ? 1 : Double(nextReceived) / Double(header.totalBytes)
+                self.progress = max(0, min(1, ratio))
             }
             self.receiveChunks(for: metadata, output: output, handle: handle,
                                fileOffset: nextOffset, index: index, header: header,

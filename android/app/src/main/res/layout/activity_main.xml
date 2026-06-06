@@ -49,6 +49,42 @@
                     android:inputType="text" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/proTipCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="#14FF0436"
+                app:strokeColor="#4DFF0436"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@android:drawable/ic_dialog_info"
+                        android:tint="@color/rayclip_brand" />
+
+                    <TextView
+                        android:id="@+id/proTipText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/pro_tip_wifi"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <LinearLayout
                 android:id="@+id/chooseContainer"
                 android:layout_width="match_parent"
@@ -64,10 +100,19 @@
                     android:textAppearance="?attr/textAppearanceBodyMedium" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/showCodeButton"
+                    android:id="@+id/scanQrButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
+                    android:icon="@android:drawable/ic_menu_camera"
+                    android:text="@string/btn_scan_qr" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/showCodeButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:text="@string/btn_show_code" />
 
                 <com.google.android.material.button.MaterialButton
@@ -95,11 +140,27 @@
                     android:text="@string/show_code_help"
                     android:textAppearance="?attr/textAppearanceBodyMedium" />
 
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="248dp"
+                    android:layout_height="248dp"
+                    android:layout_marginTop="14dp"
+                    app:cardBackgroundColor="@android:color/white"
+                    app:strokeColor="#4DFF0436"
+                    app:strokeWidth="1dp">
+
+                    <ImageView
+                        android:id="@+id/qrCodeImage"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/qr_code_content_desc"
+                        android:padding="14dp" />
+                </com.google.android.material.card.MaterialCardView>
+
                 <TextView
                     android:id="@+id/codeText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     android:fontFamily="monospace"
                     android:letterSpacing="0.2"
                     android:textSize="44sp"
@@ -161,6 +222,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/btn_pair" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/scanQrPairButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:icon="@android:drawable/ic_menu_camera"
+                    android:text="@string/btn_scan_qr" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/backButton"

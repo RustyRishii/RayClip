@@ -6,7 +6,11 @@ struct RayClipAPI {
 
     enum APIError: Error { case badURL, http(Int), decode }
 
-    struct PairNew: Decodable { let code, roomId, roomKey, roomToken: String; let expiresInSec: Int }
+    struct PairNew: Decodable {
+        let code, roomId, roomKey, roomToken: String
+        let expiresInSec: Int
+        let qrValue: String?
+    }
     struct PairClaim: Decodable { let roomId, roomKey, roomToken, peerDeviceName: String }
     struct PairStatus: Decodable { let status: String; let peerDeviceName: String? }
     struct ClipDTO: Decodable { let id, ciphertext, sourceDeviceId: String; let sourceDeviceName: String? }

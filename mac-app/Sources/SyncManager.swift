@@ -15,6 +15,7 @@ final class SyncManager: ObservableObject {
     @Published var isPaired = false
     @Published var peerDeviceName = ""
     @Published var displayedCode: String?
+    @Published var displayedPairQRValue: String?
     @Published var pairError: String?
 
     // Last clip (menu bar panel)
@@ -95,6 +96,7 @@ final class SyncManager: ObservableObject {
             pendingPairing = Pairing(roomId: r.roomId, roomKey: r.roomKey,
                                      roomToken: r.roomToken, peerDeviceName: "")
             displayedCode = r.code
+            displayedPairQRValue = r.qrValue ?? "rayclip://pair?code=\(r.code)&v=1"
             startStatusPolling(code: r.code, token: r.roomToken, expiresInSec: r.expiresInSec)
         } catch {
             pairError = "Couldn't reach the server. Check your connection."
@@ -128,6 +130,7 @@ final class SyncManager: ObservableObject {
         peerDeviceName = peerName
         isPaired = true
         displayedCode = nil
+        displayedPairQRValue = nil
         pendingPairing = nil
         startSync()
         NotchController.shared.flashPairing("Paired with \(peerName)", symbol: "checkmark.circle.fill")
@@ -137,6 +140,7 @@ final class SyncManager: ObservableObject {
     private func expirePairing() {
         guard !isPaired else { return }
         displayedCode = nil
+        displayedPairQRValue = nil
         pendingPairing = nil
         pairError = "Code expired. Generate a new one."
     }
@@ -145,6 +149,7 @@ final class SyncManager: ObservableObject {
     func cancelPairing() {
         statusTask?.cancel()
         displayedCode = nil
+        displayedPairQRValue = nil
         pendingPairing = nil
         pairError = nil
     }
@@ -208,6 +213,7 @@ final class SyncManager: ObservableObject {
         isPaired = false
         peerDeviceName = ""
         displayedCode = nil
+        displayedPairQRValue = nil
         pairError = nil
         lastClipText = ""
         lastClipDeviceName = ""

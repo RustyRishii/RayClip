@@ -145,6 +145,7 @@ async function handlePairNew(req, res) {
 
   sendJson(res, 200, {
     code,
+    qrValue: buildPairQrValue(code),
     roomId,
     roomKey,
     roomToken: token,
@@ -491,6 +492,10 @@ function generateUniqueCode() {
     if (!pairings.has(code)) return code;
   }
   throw new Error("could not allocate pairing code");
+}
+
+function buildPairQrValue(code) {
+  return `rayclip://pair?code=${encodeURIComponent(code)}&v=1`;
 }
 
 function bearerToken(req) {

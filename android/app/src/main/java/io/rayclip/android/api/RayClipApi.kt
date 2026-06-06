@@ -25,7 +25,7 @@ class RayClipApi(context: Context) {
     private val pairExecutor = Executors.newSingleThreadExecutor()
 
     data class PairNew(val code: String, val roomId: String, val roomKey: String,
-                       val roomToken: String, val expiresInSec: Int)
+                       val roomToken: String, val expiresInSec: Int, val qrValue: String)
     data class PairClaim(val roomId: String, val roomKey: String,
                          val roomToken: String, val peerDeviceName: String)
     data class PairStatus(val status: String, val peerDeviceName: String)
@@ -46,7 +46,8 @@ class RayClipApi(context: Context) {
             val r = request("POST", "/v1/pair/new", body, null, connectMs = 10_000, readMs = 45_000)
             PairNew(
                 r.optString("code"), r.optString("roomId"), r.optString("roomKey"),
-                r.optString("roomToken"), r.optInt("expiresInSec", 120)
+                r.optString("roomToken"), r.optInt("expiresInSec", 120),
+                r.optString("qrValue", "rayclip://pair?code=${r.optString("code")}&v=1")
             )
         })
     }

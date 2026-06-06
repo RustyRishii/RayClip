@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +23,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import io.rayclip.android.api.RayClipApi
 import io.rayclip.android.databinding.ActivityMainBinding
 import io.rayclip.android.settings.PairStore
@@ -40,6 +47,13 @@ class MainActivity : AppCompatActivity() {
     private var pendingPairing: RayClipApi.PairNew? = null
     private var lastScreenKey: String? = null
     private var pairedTab = R.id.nav_home
+    private val barcodeScanner by lazy {
+        val opts = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .enableAutoZoom()
+            .build()
+        GmsBarcodeScanning.getClient(this, opts)
+    }
 
     // The Mac unpaired us while the app is open → snap back to the pairing screen.
     private val unpairReceiver = object : BroadcastReceiver() {
@@ -91,8 +105,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.showCodeButton.setOnClickListener { onShowCode() }
         binding.enterCodeButton.setOnClickListener { uiState = UiState.ENTERING; refreshUi() }
+        binding.scanQrButton.setOnClickListener { onScanQrToPair() }
         binding.cancelCodeButton.setOnClickListener { stopPolling(); uiState = UiState.CHOOSE; refreshUi() }
         binding.pairButton.setOnClickListener { onPair() }
+        binding.scanQrPairButton.setOnClickListener { onScanQrToPair() }
         binding.backButton.setOnClickListener { uiState = UiState.CHOOSE; binding.codeInput.text?.clear(); refreshUi() }
         binding.unpairButton.setOnClickListener { onUnpair() }
         binding.whyPermissionsButton.setOnClickListener {
@@ -155,6 +171,9 @@ class MainActivity : AppCompatActivity() {
                         pendingPairing = pn
                         uiState = UiState.SHOWING
                         binding.codeText.text = spaced(pn.code)
+                        binding.qrCodeImage.setImageBitmap(
+                            createPairQrBitmap(pn.qrValue.ifEmpty { "rayclip://pair?code=${pn.code}&v=1" })
+                        )
                         refreshUi()
                         startPolling(pn)
                     },
@@ -212,14 +231,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun onPair() {
         val code = binding.codeInput.text?.toString()?.trim().orEmpty()
-        if (code.length != 6) {
-            toast(getString(R.string.pair_need_six)); return
-        }
+        if (code.length != 6) { toast(getString(R.string.pair_need_six)); return }
+        pairWithCode(code)
+    }
+
+    private fun pairWithCode(code: String) {
         persistDeviceName()
         binding.pairButton.isEnabled = false
+        binding.scanQrPairButton.isEnabled = false
         api.pairClaim(code, RayClipSettings.getDeviceName(this)) { result ->
             runOnUiThread {
                 binding.pairButton.isEnabled = true
+                binding.scanQrPairButton.isEnabled = true
                 result.fold(
                     onSuccess = { pc ->
                         PairStore.save(this, Pairing(pc.roomId, pc.roomKey, pc.roomToken,
@@ -234,6 +257,31 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    private fun onScanQrToPair() {
+        persistDeviceName()
+        binding.scanQrButton.isEnabled = false
+        binding.scanQrPairButton.isEnabled = false
+        barcodeScanner.startScan()
+            .addOnSuccessListener { barcode ->
+                val code = parsePairCodeFromQr(barcode.rawValue)
+                if (code == null) {
+                    toast(getString(R.string.pair_error_qr_invalid))
+                    return@addOnSuccessListener
+                }
+                binding.codeInput.setText(code)
+                if (uiState != UiState.ENTERING) uiState = UiState.ENTERING
+                refreshUi()
+                pairWithCode(code)
+            }
+            .addOnFailureListener {
+                toast(getString(R.string.pair_error_network))
+            }
+            .addOnCompleteListener {
+                binding.scanQrButton.isEnabled = true
+                binding.scanQrPairButton.isEnabled = true
+            }
     }
 
     private fun onUnpair() {
@@ -394,6 +442,34 @@ class MainActivity : AppCompatActivity() {
         val name = binding.deviceNameInput.text?.toString().orEmpty().trim()
         if (name.isNotEmpty()) RayClipSettings.setDeviceName(this, name)
     }
+
+    private fun parsePairCodeFromQr(raw: String?): String? {
+        val text = raw?.trim().orEmpty()
+        if (text.length == 6 && text.all(Char::isDigit)) return text
+        val uri = runCatching { Uri.parse(text) }.getOrNull() ?: return null
+        val code = uri.getQueryParameter("code")?.trim().orEmpty()
+        if (code.length != 6 || !code.all(Char::isDigit)) return null
+        val scheme = uri.scheme?.lowercase().orEmpty()
+        val host = uri.host?.lowercase().orEmpty()
+        return if (scheme == "rayclip" || host == "rayclip" || host == "pair") code else null
+    }
+
+    private fun createPairQrBitmap(value: String): Bitmap? = runCatching {
+        val matrix = QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, 860, 860)
+        val size = matrix.width
+        val pixels = IntArray(size * size)
+        val on = Color.parseColor("#FF0436")
+        val off = Color.WHITE
+        for (y in 0 until size) {
+            val row = y * size
+            for (x in 0 until size) {
+                pixels[row + x] = if (matrix.get(x, y)) on else off
+            }
+        }
+        Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).apply {
+            setPixels(pixels, 0, size, 0, 0, size, size)
+        }
+    }.getOrNull()
 
     private fun spaced(code: String): String =
         if (code.length == 6) "${code.substring(0, 3)} ${code.substring(3)}" else code
