@@ -70,7 +70,7 @@ final class NotchController: ObservableObject {
         case .files:
             let files = LocalFileTransferManager.shared
             if files.busy || !files.pendingFiles.isEmpty || !files.lastReceivedFiles.isEmpty {
-                return CGSize(width: 480, height: 300)
+                return CGSize(width: 480, height: 316)
             }
             return CGSize(width: 480, height: 230)
         case .downloads: return CGSize(width: 480, height: 440)

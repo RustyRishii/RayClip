@@ -13,12 +13,20 @@ struct NotchView: View {
     @ObservedObject private var fileTransfer = LocalFileTransferManager.shared
     @Namespace private var tabPill
     @Namespace private var homePill
+    @State private var wifiWarningShake: CGFloat = 0
 
     private var shapeSize: CGSize {
         controller.expanded ? controller.expandedSize : controller.compactSize
     }
 
     private let fileContentWidth: CGFloat = 360
+
+    private func isWifiWarning(_ text: String) -> Bool {
+        let normalized = text.lowercased()
+        return normalized.contains("same wi-fi") ||
+            normalized.contains("same wifi") ||
+            normalized.contains("connect your android device")
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -47,6 +55,7 @@ struct NotchView: View {
                         .frame(width: controller.expandedSize.width,
                                height: controller.expandedSize.height,
                                alignment: .top)
+                        .clipped()
                         .transition(.opacity)
                 }
             }
@@ -385,21 +394,50 @@ struct NotchView: View {
                 .transition(.scale(scale: 0.92).combined(with: .opacity))
             } else if !fileTransfer.pendingFiles.isEmpty {
                 VStack(spacing: 12) {
-                    HStack(alignment: .center, spacing: 9) {
-                        Image(systemName: "paperplane.fill")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white)
-                        VStack(alignment: .leading, spacing: 2) {
+                    let warning = isWifiWarning(fileTransfer.statusText)
+                    VStack(spacing: 3) {
+                        HStack(alignment: .center, spacing: 7) {
+                            Image(systemName: warning ? "exclamationmark.triangle.fill" : "paperplane.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(warning ? Color.yellow : Color.white)
                             Text(fileTransfer.statusText)
-                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                .font(.system(size: 13, weight: .semibold, design: .rounded))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            Text("to \(controller.peerName)")
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundStyle(.white.opacity(0.5))
-                                .lineLimit(1)
+                                .minimumScaleFactor(0.84)
+                                .truncationMode(.tail)
                         }
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background {
+                            if warning {
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.rayClipBrand.opacity(0.14))
+                            }
+                        }
+                        .overlay {
+                            if warning {
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(Color.yellow.opacity(0.52), lineWidth: 1)
+                            }
+                        }
+                        .modifier(ShakeEffect(animatableData: wifiWarningShake, amplitude: warning ? 5 : 0))
+                        .onChange(of: fileTransfer.statusText) { _, value in
+                            guard isWifiWarning(value) else { return }
+                            withAnimation(.linear(duration: 0.38)) {
+                                wifiWarningShake += 1
+                            }
+                        }
+
+                        Text("to \(controller.peerName)")
+                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.62))
+                            .lineLimit(1)
+                            .multilineTextAlignment(.center)
                     }
+                    .frame(maxWidth: .infinity)
+
                     fileShelf(fileTransfer.pendingFiles)
                         .frame(height: 92)
                     if let progress = fileTransfer.progress {
@@ -412,9 +450,12 @@ struct NotchView: View {
                         notchButton("Clear", "xmark", prominent: false) {
                             fileTransfer.clearPending()
                         }
-                        notchButton(fileTransfer.busy ? "Sending" : "Send",
-                                    "paperplane.fill", prominent: true) {
-                            if !fileTransfer.busy { fileTransfer.sendPending() }
+                        if fileTransfer.busy {
+                            notchButton("Sending", "paperplane.fill", prominent: true) {}
+                        } else {
+                            LaunchingNotchButton(title: "Send", symbol: "paperplane.fill", prominent: true) {
+                                fileTransfer.sendPending()
+                            }
                         }
                     }
                 }
@@ -471,6 +512,15 @@ struct NotchView: View {
                         .foregroundStyle(.white.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+                    if !fileTransfer.busy {
+                        Text("Files can be shared only if both devices are on same Wi-Fi")
+                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.46))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 16)
+                    }
                     if let progress = fileTransfer.progress {
                         ProgressView(value: progress)
                             .progressViewStyle(.linear)
@@ -836,6 +886,19 @@ private struct PressableButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
             .animation(.spring(response: 0.3, dampingFraction: 0.5), value: configuration.isPressed)
+    }
+}
+
+private struct ShakeEffect: GeometryEffect {
+    var animatableData: CGFloat
+    var amplitude: CGFloat
+    var shakesPerUnit: CGFloat = 3
+
+    func effectValue(size _: CGSize) -> ProjectionTransform {
+        guard amplitude > 0 else { return ProjectionTransform(.identity) }
+        let angle = Double(animatableData * .pi * shakesPerUnit)
+        let x = amplitude * CGFloat(sin(angle))
+        return ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
     }
 }
 

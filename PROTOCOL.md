@@ -89,10 +89,10 @@ receiver with Bonjour/NSD:
 The TCP stream is length-prefixed frames:
 
 1. Plain JSON header frame:
-   `{ protocolVersion:1, roomId, sourceDeviceId, sourceDeviceName, fileCount, totalBytes, auth }`
+   `{ protocolVersion:1, roomId, sourceDeviceId, sourceDeviceName, fileCount, totalBytes, auth, fileResume? }`
 2. For each payload:
    - encrypted metadata frame: AES-GCM blob of
-     `{ name, size, mimeType, kind }`
+     `{ name, size, mimeType, kind, transferId?, sentAtMs? }`
    - encrypted chunk frames until `size` plaintext bytes have been received.
 
 Each encrypted metadata/chunk frame is UTF-8 bytes of the same base64
@@ -104,6 +104,11 @@ surface them in the screenshot notch UI instead of saving them as downloads.
 Clipboard/screenshot receivers finish with a small plain ack frame
 `{ "ok": true }`; the sender waits for that ack before skipping the server
 fallback. The relay server is not in the byte path.
+
+When `fileResume=true` (file sharing path), each file metadata frame is followed
+by a plain resume frame `{ "resumeOffset": N }` from the receiver. The sender
+continues from byte `N` and, after each file completes, the receiver sends
+`{ "ok": true }`. `transferId` identifies the resumable partial on the receiver.
 
 `auth` is `base64(HMAC-SHA256(roomKey, "rayclip-file-v1\0roomId\0sourceDeviceId\0sourceDeviceName\0fileCount\0totalBytes"))`.
 Receivers verify it before surfacing any receive UI, so local file sharing uses

@@ -26,6 +26,8 @@ final class LocalFileTransferManager: ObservableObject {
     private static let maxFrameSize = 2 * 1024 * 1024
     private static let maxScreenshotBytes: Int64 = 8 * 1024 * 1024
     private static let maxClipboardBytes: Int64 = 256 * 1024
+    private static let maxFileSendRetries = 3
+    private static let partialsFolder = ".rayclip-partials"
 
     @Published private(set) var dropTargeted = false
     @Published private(set) var pendingFiles: [LocalTransferFile] = []
@@ -209,7 +211,8 @@ final class LocalFileTransferManager: ObservableObject {
             name: "Clipboard.txt",
             mimeType: "text/plain; charset=utf-8",
             kind: "clipboard",
-            bytes: bytes
+            bytes: bytes,
+            sentAtMs: Int64(Date().timeIntervalSince1970 * 1000)
         )
         queue.async {
             if let endpoint = self.peerEndpoint {
@@ -258,6 +261,7 @@ final class LocalFileTransferManager: ObservableObject {
             statusText = "Pair your phone first"
             return
         }
+        let transferIDs = Dictionary(uniqueKeysWithValues: files.map { ($0.id, UUID().uuidString) })
         start()
         NotchController.shared.revealFiles(seconds: 6)
         busy = true
@@ -265,40 +269,53 @@ final class LocalFileTransferManager: ObservableObject {
         lastReceivedFiles = []
         lastReceivedDeviceName = ""
         statusText = "Finding phone on Wi-Fi..."
+        startFileSendAttempt(files: files, transferIDs: transferIDs, pairing: pairing,
+                             clearWhenDone: clearWhenDone, attempt: 0)
+    }
 
-        queue.async {
-            let filesToSend = files
-            self.queue.asyncAfter(deadline: .now() + 1.1) {
-                if let endpoint = self.peerEndpoint {
-                    self.openAndSend(files: filesToSend, endpoint: endpoint,
-                                     pairing: pairing, clearWhenDone: clearWhenDone)
-                } else {
-                    DispatchQueue.main.async { self.statusText = "Scanning local Wi-Fi..." }
-                    self.findFixedPortPeer { endpoint in
-                        guard let endpoint else {
-                            self.finishSend(success: false, message: "Keep both devices on the same Wi-Fi")
-                            return
+    private func startFileSendAttempt(files: [LocalTransferFile], transferIDs: [String: String],
+                                      pairing: Pairing, clearWhenDone: Bool, attempt: Int) {
+        let delay: TimeInterval = attempt == 0 ? 1.1 : 0.4 * Double(attempt)
+        queue.asyncAfter(deadline: .now() + delay) {
+            if let endpoint = self.peerEndpoint {
+                self.openAndSend(files: files, transferIDs: transferIDs, endpoint: endpoint,
+                                 pairing: pairing, clearWhenDone: clearWhenDone, attempt: attempt)
+            } else {
+                DispatchQueue.main.async {
+                    self.statusText = attempt == 0 ? "Scanning local Wi-Fi..." : "Retrying local link (\(attempt)/\(Self.maxFileSendRetries))..."
+                }
+                self.findFixedPortPeer { endpoint in
+                    guard let endpoint else {
+                        if attempt < Self.maxFileSendRetries {
+                            self.startFileSendAttempt(files: files, transferIDs: transferIDs,
+                                                      pairing: pairing, clearWhenDone: clearWhenDone,
+                                                      attempt: attempt + 1)
+                        } else {
+                            self.finishSend(success: false, message: "Please connect your Android device to same Wi-Fi")
                         }
-                        self.openAndSend(files: filesToSend, endpoint: endpoint,
-                                         pairing: pairing, clearWhenDone: clearWhenDone)
+                        return
                     }
+                    self.openAndSend(files: files, transferIDs: transferIDs, endpoint: endpoint,
+                                     pairing: pairing, clearWhenDone: clearWhenDone, attempt: attempt)
                 }
             }
         }
     }
 
-    private func openAndSend(files: [LocalTransferFile], endpoint: NWEndpoint,
-                             pairing: Pairing, clearWhenDone: Bool) {
+    private func openAndSend(files: [LocalTransferFile], transferIDs: [String: String], endpoint: NWEndpoint,
+                             pairing: Pairing, clearWhenDone: Bool, attempt: Int) {
         let connection = NWConnection(to: endpoint, using: .tcp)
         connection.stateUpdateHandler = { [weak self] state in
             guard let self else { return }
             switch state {
             case .ready:
-                self.sendTransfer(files: files, pairing: pairing, on: connection,
-                                  clearWhenDone: clearWhenDone)
+                self.sendTransfer(files: files, transferIDs: transferIDs, pairing: pairing, on: connection,
+                                  clearWhenDone: clearWhenDone, attempt: attempt)
             case .failed(let error):
                 connection.cancel()
-                self.finishSend(success: false, message: "Send failed: \(error.localizedDescription)")
+                self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                 clearWhenDone: clearWhenDone, attempt: attempt,
+                                 message: "Send failed: \(error.localizedDescription)")
             case .cancelled:
                 break
             default:
@@ -364,13 +381,15 @@ final class LocalFileTransferManager: ObservableObject {
             sourceDeviceName: PairStore.deviceName,
             fileCount: 1,
             totalBytes: totalBytes,
-            auth: auth
+            auth: auth,
+            fileResume: nil
         )
         let metadata = TransferFileMetadata(
             name: payload.name,
             size: totalBytes,
             mimeType: payload.mimeType,
-            kind: payload.kind
+            kind: payload.kind,
+            sentAtMs: payload.sentAtMs
         )
         guard let headerData = try? JSONEncoder().encode(header),
               let metadataData = try? JSONEncoder().encode(metadata),
@@ -423,8 +442,8 @@ final class LocalFileTransferManager: ObservableObject {
         }
     }
 
-    private func sendTransfer(files: [LocalTransferFile], pairing: Pairing, on connection: NWConnection,
-                              clearWhenDone: Bool) {
+    private func sendTransfer(files: [LocalTransferFile], transferIDs: [String: String], pairing: Pairing,
+                              on connection: NWConnection, clearWhenDone: Bool, attempt: Int) {
         let totalBytes = files.reduce(Int64(0)) { $0 + $1.size }
         guard let auth = RayClipCrypto.fileTransferAuth(
             roomId: pairing.roomId,
@@ -445,24 +464,33 @@ final class LocalFileTransferManager: ObservableObject {
             sourceDeviceName: PairStore.deviceName,
             fileCount: files.count,
             totalBytes: totalBytes,
-            auth: auth
+            auth: auth,
+            fileResume: true
         )
         guard let headerData = try? JSONEncoder().encode(header) else {
-            finishSend(success: false, message: "Could not prepare files")
+            retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                        clearWhenDone: clearWhenDone, attempt: attempt,
+                        message: "Could not prepare files")
             connection.cancel()
             return
         }
 
         sendFrame(headerData, on: connection) { ok in
-            guard ok else { self.finishSend(success: false, message: "Send failed"); connection.cancel(); return }
+            guard ok else {
+                connection.cancel()
+                self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed")
+                return
+            }
             self.sendFile(at: 0, files: files, totalBytes: totalBytes, sentBytes: 0,
-                          pairing: pairing, on: connection, clearWhenDone: clearWhenDone)
+                          transferIDs: transferIDs, pairing: pairing, on: connection,
+                          clearWhenDone: clearWhenDone, attempt: attempt)
         }
     }
 
     private func sendFile(at index: Int, files: [LocalTransferFile], totalBytes: Int64,
-                          sentBytes: Int64, pairing: Pairing, on connection: NWConnection,
-                          clearWhenDone: Bool) {
+                          sentBytes: Int64, transferIDs: [String: String], pairing: Pairing,
+                          on connection: NWConnection, clearWhenDone: Bool, attempt: Int) {
         guard index < files.count else {
             connection.cancel()
             finishSend(success: true,
@@ -475,39 +503,76 @@ final class LocalFileTransferManager: ObservableObject {
         }
 
         let file = files[index]
+        let transferId = transferIDs[file.id] ?? UUID().uuidString
         let metadata = TransferFileMetadata(name: file.name, size: file.size,
-                                            mimeType: Self.mimeType(for: file.url))
+                                            mimeType: Self.mimeType(for: file.url),
+                                            kind: "file", transferId: transferId)
         guard let metadataData = try? JSONEncoder().encode(metadata),
               let encryptedMetadata = RayClipCrypto.encryptData(metadataData, keyBase64url: pairing.roomKey),
-              let encryptedMetadataData = encryptedMetadata.data(using: .utf8),
-              let handle = try? FileHandle(forReadingFrom: file.url) else {
-            finishSend(success: false, message: "Could not read \(file.name)")
+              let encryptedMetadataData = encryptedMetadata.data(using: .utf8) else {
             connection.cancel()
+            retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                        clearWhenDone: clearWhenDone, attempt: attempt,
+                        message: "Could not read \(file.name)")
             return
         }
 
         sendFrame(encryptedMetadataData, on: connection) { ok in
             guard ok else {
-                try? handle.close()
-                self.finishSend(success: false, message: "Send failed")
                 connection.cancel()
+                self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed")
                 return
             }
-            self.sendChunks(from: handle, file: file, fileOffset: 0, files: files,
-                            fileIndex: index, totalBytes: totalBytes, sentBytes: sentBytes,
-                            pairing: pairing, on: connection, clearWhenDone: clearWhenDone)
+            self.receiveFrame(on: connection) { resumeData in
+                guard let resumeData,
+                      let obj = try? JSONSerialization.jsonObject(with: resumeData) as? [String: Any],
+                      let resumeOffset = obj["resumeOffset"] as? Int64,
+                      resumeOffset >= 0, resumeOffset <= file.size,
+                      let handle = try? FileHandle(forReadingFrom: file.url) else {
+                    connection.cancel()
+                    self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                     clearWhenDone: clearWhenDone, attempt: attempt,
+                                     message: "Could not resume \(file.name)")
+                    return
+                }
+                if resumeOffset > 0 {
+                    try? handle.seek(toOffset: UInt64(resumeOffset))
+                }
+                DispatchQueue.main.async {
+                    self.statusText = resumeOffset > 0
+                        ? "Queue \(index + 1)/\(files.count): resuming \(file.name)"
+                        : "Queue \(index + 1)/\(files.count): sending \(file.name)"
+                }
+                self.sendChunks(from: handle, file: file, fileOffset: resumeOffset, files: files,
+                                fileIndex: index, totalBytes: totalBytes, sentBytes: sentBytes + resumeOffset,
+                                transferIDs: transferIDs, pairing: pairing, on: connection,
+                                clearWhenDone: clearWhenDone, attempt: attempt)
+            }
         }
     }
 
     private func sendChunks(from handle: FileHandle, file: LocalTransferFile, fileOffset: Int64,
                             files: [LocalTransferFile], fileIndex: Int, totalBytes: Int64,
-                            sentBytes: Int64, pairing: Pairing, on connection: NWConnection,
-                            clearWhenDone: Bool) {
+                            sentBytes: Int64, transferIDs: [String: String], pairing: Pairing,
+                            on connection: NWConnection, clearWhenDone: Bool, attempt: Int) {
         if fileOffset >= file.size {
             try? handle.close()
-            sendFile(at: fileIndex + 1, files: files, totalBytes: totalBytes,
-                     sentBytes: sentBytes, pairing: pairing, on: connection,
-                     clearWhenDone: clearWhenDone)
+            receiveFrame(on: connection) { ackData in
+                guard let ackData,
+                      let obj = try? JSONSerialization.jsonObject(with: ackData) as? [String: Any],
+                      obj["ok"] as? Bool == true else {
+                    connection.cancel()
+                    self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                     clearWhenDone: clearWhenDone, attempt: attempt,
+                                     message: "Transfer interrupted")
+                    return
+                }
+                self.sendFile(at: fileIndex + 1, files: files, totalBytes: totalBytes,
+                              sentBytes: sentBytes + (file.size - fileOffset), transferIDs: transferIDs,
+                              pairing: pairing, on: connection, clearWhenDone: clearWhenDone,
+                              attempt: attempt)
+            }
             return
         }
 
@@ -516,29 +581,49 @@ final class LocalFileTransferManager: ObservableObject {
               let encrypted = RayClipCrypto.encryptData(chunk, keyBase64url: pairing.roomKey),
               let encryptedData = encrypted.data(using: .utf8) else {
             try? handle.close()
-            finishSend(success: false, message: "Could not read \(file.name)")
             connection.cancel()
+            retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                        clearWhenDone: clearWhenDone, attempt: attempt,
+                        message: "Could not read \(file.name)")
             return
         }
 
         sendFrame(encryptedData, on: connection) { ok in
             guard ok else {
                 try? handle.close()
-                self.finishSend(success: false, message: "Send failed")
                 connection.cancel()
+                self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                 clearWhenDone: clearWhenDone, attempt: attempt, message: "Send failed")
                 return
             }
             let nextFileOffset = fileOffset + Int64(chunk.count)
             let nextSent = sentBytes + Int64(chunk.count)
             DispatchQueue.main.async {
-                self.statusText = "Sending \(file.name)"
+                self.statusText = "Queue \(fileIndex + 1)/\(files.count): sending \(file.name)"
                 self.progress = totalBytes == 0 ? 1 : Double(nextSent) / Double(totalBytes)
             }
             self.sendChunks(from: handle, file: file, fileOffset: nextFileOffset,
                             files: files, fileIndex: fileIndex, totalBytes: totalBytes,
-                            sentBytes: nextSent, pairing: pairing, on: connection,
-                            clearWhenDone: clearWhenDone)
+                            sentBytes: nextSent, transferIDs: transferIDs, pairing: pairing, on: connection,
+                            clearWhenDone: clearWhenDone, attempt: attempt)
         }
+    }
+
+    private func retryOrFail(files: [LocalTransferFile], transferIDs: [String: String], pairing: Pairing,
+                             clearWhenDone: Bool, attempt: Int, message: String) {
+        guard attempt < Self.maxFileSendRetries else {
+            let normalized = message.lowercased()
+            let fileIssue = normalized.contains("could not read") || normalized.contains("could not prepare")
+            finishSend(success: false,
+                       message: fileIssue ? message : "Please connect your Android device to same Wi-Fi")
+            return
+        }
+        let nextAttempt = attempt + 1
+        DispatchQueue.main.async {
+            self.statusText = "Reconnecting (\(nextAttempt)/\(Self.maxFileSendRetries))..."
+        }
+        startFileSendAttempt(files: files, transferIDs: transferIDs, pairing: pairing,
+                             clearWhenDone: clearWhenDone, attempt: nextAttempt)
     }
 
     private func finishSend(success: Bool, message: String) {
@@ -700,12 +785,14 @@ final class LocalFileTransferManager: ObservableObject {
                 self.lastReceivedDeviceName = header.sourceDeviceName
             }
             self.receiveFile(index: 0, header: header, receivedBytes: 0,
-                             pairing: pairing, on: connection, saved: [])
+                             pairing: pairing, on: connection, saved: [],
+                             resumeCapable: header.fileResume == true)
         }
     }
 
     private func receiveFile(index: Int, header: TransferHeader, receivedBytes: Int64,
-                             pairing: Pairing, on connection: NWConnection, saved: [URL]) {
+                             pairing: Pairing, on connection: NWConnection, saved: [URL],
+                             resumeCapable: Bool) {
         guard index < header.fileCount else {
             connection.cancel()
             DispatchQueue.main.async {
@@ -761,6 +848,14 @@ final class LocalFileTransferManager: ObservableObject {
                 return
             }
 
+            if resumeCapable, let transferId = metadata.transferId?.nilIfEmpty {
+                self.receiveResumableFile(metadata: metadata, transferId: transferId,
+                                          index: index, header: header, receivedBytes: receivedBytes,
+                                          pairing: pairing, on: connection, saved: saved,
+                                          resumeCapable: resumeCapable)
+                return
+            }
+
             guard let output = self.outputURL(for: metadata.name),
                   FileManager.default.createFile(atPath: output.path, contents: nil),
                   let handle = try? FileHandle(forWritingTo: output) else {
@@ -774,7 +869,121 @@ final class LocalFileTransferManager: ObservableObject {
             DispatchQueue.main.async { NotchController.shared.revealFiles(seconds: 6) }
             self.receiveChunks(for: metadata, output: output, handle: handle, fileOffset: 0,
                                index: index, header: header, receivedBytes: receivedBytes,
-                               pairing: pairing, on: connection, saved: saved)
+                               pairing: pairing, on: connection, saved: saved,
+                               resumeCapable: resumeCapable)
+        }
+    }
+
+    private func receiveResumableFile(metadata: TransferFileMetadata, transferId: String, index: Int,
+                                      header: TransferHeader, receivedBytes: Int64, pairing: Pairing,
+                                      on connection: NWConnection, saved: [URL], resumeCapable: Bool) {
+        guard let partURL = partialFileURL(for: transferId),
+              let resumeOffset = preparePartialFile(at: partURL, expectedSize: metadata.size) else {
+            connection.cancel()
+            DispatchQueue.main.async {
+                self.busy = false
+                self.statusText = "Could not prepare transfer"
+            }
+            return
+        }
+
+        let resumeData = try? JSONSerialization.data(withJSONObject: ["resumeOffset": resumeOffset])
+        guard let resumeData else {
+            connection.cancel()
+            DispatchQueue.main.async {
+                self.busy = false
+                self.statusText = "Could not resume transfer"
+            }
+            return
+        }
+
+        sendFrame(resumeData, on: connection) { ok in
+            guard ok, let handle = try? FileHandle(forWritingTo: partURL) else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not resume transfer"
+                }
+                return
+            }
+            if resumeOffset > 0 {
+                try? handle.seek(toOffset: UInt64(resumeOffset))
+            } else {
+                try? handle.truncate(atOffset: 0)
+            }
+            self.receiveResumableChunks(for: metadata, partURL: partURL, handle: handle,
+                                        fileOffset: resumeOffset, index: index, header: header,
+                                        receivedBytes: receivedBytes, pairing: pairing,
+                                        on: connection, saved: saved, resumeCapable: resumeCapable)
+        }
+    }
+
+    private func receiveResumableChunks(for metadata: TransferFileMetadata, partURL: URL, handle: FileHandle,
+                                        fileOffset: Int64, index: Int, header: TransferHeader,
+                                        receivedBytes: Int64, pairing: Pairing, on connection: NWConnection,
+                                        saved: [URL], resumeCapable: Bool) {
+        if fileOffset >= metadata.size {
+            try? handle.close()
+            guard let output = outputURL(for: metadata.name) else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not save file"
+                }
+                return
+            }
+            do {
+                try FileManager.default.moveItem(at: partURL, to: output)
+            } catch {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not save \(metadata.name)"
+                }
+                return
+            }
+
+            let ack = #"{"ok":true}"#.data(using: .utf8) ?? Data()
+            sendFrame(ack, on: connection) { _ in
+                DispatchQueue.main.async { NotchController.shared.revealFiles(seconds: 6) }
+                self.receiveFile(index: index + 1, header: header, receivedBytes: receivedBytes + metadata.size,
+                                 pairing: pairing, on: connection, saved: saved + [output],
+                                 resumeCapable: resumeCapable)
+            }
+            return
+        }
+
+        receiveFrame(on: connection) { data in
+            guard let data,
+                  let encrypted = String(data: data, encoding: .utf8),
+                  let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
+                try? handle.close()
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not decrypt file"
+                }
+                return
+            }
+            let nextOffset = fileOffset + Int64(chunk.count)
+            guard nextOffset <= metadata.size else {
+                try? handle.close()
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not receive \(metadata.name)"
+                }
+                return
+            }
+            handle.write(chunk)
+            let nextReceived = receivedBytes + Int64(chunk.count)
+            DispatchQueue.main.async {
+                self.statusText = fileOffset > 0 ? "Resuming \(metadata.name)" : "Receiving \(metadata.name)"
+                self.progress = header.totalBytes == 0 ? 1 : Double(nextReceived) / Double(header.totalBytes)
+            }
+            self.receiveResumableChunks(for: metadata, partURL: partURL, handle: handle, fileOffset: nextOffset,
+                                        index: index, header: header, receivedBytes: nextReceived, pairing: pairing,
+                                        on: connection, saved: saved, resumeCapable: resumeCapable)
         }
     }
 
@@ -858,7 +1067,8 @@ final class LocalFileTransferManager: ObservableObject {
                     SyncManager.shared.receiveLocalClipboard(
                         text: text,
                         deviceName: header.sourceDeviceName,
-                        sourceDeviceId: header.sourceDeviceId
+                        sourceDeviceId: header.sourceDeviceId,
+                        sentAtMs: metadata.sentAtMs
                     )
                 }
             }
@@ -899,11 +1109,12 @@ final class LocalFileTransferManager: ObservableObject {
     private func receiveChunks(for metadata: TransferFileMetadata, output: URL, handle: FileHandle,
                                fileOffset: Int64, index: Int, header: TransferHeader,
                                receivedBytes: Int64, pairing: Pairing, on connection: NWConnection,
-                               saved: [URL]) {
+                               saved: [URL], resumeCapable: Bool) {
         if fileOffset >= metadata.size {
             try? handle.close()
             receiveFile(index: index + 1, header: header, receivedBytes: receivedBytes,
-                        pairing: pairing, on: connection, saved: saved + [output])
+                        pairing: pairing, on: connection, saved: saved + [output],
+                        resumeCapable: resumeCapable)
             return
         }
 
@@ -930,7 +1141,7 @@ final class LocalFileTransferManager: ObservableObject {
             self.receiveChunks(for: metadata, output: output, handle: handle,
                                fileOffset: nextOffset, index: index, header: header,
                                receivedBytes: nextReceived, pairing: pairing, on: connection,
-                               saved: saved)
+                               saved: saved, resumeCapable: resumeCapable)
         }
     }
 
@@ -984,6 +1195,39 @@ final class LocalFileTransferManager: ObservableObject {
             i += 1
         }
         return candidate
+    }
+
+    private func partialsDirectoryURL() -> URL? {
+        guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return nil }
+        let dir = downloads
+            .appendingPathComponent("RayClip", isDirectory: true)
+            .appendingPathComponent(Self.partialsFolder, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    private func partialFileURL(for transferId: String) -> URL? {
+        let clean = transferId
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+            .nilIfEmpty
+        guard let clean, let dir = partialsDirectoryURL() else { return nil }
+        return dir.appendingPathComponent("\(clean).part")
+    }
+
+    private func preparePartialFile(at url: URL, expectedSize: Int64) -> Int64? {
+        let fm = FileManager.default
+        if !fm.fileExists(atPath: url.path) {
+            guard fm.createFile(atPath: url.path, contents: nil) else { return nil }
+            return 0
+        }
+        let currentSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        if currentSize < 0 || currentSize > expectedSize {
+            try? fm.removeItem(at: url)
+            guard fm.createFile(atPath: url.path, contents: nil) else { return nil }
+            return 0
+        }
+        return currentSize
     }
 
     private static func sizeText(_ bytes: Int64) -> String {
@@ -1066,6 +1310,7 @@ private struct LocalPayload {
     let mimeType: String
     let kind: String
     let bytes: Data
+    let sentAtMs: Int64?
 }
 
 private struct TransferHeader: Codable {
@@ -1076,6 +1321,7 @@ private struct TransferHeader: Codable {
     let fileCount: Int
     let totalBytes: Int64
     let auth: String
+    let fileResume: Bool?
 }
 
 private struct TransferFileMetadata: Codable {
@@ -1083,12 +1329,17 @@ private struct TransferFileMetadata: Codable {
     let size: Int64
     let mimeType: String
     let kind: String?
+    let transferId: String?
+    let sentAtMs: Int64?
 
-    init(name: String, size: Int64, mimeType: String, kind: String? = "file") {
+    init(name: String, size: Int64, mimeType: String, kind: String? = "file",
+         transferId: String? = nil, sentAtMs: Int64? = nil) {
         self.name = name
         self.size = size
         self.mimeType = mimeType
         self.kind = kind
+        self.transferId = transferId
+        self.sentAtMs = sentAtMs
     }
 }
 

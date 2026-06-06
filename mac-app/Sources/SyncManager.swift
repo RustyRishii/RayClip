@@ -21,6 +21,9 @@ final class SyncManager: ObservableObject {
     @Published var lastClipText = ""
     @Published var lastClipDeviceName = ""
     @Published var lastClipDate: Date?
+    @Published var syncPathLabel: String?
+    @Published var syncPathIsLocal = true
+    @Published var syncPathLatencyMs: Int?
 
     // Pending on-demand image (Android → Mac screenshot). nil when none waiting.
     @Published var pendingImageDeviceName: String?
@@ -219,6 +222,9 @@ final class SyncManager: ObservableObject {
         lastRemoteHash = ""
         lastRemoteId = ""
         lastRemoteHashDate = .distantPast
+        syncPathLabel = nil
+        syncPathLatencyMs = nil
+        syncPathIsLocal = true
         // Keep the notch visible — it now shows a Pair button when unpaired.
         NotchController.shared.setPaired(false, peerName: nil)
     }
@@ -245,22 +251,28 @@ final class SyncManager: ObservableObject {
     }
 
     private func uploadClip(text: String, pairing: Pairing) async {
+        let localStart = Date()
         let deliveredLocally = await withCheckedContinuation { continuation in
             LocalFileTransferManager.shared.sendClipboard(text) { ok in
                 continuation.resume(returning: ok)
             }
         }
         if deliveredLocally {
+            await noteSyncPath(label: "Local Wi-Fi", local: true,
+                               latencyMs: Int(Date().timeIntervalSince(localStart) * 1000))
             await recordLastClip(text: text, deviceName: "This Mac")
             return
         }
 
         guard let ciphertext = RayClipCrypto.encrypt(text, keyBase64url: pairing.roomKey) else { return }
+        let serverStart = Date()
         do {
             try await api.postClip(roomId: pairing.roomId, token: pairing.roomToken,
                                    ciphertext: ciphertext,
                                    sourceDeviceId: PairStore.deviceId,
                                    sourceDeviceName: PairStore.deviceName)
+            await noteSyncPath(label: "Server fallback", local: false,
+                               latencyMs: Int(Date().timeIntervalSince(serverStart) * 1000))
             await recordLastClip(text: text, deviceName: "This Mac")
         } catch {
             // Keep lastLocalHash set; a later change will retry.
@@ -331,6 +343,9 @@ final class SyncManager: ObservableObject {
               let sourceDeviceId = clip["sourceDeviceId"] as? String else { return }
         let deviceName = clip["sourceDeviceName"] as? String ?? pairing.peerDeviceName
         guard let text = RayClipCrypto.decrypt(ciphertext, keyBase64url: pairing.roomKey) else { return }
+        if sourceDeviceId != PairStore.deviceId {
+            await noteSyncPath(label: "Server fallback", local: false, latencyMs: nil)
+        }
         await applyRemoteClip(text: text, id: id, sourceDeviceId: sourceDeviceId,
                               deviceName: deviceName, live: true)
     }
@@ -372,9 +387,25 @@ final class SyncManager: ObservableObject {
     }
 
     @MainActor
-    func receiveLocalClipboard(text: String, deviceName: String, sourceDeviceId: String) {
+    func receiveLocalClipboard(text: String, deviceName: String, sourceDeviceId: String, sentAtMs: Int64?) {
+        let latencyMs: Int?
+        if let sentAtMs {
+            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+            let delta = max(0, nowMs - sentAtMs)
+            latencyMs = Int(min(delta, 60_000))
+        } else {
+            latencyMs = nil
+        }
+        noteSyncPath(label: "Local Wi-Fi", local: true, latencyMs: latencyMs)
         applyRemoteClip(text: text, id: "local-\(Self.sha(text))", sourceDeviceId: sourceDeviceId,
                         deviceName: deviceName, live: true)
+    }
+
+    @MainActor
+    private func noteSyncPath(label: String, local: Bool, latencyMs: Int?) {
+        syncPathLabel = label
+        syncPathIsLocal = local
+        syncPathLatencyMs = latencyMs
     }
 
     private enum ImageAction { case copy, download, edit, open }

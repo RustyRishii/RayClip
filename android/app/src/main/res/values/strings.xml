@@ -69,7 +69,7 @@
     <string name="toast_snoozed">Floating button snoozed for 10 min</string>
     <string name="toast_unpaired">Device unpaired</string>
     <string name="files_toast_none">No files to send</string>
-    <string name="files_toast_same_wifi">Keep both devices on the same Wi-Fi</string>
+    <string name="files_toast_same_wifi">Please connect your Android device to same Wi-Fi</string>
     <string name="files_toast_failed">File send failed</string>
     <plurals name="files_toast_sending">
         <item quantity="one">Sending file to Mac…</item>
