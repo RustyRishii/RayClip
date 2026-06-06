@@ -174,7 +174,9 @@ struct NotchView: View {
             }
         }
         fileSendCompletionWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95, execute: work)
+        // Hold long enough for the full (slowed) tick sequence to land and rest,
+        // so the user clearly sees it finish before the badge dismisses.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: work)
     }
 
     // MARK: Panel (top bar + sliding screen)
@@ -945,42 +947,42 @@ private struct FaceIDCompletionBadge: View {
 
         // 1 — Anticipation + overshoot: the badge springs up from small, settling
         //     past 1.0 (slow-in/slow-out comes free from the spring).
-        withAnimation(.spring(response: 0.46, dampingFraction: 0.58)) {
+        withAnimation(.spring(response: 0.58, dampingFraction: 0.6)) {
             badgeScale = 1
         }
         // 2 — Staging: the ring sweeps around an arc to frame the mark, and leads
         //     the action. The trailing edge follows a touch behind so the stroke
         //     reads as a moving comet that snaps shut (overlapping action).
-        withAnimation(.easeInOut(duration: 0.38)) {
+        withAnimation(.easeInOut(duration: 0.62)) {
             ringProgress = 1
         }
-        withAnimation(.easeIn(duration: 0.34).delay(0.12)) {
+        withAnimation(.easeIn(duration: 0.54).delay(0.2)) {
             ringTrail = 1
         }
         // 3 — Secondary action: a warm glow blooms with the pop…
-        withAnimation(.easeOut(duration: 0.3)) {
+        withAnimation(.easeOut(duration: 0.5)) {
             glow = 0.5
         }
         // 4 — The focal checkmark draws on once the ring is most of the way round
-        //     (overlap), crisp and quick.
-        withAnimation(.easeOut(duration: 0.2).delay(0.28)) {
+        //     (overlap), unhurried so the stroke is clearly seen.
+        withAnimation(.easeOut(duration: 0.4).delay(0.5)) {
             checkProgress = 1
         }
         // 5 — Squash & stretch + exaggeration: the instant the mark lands it
         //     bumps, then springs back (follow-through).
-        withAnimation(.spring(response: 0.2, dampingFraction: 0.5).delay(0.46)) {
+        withAnimation(.spring(response: 0.26, dampingFraction: 0.5).delay(0.88)) {
             checkPop = 1.16
         }
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.6).delay(0.58)) {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.6).delay(1.02)) {
             checkPop = 1
         }
         // 6 — Follow-through: the glow eases back down to a calm resting level.
-        withAnimation(.easeInOut(duration: 0.55).delay(0.5)) {
+        withAnimation(.easeInOut(duration: 0.75).delay(0.9)) {
             glow = 0.3
         }
         // 7 — Overlapping action: the label rises and fades in just after the
         //     mark has landed, so the eye reaches it last.
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.85).delay(0.48)) {
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.85).delay(0.92)) {
             labelOpacity = 1
             labelLift = 0
         }
