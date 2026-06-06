@@ -4,6 +4,7 @@
 
     <!-- Label shown for the "RayClip" item in the text-selection toolbar -->
     <string name="process_text_label">RayClip</string>
+    <string name="share_files_label">RayClip</string>
     <string name="bubble_desc">Send clipboard to RayClip</string>
 
     <string name="hint_device_name">This device\'s name (e.g. Pixel 8)</string>
@@ -38,6 +39,18 @@
     <string name="btn_ignore_battery">Disable battery optimization</string>
     <string name="btn_start">Start sync</string>
     <string name="btn_stop">Stop sync</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_folders">Folders</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+    <string name="title_files">Folders</string>
+    <string name="files_help">Share photos and files with your Mac over local Wi-Fi. Use Android share sheet → RayClip.</string>
+    <string name="title_history">History</string>
+    <string name="history_empty">Clipboard and file history will appear here soon.</string>
+    <string name="title_settings">Settings</string>
+    <string name="unpair_confirm_title">Unpair this device?</string>
+    <string name="unpair_confirm_body">RayClip will stop syncing with your Mac.</string>
+    <string name="unpair_confirm_action">Unpair</string>
 
     <!-- Pairing toasts / errors -->
     <string name="pair_error_network">Couldn\'t reach the server. Check your connection.</string>
@@ -55,6 +68,25 @@
     <string name="toast_not_paired">Pair RayClip with your Mac first</string>
     <string name="toast_snoozed">Floating button snoozed for 10 min</string>
     <string name="toast_unpaired">Device unpaired</string>
+    <string name="files_toast_none">No files to send</string>
+    <string name="files_toast_same_wifi">Keep both devices on the same Wi-Fi</string>
+    <string name="files_toast_failed">File send failed</string>
+    <plurals name="files_toast_sending">
+        <item quantity="one">Sending file to Mac…</item>
+        <item quantity="other">Sending %1$d files to Mac…</item>
+    </plurals>
+    <plurals name="files_toast_sent">
+        <item quantity="one">File sent ✓</item>
+        <item quantity="other">%1$d files sent ✓</item>
+    </plurals>
+    <plurals name="files_toast_received">
+        <item quantity="one">File received ✓</item>
+        <item quantity="other">%1$d files received ✓</item>
+    </plurals>
+    <plurals name="files_notif_received_title">
+        <item quantity="one">RayClip received a file</item>
+        <item quantity="other">RayClip received %1$d files</item>
+    </plurals>
     <string name="peer_fallback">Your other device</string>
     <string name="notif_unpaired_title">RayClip unpaired</string>
     <string name="notif_unpaired_body">%1$s unpaired this device. Tap to pair again.</string>

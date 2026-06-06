@@ -16,8 +16,11 @@ import android.provider.Settings
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import io.rayclip.android.api.RayClipApi
 import io.rayclip.android.databinding.ActivityMainBinding
 import io.rayclip.android.settings.PairStore
@@ -36,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private var pollRunnable: Runnable? = null
     private var pendingPairing: RayClipApi.PairNew? = null
     private var lastScreenKey: String? = null
+    private var pairedTab = R.id.nav_home
 
     // The Mac unpaired us while the app is open → snap back to the pairing screen.
     private val unpairReceiver = object : BroadcastReceiver() {
@@ -77,6 +81,11 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         api = RayClipApi(this)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, bars.top, 0, bars.bottom)
+            insets
+        }
 
         binding.deviceNameInput.setText(RayClipSettings.getDeviceName(this))
 
@@ -99,6 +108,11 @@ class MainActivity : AppCompatActivity() {
         binding.screenshotOff.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_OFF) }
         binding.screenshotOneTap.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_ONE_TAP) }
         binding.screenshotAuto.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_AUTO) }
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            pairedTab = item.itemId
+            refreshPairedTab()
+            true
+        }
 
         requestNotifPermissionIfNeeded()
     }
@@ -223,12 +237,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onUnpair() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.unpair_confirm_title)
+            .setMessage(R.string.unpair_confirm_body)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.unpair_confirm_action) { _, _ -> performUnpair() }
+            .show()
+    }
+
+    private fun performUnpair() {
         // Notify the Mac (so its notch shows "Device unpaired") before tearing down.
         PairStore.load(this)?.let { api.unpair(it.roomId, it.roomToken) }
         stopPolling()
         ClipboardSyncService.stop(this)
         PairStore.clear(this)
         uiState = UiState.CHOOSE
+        pairedTab = R.id.nav_home
         refreshUi()
     }
 
@@ -318,6 +342,8 @@ class MainActivity : AppCompatActivity() {
         binding.showCodeContainer.visibility = gone(!paired && uiState == UiState.SHOWING)
         binding.enterCodeContainer.visibility = gone(!paired && uiState == UiState.ENTERING)
         binding.pairedContainer.visibility = gone(paired)
+        binding.bottomNav.visibility = gone(paired)
+        binding.deviceNameLayout.visibility = gone(!paired || pairedTab == R.id.nav_settings)
 
         if (paired) {
             val peer = PairStore.load(this)?.peerDeviceName.orEmpty()
@@ -342,11 +368,24 @@ class MainActivity : AppCompatActivity() {
                     else -> binding.screenshotOff.id
                 }
             )
+            if (binding.bottomNav.selectedItemId != pairedTab) {
+                binding.bottomNav.selectedItemId = pairedTab
+            }
+            refreshPairedTab()
             // Keep the receive service alive whenever paired + sync enabled.
             if (syncOn) ClipboardSyncService.start(this)
         } else {
             binding.statusText.text = getString(R.string.status_not_paired)
         }
+    }
+
+    private fun refreshPairedTab() {
+        val paired = PairStore.isPaired(this)
+        binding.homeTabContainer.visibility = gone(paired && pairedTab == R.id.nav_home)
+        binding.foldersTabContainer.visibility = gone(paired && pairedTab == R.id.nav_folders)
+        binding.historyTabContainer.visibility = gone(paired && pairedTab == R.id.nav_history)
+        binding.settingsTabContainer.visibility = gone(paired && pairedTab == R.id.nav_settings)
+        binding.deviceNameLayout.visibility = gone(!paired || pairedTab == R.id.nav_settings)
     }
 
     private fun gone(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE

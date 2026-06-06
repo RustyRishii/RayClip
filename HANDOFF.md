@@ -45,12 +45,13 @@ Android app  <──HTTPS/SSE──>  Relay server (Render)  <──HTTPS/SSE─
 
 - **Pairing** creates a "room" via a short-lived 6-digit code. The server
   generates the room key, hands it to both devices, then **forgets it**.
-- **Send:** device encrypts → POST to the room → server relays.
+- **Send:** device encrypts → uses local Wi-Fi when available; otherwise POSTs
+  to the room → server relays.
 - **Receive:** device holds a **Server-Sent Events (SSE)** stream of the room →
   decrypts → applies (writes clipboard / shows screenshot).
-- **Images/screenshots** are relayed **on demand**: the sender uploads one
-  encrypted image; the server broadcasts a metadata-only SSE event (+ a small
-  encrypted thumbnail); the receiver fetches the full bytes lazily.
+- **Images/screenshots** are LAN-first: paired devices send the encrypted image
+  bytes directly on local Wi-Fi when reachable. The server relay remains the
+  fallback path and still uses metadata-only SSE + lazy full-byte fetch.
 - **Presence** (is the peer online?) is **heartbeat-driven** — see §6.
 
 ---
@@ -239,17 +240,22 @@ focus-having entry points (you can't read the clipboard from the background).
 
 - 6-digit pairing (show code / enter code), both directions.
 - Encrypted text clipboard sync both ways, live over SSE + catch-up fetch.
-- Screenshot sync Android → Mac (on-demand image relay + thumbnail). Mac notch
+- Screenshot sync Android → Mac (paired local Wi-Fi first, on-demand image relay
+  fallback + thumbnail). Mac notch
   actions: **Copy** (memory→clipboard, no file), **Download**, **Edit** (saves +
   opens in Preview — interim; built-in annotation editor is future), **Open**
   (tap thumbnail → download + open in Preview, keeps it in the notch).
 - Two-pill Home (Text · Screenshot) so a new clip doesn't erase a forgotten
   screenshot.
 - **Link detection:** if a received text clip is/contains an http(s) link, an
-  **Open** button appears (opens in the default browser). *(Uncommitted as of
-  this writing — see §10.)*
+  **Open** button appears (opens in the default browser).
+- LAN file-transfer MVP: Mac advertises/receives via Bonjour and Android via
+  NSD (`_rayclip._tcp`), file metadata/chunks are AES-GCM encrypted with the
+  paired room key, max 5 files per batch, and the relay server is not in the byte
+  path. Mac can send dropped/staged files and Downloads rows; Android can send
+  files through the system share sheet.
 - Downloads screen (latest 5 from `~/Downloads`, file-type badges, per-file Send
-  button — Send transfer is a STUB, see §11).
+  button).
 - Cross-device unpair (notifies both: Mac notch + Android notification).
 - Mac offline prompt (NWPathMonitor, the Mac's *own* network); phone battery in
   the notch. (Peer "disconnected" presence was removed — see §6.)
@@ -260,11 +266,12 @@ focus-having entry points (you can't read the clipboard from the background).
 
 ## 10. Current git state (at handoff)
 
-- Branch **`master`**. Latest pushed commit: **`c72aff0` "Disconnected warnings
-  fixed + mac UI/UX changes."**
-- **Uncommitted (working tree):** `mac-app/Sources/NotchController.swift` and
-  `NotchView.swift` — the **link-detection / Open-button** feature (§9). Build is
-  green; just needs a commit + push when the user asks.
+- Branch **`master`**. Latest known pushed commit at this update: **`c536e15`
+  "Removed the {DeviceName} disconnected feature."**
+- **Uncommitted (working tree):** Mac notch swipe/file-drop + LAN file transfer,
+  Android share-sheet/file transfer, LAN-first screenshot sync, and docs updates.
+  Build is green locally;
+  commit/push only when the user asks.
 - Commit convention in this repo: **per-component, "Component: summary"** (e.g.
   `Mac: …`, `Server: …`, `Android: …`). End commit messages with the
   `Co-Authored-By: Claude` trailer.
@@ -279,30 +286,15 @@ send heartbeats) look *worse*, not better.
 
 ## 11. Roadmap / pending work
 
-### Next up: File sharing (designed, not built)
-Requirements gathered from the user:
-- **Mac → Android:** multi-file select (LocalSend-style tick/checkboxes) from the
-  Downloads screen; the `sendDownload(_:)` path in `NotchController` is currently
-  a **stub**.
-- **Android → Mac:** RayClip appears in the Android **share sheet**
-  (`SEND`/`SEND_MULTIPLE` intent-filter activity) so a user can share a
-  photo/file from WhatsApp/Google Photos/Files to the Mac.
-- **Transport (critical for the cost constraint):** **direct LAN** transfer —
-  mDNS/Bonjour discovery (`NWListener`/`NWBrowser` on Mac, `NsdManager` on
-  Android) + an encrypted TCP socket reusing the pairing key. The **server is NOT
-  in the byte path** (relaying MB–GB files would blow the free tier's bandwidth +
-  RAM). Hence the product rule **"keep both devices on the same Wi-Fi."**
-- **Hotspot works:** if the Mac is on the phone's hotspot, the phone is the
-  router and they're on the same subnet — direct transfer needs no internet (only
-  local discovery; mDNS or a fallback, since the server can't broker without
-  internet).
-- **Phase 1 (recommended start):** LAN discovery + a hello handshake between the
-  two apps, proven on both Wi-Fi and hotspot, BEFORE building transfer + UI.
-- **Edge cases to handle:** not on same Wi-Fi / AP-isolation → graceful "move to
-  same Wi-Fi" (don't relay); peer offline → disabled send; file moved/deleted
-  since listing; stale Downloads security-scoped bookmark; partial batch
-  (per-file success/fail); duplicate filenames on receiver; `content://` URIs
-  needing read permission + cache-copy; large video chunking/progress.
+### File sharing follow-ups
+- Test the LAN file-transfer MVP on real devices across normal Wi-Fi and phone
+  hotspot. mDNS/NSD behavior varies by router and OEM.
+- Add richer progress/partial-failure UI for multi-file batches.
+- Add retry/fallback discovery for AP-isolation cases; do **not** relay large
+  files through the server.
+- Add Android receive surfacing beyond the saved-file notification if needed.
+- Consider chunk-level associated data and a PAKE upgrade later; current file
+  chunks reuse the paired AES-GCM room key.
 
 ### Other parked ideas (named, not started)
 - Built-in screenshot **annotation editor** (arrows, blur, censor, crop, lines) —

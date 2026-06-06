@@ -17,6 +17,7 @@ swiftc -o RayClip \
     Sources/PairStore.swift \
     Sources/RayClipCrypto.swift \
     Sources/RayClipAPI.swift \
+    Sources/LocalFileTransferManager.swift \
     Sources/PrivacyView.swift \
     Sources/NotchShape.swift \
     Sources/NotchController.swift \
@@ -56,6 +57,12 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <string>13.0</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>RayClip uses your local network to transfer files directly between your paired Mac and Android device.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_rayclip._tcp</string>
+    </array>
 </dict>
 </plist>
 EOF

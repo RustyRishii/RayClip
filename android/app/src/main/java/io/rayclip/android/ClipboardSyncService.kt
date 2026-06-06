@@ -23,6 +23,7 @@ import io.rayclip.android.settings.PairStore
 import io.rayclip.android.settings.Pairing
 import io.rayclip.android.settings.RayClipSettings
 import io.rayclip.android.util.RayClipCrypto
+import java.security.MessageDigest
 
 /**
  * Foreground service with two jobs:
@@ -48,10 +49,13 @@ class ClipboardSyncService : Service() {
     private var sse: RayClipSseClient? = null
     private var bubble: BubbleOverlay? = null
     private var screenshotWatcher: ScreenshotWatcher? = null
+    private var localFiles: LocalFileTransfer? = null
     private val unsnoozeRunnable = Runnable { onSnoozeElapsed() }
 
     private var pairing: Pairing? = null
     private var lastAppliedRemoteId = ""
+    private var lastAppliedRemoteHash = ""
+    private var lastAppliedRemoteAtMs = 0L
 
     // Battery reporting (so the Mac notch can show the phone's charge).
     private var lastBatteryPct = -1
@@ -64,6 +68,7 @@ class ClipboardSyncService : Service() {
         super.onCreate()
         clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         api = RayClipApi(this)
+        localFiles = LocalFileTransfer(this)
         // Sticky broadcast: registering returns the current battery immediately.
         val sticky = registerReceiver(batteryReceiver,
             android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -81,6 +86,7 @@ class ClipboardSyncService : Service() {
             ACTION_HIDE_BUBBLE -> hideBubble()
             ACTION_SNOOZE_BUBBLE -> snoozeBubble()
             ACTION_BUBBLE_RESULT -> showBubbleResult(intent.getStringExtra(EXTRA_RESULT))
+            ACTION_SEND_FILES -> localFiles?.sendFromIntent(intent)
             ACTION_SEND_SCREENSHOT -> intent.data?.let { uri ->
                 ensureScreenshotWatcher().sendScreenshot(uri)
             }
@@ -100,6 +106,8 @@ class ClipboardSyncService : Service() {
         sse = null
         screenshotWatcher?.stop()
         screenshotWatcher = null
+        localFiles?.stop()
+        localFiles = null
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         main.removeCallbacks(unsnoozeRunnable)
         hideBubble()
@@ -118,6 +126,7 @@ class ClipboardSyncService : Service() {
             return
         }
         pairing = p
+        localFiles?.start()
         sse = RayClipSseClient(p.roomId, p.roomToken, RayClipSettings.getDeviceId(this),
             object : RayClipSseClient.Listener {
                 override fun onConnected() {
@@ -153,13 +162,42 @@ class ClipboardSyncService : Service() {
             Log.w(TAG, "Could not decrypt incoming clip — key mismatch?")
             return
         }
+        val hash = sha(text)
+        val now = System.currentTimeMillis()
+        if (hash == lastAppliedRemoteHash && now - lastAppliedRemoteAtMs < REMOTE_HASH_DEDUPE_WINDOW_MS) {
+            lastAppliedRemoteId = clip.id
+            return
+        }
+        val current = currentClipboardText()
+        if (!current.isNullOrEmpty() && current == text) {
+            lastAppliedRemoteId = clip.id
+            lastAppliedRemoteHash = hash
+            lastAppliedRemoteAtMs = now
+            return
+        }
         try {
             clipboard.setPrimaryClip(ClipData.newPlainText("RayClip", text))
             lastAppliedRemoteId = clip.id
+            lastAppliedRemoteHash = hash
+            lastAppliedRemoteAtMs = now
             Log.d(TAG, "Applied remote clip from ${clip.sourceDeviceName} (${text.length} chars)")
         } catch (e: Exception) {
             Log.w(TAG, "Clipboard write failed: ${e.message}")
         }
+    }
+
+    private fun currentClipboardText(): String? = try {
+        if (!clipboard.hasPrimaryClip()) null
+        else clipboard.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun sha(text: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+        val out = StringBuilder(digest.size * 2)
+        for (b in digest) out.append(String.format("%02x", b))
+        return out.toString()
     }
 
     /** The Mac unpaired us — drop our pairing, notify the user, refresh the UI,
@@ -170,6 +208,7 @@ class ClipboardSyncService : Service() {
             ?: getString(R.string.peer_fallback)
         PairStore.clear(this)
         RayClipSettings.setSyncEnabled(this, false)
+        localFiles?.stop()
         postUnpairedNotification(peer)
         // Tell MainActivity (if open) to return to the pairing screen.
         sendBroadcast(Intent(ACTION_UNPAIRED).setPackage(packageName))
@@ -242,7 +281,7 @@ class ClipboardSyncService : Service() {
     // ---------- screenshots ----------
 
     private fun ensureScreenshotWatcher(): ScreenshotWatcher =
-        screenshotWatcher ?: ScreenshotWatcher(this).also { screenshotWatcher = it }
+        screenshotWatcher ?: ScreenshotWatcher(this, localFiles).also { screenshotWatcher = it }
 
     /** Start/stop the screenshot observer to match the current mode + permission. */
     private fun updateScreenshotWatcher() {
@@ -404,6 +443,7 @@ class ClipboardSyncService : Service() {
 
     companion object {
         private const val TAG = "RayClipSync"
+        private const val REMOTE_HASH_DEDUPE_WINDOW_MS = 8_000L
         private const val NOTIF_ID = 4242
         private const val NOTIF_UNPAIRED_ID = 4243
         private const val NOTIF_CHANNEL_ID = "rayclip_sync"
@@ -416,6 +456,7 @@ class ClipboardSyncService : Service() {
         const val ACTION_SNOOZE_BUBBLE = "io.rayclip.android.SNOOZE_BUBBLE"
         const val ACTION_BUBBLE_RESULT = "io.rayclip.android.BUBBLE_RESULT"
         const val ACTION_SEND_SCREENSHOT = "io.rayclip.android.SEND_SCREENSHOT"
+        const val ACTION_SEND_FILES = "io.rayclip.android.SEND_FILES"
         const val EXTRA_RESULT = "result"
         const val RESULT_OK = "ok"
         const val RESULT_WARN = "warn"

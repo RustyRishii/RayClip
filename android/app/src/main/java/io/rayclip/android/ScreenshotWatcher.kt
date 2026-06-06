@@ -9,6 +9,7 @@ import android.provider.MediaStore
 import android.util.Log
 import io.rayclip.android.api.RayClipApi
 import io.rayclip.android.settings.PairStore
+import io.rayclip.android.settings.Pairing
 import io.rayclip.android.settings.RayClipSettings
 import io.rayclip.android.util.RayClipCrypto
 
@@ -18,13 +19,16 @@ import io.rayclip.android.util.RayClipCrypto
  * the images collection, filtered to the Screenshots bucket — the same mechanism
  * Gboard uses for its "share screenshot" chip. No special/system permission.
  *
- *  - AUTO    → read, encrypt, POST immediately.
+ *  - AUTO    → read, try paired LAN delivery, fall back to encrypted relay.
  *  - ONE_TAP → post a notification with a "Send" action; we send only on tap.
  *  - OFF     → not registered.
  *
  * Hosted by ClipboardSyncService (which is already a running foreground service).
  */
-class ScreenshotWatcher(private val context: Context) {
+class ScreenshotWatcher(
+    private val context: Context,
+    private val localFiles: LocalFileTransfer? = null,
+) {
 
     private val api = RayClipApi(context)
     private var thread: HandlerThread? = null
@@ -92,6 +96,23 @@ class ScreenshotWatcher(private val context: Context) {
             return
         }
 
+        val contentType = context.contentResolver.getType(uri) ?: "image/png"
+        val name = displayName(uri).ifBlank { "RayClip Screenshot.png" }
+        val localTransfer = localFiles
+        if (localTransfer != null) {
+            localTransfer.sendScreenshot(bytes, name, contentType) { deliveredLocally ->
+                if (deliveredLocally) {
+                    ScreenshotNotifier.result(context, R.string.shot_result_sent)
+                } else {
+                    postScreenshotViaServer(bytes, contentType, pairing)
+                }
+            }
+        } else {
+            postScreenshotViaServer(bytes, contentType, pairing)
+        }
+    }
+
+    private fun postScreenshotViaServer(bytes: ByteArray, contentType: String, pairing: Pairing) {
         val ciphertext = RayClipCrypto.encryptBytes(bytes, pairing.roomKey) ?: return
         // A tiny encrypted thumbnail rides along so the Mac's notch can show a
         // preview without fetching the full image (which stays on-demand).
@@ -100,7 +121,7 @@ class ScreenshotWatcher(private val context: Context) {
             roomId = pairing.roomId,
             roomToken = pairing.roomToken,
             ciphertext = ciphertext,
-            contentType = "image/png",
+            contentType = contentType,
             sourceDeviceId = RayClipSettings.getDeviceId(context),
             sourceDeviceName = RayClipSettings.getDeviceName(context),
             thumbnail = thumbnail,
@@ -113,6 +134,20 @@ class ScreenshotWatcher(private val context: Context) {
             )
             ScreenshotNotifier.result(context, msg)
         }
+    }
+
+    private fun displayName(uri: Uri): String = try {
+        context.contentResolver.query(
+            uri,
+            arrayOf(MediaStore.Images.Media.DISPLAY_NAME),
+            null,
+            null,
+            null,
+        )?.use { c ->
+            if (c.moveToFirst()) c.getString(0).orEmpty() else ""
+        }.orEmpty()
+    } catch (_: Exception) {
+        ""
     }
 
     /** Downscale to a small JPEG (~a few KB) for the Mac notch preview. */

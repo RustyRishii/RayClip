@@ -67,7 +67,12 @@ final class NotchController: ObservableObject {
             if homeTab == .screenshot { return CGSize(width: 480, height: 285) }
             // Text sub-view grows a little when there's a link, for the Open button.
             return CGSize(width: 480, height: lastClipURL != nil ? 268 : 230)
-        case .files: return CGSize(width: 480, height: 230)
+        case .files:
+            let files = LocalFileTransferManager.shared
+            if files.busy || !files.pendingFiles.isEmpty || !files.lastReceivedFiles.isEmpty {
+                return CGSize(width: 480, height: 300)
+            }
+            return CGSize(width: 480, height: 230)
         case .downloads: return CGSize(width: 480, height: 440)
         }
     }
@@ -102,7 +107,7 @@ final class NotchController: ObservableObject {
         self.screenshotDevice = deviceName
         select(tab: .home)
         selectHome(.screenshot) // pop to the screenshot sub-view
-        pin(seconds: 4.5)
+        pin(seconds: 3.6)
     }
 
     func noteClip(text: String, deviceName: String) {
@@ -111,7 +116,7 @@ final class NotchController: ObservableObject {
         lastClipURL = Self.firstWebURL(in: text)
         select(tab: .home)
         selectHome(.text) // pop to the text sub-view (the latest clip lives here now)
-        pin(seconds: 3)
+        pin(seconds: 2.4)
     }
 
     /// Switch the Home sub-view (text ↔ screenshot), remembering slide direction.
@@ -119,6 +124,44 @@ final class NotchController: ObservableObject {
         guard newTab != homeTab else { return }
         homeSlideForward = newTab.rawValue > homeTab.rawValue
         homeTab = newTab
+    }
+
+    func revealFiles(seconds: TimeInterval = 4) {
+        activate()
+        select(tab: .files)
+        pin(seconds: seconds)
+    }
+
+    /// Trackpad swipes move through the notch's screens as one carousel:
+    /// Home text → Home screenshot → Files → Downloads.
+    func swipeScreen(forward: Bool) {
+        guard expanded else { return }
+        if forward {
+            switch tab {
+            case .home:
+                if isOffline {
+                    select(tab: .files)
+                } else if homeTab == .text {
+                    selectHome(.screenshot)
+                } else {
+                    select(tab: .files)
+                }
+            case .files:
+                select(tab: .downloads)
+            case .downloads:
+                break
+            }
+        } else {
+            switch tab {
+            case .home:
+                if !isOffline && homeTab == .screenshot { selectHome(.text) }
+            case .files:
+                select(tab: .home)
+                if !isOffline { selectHome(.screenshot) }
+            case .downloads:
+                select(tab: .files)
+            }
+        }
     }
 
     /// First-run welcome: open the notch so the unpaired Home screen (the
@@ -178,10 +221,9 @@ final class NotchController: ObservableObject {
         if newTab == .downloads { DownloadsManager.shared.refresh() }
     }
 
-    /// Send a Downloads file to the paired phone. (Transfer is not wired yet —
-    /// the UI ships first; the send path lands with file sharing.)
+    /// Send a Downloads file to the paired phone over the local Wi-Fi transfer path.
     func sendDownload(_ item: DownloadItem) {
-        // TODO: encrypt + relay the file to Android.
+        LocalFileTransferManager.shared.send(urls: [item.url])
     }
 
     /// Pop the notch with a pairing confirmation ("Paired with…" / "Device
@@ -237,6 +279,7 @@ final class NotchController: ObservableObject {
     private func ensureWindow() {
         if window != nil { return }
         let panel = NotchPanel(contentRect: NSRect(origin: .zero, size: Self.windowSize))
+        panel.controller = self
         panel.contentView = NSHostingView(rootView: NotchView(controller: self))
         window = panel
     }
@@ -286,6 +329,13 @@ private extension String {
 
 /// Borderless, non-activating, always-on-top panel hosting the notch.
 final class NotchPanel: NSPanel {
+    weak var controller: NotchController?
+
+    private let swipeThreshold: CGFloat = 36
+    private var swipeDeltaX: CGFloat = 0
+    private var didHandleCurrentSwipe = false
+    private var lastSwipeTime: TimeInterval = 0
+
     init(contentRect: NSRect) {
         super.init(contentRect: contentRect,
                    styleMask: [.borderless, .nonactivatingPanel],
@@ -299,4 +349,64 @@ final class NotchPanel: NSPanel {
     }
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    override func scrollWheel(with event: NSEvent) {
+        guard isEventInsideNotch(event) else {
+            super.scrollWheel(with: event)
+            return
+        }
+
+        if event.phase.contains(.began) || event.momentumPhase.contains(.began) {
+            resetSwipe()
+        }
+
+        let dx = event.scrollingDeltaX
+        let dy = event.scrollingDeltaY
+        let mostlyHorizontal = abs(dx) > abs(dy) * 1.25
+        guard mostlyHorizontal else {
+            super.scrollWheel(with: event)
+            return
+        }
+
+        swipeDeltaX += dx
+        if !didHandleCurrentSwipe && abs(swipeDeltaX) >= swipeThreshold {
+            didHandleCurrentSwipe = true
+            triggerSwipe(forward: swipeDeltaX < 0, timestamp: event.timestamp)
+        }
+
+        if event.phase.contains(.ended) || event.phase.contains(.cancelled) ||
+            event.momentumPhase.contains(.ended) || event.momentumPhase.contains(.cancelled) {
+            resetSwipe()
+        }
+    }
+
+    override func swipe(with event: NSEvent) {
+        guard isEventInsideNotch(event), abs(event.deltaX) > abs(event.deltaY) else {
+            super.swipe(with: event)
+            return
+        }
+        triggerSwipe(forward: event.deltaX > 0, timestamp: event.timestamp)
+    }
+
+    private func resetSwipe() {
+        swipeDeltaX = 0
+        didHandleCurrentSwipe = false
+    }
+
+    private func triggerSwipe(forward: Bool, timestamp: TimeInterval) {
+        guard timestamp - lastSwipeTime > 0.22 else { return }
+        lastSwipeTime = timestamp
+        controller?.swipeScreen(forward: forward)
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    private func isEventInsideNotch(_ event: NSEvent) -> Bool {
+        guard let controller else { return false }
+        let size = controller.expanded ? controller.expandedSize : controller.compactSize
+        let location = event.locationInWindow
+        let minX = (frame.width - size.width) / 2
+        let maxX = minX + size.width
+        let minY = frame.height - size.height
+        return location.x >= minX && location.x <= maxX && location.y >= minY && location.y <= frame.height
+    }
 }

@@ -26,6 +26,9 @@ final class SyncManager: ObservableObject {
     @Published var pendingImageDeviceName: String?
     @Published var pendingImageDate: Date?
     @Published var fetchingImage = false
+    private var localPendingImageData: Data?
+    private var localPendingImageContentType = "image/png"
+    private var localPendingImageDeviceName: String?
 
     private let api = RayClipAPI(baseURL: RayClipConfig.serverURL)
 
@@ -41,6 +44,7 @@ final class SyncManager: ObservableObject {
     private var lastLocalHash = ""
     private var lastRemoteHash = ""
     private var lastRemoteId = ""
+    private var lastRemoteHashDate = Date.distantPast
 
     init() {
         if let p = PairStore.load() {
@@ -195,6 +199,7 @@ final class SyncManager: ObservableObject {
     private func clearPairingState() {
         statusTask?.cancel()
         sseTask?.cancel()
+        LocalFileTransferManager.shared.stop()
         PairStore.clear()
         pairing = nil
         isPaired = false
@@ -207,9 +212,13 @@ final class SyncManager: ObservableObject {
         pendingImageDeviceName = nil
         pendingImageDate = nil
         fetchingImage = false
+        localPendingImageData = nil
+        localPendingImageContentType = "image/png"
+        localPendingImageDeviceName = nil
         lastLocalHash = ""
         lastRemoteHash = ""
         lastRemoteId = ""
+        lastRemoteHashDate = .distantPast
         // Keep the notch visible — it now shows a Pair button when unpaired.
         NotchController.shared.setPaired(false, peerName: nil)
     }
@@ -217,6 +226,7 @@ final class SyncManager: ObservableObject {
     // MARK: - Sync
 
     private func startSync() {
+        LocalFileTransferManager.shared.start()
         connectSSE()
         Task { await fetchLatest() }
         Task { await fetchStatus() }
@@ -235,6 +245,16 @@ final class SyncManager: ObservableObject {
     }
 
     private func uploadClip(text: String, pairing: Pairing) async {
+        let deliveredLocally = await withCheckedContinuation { continuation in
+            LocalFileTransferManager.shared.sendClipboard(text) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+        if deliveredLocally {
+            await recordLastClip(text: text, deviceName: "This Mac")
+            return
+        }
+
         guard let ciphertext = RayClipCrypto.encrypt(text, keyBase64url: pairing.roomKey) else { return }
         do {
             try await api.postClip(roomId: pairing.roomId, token: pairing.roomToken,
@@ -332,9 +352,29 @@ final class SyncManager: ObservableObject {
 
     @MainActor
     private func notePendingImage(deviceName: String, thumbnail: NSImage?) {
+        localPendingImageData = nil
+        localPendingImageContentType = "image/png"
+        localPendingImageDeviceName = nil
         pendingImageDeviceName = deviceName
         pendingImageDate = Date()
         NotchController.shared.showScreenshot(thumbnail: thumbnail, deviceName: deviceName)
+    }
+
+    @MainActor
+    func receiveLocalScreenshot(data: Data, contentType: String, deviceName: String) {
+        localPendingImageData = data
+        localPendingImageContentType = contentType.isEmpty ? "image/png" : contentType
+        localPendingImageDeviceName = deviceName
+        pendingImageDeviceName = deviceName
+        pendingImageDate = Date()
+        fetchingImage = false
+        NotchController.shared.showScreenshot(thumbnail: NSImage(data: data), deviceName: deviceName)
+    }
+
+    @MainActor
+    func receiveLocalClipboard(text: String, deviceName: String, sourceDeviceId: String) {
+        applyRemoteClip(text: text, id: "local-\(Self.sha(text))", sourceDeviceId: sourceDeviceId,
+                        deviceName: deviceName, live: true)
     }
 
     private enum ImageAction { case copy, download, edit, open }
@@ -358,7 +398,30 @@ final class SyncManager: ObservableObject {
 
     @MainActor
     private func performImageAction(_ action: ImageAction) {
-        guard let pairing, !fetchingImage else { return }
+        guard !fetchingImage else { return }
+
+        if let bytes = localPendingImageData {
+            fetchingImage = true
+            let contentType = localPendingImageContentType
+            let deviceName = localPendingImageDeviceName ?? pendingImageDeviceName ?? peerDeviceName
+            switch action {
+            case .copy:
+                if let image = NSImage(data: bytes) {
+                    applyImageCopy(image, deviceName: deviceName)
+                } else {
+                    failPendingImage()
+                }
+            case .download:
+                saveImageToDownloads(bytes, contentType: contentType, deviceName: deviceName)
+            case .edit:
+                openImageForEditing(bytes, contentType: contentType, deviceName: deviceName)
+            case .open:
+                openImageForViewing(bytes, contentType: contentType)
+            }
+            return
+        }
+
+        guard let pairing else { return }
         fetchingImage = true
         Task {
             let dto = try? await api.fetchImage(roomId: pairing.roomId, token: pairing.roomToken)
@@ -446,6 +509,9 @@ final class SyncManager: ObservableObject {
         pendingImageDeviceName = nil
         pendingImageDate = nil
         fetchingImage = false
+        localPendingImageData = nil
+        localPendingImageContentType = "image/png"
+        localPendingImageDeviceName = nil
     }
 
     @MainActor
@@ -465,10 +531,15 @@ final class SyncManager: ObservableObject {
     @MainActor
     private func applyRemoteClip(text: String, id: String, sourceDeviceId: String,
                                  deviceName: String, live: Bool = false) {
+        let hash = Self.sha(text)
         if sourceDeviceId == PairStore.deviceId || id == lastRemoteId { return }
+        if hash == lastRemoteHash, Date().timeIntervalSince(lastRemoteHashDate) < 8 {
+            return
+        }
         lastRemoteId = id
-        lastRemoteHash = Self.sha(text)
-        lastLocalHash = lastRemoteHash
+        lastRemoteHash = hash
+        lastRemoteHashDate = Date()
+        lastLocalHash = hash
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(text, forType: .string)

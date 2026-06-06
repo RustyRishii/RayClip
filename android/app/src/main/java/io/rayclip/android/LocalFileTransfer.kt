@@ -1,0 +1,708 @@
+package io.rayclip.android
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import android.util.Log
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import io.rayclip.android.settings.PairStore
+import io.rayclip.android.settings.RayClipSettings
+import io.rayclip.android.util.RayClipCrypto
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.OutputStream
+import java.net.Inet4Address
+import java.net.InetSocketAddress
+import java.net.NetworkInterface
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+
+/** Bonjour/NSD + framed TCP transfer for files. Bytes never touch the relay. */
+class LocalFileTransfer(private val context: Context) {
+    private val app = context.applicationContext
+    private val nsd = app.getSystemService(Context.NSD_SERVICE) as NsdManager
+    private val wifi = app.getSystemService(Context.WIFI_SERVICE) as WifiManager
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val io = Executors.newCachedThreadPool()
+
+    @Volatile private var running = false
+    private var serverSocket: ServerSocket? = null
+    private var registration: NsdManager.RegistrationListener? = null
+    private var multicastLock: WifiManager.MulticastLock? = null
+
+    fun start() {
+        val pairing = PairStore.load(app) ?: return
+        if (running) return
+        running = true
+        acquireMulticastLock()
+        io.execute { startServer(pairing.roomId) }
+    }
+
+    fun stop() {
+        running = false
+        try { serverSocket?.close() } catch (_: Exception) {}
+        serverSocket = null
+        registration?.let { runCatching { nsd.unregisterService(it) } }
+        registration = null
+        releaseMulticastLock()
+    }
+
+    fun sendFromIntent(intent: Intent?) {
+        val pairing = PairStore.load(app)
+        if (pairing == null) {
+            toast(app.getString(R.string.toast_not_paired))
+            return
+        }
+        val uris = extractUris(intent).take(MAX_FILES)
+        if (uris.isEmpty()) {
+            toast(app.getString(R.string.files_toast_none))
+            return
+        }
+        toast(app.resources.getQuantityString(R.plurals.files_toast_sending, uris.size, uris.size))
+        io.execute {
+            val sources = prepareSources(uris)
+            if (sources.isEmpty()) {
+                toast(app.getString(R.string.files_toast_failed))
+                return@execute
+            }
+            discoverPeer(pairing.roomId) { peer ->
+                if (peer == null) {
+                    toast(app.getString(R.string.files_toast_same_wifi))
+                    sources.forEach { it.cleanup?.invoke() }
+                } else {
+                    io.execute {
+                        sendSources(peer, sources)
+                        sources.forEach { it.cleanup?.invoke() }
+                    }
+                }
+            }
+        }
+    }
+
+    fun sendScreenshot(bytes: ByteArray, name: String, mimeType: String, callback: (Boolean) -> Unit) {
+        val pairing = PairStore.load(app)
+        if (pairing == null || bytes.isEmpty()) {
+            callback(false)
+            return
+        }
+
+        io.execute {
+            val source = cacheBytesForSend(
+                bytes = bytes,
+                name = name.ifBlank { "RayClip Screenshot.png" },
+                mime = mimeType.ifBlank { "image/png" },
+                kind = KIND_SCREENSHOT,
+            )
+            if (source == null) {
+                callback(false)
+                return@execute
+            }
+
+            discoverPeer(pairing.roomId, scanDelayMs = FAST_DISCOVERY_TIMEOUT_MS) { peer ->
+                if (peer == null) {
+                    source.cleanup?.invoke()
+                    callback(false)
+                } else {
+                    io.execute {
+                        val ok = sendSources(
+                            peer,
+                            listOf(source),
+                            notifyUser = false,
+                            requireAck = true,
+                            connectTimeoutMs = FAST_CONNECT_TIMEOUT_MS,
+                        )
+                        source.cleanup?.invoke()
+                        callback(ok)
+                    }
+                }
+            }
+        }
+    }
+
+    fun sendClipboard(text: String, callback: (Boolean) -> Unit) {
+        val pairing = PairStore.load(app)
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        if (pairing == null || bytes.isEmpty() || bytes.size > MAX_CLIPBOARD_BYTES) {
+            callback(false)
+            return
+        }
+        io.execute {
+            val source = cacheBytesForSend(
+                bytes = bytes,
+                name = "Clipboard.txt",
+                mime = "text/plain; charset=utf-8",
+                kind = KIND_CLIPBOARD,
+            )
+            if (source == null) {
+                callback(false)
+                return@execute
+            }
+            discoverPeer(pairing.roomId, scanDelayMs = FAST_DISCOVERY_TIMEOUT_MS) { peer ->
+                if (peer == null) {
+                    source.cleanup?.invoke()
+                    callback(false)
+                } else {
+                    io.execute {
+                        val ok = sendSources(
+                            peer,
+                            listOf(source),
+                            notifyUser = false,
+                            requireAck = true,
+                            connectTimeoutMs = FAST_CONNECT_TIMEOUT_MS,
+                        )
+                        source.cleanup?.invoke()
+                        callback(ok)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun startServer(roomId: String) {
+        try {
+            val socket = try {
+                ServerSocket(LOCAL_PORT)
+            } catch (_: Exception) {
+                ServerSocket(0)
+            }
+            serverSocket = socket
+            registerService(roomId, socket.localPort)
+            while (running) {
+                val client = socket.accept()
+                io.execute { handleIncoming(client) }
+            }
+        } catch (e: Exception) {
+            if (running) Log.w(TAG, "Local receiver stopped: ${e.message}")
+        }
+    }
+
+    private fun registerService(roomId: String, port: Int) {
+        val info = NsdServiceInfo().apply {
+            serviceName = "RayClip-${RayClipSettings.getDeviceId(app)}"
+            serviceType = SERVICE_TYPE
+            this.port = port
+            setAttribute("room", roomId)
+            setAttribute("device", RayClipSettings.getDeviceId(app))
+            setAttribute("name", RayClipSettings.getDeviceName(app))
+            setAttribute("v", "1")
+        }
+        val listener = object : NsdManager.RegistrationListener {
+            override fun onServiceRegistered(serviceInfo: NsdServiceInfo) {
+                Log.d(TAG, "Local file receiver advertised on $port")
+            }
+            override fun onRegistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                Log.w(TAG, "NSD registration failed: $errorCode")
+            }
+            override fun onServiceUnregistered(serviceInfo: NsdServiceInfo) {}
+            override fun onUnregistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {}
+        }
+        registration = listener
+        nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener)
+    }
+
+    private fun discoverPeer(roomId: String, scanDelayMs: Long = DISCOVERY_TIMEOUT_MS, callback: (Peer?) -> Unit) {
+        val done = AtomicBoolean(false)
+        var discovery: NsdManager.DiscoveryListener? = null
+
+        fun finish(peer: Peer?) {
+            if (!done.compareAndSet(false, true)) return
+            discovery?.let { runCatching { nsd.stopServiceDiscovery(it) } }
+            callback(peer)
+        }
+
+        val listener = object : NsdManager.DiscoveryListener {
+            override fun onDiscoveryStarted(regType: String) {}
+            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) { finish(null) }
+            override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
+            override fun onDiscoveryStopped(serviceType: String) {}
+            override fun onServiceLost(serviceInfo: NsdServiceInfo) {}
+
+            override fun onServiceFound(serviceInfo: NsdServiceInfo) {
+                if (!matchesRayClipService(serviceInfo.serviceType)) return
+                if (serviceInfo.serviceName.contains(RayClipSettings.getDeviceId(app))) return
+                runCatching {
+                    nsd.resolveService(serviceInfo, object : NsdManager.ResolveListener {
+                        override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {}
+                        override fun onServiceResolved(resolved: NsdServiceInfo) {
+                            val attrs = resolved.attributes.mapValues { String(it.value, Charsets.UTF_8) }
+                            if (attrs["room"] == roomId &&
+                                attrs["device"] != RayClipSettings.getDeviceId(app) &&
+                                resolved.host != null && resolved.port > 0) {
+                                finish(Peer(resolved.host.hostAddress ?: return, resolved.port))
+                            }
+                        }
+                    })
+                }
+            }
+        }
+        discovery = listener
+        nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+        main.postDelayed({
+            scanFixedPortPeer { peer -> finish(peer) }
+        }, scanDelayMs)
+    }
+
+    private fun scanFixedPortPeer(callback: (Peer?) -> Unit) {
+        val candidates = localSubnetCandidates()
+        if (candidates.isEmpty()) {
+            callback(null)
+            return
+        }
+
+        val done = AtomicBoolean(false)
+        val remaining = AtomicInteger(candidates.size)
+        candidates.forEach { host ->
+            io.execute {
+                if (done.get()) return@execute
+                val found = try {
+                    Socket().use { socket ->
+                        socket.connect(InetSocketAddress(host, LOCAL_PORT), SCAN_TIMEOUT_MS)
+                    }
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+
+                if (found && done.compareAndSet(false, true)) {
+                    callback(Peer(host, LOCAL_PORT))
+                } else if (remaining.decrementAndGet() == 0 && done.compareAndSet(false, true)) {
+                    callback(null)
+                }
+            }
+        }
+    }
+
+    private fun sendSources(
+        peer: Peer,
+        sources: List<FileSource>,
+        notifyUser: Boolean = true,
+        requireAck: Boolean = false,
+        connectTimeoutMs: Int = CONNECT_TIMEOUT_MS,
+    ): Boolean {
+        val pairing = PairStore.load(app) ?: return false
+        return try {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(peer.host, peer.port), connectTimeoutMs)
+                socket.soTimeout = SOCKET_TIMEOUT_MS
+                val input = DataInputStream(socket.getInputStream())
+                val out = DataOutputStream(socket.getOutputStream())
+                val header = JSONObject()
+                    .put("protocolVersion", 1)
+                    .put("roomId", pairing.roomId)
+                    .put("sourceDeviceId", RayClipSettings.getDeviceId(app))
+                    .put("sourceDeviceName", RayClipSettings.getDeviceName(app))
+                    .put("fileCount", sources.size)
+                    .put("totalBytes", sources.sumOf { it.size })
+                    .put(
+                        "auth",
+                        RayClipCrypto.fileTransferAuth(
+                            roomId = pairing.roomId,
+                            sourceDeviceId = RayClipSettings.getDeviceId(app),
+                            sourceDeviceName = RayClipSettings.getDeviceName(app),
+                            fileCount = sources.size,
+                            totalBytes = sources.sumOf { it.size },
+                            keyBase64url = pairing.roomKey,
+                        ) ?: throw IllegalStateException("auth failed")
+                    )
+                writeFrame(out, header.toString().toByteArray(Charsets.UTF_8))
+
+                val buffer = ByteArray(CHUNK_SIZE)
+                for (source in sources) {
+                    val metadata = JSONObject()
+                        .put("name", source.name)
+                        .put("size", source.size)
+                        .put("mimeType", source.mimeType)
+                        .put("kind", source.kind)
+                    val encryptedMeta = RayClipCrypto.encryptBytes(
+                        metadata.toString().toByteArray(Charsets.UTF_8),
+                        pairing.roomKey
+                    ) ?: throw IllegalStateException("metadata encrypt failed")
+                    writeFrame(out, encryptedMeta.toByteArray(Charsets.UTF_8))
+
+                    app.contentResolver.openInputStream(source.uri)?.use { input ->
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            val chunk = buffer.copyOf(read)
+                            val encrypted = RayClipCrypto.encryptBytes(chunk, pairing.roomKey)
+                                ?: throw IllegalStateException("chunk encrypt failed")
+                            writeFrame(out, encrypted.toByteArray(Charsets.UTF_8))
+                        }
+                    } ?: throw IllegalStateException("cannot open ${source.uri}")
+                }
+                out.flush()
+                if (requireAck) {
+                    socket.soTimeout = ACK_TIMEOUT_MS
+                    val ack = JSONObject(String(readFrame(input), Charsets.UTF_8))
+                    if (!ack.optBoolean("ok", false)) throw IllegalStateException("receiver did not ack")
+                }
+            }
+            if (notifyUser) {
+                toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
+            }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "File send failed: ${e.message}")
+            if (notifyUser) toast(app.getString(R.string.files_toast_failed))
+            false
+        }
+    }
+
+    private fun handleIncoming(socket: Socket) {
+        try {
+            socket.use {
+                it.soTimeout = SOCKET_TIMEOUT_MS
+                val input = DataInputStream(it.getInputStream())
+                val output = DataOutputStream(it.getOutputStream())
+                val pairing = PairStore.load(app) ?: return
+                val header = JSONObject(String(readFrame(input), Charsets.UTF_8))
+                if (header.optString("roomId") != pairing.roomId) return
+                if (header.optString("sourceDeviceId") == RayClipSettings.getDeviceId(app)) return
+                val count = header.optInt("fileCount", 0)
+                if (count <= 0 || count > MAX_FILES) return
+                val expectedAuth = RayClipCrypto.fileTransferAuth(
+                    roomId = header.optString("roomId"),
+                    sourceDeviceId = header.optString("sourceDeviceId"),
+                    sourceDeviceName = header.optString("sourceDeviceName"),
+                    fileCount = count,
+                    totalBytes = header.optLong("totalBytes", 0L),
+                    keyBase64url = pairing.roomKey,
+                )
+                if (expectedAuth == null || expectedAuth != header.optString("auth")) return
+                val saved = mutableListOf<ReceivedFile>()
+                var shouldAck = false
+
+                repeat(count) {
+                    val metaBlob = String(readFrame(input), Charsets.UTF_8)
+                    val metaBytes = RayClipCrypto.decryptBytes(metaBlob, pairing.roomKey) ?: return
+                    val meta = JSONObject(String(metaBytes, Charsets.UTF_8))
+                    val kind = meta.optString("kind", KIND_FILE)
+                    val size = meta.optLong("size", 0L).coerceAtLeast(0L)
+                    if (kind == KIND_CLIPBOARD) {
+                        if (count != 1 || size > MAX_CLIPBOARD_BYTES) {
+                            throw IllegalStateException("clipboard payload rejected")
+                        }
+                        val clipBytes = readPayloadBytes(input, size, pairing.roomKey)
+                        val text = String(clipBytes, Charsets.UTF_8)
+                        if (text.isEmpty()) throw IllegalStateException("empty clipboard payload")
+                        applyIncomingClipboard(text)
+                        shouldAck = true
+                    } else {
+                        val target = createOutputTarget(
+                            meta.optString("name", "RayClip File"),
+                            meta.optString("mimeType", "application/octet-stream")
+                        )
+                        var remaining = size
+                        try {
+                            target.output.use { out ->
+                                while (remaining > 0) {
+                                    val chunkBlob = String(readFrame(input), Charsets.UTF_8)
+                                    val chunk = RayClipCrypto.decryptBytes(chunkBlob, pairing.roomKey)
+                                        ?: throw IllegalStateException("chunk decrypt failed")
+                                    out.write(chunk)
+                                    remaining -= chunk.size.toLong()
+                                }
+                            }
+                            target.finish()
+                            saved.add(ReceivedFile(target.name, target.uri, target.mimeType))
+                        } catch (e: Exception) {
+                            target.abort()
+                            throw e
+                        }
+                    }
+                }
+                if (shouldAck) {
+                    val ack = JSONObject().put("ok", true).toString().toByteArray(Charsets.UTF_8)
+                    writeFrame(output, ack)
+                    output.flush()
+                }
+                if (saved.isNotEmpty()) {
+                    postReceivedNotification(saved)
+                    toast(app.resources.getQuantityString(R.plurals.files_toast_received, saved.size, saved.size))
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Incoming file transfer failed: ${e.message}")
+        }
+    }
+
+    private fun prepareSources(uris: List<Uri>): List<FileSource> =
+        uris.mapNotNull { uri ->
+            val name = displayName(uri).ifEmpty { "RayClip File" }
+            val mime = app.contentResolver.getType(uri) ?: "application/octet-stream"
+            val size = sizeOf(uri)
+            if (size >= 0) {
+                FileSource(uri, name, size, mime, cleanup = null)
+            } else {
+                cacheUnknownSize(uri, name, mime)
+            }
+        }
+
+    private fun cacheUnknownSize(uri: Uri, name: String, mime: String): FileSource? {
+        return try {
+            val dir = File(app.cacheDir, "rayclip-share").apply { mkdirs() }
+            val file = File.createTempFile("share-", "-" + sanitize(name), dir)
+            val input = app.contentResolver.openInputStream(uri) ?: return null
+            input.use { src ->
+                FileOutputStream(file).use { output -> src.copyTo(output) }
+            }
+            FileSource(Uri.fromFile(file), name, file.length(), mime, cleanup = { file.delete() })
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun cacheBytesForSend(bytes: ByteArray, name: String, mime: String, kind: String): FileSource? {
+        return try {
+            val dir = File(app.cacheDir, "rayclip-share").apply { mkdirs() }
+            val file = File.createTempFile("share-", "-" + sanitize(name), dir)
+            file.writeBytes(bytes)
+            FileSource(Uri.fromFile(file), name, file.length(), mime, cleanup = { file.delete() }, kind = kind)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not cache local payload: ${e.message}")
+            null
+        }
+    }
+
+    private fun readPayloadBytes(input: DataInputStream, size: Long, keyBase64url: String): ByteArray {
+        val out = ByteArrayOutputStream(size.coerceAtMost(64 * 1024L).toInt())
+        var remaining = size
+        while (remaining > 0) {
+            val chunkBlob = String(readFrame(input), Charsets.UTF_8)
+            val chunk = RayClipCrypto.decryptBytes(chunkBlob, keyBase64url)
+                ?: throw IllegalStateException("chunk decrypt failed")
+            if (chunk.size > remaining) throw IllegalStateException("payload overflow")
+            out.write(chunk)
+            remaining -= chunk.size.toLong()
+        }
+        return out.toByteArray()
+    }
+
+    private fun applyIncomingClipboard(text: String) {
+        val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("RayClip", text))
+    }
+
+    private fun extractUris(intent: Intent?): List<Uri> {
+        if (intent == null) return emptyList()
+        val out = LinkedHashSet<Uri>()
+        intent.clipData?.let { clip ->
+            for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let(out::add)
+        }
+        @Suppress("DEPRECATION")
+        if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
+            intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.forEach(out::add)
+        }
+        @Suppress("DEPRECATION")
+        intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let(out::add)
+        return out.toList()
+    }
+
+    private fun displayName(uri: Uri): String {
+        app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { c -> if (c.moveToFirst()) return c.getString(0).orEmpty() }
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "RayClip File"
+    }
+
+    private fun sizeOf(uri: Uri): Long {
+        app.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+            ?.use { c -> if (c.moveToFirst()) return c.getLong(0) }
+        return -1
+    }
+
+    private fun createOutputTarget(name: String, mime: String): OutputTarget {
+        val cleanName = sanitize(name).ifEmpty { "RayClip File" }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, cleanName)
+                put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/RayClip")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("cannot create download")
+            val out = app.contentResolver.openOutputStream(uri)
+                ?: throw IllegalStateException("cannot open download")
+            return OutputTarget(cleanName, uri, mime, out,
+                finish = {
+                    val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                    app.contentResolver.update(uri, done, null, null)
+                },
+                abort = { runCatching { app.contentResolver.delete(uri, null, null) } })
+        }
+
+        val dir = File(app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "RayClip")
+            .apply { mkdirs() }
+        var file = File(dir, cleanName)
+        val ext = file.extension
+        val base = file.nameWithoutExtension
+        var i = 2
+        while (file.exists()) {
+            file = File(dir, if (ext.isEmpty()) "$base $i" else "$base $i.$ext")
+            i += 1
+        }
+        val uri = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
+        return OutputTarget(file.name, uri, mime, FileOutputStream(file), finish = {}, abort = { file.delete() })
+    }
+
+    private fun postReceivedNotification(files: List<ReceivedFile>) {
+        val nm = app.getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(EVENTS_CHANNEL_ID) == null) {
+            nm.createNotificationChannel(NotificationChannel(
+                EVENTS_CHANNEL_ID,
+                app.getString(R.string.notif_events_channel),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ))
+        }
+        val title = app.resources.getQuantityString(R.plurals.files_notif_received_title, files.size, files.size)
+        val body = files.take(2).joinToString(", ") { it.name } + if (files.size > 2) "..." else ""
+        val openIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(files.first().uri, files.first().mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val tap = PendingIntent.getActivity(
+            app,
+            files.first().uri.hashCode(),
+            openIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val notification = Notification.Builder(app, EVENTS_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_menu_save)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        nm.notify(NOTIF_RECEIVED_ID, notification)
+    }
+
+    private fun writeFrame(out: DataOutputStream, payload: ByteArray) {
+        require(payload.size in 1..MAX_FRAME_SIZE)
+        out.writeInt(payload.size)
+        out.write(payload)
+    }
+
+    private fun readFrame(input: DataInputStream): ByteArray {
+        val len = input.readInt()
+        require(len in 1..MAX_FRAME_SIZE)
+        val bytes = ByteArray(len)
+        input.readFully(bytes)
+        return bytes
+    }
+
+    private fun toast(text: String) {
+        main.post { Toast.makeText(app, text, Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun acquireMulticastLock() {
+        if (multicastLock?.isHeld == true) return
+        multicastLock = wifi.createMulticastLock("rayclip-local-files").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+    }
+
+    private fun releaseMulticastLock() {
+        multicastLock?.let { lock ->
+            if (lock.isHeld) runCatching { lock.release() }
+        }
+        multicastLock = null
+    }
+
+    private fun matchesRayClipService(type: String): Boolean =
+        type.trimEnd('.').lowercase().startsWith("_rayclip._tcp")
+
+    private fun localSubnetCandidates(): List<String> {
+        val own = localIPv4Addresses().toSet()
+        val seen = LinkedHashSet<String>()
+        own.forEach { ip ->
+            val parts = ip.split('.').mapNotNull { it.toIntOrNull() }
+            if (parts.size == 4) {
+                val prefix = "${parts[0]}.${parts[1]}.${parts[2]}"
+                for (host in 1..254) {
+                    val candidate = "$prefix.$host"
+                    if (candidate !in own) seen.add(candidate)
+                }
+            }
+        }
+        return seen.toList()
+    }
+
+    private fun localIPv4Addresses(): List<String> = try {
+        NetworkInterface.getNetworkInterfaces().asSequence()
+            .filter { it.isUp && !it.isLoopback }
+            .flatMap { it.inetAddresses.asSequence() }
+            .filterIsInstance<Inet4Address>()
+            .filter { !it.isLoopbackAddress && !it.isLinkLocalAddress }
+            .map { it.hostAddress }
+            .toList()
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private fun sanitize(name: String): String =
+        name.replace('/', '-').replace('\\', '-').replace(':', '-').trim()
+
+    private data class Peer(val host: String, val port: Int)
+    private data class FileSource(
+        val uri: Uri,
+        val name: String,
+        val size: Long,
+        val mimeType: String,
+        val cleanup: (() -> Unit)?,
+        val kind: String = KIND_FILE,
+    )
+    private data class OutputTarget(
+        val name: String,
+        val uri: Uri,
+        val mimeType: String,
+        val output: OutputStream,
+        val finish: () -> Unit,
+        val abort: () -> Unit,
+    )
+    private data class ReceivedFile(val name: String, val uri: Uri, val mimeType: String)
+
+    companion object {
+        private const val TAG = "RayClipFiles"
+        private const val SERVICE_TYPE = "_rayclip._tcp."
+        private const val LOCAL_PORT = 47857
+        private const val MAX_FILES = 5
+        private const val MAX_CLIPBOARD_BYTES = 256 * 1024
+        private const val KIND_FILE = "file"
+        private const val KIND_CLIPBOARD = "clipboard"
+        private const val KIND_SCREENSHOT = "screenshot"
+        private const val CHUNK_SIZE = 256 * 1024
+        private const val MAX_FRAME_SIZE = 2 * 1024 * 1024
+        private const val DISCOVERY_TIMEOUT_MS = 4500L
+        private const val FAST_DISCOVERY_TIMEOUT_MS = 700L
+        private const val SCAN_TIMEOUT_MS = 450
+        private const val CONNECT_TIMEOUT_MS = 3500
+        private const val FAST_CONNECT_TIMEOUT_MS = 900
+        private const val ACK_TIMEOUT_MS = 900
+        private const val SOCKET_TIMEOUT_MS = 120_000
+        private const val EVENTS_CHANNEL_ID = "rayclip_events"
+        private const val NOTIF_RECEIVED_ID = 4244
+    }
+}

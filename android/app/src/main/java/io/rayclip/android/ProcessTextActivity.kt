@@ -33,30 +33,42 @@ class ProcessTextActivity : Activity() {
             pairing == null -> toast(app, getString(R.string.toast_not_paired))
             selected.isEmpty() -> toast(app, getString(R.string.toast_nothing_selected))
             else -> {
-                val ciphertext = RayClipCrypto.encrypt(selected, pairing.roomKey)
-                if (ciphertext == null) {
-                    toast(app, getString(R.string.toast_send_failed))
-                } else {
-                    toast(app, getString(R.string.toast_sending))
-                    RayClipApi(app).postClip(
-                        roomId = pairing.roomId,
-                        roomToken = pairing.roomToken,
-                        ciphertext = ciphertext,
-                        sourceDeviceId = RayClipSettings.getDeviceId(app),
-                        sourceDeviceName = RayClipSettings.getDeviceName(app),
-                    ) { result ->
+                toast(app, getString(R.string.toast_sending))
+                LocalFileTransfer(app).sendClipboard(selected) { deliveredLocally ->
+                    if (deliveredLocally) {
                         Handler(Looper.getMainLooper()).post {
-                            val msg = result.fold(
-                                onSuccess = { if (it > 0) R.string.toast_sent else R.string.toast_sent_offline },
-                                onFailure = { R.string.toast_send_failed },
-                            )
-                            toast(app, getString(msg))
+                            toast(app, getString(R.string.toast_sent))
                         }
+                        return@sendClipboard
                     }
+                    sendViaServer(app, selected, pairing)
                 }
             }
         }
         finish()
+    }
+
+    private fun sendViaServer(app: Context, selected: String, pairing: io.rayclip.android.settings.Pairing) {
+        val ciphertext = RayClipCrypto.encrypt(selected, pairing.roomKey)
+        if (ciphertext == null) {
+            toast(app, getString(R.string.toast_send_failed))
+            return
+        }
+        RayClipApi(app).postClip(
+            roomId = pairing.roomId,
+            roomToken = pairing.roomToken,
+            ciphertext = ciphertext,
+            sourceDeviceId = RayClipSettings.getDeviceId(app),
+            sourceDeviceName = RayClipSettings.getDeviceName(app),
+        ) { result ->
+            Handler(Looper.getMainLooper()).post {
+                val msg = result.fold(
+                    onSuccess = { if (it > 0) R.string.toast_sent else R.string.toast_sent_offline },
+                    onFailure = { R.string.toast_send_failed },
+                )
+                toast(app, getString(msg))
+            }
+        }
     }
 
     private fun toast(ctx: Context, msg: String) {

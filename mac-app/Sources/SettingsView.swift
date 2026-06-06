@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State private var enteredCode = ""
     @State private var mode: Mode = .choose
     @State private var working = false
+    @State private var showUnpairConfirmation = false
 
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @State private var showPrivacy = false
@@ -25,7 +26,18 @@ struct SettingsView: View {
             footer
         }
         .frame(width: 460, height: 560)
+        .tint(.rayClipBrand)
         .sheet(isPresented: $showPrivacy) { PrivacyView(isPresented: $showPrivacy) }
+        .alert("Unpair this device?", isPresented: $showUnpairConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Unpair", role: .destructive) {
+                syncManager.unpair()
+                mode = .choose
+                enteredCode = ""
+            }
+        } message: {
+            Text("RayClip will stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired device" : syncManager.peerDeviceName).")
+        }
         .onAppear {
             if #available(macOS 13.0, *) {
                 launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -242,9 +254,7 @@ struct SettingsView: View {
             .buttonStyle(.link)
 
             Button(role: .destructive) {
-                syncManager.unpair()
-                mode = .choose
-                enteredCode = ""
+                showUnpairConfirmation = true
             } label: {
                 Label("Unpair this device", systemImage: "xmark.circle")
             }
@@ -331,4 +341,8 @@ struct SettingsView: View {
             } catch { print("Failed to update login items: \(error)") }
         }
     }
+}
+
+private extension Color {
+    static let rayClipBrand = Color(red: 1.0, green: 4.0 / 255.0, blue: 54.0 / 255.0)
 }

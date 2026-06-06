@@ -1,0 +1,1097 @@
+import Foundation
+import AppKit
+import CryptoKit
+import Darwin
+import Network
+import UniformTypeIdentifiers
+
+struct LocalTransferFile: Identifiable, Equatable {
+    let id: String
+    let url: URL
+    let name: String
+    let size: Int64
+    let sizeText: String
+    let badge: String
+}
+
+/// Direct LAN file transfer. Bonjour discovers the paired Android device and a
+/// small framed TCP protocol carries encrypted file metadata + chunks.
+final class LocalFileTransferManager: ObservableObject {
+    static let shared = LocalFileTransferManager()
+
+    static let maxFiles = 5
+    private static let serviceType = "_rayclip._tcp"
+    private static let fixedPort: UInt16 = 47857
+    private static let chunkSize = 256 * 1024
+    private static let maxFrameSize = 2 * 1024 * 1024
+    private static let maxScreenshotBytes: Int64 = 8 * 1024 * 1024
+    private static let maxClipboardBytes: Int64 = 256 * 1024
+
+    @Published private(set) var dropTargeted = false
+    @Published private(set) var pendingFiles: [LocalTransferFile] = []
+    @Published private(set) var busy = false
+    @Published private(set) var progress: Double?
+    @Published private(set) var statusText = "Drop files here"
+    @Published private(set) var lastReceivedFiles: [LocalTransferFile] = []
+    @Published private(set) var lastReceivedDeviceName = ""
+
+    private let queue = DispatchQueue(label: "rayclip.local-files", qos: .utility)
+    private var listener: NWListener?
+    private var browser: NWBrowser?
+    private var peerEndpoint: NWEndpoint?
+    private var activeRoomId = ""
+
+    private init() {}
+
+    func start() {
+        guard let pairing = PairStore.load() else { stop(); return }
+        if activeRoomId == pairing.roomId, listener != nil, browser != nil { return }
+        stop()
+        activeRoomId = pairing.roomId
+        startListener(pairing: pairing)
+        startBrowser(pairing: pairing)
+    }
+
+    func stop() {
+        listener?.cancel()
+        listener = nil
+        browser?.cancel()
+        browser = nil
+        peerEndpoint = nil
+        activeRoomId = ""
+        DispatchQueue.main.async {
+            self.busy = false
+            self.progress = nil
+            self.dropTargeted = false
+        }
+    }
+
+    func setDropTargeted(_ targeted: Bool) {
+        DispatchQueue.main.async {
+            self.dropTargeted = targeted
+            if targeted {
+                NotchController.shared.revealFiles(seconds: 3)
+            }
+        }
+    }
+
+    func stage(providers: [NSItemProvider]) -> Bool {
+        guard !providers.isEmpty else { return false }
+        let group = DispatchGroup()
+        let lock = NSLock()
+        var urls: [URL] = []
+
+        for provider in providers.prefix(Self.maxFiles) {
+            guard provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) else { continue }
+            group.enter()
+            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+                defer { group.leave() }
+                var url: URL?
+                if let u = item as? URL {
+                    url = u
+                } else if let data = item as? Data {
+                    url = URL(dataRepresentation: data, relativeTo: nil)
+                } else if let str = item as? String {
+                    url = URL(string: str)
+                }
+                if let url {
+                    lock.lock()
+                    urls.append(url)
+                    lock.unlock()
+                }
+            }
+        }
+
+        group.notify(queue: .main) {
+            self.stage(urls: urls)
+        }
+        return true
+    }
+
+    func stage(urls: [URL]) {
+        guard !busy else {
+            statusText = "Wait for this transfer to finish"
+            return
+        }
+
+        let incoming = preparedFiles(from: urls)
+        guard !incoming.isEmpty else {
+            statusText = pendingFiles.isEmpty ? "Drop up to 5 files" : selectionStatus(for: pendingFiles.count)
+            NotchController.shared.revealFiles(seconds: 4)
+            return
+        }
+
+        var merged = pendingFiles
+        var seen = Set(merged.map(\.id))
+        var added = 0
+        var duplicateCount = 0
+        var overflowCount = 0
+
+        for file in incoming {
+            guard seen.insert(file.id).inserted else {
+                duplicateCount += 1
+                continue
+            }
+            guard merged.count < Self.maxFiles else {
+                overflowCount += 1
+                continue
+            }
+            merged.append(file)
+            added += 1
+        }
+
+        guard added > 0 else {
+            if merged.count >= Self.maxFiles {
+                statusText = "5 files selected for sending"
+            } else if duplicateCount > 0 {
+                statusText = "Already selected"
+            } else if overflowCount > 0 {
+                statusText = "You can send up to 5 files"
+            } else {
+                statusText = selectionStatus(for: merged.count)
+            }
+            NotchController.shared.revealFiles(seconds: 4)
+            return
+        }
+
+        pendingFiles = merged
+        lastReceivedFiles = []
+        lastReceivedDeviceName = ""
+        if overflowCount > 0 || merged.count >= Self.maxFiles {
+            statusText = "5 files selected for sending"
+        } else {
+            statusText = selectionStatus(for: merged.count)
+        }
+        progress = nil
+        NotchController.shared.revealFiles(seconds: 6)
+    }
+
+    func clearPending() {
+        pendingFiles = []
+        progress = nil
+        statusText = "Drop files here"
+    }
+
+    func removePendingFile(id: String) {
+        guard !busy else {
+            statusText = "Wait for this transfer to finish"
+            return
+        }
+        pendingFiles.removeAll { $0.id == id }
+        statusText = selectionStatus(for: pendingFiles.count)
+        progress = nil
+        NotchController.shared.revealFiles(seconds: pendingFiles.isEmpty ? 3 : 5)
+    }
+
+    func sendPending() {
+        send(files: pendingFiles, clearWhenDone: true)
+    }
+
+    func send(urls: [URL]) {
+        let files = preparedFiles(from: urls)
+        guard !files.isEmpty else {
+            DispatchQueue.main.async { self.statusText = "File is not available" }
+            return
+        }
+        send(files: files, clearWhenDone: false)
+    }
+
+    func sendClipboard(_ text: String, completion: @escaping (Bool) -> Void) {
+        guard let pairing = PairStore.load(),
+              let bytes = text.data(using: .utf8),
+              !bytes.isEmpty,
+              Int64(bytes.count) <= Self.maxClipboardBytes else {
+            DispatchQueue.main.async { completion(false) }
+            return
+        }
+        start()
+        let payload = LocalPayload(
+            name: "Clipboard.txt",
+            mimeType: "text/plain; charset=utf-8",
+            kind: "clipboard",
+            bytes: bytes
+        )
+        queue.async {
+            if let endpoint = self.peerEndpoint {
+                self.openAndSendPayload(payload, endpoint: endpoint, pairing: pairing, requireAck: true, completion: completion)
+                return
+            }
+            self.findFixedPortPeer { endpoint in
+                guard let endpoint else {
+                    DispatchQueue.main.async { completion(false) }
+                    return
+                }
+                self.openAndSendPayload(payload, endpoint: endpoint, pairing: pairing, requireAck: true, completion: completion)
+            }
+        }
+    }
+
+    private func preparedFiles(from urls: [URL]) -> [LocalTransferFile] {
+        var seen = Set<String>()
+        return urls.compactMap { url -> LocalTransferFile? in
+            let key = url.standardizedFileURL.path
+            guard seen.insert(key).inserted else { return nil }
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                  values.isRegularFile == true else { return nil }
+            let size = Int64(values.fileSize ?? 0)
+            return LocalTransferFile(
+                id: key,
+                url: url,
+                name: url.lastPathComponent,
+                size: size,
+                sizeText: Self.sizeText(size),
+                badge: Self.badge(forExtension: url.pathExtension)
+            )
+        }.prefix(Self.maxFiles).map { $0 }
+    }
+
+    private func selectionStatus(for count: Int) -> String {
+        switch count {
+        case 0: return "Drop up to 5 files"
+        case 1: return "1 file selected for sending"
+        default: return "\(count) files selected for sending"
+        }
+    }
+
+    private func send(files: [LocalTransferFile], clearWhenDone: Bool) {
+        guard let pairing = PairStore.load() else {
+            statusText = "Pair your phone first"
+            return
+        }
+        start()
+        NotchController.shared.revealFiles(seconds: 6)
+        busy = true
+        progress = 0
+        lastReceivedFiles = []
+        lastReceivedDeviceName = ""
+        statusText = "Finding phone on Wi-Fi..."
+
+        queue.async {
+            let filesToSend = files
+            self.queue.asyncAfter(deadline: .now() + 1.1) {
+                if let endpoint = self.peerEndpoint {
+                    self.openAndSend(files: filesToSend, endpoint: endpoint,
+                                     pairing: pairing, clearWhenDone: clearWhenDone)
+                } else {
+                    DispatchQueue.main.async { self.statusText = "Scanning local Wi-Fi..." }
+                    self.findFixedPortPeer { endpoint in
+                        guard let endpoint else {
+                            self.finishSend(success: false, message: "Keep both devices on the same Wi-Fi")
+                            return
+                        }
+                        self.openAndSend(files: filesToSend, endpoint: endpoint,
+                                         pairing: pairing, clearWhenDone: clearWhenDone)
+                    }
+                }
+            }
+        }
+    }
+
+    private func openAndSend(files: [LocalTransferFile], endpoint: NWEndpoint,
+                             pairing: Pairing, clearWhenDone: Bool) {
+        let connection = NWConnection(to: endpoint, using: .tcp)
+        connection.stateUpdateHandler = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .ready:
+                self.sendTransfer(files: files, pairing: pairing, on: connection,
+                                  clearWhenDone: clearWhenDone)
+            case .failed(let error):
+                connection.cancel()
+                self.finishSend(success: false, message: "Send failed: \(error.localizedDescription)")
+            case .cancelled:
+                break
+            default:
+                break
+            }
+        }
+        connection.start(queue: queue)
+    }
+
+    private func openAndSendPayload(_ payload: LocalPayload, endpoint: NWEndpoint, pairing: Pairing,
+                                    requireAck: Bool, completion: @escaping (Bool) -> Void) {
+        let connection = NWConnection(to: endpoint, using: .tcp)
+        let lock = NSLock()
+        var completed = false
+
+        func finish(_ ok: Bool) {
+            lock.lock()
+            let shouldFinish = !completed
+            if shouldFinish { completed = true }
+            lock.unlock()
+            guard shouldFinish else { return }
+            connection.cancel()
+            DispatchQueue.main.async { completion(ok) }
+        }
+
+        connection.stateUpdateHandler = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .ready:
+                self.sendPayload(payload, pairing: pairing, on: connection, requireAck: requireAck, completion: finish)
+            case .failed:
+                finish(false)
+            case .cancelled:
+                break
+            default:
+                break
+            }
+        }
+        connection.start(queue: queue)
+        queue.asyncAfter(deadline: .now() + 0.9) {
+            finish(false)
+        }
+    }
+
+    private func sendPayload(_ payload: LocalPayload, pairing: Pairing, on connection: NWConnection,
+                             requireAck: Bool, completion: @escaping (Bool) -> Void) {
+        let totalBytes = Int64(payload.bytes.count)
+        guard let auth = RayClipCrypto.fileTransferAuth(
+            roomId: pairing.roomId,
+            sourceDeviceId: PairStore.deviceId,
+            sourceDeviceName: PairStore.deviceName,
+            fileCount: 1,
+            totalBytes: totalBytes,
+            keyBase64url: pairing.roomKey
+        ) else {
+            completion(false)
+            return
+        }
+        let header = TransferHeader(
+            protocolVersion: 1,
+            roomId: pairing.roomId,
+            sourceDeviceId: PairStore.deviceId,
+            sourceDeviceName: PairStore.deviceName,
+            fileCount: 1,
+            totalBytes: totalBytes,
+            auth: auth
+        )
+        let metadata = TransferFileMetadata(
+            name: payload.name,
+            size: totalBytes,
+            mimeType: payload.mimeType,
+            kind: payload.kind
+        )
+        guard let headerData = try? JSONEncoder().encode(header),
+              let metadataData = try? JSONEncoder().encode(metadata),
+              let encryptedMetadata = RayClipCrypto.encryptData(metadataData, keyBase64url: pairing.roomKey),
+              let encryptedMetadataData = encryptedMetadata.data(using: .utf8) else {
+            completion(false)
+            return
+        }
+
+        sendFrame(headerData, on: connection) { ok in
+            guard ok else { completion(false); return }
+            self.sendFrame(encryptedMetadataData, on: connection) { ok in
+                guard ok else { completion(false); return }
+                self.sendPayloadChunks(payload.bytes, offset: 0, pairing: pairing, on: connection) { ok in
+                    guard ok else { completion(false); return }
+                    guard requireAck else { completion(true); return }
+                    self.receiveFrame(on: connection) { ackData in
+                        guard let ackData,
+                              let obj = try? JSONSerialization.jsonObject(with: ackData) as? [String: Any],
+                              obj["ok"] as? Bool == true else {
+                            completion(false)
+                            return
+                        }
+                        completion(true)
+                    }
+                }
+            }
+        }
+    }
+
+    private func sendPayloadChunks(_ bytes: Data, offset: Int, pairing: Pairing, on connection: NWConnection,
+                                   completion: @escaping (Bool) -> Void) {
+        if offset >= bytes.count {
+            completion(true)
+            return
+        }
+        let end = min(offset + Self.chunkSize, bytes.count)
+        let chunk = bytes.subdata(in: offset..<end)
+        guard let encrypted = RayClipCrypto.encryptData(chunk, keyBase64url: pairing.roomKey),
+              let encryptedData = encrypted.data(using: .utf8) else {
+            completion(false)
+            return
+        }
+        sendFrame(encryptedData, on: connection) { ok in
+            guard ok else {
+                completion(false)
+                return
+            }
+            self.sendPayloadChunks(bytes, offset: end, pairing: pairing, on: connection, completion: completion)
+        }
+    }
+
+    private func sendTransfer(files: [LocalTransferFile], pairing: Pairing, on connection: NWConnection,
+                              clearWhenDone: Bool) {
+        let totalBytes = files.reduce(Int64(0)) { $0 + $1.size }
+        guard let auth = RayClipCrypto.fileTransferAuth(
+            roomId: pairing.roomId,
+            sourceDeviceId: PairStore.deviceId,
+            sourceDeviceName: PairStore.deviceName,
+            fileCount: files.count,
+            totalBytes: totalBytes,
+            keyBase64url: pairing.roomKey
+        ) else {
+            finishSend(success: false, message: "Could not prepare files")
+            connection.cancel()
+            return
+        }
+        let header = TransferHeader(
+            protocolVersion: 1,
+            roomId: pairing.roomId,
+            sourceDeviceId: PairStore.deviceId,
+            sourceDeviceName: PairStore.deviceName,
+            fileCount: files.count,
+            totalBytes: totalBytes,
+            auth: auth
+        )
+        guard let headerData = try? JSONEncoder().encode(header) else {
+            finishSend(success: false, message: "Could not prepare files")
+            connection.cancel()
+            return
+        }
+
+        sendFrame(headerData, on: connection) { ok in
+            guard ok else { self.finishSend(success: false, message: "Send failed"); connection.cancel(); return }
+            self.sendFile(at: 0, files: files, totalBytes: totalBytes, sentBytes: 0,
+                          pairing: pairing, on: connection, clearWhenDone: clearWhenDone)
+        }
+    }
+
+    private func sendFile(at index: Int, files: [LocalTransferFile], totalBytes: Int64,
+                          sentBytes: Int64, pairing: Pairing, on connection: NWConnection,
+                          clearWhenDone: Bool) {
+        guard index < files.count else {
+            connection.cancel()
+            finishSend(success: true,
+                       message: files.count == 1 ? "Sent \(files[0].name)" : "Sent \(files.count) files")
+            DispatchQueue.main.async {
+                if clearWhenDone { self.pendingFiles = [] }
+                self.progress = nil
+            }
+            return
+        }
+
+        let file = files[index]
+        let metadata = TransferFileMetadata(name: file.name, size: file.size,
+                                            mimeType: Self.mimeType(for: file.url))
+        guard let metadataData = try? JSONEncoder().encode(metadata),
+              let encryptedMetadata = RayClipCrypto.encryptData(metadataData, keyBase64url: pairing.roomKey),
+              let encryptedMetadataData = encryptedMetadata.data(using: .utf8),
+              let handle = try? FileHandle(forReadingFrom: file.url) else {
+            finishSend(success: false, message: "Could not read \(file.name)")
+            connection.cancel()
+            return
+        }
+
+        sendFrame(encryptedMetadataData, on: connection) { ok in
+            guard ok else {
+                try? handle.close()
+                self.finishSend(success: false, message: "Send failed")
+                connection.cancel()
+                return
+            }
+            self.sendChunks(from: handle, file: file, fileOffset: 0, files: files,
+                            fileIndex: index, totalBytes: totalBytes, sentBytes: sentBytes,
+                            pairing: pairing, on: connection, clearWhenDone: clearWhenDone)
+        }
+    }
+
+    private func sendChunks(from handle: FileHandle, file: LocalTransferFile, fileOffset: Int64,
+                            files: [LocalTransferFile], fileIndex: Int, totalBytes: Int64,
+                            sentBytes: Int64, pairing: Pairing, on connection: NWConnection,
+                            clearWhenDone: Bool) {
+        if fileOffset >= file.size {
+            try? handle.close()
+            sendFile(at: fileIndex + 1, files: files, totalBytes: totalBytes,
+                     sentBytes: sentBytes, pairing: pairing, on: connection,
+                     clearWhenDone: clearWhenDone)
+            return
+        }
+
+        let remaining = Int(min(Int64(Self.chunkSize), file.size - fileOffset))
+        guard let chunk = try? handle.read(upToCount: remaining), !chunk.isEmpty,
+              let encrypted = RayClipCrypto.encryptData(chunk, keyBase64url: pairing.roomKey),
+              let encryptedData = encrypted.data(using: .utf8) else {
+            try? handle.close()
+            finishSend(success: false, message: "Could not read \(file.name)")
+            connection.cancel()
+            return
+        }
+
+        sendFrame(encryptedData, on: connection) { ok in
+            guard ok else {
+                try? handle.close()
+                self.finishSend(success: false, message: "Send failed")
+                connection.cancel()
+                return
+            }
+            let nextFileOffset = fileOffset + Int64(chunk.count)
+            let nextSent = sentBytes + Int64(chunk.count)
+            DispatchQueue.main.async {
+                self.statusText = "Sending \(file.name)"
+                self.progress = totalBytes == 0 ? 1 : Double(nextSent) / Double(totalBytes)
+            }
+            self.sendChunks(from: handle, file: file, fileOffset: nextFileOffset,
+                            files: files, fileIndex: fileIndex, totalBytes: totalBytes,
+                            sentBytes: nextSent, pairing: pairing, on: connection,
+                            clearWhenDone: clearWhenDone)
+        }
+    }
+
+    private func finishSend(success: Bool, message: String) {
+        DispatchQueue.main.async {
+            self.busy = false
+            self.statusText = message
+            self.progress = success ? nil : self.progress
+            NotchController.shared.revealFiles(seconds: success ? 3 : 5)
+        }
+    }
+
+    func openReceived() {
+        guard let first = lastReceivedFiles.first else { return }
+        if lastReceivedFiles.count == 1 {
+            NSWorkspace.shared.open(first.url)
+        } else {
+            NSWorkspace.shared.open(first.url.deletingLastPathComponent())
+        }
+    }
+
+    private func startListener(pairing: Pairing) {
+        do {
+            let port = NWEndpoint.Port(rawValue: Self.fixedPort) ?? .any
+            let listener = try NWListener(using: .tcp, on: port)
+            listener.service = NWListener.Service(
+                name: "RayClip-\(PairStore.deviceId)",
+                type: Self.serviceType,
+                txtRecord: NWTXTRecord([
+                    "room": pairing.roomId,
+                    "device": PairStore.deviceId,
+                    "name": PairStore.deviceName,
+                    "v": "1"
+                ])
+            )
+            listener.newConnectionHandler = { [weak self] connection in
+                self?.receive(connection: connection)
+            }
+            listener.start(queue: queue)
+            self.listener = listener
+        } catch {
+            DispatchQueue.main.async { self.statusText = "Local file receiver failed to start" }
+        }
+    }
+
+    private func startBrowser(pairing: Pairing) {
+        let browser = NWBrowser(for: .bonjour(type: Self.serviceType, domain: nil), using: .tcp)
+        browser.browseResultsChangedHandler = { [weak self] results, _ in
+            guard let self else { return }
+            self.peerEndpoint = results.first { result in
+                guard case .bonjour(let txt) = result.metadata else { return false }
+                return txt["room"] == pairing.roomId && txt["device"] != PairStore.deviceId
+            }?.endpoint
+        }
+        browser.start(queue: queue)
+        self.browser = browser
+    }
+
+    private func findFixedPortPeer(completion: @escaping (NWEndpoint?) -> Void) {
+        let candidates = Self.localSubnetCandidates()
+        guard !candidates.isEmpty,
+              let port = NWEndpoint.Port(rawValue: Self.fixedPort) else {
+            completion(nil)
+            return
+        }
+
+        let lock = NSLock()
+        var finished = false
+        var remaining = candidates.count
+
+        func complete(_ endpoint: NWEndpoint?) {
+            lock.lock()
+            if finished {
+                lock.unlock()
+                return
+            }
+            if let endpoint {
+                finished = true
+                lock.unlock()
+                completion(endpoint)
+                return
+            }
+            remaining -= 1
+            let done = remaining <= 0
+            if done { finished = true }
+            lock.unlock()
+            if done { completion(nil) }
+        }
+
+        for candidate in candidates {
+            let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(candidate), port: port)
+            let connection = NWConnection(to: endpoint, using: .tcp)
+            var settled = false
+
+            func settle(_ endpoint: NWEndpoint?) {
+                if settled { return }
+                settled = true
+                connection.cancel()
+                complete(endpoint)
+            }
+
+            connection.stateUpdateHandler = { state in
+                switch state {
+                case .ready:
+                    settle(endpoint)
+                case .failed, .cancelled:
+                    settle(nil)
+                default:
+                    break
+                }
+            }
+            connection.start(queue: queue)
+            queue.asyncAfter(deadline: .now() + 0.45) {
+                settle(nil)
+            }
+        }
+    }
+
+    private func receive(connection: NWConnection) {
+        connection.stateUpdateHandler = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .ready:
+                self.receiveHeader(on: connection)
+            case .failed:
+                connection.cancel()
+            default:
+                break
+            }
+        }
+        connection.start(queue: queue)
+    }
+
+    private func receiveHeader(on connection: NWConnection) {
+        receiveFrame(on: connection) { data in
+            guard let data,
+                  let header = try? JSONDecoder().decode(TransferHeader.self, from: data),
+                  let pairing = PairStore.load(),
+                  header.roomId == pairing.roomId,
+                  header.sourceDeviceId != PairStore.deviceId,
+                  header.fileCount > 0,
+                  header.fileCount <= Self.maxFiles,
+                  header.auth == RayClipCrypto.fileTransferAuth(
+                    roomId: header.roomId,
+                    sourceDeviceId: header.sourceDeviceId,
+                    sourceDeviceName: header.sourceDeviceName,
+                    fileCount: header.fileCount,
+                    totalBytes: header.totalBytes,
+                    keyBase64url: pairing.roomKey
+                  ) else {
+                connection.cancel()
+                return
+            }
+            DispatchQueue.main.async {
+                self.busy = true
+                self.progress = 0
+                self.statusText = "Receiving from \(header.sourceDeviceName)"
+                self.pendingFiles = []
+                self.lastReceivedFiles = []
+                self.lastReceivedDeviceName = header.sourceDeviceName
+            }
+            self.receiveFile(index: 0, header: header, receivedBytes: 0,
+                             pairing: pairing, on: connection, saved: [])
+        }
+    }
+
+    private func receiveFile(index: Int, header: TransferHeader, receivedBytes: Int64,
+                             pairing: Pairing, on connection: NWConnection, saved: [URL]) {
+        guard index < header.fileCount else {
+            connection.cancel()
+            DispatchQueue.main.async {
+                self.busy = false
+                self.progress = nil
+                self.lastReceivedFiles = self.preparedFiles(from: saved)
+                self.lastReceivedDeviceName = header.sourceDeviceName
+                self.statusText = saved.count == 1 ? "File received from \(header.sourceDeviceName)" : "\(saved.count) files received from \(header.sourceDeviceName)"
+                DownloadsManager.shared.refresh()
+                NotchController.shared.revealFiles(seconds: 6.4)
+            }
+            return
+        }
+
+        receiveFrame(on: connection) { data in
+            guard let data,
+                  let encrypted = String(data: data, encoding: .utf8),
+                  let metadataData = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey),
+                  let metadata = try? JSONDecoder().decode(TransferFileMetadata.self, from: metadataData) else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not receive file"
+                }
+                return
+            }
+
+            if metadata.kind == "screenshot" {
+                guard header.fileCount == 1, metadata.size <= Self.maxScreenshotBytes else {
+                    connection.cancel()
+                    DispatchQueue.main.async {
+                        self.busy = false
+                        self.statusText = "Could not receive screenshot"
+                    }
+                    return
+                }
+                self.receiveScreenshotChunks(for: metadata, buffer: Data(), fileOffset: 0,
+                                             header: header, pairing: pairing, on: connection)
+                return
+            }
+
+            if metadata.kind == "clipboard" {
+                guard header.fileCount == 1, metadata.size <= Self.maxClipboardBytes else {
+                    connection.cancel()
+                    DispatchQueue.main.async {
+                        self.busy = false
+                        self.statusText = "Could not receive clipboard"
+                    }
+                    return
+                }
+                self.receiveClipboardChunks(for: metadata, buffer: Data(), fileOffset: 0,
+                                            header: header, pairing: pairing, on: connection)
+                return
+            }
+
+            guard let output = self.outputURL(for: metadata.name),
+                  FileManager.default.createFile(atPath: output.path, contents: nil),
+                  let handle = try? FileHandle(forWritingTo: output) else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not receive file"
+                }
+                return
+            }
+            DispatchQueue.main.async { NotchController.shared.revealFiles(seconds: 6) }
+            self.receiveChunks(for: metadata, output: output, handle: handle, fileOffset: 0,
+                               index: index, header: header, receivedBytes: receivedBytes,
+                               pairing: pairing, on: connection, saved: saved)
+        }
+    }
+
+    private func receiveScreenshotChunks(for metadata: TransferFileMetadata, buffer: Data,
+                                         fileOffset: Int64, header: TransferHeader,
+                                         pairing: Pairing, on connection: NWConnection) {
+        if fileOffset >= metadata.size {
+            let ack = #"{"ok":true}"#.data(using: .utf8) ?? Data()
+            sendFrame(ack, on: connection) { _ in connection.cancel() }
+            DispatchQueue.main.async {
+                self.busy = false
+                self.progress = nil
+                self.statusText = "Screenshot received from \(header.sourceDeviceName)"
+                self.pendingFiles = []
+                self.lastReceivedFiles = []
+                self.lastReceivedDeviceName = header.sourceDeviceName
+                Task { @MainActor in
+                    SyncManager.shared.receiveLocalScreenshot(
+                        data: buffer,
+                        contentType: metadata.mimeType,
+                        deviceName: header.sourceDeviceName
+                    )
+                }
+            }
+            return
+        }
+
+        receiveFrame(on: connection) { data in
+            guard let data,
+                  let encrypted = String(data: data, encoding: .utf8),
+                  let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not decrypt screenshot"
+                }
+                return
+            }
+            let nextOffset = fileOffset + Int64(chunk.count)
+            guard nextOffset <= metadata.size, nextOffset <= Self.maxScreenshotBytes else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not receive screenshot"
+                }
+                return
+            }
+            var nextBuffer = buffer
+            nextBuffer.append(chunk)
+            DispatchQueue.main.async {
+                self.statusText = "Receiving screenshot"
+                self.progress = header.totalBytes == 0 ? 1 : Double(nextOffset) / Double(header.totalBytes)
+            }
+            self.receiveScreenshotChunks(for: metadata, buffer: nextBuffer, fileOffset: nextOffset,
+                                         header: header, pairing: pairing, on: connection)
+        }
+    }
+
+    private func receiveClipboardChunks(for metadata: TransferFileMetadata, buffer: Data,
+                                        fileOffset: Int64, header: TransferHeader,
+                                        pairing: Pairing, on connection: NWConnection) {
+        if fileOffset >= metadata.size {
+            guard let text = String(data: buffer, encoding: .utf8), !text.isEmpty else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not decode clipboard"
+                }
+                return
+            }
+            let ack = #"{"ok":true}"#.data(using: .utf8) ?? Data()
+            sendFrame(ack, on: connection) { _ in connection.cancel() }
+            DispatchQueue.main.async {
+                self.busy = false
+                self.progress = nil
+                self.statusText = "Clipboard received from \(header.sourceDeviceName)"
+                self.pendingFiles = []
+                self.lastReceivedFiles = []
+                self.lastReceivedDeviceName = header.sourceDeviceName
+                Task { @MainActor in
+                    SyncManager.shared.receiveLocalClipboard(
+                        text: text,
+                        deviceName: header.sourceDeviceName,
+                        sourceDeviceId: header.sourceDeviceId
+                    )
+                }
+            }
+            return
+        }
+
+        receiveFrame(on: connection) { data in
+            guard let data,
+                  let encrypted = String(data: data, encoding: .utf8),
+                  let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not decrypt clipboard"
+                }
+                return
+            }
+            let nextOffset = fileOffset + Int64(chunk.count)
+            guard nextOffset <= metadata.size, nextOffset <= Self.maxClipboardBytes else {
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not receive clipboard"
+                }
+                return
+            }
+            var nextBuffer = buffer
+            nextBuffer.append(chunk)
+            DispatchQueue.main.async {
+                self.statusText = "Receiving clipboard"
+                self.progress = header.totalBytes == 0 ? 1 : Double(nextOffset) / Double(header.totalBytes)
+            }
+            self.receiveClipboardChunks(for: metadata, buffer: nextBuffer, fileOffset: nextOffset,
+                                        header: header, pairing: pairing, on: connection)
+        }
+    }
+
+    private func receiveChunks(for metadata: TransferFileMetadata, output: URL, handle: FileHandle,
+                               fileOffset: Int64, index: Int, header: TransferHeader,
+                               receivedBytes: Int64, pairing: Pairing, on connection: NWConnection,
+                               saved: [URL]) {
+        if fileOffset >= metadata.size {
+            try? handle.close()
+            receiveFile(index: index + 1, header: header, receivedBytes: receivedBytes,
+                        pairing: pairing, on: connection, saved: saved + [output])
+            return
+        }
+
+        receiveFrame(on: connection) { data in
+            guard let data,
+                  let encrypted = String(data: data, encoding: .utf8),
+                  let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
+                try? handle.close()
+                try? FileManager.default.removeItem(at: output)
+                connection.cancel()
+                DispatchQueue.main.async {
+                    self.busy = false
+                    self.statusText = "Could not decrypt file"
+                }
+                return
+            }
+            handle.write(chunk)
+            let nextOffset = fileOffset + Int64(chunk.count)
+            let nextReceived = receivedBytes + Int64(chunk.count)
+            DispatchQueue.main.async {
+                self.statusText = "Receiving \(metadata.name)"
+                self.progress = header.totalBytes == 0 ? 1 : Double(nextReceived) / Double(header.totalBytes)
+            }
+            self.receiveChunks(for: metadata, output: output, handle: handle,
+                               fileOffset: nextOffset, index: index, header: header,
+                               receivedBytes: nextReceived, pairing: pairing, on: connection,
+                               saved: saved)
+        }
+    }
+
+    private func sendFrame(_ payload: Data, on connection: NWConnection, completion: @escaping (Bool) -> Void) {
+        guard payload.count <= Self.maxFrameSize else { completion(false); return }
+        var length = UInt32(payload.count).bigEndian
+        var frame = Data(bytes: &length, count: MemoryLayout<UInt32>.size)
+        frame.append(payload)
+        connection.send(content: frame, completion: .contentProcessed { error in
+            completion(error == nil)
+        })
+    }
+
+    private func receiveFrame(on connection: NWConnection, completion: @escaping (Data?) -> Void) {
+        receiveExact(length: 4, on: connection) { lengthData in
+            guard let lengthData, lengthData.count == 4 else { completion(nil); return }
+            let length = lengthData.reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+            guard length > 0, length <= Self.maxFrameSize else { completion(nil); return }
+            self.receiveExact(length: Int(length), on: connection, completion: completion)
+        }
+    }
+
+    private func receiveExact(length: Int, on connection: NWConnection, completion: @escaping (Data?) -> Void) {
+        var buffer = Data()
+        func readMore() {
+            connection.receive(minimumIncompleteLength: 1, maximumLength: length - buffer.count) { data, _, complete, error in
+                if let data { buffer.append(data) }
+                if buffer.count >= length { completion(buffer); return }
+                if error != nil || complete { completion(nil); return }
+                readMore()
+            }
+        }
+        readMore()
+    }
+
+    private func outputURL(for rawName: String) -> URL? {
+        guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return nil }
+        let dir = downloads.appendingPathComponent("RayClip", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let clean = rawName
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+            .nilIfEmpty ?? "RayClip File"
+        var candidate = dir.appendingPathComponent(clean)
+        let ext = candidate.pathExtension
+        let base = candidate.deletingPathExtension().lastPathComponent
+        var i = 2
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            let name = ext.isEmpty ? "\(base) \(i)" : "\(base) \(i).\(ext)"
+            candidate = dir.appendingPathComponent(name)
+            i += 1
+        }
+        return candidate
+    }
+
+    private static func sizeText(_ bytes: Int64) -> String {
+        if bytes < 1024 { return "\(bytes) B" }
+        let kb = Double(bytes) / 1024
+        if kb < 1024 { return String(format: "%.0f KB", kb) }
+        let mb = kb / 1024
+        if mb < 1024 { return String(format: "%.1f MB", mb) }
+        return String(format: "%.2f GB", mb / 1024)
+    }
+
+    private static func badge(forExtension ext: String) -> String {
+        switch ext.lowercased() {
+        case "pdf": return "PDF"
+        case "png", "jpg", "jpeg", "gif", "heic", "heif", "webp", "tiff", "tif", "bmp": return "IMG"
+        case "zip", "rar", "7z", "tar", "gz", "tgz", "bz2": return "ZIP"
+        case "dmg", "pkg", "iso": return "DMG"
+        case "txt", "md", "rtf", "log": return "TXT"
+        case "doc", "docx", "pages": return "DOC"
+        case "xls", "xlsx", "csv", "numbers": return "XLS"
+        case "ppt", "pptx", "key": return "PPT"
+        case "mp4", "mov", "avi", "mkv", "webm", "m4v": return "VID"
+        case "mp3", "wav", "aac", "flac", "m4a", "ogg": return "AUD"
+        case "app": return "APP"
+        case "": return "FILE"
+        default: return String(ext.uppercased().prefix(3))
+        }
+    }
+
+    private static func mimeType(for url: URL) -> String {
+        if let type = UTType(filenameExtension: url.pathExtension),
+           let mime = type.preferredMIMEType {
+            return mime
+        }
+        return "application/octet-stream"
+    }
+
+    private static func localSubnetCandidates() -> [String] {
+        let own = Set(localIPv4Addresses())
+        var candidates: [String] = []
+        var seen = Set<String>()
+        for ip in own {
+            let parts = ip.split(separator: ".").compactMap { Int($0) }
+            guard parts.count == 4 else { continue }
+            let prefix = "\(parts[0]).\(parts[1]).\(parts[2])"
+            for host in 1...254 {
+                let candidate = "\(prefix).\(host)"
+                if own.contains(candidate) || !seen.insert(candidate).inserted { continue }
+                candidates.append(candidate)
+            }
+        }
+        return candidates
+    }
+
+    private static func localIPv4Addresses() -> [String] {
+        var result: [String] = []
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return [] }
+        defer { freeifaddrs(ifaddr) }
+
+        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let flags = Int32(ptr.pointee.ifa_flags)
+            guard flags & IFF_UP != 0, flags & IFF_LOOPBACK == 0,
+                  let addr = ptr.pointee.ifa_addr,
+                  addr.pointee.sa_family == UInt8(AF_INET) else { continue }
+
+            var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            let len = socklen_t(addr.pointee.sa_len)
+            if getnameinfo(addr, len, &hostname, socklen_t(hostname.count),
+                           nil, 0, NI_NUMERICHOST) == 0 {
+                result.append(String(cString: hostname))
+            }
+        }
+        return result
+    }
+}
+
+private struct LocalPayload {
+    let name: String
+    let mimeType: String
+    let kind: String
+    let bytes: Data
+}
+
+private struct TransferHeader: Codable {
+    let protocolVersion: Int
+    let roomId: String
+    let sourceDeviceId: String
+    let sourceDeviceName: String
+    let fileCount: Int
+    let totalBytes: Int64
+    let auth: String
+}
+
+private struct TransferFileMetadata: Codable {
+    let name: String
+    let size: Int64
+    let mimeType: String
+    let kind: String?
+
+    init(name: String, size: Int64, mimeType: String, kind: String? = "file") {
+        self.name = name
+        self.size = size
+        self.mimeType = mimeType
+        self.kind = kind
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
+}

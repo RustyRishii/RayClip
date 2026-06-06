@@ -69,6 +69,46 @@ can label/route; the image **bytes stay encrypted** exactly like clip text. The
 encryption format below is unchanged — for images the plaintext is the raw image
 bytes instead of UTF-8 text.
 
+## Local payloads: files + screenshots + clipboard
+
+Large file bytes, LAN-first screenshot bytes, and LAN-first clipboard bytes are
+**not relayed through the server**. Once paired, each app advertises a local TCP
+receiver with Bonjour/NSD:
+
+- **Service type:** `_rayclip._tcp`
+- **TXT records:** `room`, `device`, `name`, `v`
+- A sender may connect only when `room == paired.roomId` and `device != myDeviceId`.
+- **Fallback:** both apps also listen on TCP port `47857`; if Bonjour/NSD is
+  blocked, the sender scans its local `/24` subnet for that port and then uses
+  the same encrypted framed stream.
+- Max batch size in v1: **5 files**.
+- Clipboard sends are a single `"clipboard"` payload (UTF-8 plaintext bytes
+  before encryption, max 256 KiB).
+- Screenshots are a single `"screenshot"` payload.
+
+The TCP stream is length-prefixed frames:
+
+1. Plain JSON header frame:
+   `{ protocolVersion:1, roomId, sourceDeviceId, sourceDeviceName, fileCount, totalBytes, auth }`
+2. For each payload:
+   - encrypted metadata frame: AES-GCM blob of
+     `{ name, size, mimeType, kind }`
+   - encrypted chunk frames until `size` plaintext bytes have been received.
+
+Each encrypted metadata/chunk frame is UTF-8 bytes of the same base64
+`nonce(12) ‖ ciphertext ‖ tag(16)` AES-GCM blob described below, using the
+existing `roomKey`. File chunks are currently 256 KiB plaintext before
+encryption. `kind` is `"file"` by default. Clipboard payloads use
+`"clipboard"`; screenshot payloads use `"screenshot"` so a paired Mac can
+surface them in the screenshot notch UI instead of saving them as downloads.
+Clipboard/screenshot receivers finish with a small plain ack frame
+`{ "ok": true }`; the sender waits for that ack before skipping the server
+fallback. The relay server is not in the byte path.
+
+`auth` is `base64(HMAC-SHA256(roomKey, "rayclip-file-v1\0roomId\0sourceDeviceId\0sourceDeviceName\0fileCount\0totalBytes"))`.
+Receivers verify it before surfacing any receive UI, so local file sharing uses
+the existing 6-digit pairing secret rather than a separate pairing flow.
+
 ## Encryption (the part both apps MUST match byte-for-byte)
 
 - **Algorithm:** AES-256-GCM.

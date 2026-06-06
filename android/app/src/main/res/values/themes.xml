@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.RayClip" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/rayclip_brand</item>
+        <item name="colorSecondary">@color/rayclip_brand</item>
+        <item name="colorTertiary">@color/rayclip_brand</item>
         <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
     </style>
 
     <!-- Used by SendClipActivity / ProcessTextActivity: fully transparent, no

@@ -3,6 +3,7 @@ package io.rayclip.android.util
 import android.util.Base64
 import java.security.SecureRandom
 import javax.crypto.Cipher
+import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
@@ -52,6 +53,33 @@ object RayClipCrypto {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
             cipher.doFinal(ctTag)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun fileTransferAuth(
+        roomId: String,
+        sourceDeviceId: String,
+        sourceDeviceName: String,
+        fileCount: Int,
+        totalBytes: Long,
+        keyBase64url: String,
+    ): String? {
+        val key = base64urlDecode(keyBase64url) ?: return null
+        if (key.size != 32) return null
+        return try {
+            val payload = listOf(
+                "rayclip-file-v1",
+                roomId,
+                sourceDeviceId,
+                sourceDeviceName,
+                fileCount.toString(),
+                totalBytes.toString(),
+            ).joinToString(separator = "\u0000").toByteArray(Charsets.UTF_8)
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(key, "HmacSHA256"))
+            Base64.encodeToString(mac.doFinal(payload), Base64.NO_WRAP)
         } catch (e: Exception) {
             null
         }
