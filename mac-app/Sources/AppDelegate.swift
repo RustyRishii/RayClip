@@ -26,13 +26,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Always show the notch, paired or not (unpaired shows a Pair button).
         NotchController.shared.activate()
 
-        // First launch ever: play the notch walkthrough so the user sees how
-        // RayClip works before pairing.
-        if !UserDefaults.standard.bool(forKey: "hasSeenNotchDemo") {
-            UserDefaults.standard.set(true, forKey: "hasSeenNotchDemo")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                NotchController.shared.playDemo()
+        let firstRunWelcomeDone = UserDefaults.standard.bool(forKey: NotchController.hasCompletedFirstRunWelcomeKey)
+        if !firstRunWelcomeDone && !SyncManager.shared.isPaired {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                NotchController.shared.showFirstRunWelcomePrompt()
             }
+            return
+        }
+
+        // Every fresh app launch should briefly reveal the notch so the user
+        // knows RayClip is active.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            NotchController.shared.revealOnLaunch()
         }
 
         // First-run onboarding: if the app isn't configured yet, show Settings
@@ -51,15 +56,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    func showSettings() {
+    func showSettings(promptPairing: Bool = false) {
+        let rootView = SettingsView(syncManager: SyncManager.shared, forcePairPrompt: promptPairing)
         if settingsWindow == nil {
-            let hosting = NSHostingController(rootView: SettingsView(syncManager: SyncManager.shared))
+            let hosting = NSHostingController(rootView: rootView)
             let window = NSWindow(contentViewController: hosting)
             window.title = "RayClip Settings"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window
+        } else {
+            settingsWindow?.contentViewController = NSHostingController(rootView: rootView)
         }
 
         // An accessory (menu-bar) app needs this exact sequence to pull a window

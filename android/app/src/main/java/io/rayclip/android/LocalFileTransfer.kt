@@ -20,6 +20,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import io.rayclip.android.settings.Pairing
 import io.rayclip.android.settings.PairStore
 import io.rayclip.android.settings.RayClipSettings
 import io.rayclip.android.util.RayClipCrypto
@@ -119,24 +120,9 @@ class LocalFileTransfer(private val context: Context) {
                 callback(false)
                 return@execute
             }
-
-            discoverPeer(pairing.roomId, scanDelayMs = FAST_DISCOVERY_TIMEOUT_MS) { peer ->
-                if (peer == null) {
-                    source.cleanup?.invoke()
-                    callback(false)
-                } else {
-                    io.execute {
-                        val ok = sendSources(
-                            peer,
-                            listOf(source),
-                            notifyUser = false,
-                            requireAck = true,
-                            connectTimeoutMs = FAST_CONNECT_TIMEOUT_MS,
-                        )
-                        source.cleanup?.invoke()
-                        callback(ok)
-                    }
-                }
+            sendLowLatencyPayloadWithRetry(pairing, source, attempt = 0) { ok ->
+                source.cleanup?.invoke()
+                callback(ok)
             }
         }
     }
@@ -159,22 +145,50 @@ class LocalFileTransfer(private val context: Context) {
                 callback(false)
                 return@execute
             }
-            discoverPeer(pairing.roomId, scanDelayMs = FAST_DISCOVERY_TIMEOUT_MS) { peer ->
-                if (peer == null) {
-                    source.cleanup?.invoke()
-                    callback(false)
+            sendLowLatencyPayloadWithRetry(pairing, source, attempt = 0) { ok ->
+                source.cleanup?.invoke()
+                callback(ok)
+            }
+        }
+    }
+
+    private fun sendLowLatencyPayloadWithRetry(
+        pairing: Pairing,
+        source: FileSource,
+        attempt: Int,
+        callback: (Boolean) -> Unit,
+    ) {
+        val scanDelay = if (attempt == 0) FAST_DISCOVERY_TIMEOUT_MS else PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS
+        val connectTimeout = if (attempt == 0) FAST_CONNECT_TIMEOUT_MS else PAYLOAD_RETRY_CONNECT_TIMEOUT_MS
+        discoverPeer(pairing.roomId, scanDelayMs = scanDelay) { peer ->
+            if (peer == null) {
+                if (attempt < MAX_PAYLOAD_RETRIES) {
+                    main.postDelayed(
+                        { sendLowLatencyPayloadWithRetry(pairing, source, attempt + 1, callback) },
+                        PAYLOAD_RETRY_DELAY_MS,
+                    )
                 } else {
-                    io.execute {
-                        val ok = sendSources(
-                            peer,
-                            listOf(source),
-                            notifyUser = false,
-                            requireAck = true,
-                            connectTimeoutMs = FAST_CONNECT_TIMEOUT_MS,
-                        )
-                        source.cleanup?.invoke()
-                        callback(ok)
-                    }
+                    callback(false)
+                }
+                return@discoverPeer
+            }
+            io.execute {
+                val ok = sendSources(
+                    peer = peer,
+                    sources = listOf(source),
+                    notifyUser = false,
+                    requireAck = true,
+                    connectTimeoutMs = connectTimeout,
+                )
+                if (ok) {
+                    callback(true)
+                } else if (attempt < MAX_PAYLOAD_RETRIES) {
+                    main.postDelayed(
+                        { sendLowLatencyPayloadWithRetry(pairing, source, attempt + 1, callback) },
+                        PAYLOAD_RETRY_DELAY_MS,
+                    )
+                } else {
+                    callback(false)
                 }
             }
         }
@@ -842,10 +856,14 @@ class LocalFileTransfer(private val context: Context) {
         private const val MAX_FRAME_SIZE = 2 * 1024 * 1024
         private const val DISCOVERY_TIMEOUT_MS = 4500L
         private const val FAST_DISCOVERY_TIMEOUT_MS = 700L
+        private const val PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS = 1300L
+        private const val PAYLOAD_RETRY_DELAY_MS = 220L
         private const val SCAN_TIMEOUT_MS = 450
         private const val CONNECT_TIMEOUT_MS = 3500
         private const val FAST_CONNECT_TIMEOUT_MS = 900
+        private const val PAYLOAD_RETRY_CONNECT_TIMEOUT_MS = 1400
         private const val MAX_SEND_RETRIES = 3
+        private const val MAX_PAYLOAD_RETRIES = 2
         private const val ACK_TIMEOUT_MS = 900
         private const val SOCKET_TIMEOUT_MS = 120_000
         private const val EVENTS_CHANNEL_ID = "rayclip_events"

@@ -27,6 +27,10 @@ final class LocalFileTransferManager: ObservableObject {
     private static let maxScreenshotBytes: Int64 = 8 * 1024 * 1024
     private static let maxClipboardBytes: Int64 = 256 * 1024
     private static let maxFileSendRetries = 3
+    private static let payloadSendRetries = 2
+    private static let payloadFirstTimeout: TimeInterval = 0.9
+    private static let payloadRetryTimeout: TimeInterval = 1.4
+    private static let payloadRetryDelay: TimeInterval = 0.22
     private static let partialsFolder = ".rayclip-partials"
     private static let stagedPathsDefaultsKey = "rayclip.local-files.staged-paths.v1"
     private static let fixedPortProbeTimeout: TimeInterval = 0.8
@@ -281,17 +285,48 @@ final class LocalFileTransferManager: ObservableObject {
             bytes: bytes,
             sentAtMs: Int64(Date().timeIntervalSince1970 * 1000)
         )
+        sendPayloadWithRetry(payload, pairing: pairing, attempt: 0, completion: completion)
+    }
+
+    private func sendPayloadWithRetry(_ payload: LocalPayload, pairing: Pairing, attempt: Int,
+                                      completion: @escaping (Bool) -> Void) {
+        let timeout = attempt == 0 ? Self.payloadFirstTimeout : Self.payloadRetryTimeout
+
+        let retry: () -> Void = {
+            guard attempt < Self.payloadSendRetries else {
+                DispatchQueue.main.async { completion(false) }
+                return
+            }
+            let delay = Self.payloadRetryDelay * Double(attempt + 1)
+            self.queue.asyncAfter(deadline: .now() + delay) {
+                self.sendPayloadWithRetry(payload, pairing: pairing, attempt: attempt + 1, completion: completion)
+            }
+        }
+
+        let attemptSend: (NWEndpoint) -> Void = { endpoint in
+            self.openAndSendPayload(payload, endpoint: endpoint, pairing: pairing,
+                                    requireAck: true, timeout: timeout) { ok in
+                if ok {
+                    completion(true)
+                    return
+                }
+                self.peerEndpoint = nil
+                retry()
+            }
+        }
+
         queue.async {
-            if let endpoint = self.peerEndpoint {
-                self.openAndSendPayload(payload, endpoint: endpoint, pairing: pairing, requireAck: true, completion: completion)
+            if attempt == 0, let endpoint = self.peerEndpoint {
+                attemptSend(endpoint)
                 return
             }
             self.findFixedPortPeer { endpoint in
                 guard let endpoint else {
-                    DispatchQueue.main.async { completion(false) }
+                    retry()
                     return
                 }
-                self.openAndSendPayload(payload, endpoint: endpoint, pairing: pairing, requireAck: true, completion: completion)
+                self.peerEndpoint = endpoint
+                attemptSend(endpoint)
             }
         }
     }
@@ -516,7 +551,8 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     private func openAndSendPayload(_ payload: LocalPayload, endpoint: NWEndpoint, pairing: Pairing,
-                                    requireAck: Bool, completion: @escaping (Bool) -> Void) {
+                                    requireAck: Bool, timeout: TimeInterval,
+                                    completion: @escaping (Bool) -> Void) {
         let connection = NWConnection(to: endpoint, using: .tcp)
         let lock = NSLock()
         var completed = false
@@ -545,7 +581,7 @@ final class LocalFileTransferManager: ObservableObject {
             }
         }
         connection.start(queue: queue)
-        queue.asyncAfter(deadline: .now() + 0.9) {
+        queue.asyncAfter(deadline: .now() + timeout) {
             finish(false)
         }
     }

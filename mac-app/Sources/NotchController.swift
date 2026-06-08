@@ -9,6 +9,7 @@ import AppKit
 /// inside it — smooth grow/shrink, and the empty area passes clicks through.
 final class NotchController: ObservableObject {
     static let shared = NotchController()
+    static let hasCompletedFirstRunWelcomeKey = "hasCompletedFirstRunWelcome"
 
     enum Tab: Int { case home, files, downloads }
     /// The Home screen's two sub-views: latest copied text, latest screenshot.
@@ -30,6 +31,7 @@ final class NotchController: ObservableObject {
     @Published var phoneBattery: Int?
     @Published var phoneCharging = false
     @Published private(set) var isOffline = false
+    @Published private(set) var showFirstRunWelcome = false
 
     // Retained recent items (for Home / Files)
     @Published var thumbnail: NSImage?
@@ -99,6 +101,7 @@ final class NotchController: ObservableObject {
         bannerWork?.cancel(); banner = nil
         thumbnail = nil; hasScreenshot = false
         hovering = false; expanded = false
+        showFirstRunWelcome = false
         window?.orderOut(nil)
     }
 
@@ -168,11 +171,33 @@ final class NotchController: ObservableObject {
     }
 
     /// First-run welcome: open the notch so the unpaired Home screen (the
-    /// "RayClip" title + tagline + Pair button) is visible right away.
-    func playDemo() {
+    /// "Welcome to RayClip" + Get started action) is visible right away.
+    func showFirstRunWelcomePrompt() {
         activate()
+        showFirstRunWelcome = true
         select(tab: .home)
-        pin(seconds: 8)
+        pin(seconds: 10)
+    }
+
+    /// Backward-compatible alias used by older call sites.
+    func playDemo() {
+        showFirstRunWelcomePrompt()
+    }
+
+    /// Called by the notch's Get started button.
+    func startPairingFromWelcome() {
+        UserDefaults.standard.set(true, forKey: Self.hasCompletedFirstRunWelcomeKey)
+        withAnimation(.notch) { showFirstRunWelcome = false }
+        AppDelegate.shared?.showSettings(promptPairing: true)
+    }
+
+    /// Briefly reveals the notch on app launch so the user can see RayClip is
+    /// active after opening it from Finder/Spotlight.
+    func revealOnLaunch(seconds: TimeInterval = 2.8) {
+        activate()
+        showFirstRunWelcome = false
+        select(tab: .home)
+        pin(seconds: seconds)
     }
 
     func clearScreenshot() {
@@ -207,6 +232,7 @@ final class NotchController: ObservableObject {
         activate() // ensure the window exists even before first pairing
         isPaired = paired
         if let n = peerName?.nilIfEmpty { self.peerName = n }
+        if paired { showFirstRunWelcome = false }
         if !paired {
             thumbnail = nil; hasScreenshot = false; phoneBattery = nil
             homeTab = .text

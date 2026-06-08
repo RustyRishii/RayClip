@@ -327,11 +327,25 @@ struct NotchView: View {
         }
     }
 
-    // Unpaired: the RayClip welcome (or an unpair confirmation) + a Pair button
-    // that opens the app. The Pair button is always present here.
+    // Unpaired: first-run shows a welcome + Get started CTA. Later launches
+    // show the regular Pair CTA.
     private var pairPrompt: some View {
         VStack(spacing: 8) {
-            if let b = controller.banner {
+            if controller.showFirstRunWelcome {
+                Image(systemName: "paperclip.circle.fill")
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(Color.rayClipBrand)
+                Text("Welcome to RayClip")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.notchTextPrimary)
+                    .multilineTextAlignment(.center)
+                Text("Sync clipboard, screenshots, and files with your Android phone")
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.notchTextSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                getStartedButton.padding(.top, 6)
+            } else if let b = controller.banner {
                 Image(systemName: b.symbol)
                     .font(.system(size: 26, weight: .semibold))
                     .foregroundStyle(Color.notchTextPrimary)
@@ -357,6 +371,18 @@ struct NotchView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, 24)
+    }
+
+    private var getStartedButton: some View {
+        Button { controller.startPairingFromWelcome() } label: {
+            Text("Get started")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .padding(.horizontal, 22).padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 9).fill(Color.rayClipBrand))
+                .foregroundStyle(Color.notchTextPrimary)
+        }
+        .buttonStyle(PressableButtonStyle())
+        .pointingHand()
     }
 
     private var pairButton: some View {

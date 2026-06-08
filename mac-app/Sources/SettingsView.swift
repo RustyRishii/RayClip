@@ -6,6 +6,7 @@ import CoreImage.CIFilterBuiltins
 
 struct SettingsView: View {
     @ObservedObject var syncManager: SyncManager
+    let forcePairPrompt: Bool
 
     @State private var launchAtLogin = false
     @State private var deviceName = PairStore.deviceName
@@ -19,6 +20,11 @@ struct SettingsView: View {
     @State private var showPrivacy = false
 
     enum Mode { case choose, entering }
+
+    init(syncManager: SyncManager, forcePairPrompt: Bool = false) {
+        self.syncManager = syncManager
+        self.forcePairPrompt = forcePairPrompt
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,6 +50,13 @@ struct SettingsView: View {
         .onAppear {
             if #available(macOS 13.0, *) {
                 launchAtLogin = SMAppService.mainApp.status == .enabled
+            }
+            if forcePairPrompt && !syncManager.isPaired {
+                hasSeenWelcome = true
+                mode = .choose
+                enteredCode = ""
+                syncManager.cancelPairing()
+                syncManager.pairError = nil
             }
         }
     }
