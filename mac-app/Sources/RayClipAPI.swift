@@ -23,6 +23,14 @@ struct RayClipAPI {
     struct ImageEnvelope: Decodable { let image: ImageDTO? }
     struct StatusDTO: Decodable { let battery: Int; let charging: Bool; let sourceDeviceName: String? }
     struct StatusEnvelope: Decodable { let status: StatusDTO? }
+    struct LocalPeerDTO: Decodable {
+        let deviceId: String
+        let deviceName: String?
+        let port: Int
+        let addresses: [String]
+        let updatedAt: String?
+    }
+    struct LocalPeerEnvelope: Decodable { let peer: LocalPeerDTO? }
     private struct Ignored: Decodable {}
 
     func pairNew(deviceName: String) async throws -> PairNew {
@@ -79,6 +87,28 @@ struct RayClipAPI {
         return env.status
     }
 
+    func postLocalPeer(roomId: String, token: String, deviceId: String, deviceName: String,
+                       port: Int, addresses: [String]) async throws {
+        let _: Ignored = try await postJSON(
+            "/v1/rooms/\(roomId)/local-peer",
+            body: [
+                "deviceId": deviceId,
+                "deviceName": deviceName,
+                "port": port,
+                "addresses": addresses,
+            ],
+            token: token
+        )
+    }
+
+    func fetchLocalPeer(roomId: String, token: String, excludeDeviceId: String) async throws -> LocalPeerDTO? {
+        let escaped = excludeDeviceId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? excludeDeviceId
+        var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/local-peer?excludeDeviceId=\(escaped)"))
+        req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let env: LocalPeerEnvelope = try await send(req)
+        return env.peer
+    }
+
     // MARK: plumbing
 
     func eventsURL(roomId: String, deviceId: String) -> URL? {
@@ -96,6 +126,15 @@ struct RayClipAPI {
     }
 
     private func post<T: Decodable>(_ path: String, body: [String: String], token: String?) async throws -> T {
+        var req = URLRequest(url: try makeURL(path))
+        req.httpMethod = "POST"
+        req.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token { req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return try await send(req)
+    }
+
+    private func postJSON<T: Decodable>(_ path: String, body: [String: Any], token: String?) async throws -> T {
         var req = URLRequest(url: try makeURL(path))
         req.httpMethod = "POST"
         req.addValue("application/json", forHTTPHeaderField: "Content-Type")

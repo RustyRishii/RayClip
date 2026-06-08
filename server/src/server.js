@@ -15,6 +15,8 @@ const maxImageBytes = Number(process.env.RAYCLIP_MAX_IMAGE_BYTES || 8388608);
 const imageTtlMs = Number(process.env.RAYCLIP_IMAGE_TTL_SECONDS || 300) * 1000;
 const clipTtlMs = Number(process.env.RAYCLIP_CLIP_TTL_SECONDS || 3600) * 1000;
 const pairTtlMs = Number(process.env.RAYCLIP_PAIR_TTL_SECONDS || 120) * 1000;
+const localPeerTtlMs =
+  Number(process.env.RAYCLIP_LOCAL_PEER_TTL_SECONDS || 90) * 1000;
 const roomIdleMs =
   Number(process.env.RAYCLIP_ROOM_IDLE_SECONDS || 30 * 24 * 3600) * 1000;
 const maxClipsPerRoom = Number(process.env.RAYCLIP_MAX_CLIPS_PER_ROOM || 50);
@@ -77,7 +79,7 @@ const server = http.createServer(async (req, res) => {
 
     // ---- room-scoped clip endpoints ----
     const roomMatch = pathname.match(
-      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status|unpair)$/,
+      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status|local-peer|unpair)$/,
     );
     if (roomMatch) {
       const roomId = roomMatch[1];
@@ -98,6 +100,10 @@ const server = http.createServer(async (req, res) => {
         return handleSetStatus(req, res, room);
       if (method === "GET" && sub === "status")
         return sendJson(res, 200, { status: room.status || null });
+      if (method === "POST" && sub === "local-peer")
+        return handleSetLocalPeer(req, res, room);
+      if (method === "GET" && sub === "local-peer")
+        return handleGetLocalPeer(res, room, url);
       if (method === "POST" && sub === "unpair")
         return handleUnpair(res, room, roomId);
       return sendJson(res, 405, { error: "method_not_allowed" });
@@ -342,6 +348,58 @@ async function handleSetStatus(req, res, room) {
   sendJson(res, 200, { ok: true });
 }
 
+// ---------------- local peer hints (server-assisted discovery) ----------------
+//
+// Some office Wi-Fi networks block mDNS/Bonjour discovery. To keep file bytes
+// local while still discovering peers, devices can publish short-lived local
+// endpoint hints (IPv4 + port) here and fetch the freshest peer hint.
+
+async function handleSetLocalPeer(req, res, room) {
+  const body = await readJson(req, res, 8192);
+  if (body === undefined) return;
+
+  const deviceId = sanitizeId(body.deviceId);
+  const deviceName = sanitizeName(body.deviceName);
+  const port = Number(body.port);
+  const addresses = sanitizeAddressList(body.addresses);
+
+  if (!deviceId) return sendJson(res, 400, { error: "missing_device_id" });
+  if (!Number.isInteger(port) || port < 1 || port > 65535)
+    return sendJson(res, 400, { error: "invalid_port" });
+  if (addresses.length === 0)
+    return sendJson(res, 400, { error: "missing_addresses" });
+
+  if (!room.localPeers) room.localPeers = new Map();
+  room.localPeers.set(deviceId, {
+    deviceId,
+    deviceName,
+    port,
+    addresses,
+    updatedAt: Date.now(),
+  });
+  room.lastActive = Date.now();
+  sendJson(res, 200, { ok: true });
+}
+
+function handleGetLocalPeer(res, room, url) {
+  if (!room.localPeers) room.localPeers = new Map();
+  const excludeDeviceId = sanitizeId(url.searchParams.get("excludeDeviceId") || "");
+  const now = Date.now();
+  let freshest = null;
+
+  for (const [deviceId, peer] of room.localPeers) {
+    if (now - peer.updatedAt > localPeerTtlMs) {
+      room.localPeers.delete(deviceId);
+      continue;
+    }
+    if (excludeDeviceId && deviceId === excludeDeviceId) continue;
+    if (!Array.isArray(peer.addresses) || peer.addresses.length === 0) continue;
+    if (!freshest || peer.updatedAt > freshest.updatedAt) freshest = peer;
+  }
+
+  sendJson(res, 200, { peer: freshest ? publicLocalPeer(freshest) : null });
+}
+
 // ---------------- unpair ----------------
 //
 // Either device can tear down the pairing. We notify the peer over SSE so its
@@ -451,6 +509,7 @@ function ensureRoom(roomId, token) {
       clips: [],
       image: null,
       status: null,
+      localPeers: new Map(),
       sseClients: new Set(),
       lastActive: Date.now(),
     };
@@ -550,6 +609,10 @@ function pruneExpired() {
     pruneRoomClips(room);
     if (room.image && now - room.image.createdAt > imageTtlMs)
       room.image = null;
+    if (!room.localPeers) room.localPeers = new Map();
+    for (const [deviceId, peer] of room.localPeers) {
+      if (now - peer.updatedAt > localPeerTtlMs) room.localPeers.delete(deviceId);
+    }
     if (room.sseClients.size === 0 && now - room.lastActive > roomIdleMs) {
       rooms.delete(roomId);
     }
@@ -632,6 +695,38 @@ function sanitizeId(value) {
 function sanitizeName(value) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, 120);
+}
+
+function sanitizeAddressList(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const raw of value) {
+    const ip = sanitizeIPv4(raw);
+    if (!ip || seen.has(ip)) continue;
+    seen.add(ip);
+    out.push(ip);
+    if (out.length >= 16) break;
+  }
+  return out;
+}
+
+function sanitizeIPv4(value) {
+  const s = String(value || "").trim();
+  if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(s)) return "";
+  const parts = s.split(".").map((n) => Number(n));
+  if (parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return "";
+  return parts.join(".");
+}
+
+function publicLocalPeer(peer) {
+  return {
+    deviceId: peer.deviceId,
+    deviceName: peer.deviceName,
+    port: peer.port,
+    addresses: peer.addresses,
+    updatedAt: new Date(peer.updatedAt).toISOString(),
+  };
 }
 
 function sanitizeContentType(value) {

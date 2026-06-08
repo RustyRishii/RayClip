@@ -20,6 +20,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import io.rayclip.android.api.RayClipApi
 import io.rayclip.android.settings.Pairing
 import io.rayclip.android.settings.PairStore
 import io.rayclip.android.settings.RayClipSettings
@@ -46,30 +47,40 @@ import java.util.concurrent.atomic.AtomicInteger
 /** Bonjour/NSD + framed TCP transfer for files. Bytes never touch the relay. */
 class LocalFileTransfer(private val context: Context) {
     private val app = context.applicationContext
+    private val api = RayClipApi(app)
     private val nsd = app.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val wifi = app.getSystemService(Context.WIFI_SERVICE) as WifiManager
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val io = Executors.newCachedThreadPool()
 
     @Volatile private var running = false
+    @Volatile private var listenPort = LOCAL_PORT
+    @Volatile private var activePairing: Pairing? = null
     private var serverSocket: ServerSocket? = null
     private var registration: NsdManager.RegistrationListener? = null
     private var multicastLock: WifiManager.MulticastLock? = null
+    private var announceRunnable: Runnable? = null
 
     fun start() {
         val pairing = PairStore.load(app) ?: return
         if (running) return
         running = true
+        activePairing = pairing
         acquireMulticastLock()
-        io.execute { startServer(pairing.roomId) }
+        io.execute { startServer(pairing) }
+        schedulePeerAnnouncement(immediate = true)
     }
 
     fun stop() {
         running = false
+        activePairing = null
         try { serverSocket?.close() } catch (_: Exception) {}
         serverSocket = null
         registration?.let { runCatching { nsd.unregisterService(it) } }
         registration = null
+        listenPort = LOCAL_PORT
+        announceRunnable?.let { main.removeCallbacks(it) }
+        announceRunnable = null
         releaseMulticastLock()
     }
 
@@ -91,7 +102,7 @@ class LocalFileTransfer(private val context: Context) {
                 toast(app.getString(R.string.files_toast_failed))
                 return@execute
             }
-            sendSourcesWithRetry(pairing.roomId, sources, attempt = 0) { ok ->
+            sendSourcesWithRetry(pairing, sources, attempt = 0) { ok ->
                 sources.forEach { it.cleanup?.invoke() }
                 if (ok) {
                     toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
@@ -160,7 +171,7 @@ class LocalFileTransfer(private val context: Context) {
     ) {
         val scanDelay = if (attempt == 0) FAST_DISCOVERY_TIMEOUT_MS else PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS
         val connectTimeout = if (attempt == 0) FAST_CONNECT_TIMEOUT_MS else PAYLOAD_RETRY_CONNECT_TIMEOUT_MS
-        discoverPeer(pairing.roomId, scanDelayMs = scanDelay) { peer ->
+        discoverPeer(pairing, scanDelayMs = scanDelay) { peer ->
             if (peer == null) {
                 if (attempt < MAX_PAYLOAD_RETRIES) {
                     main.postDelayed(
@@ -194,7 +205,7 @@ class LocalFileTransfer(private val context: Context) {
         }
     }
 
-    private fun startServer(roomId: String) {
+    private fun startServer(pairing: Pairing) {
         try {
             val socket = try {
                 ServerSocket(LOCAL_PORT)
@@ -202,7 +213,9 @@ class LocalFileTransfer(private val context: Context) {
                 ServerSocket(0)
             }
             serverSocket = socket
-            registerService(roomId, socket.localPort)
+            listenPort = socket.localPort
+            registerService(pairing.roomId, socket.localPort)
+            announceLocalPeer(pairing)
             while (running) {
                 val client = socket.accept()
                 io.execute { handleIncoming(client) }
@@ -236,7 +249,38 @@ class LocalFileTransfer(private val context: Context) {
         nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener)
     }
 
-    private fun discoverPeer(roomId: String, scanDelayMs: Long = DISCOVERY_TIMEOUT_MS, callback: (Peer?) -> Unit) {
+    private fun schedulePeerAnnouncement(immediate: Boolean) {
+        announceRunnable?.let { main.removeCallbacks(it) }
+        val task = object : Runnable {
+            override fun run() {
+                if (!running) return
+                activePairing?.let { announceLocalPeer(it) }
+                main.postDelayed(this, PEER_ANNOUNCE_INTERVAL_MS)
+            }
+        }
+        announceRunnable = task
+        if (immediate) {
+            task.run()
+        } else {
+            main.postDelayed(task, PEER_ANNOUNCE_INTERVAL_MS)
+        }
+    }
+
+    private fun announceLocalPeer(pairing: Pairing) {
+        val addresses = localIPv4Addresses()
+        if (addresses.isEmpty()) return
+        api.postLocalPeer(
+            roomId = pairing.roomId,
+            roomToken = pairing.roomToken,
+            deviceId = RayClipSettings.getDeviceId(app),
+            deviceName = RayClipSettings.getDeviceName(app),
+            port = listenPort,
+            addresses = addresses,
+        )
+    }
+
+    private fun discoverPeer(pairing: Pairing, scanDelayMs: Long = DISCOVERY_TIMEOUT_MS, callback: (Peer?) -> Unit) {
+        announceLocalPeer(pairing)
         val done = AtomicBoolean(false)
         var discovery: NsdManager.DiscoveryListener? = null
 
@@ -261,7 +305,7 @@ class LocalFileTransfer(private val context: Context) {
                         override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {}
                         override fun onServiceResolved(resolved: NsdServiceInfo) {
                             val attrs = resolved.attributes.mapValues { String(it.value, Charsets.UTF_8) }
-                            if (attrs["room"] == roomId &&
+                            if (attrs["room"] == pairing.roomId &&
                                 attrs["device"] != RayClipSettings.getDeviceId(app) &&
                                 resolved.host != null && resolved.port > 0) {
                                 finish(Peer(resolved.host.hostAddress ?: return, resolved.port))
@@ -274,7 +318,13 @@ class LocalFileTransfer(private val context: Context) {
         discovery = listener
         nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
         main.postDelayed({
-            scanFixedPortPeer { peer -> finish(peer) }
+            scanFixedPortPeer { peer ->
+                if (peer != null) {
+                    finish(peer)
+                    return@scanFixedPortPeer
+                }
+                fetchServerHintPeer(pairing) { hinted -> finish(hinted) }
+            }
         }, scanDelayMs)
     }
 
@@ -308,13 +358,41 @@ class LocalFileTransfer(private val context: Context) {
         }
     }
 
-    private fun sendSourcesWithRetry(roomId: String, sources: List<FileSource>, attempt: Int,
+    private fun fetchServerHintPeer(pairing: Pairing, callback: (Peer?) -> Unit) {
+        io.execute {
+            val hinted = runCatching {
+                api.fetchLocalPeer(
+                    roomId = pairing.roomId,
+                    roomToken = pairing.roomToken,
+                    excludeDeviceId = RayClipSettings.getDeviceId(app),
+                )
+            }.getOrNull()
+            val peer = hinted?.let { hint ->
+                val own = localIPv4Addresses().toSet()
+                hint.addresses.firstNotNullOfOrNull { host ->
+                    if (host in own) return@firstNotNullOfOrNull null
+                    val reachable = try {
+                        Socket().use { socket ->
+                            socket.connect(InetSocketAddress(host, hint.port), SERVER_HINT_PROBE_TIMEOUT_MS)
+                        }
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                    if (reachable) Peer(host, hint.port) else null
+                }
+            }
+            callback(peer)
+        }
+    }
+
+    private fun sendSourcesWithRetry(pairing: Pairing, sources: List<FileSource>, attempt: Int,
                                      callback: (Boolean) -> Unit) {
         val scanDelay = if (attempt == 0) DISCOVERY_TIMEOUT_MS else FAST_DISCOVERY_TIMEOUT_MS
-        discoverPeer(roomId, scanDelayMs = scanDelay) { peer ->
+        discoverPeer(pairing, scanDelayMs = scanDelay) { peer ->
             if (peer == null) {
                 if (attempt < MAX_SEND_RETRIES) {
-                    sendSourcesWithRetry(roomId, sources, attempt + 1, callback)
+                    sendSourcesWithRetry(pairing, sources, attempt + 1, callback)
                 } else {
                     callback(false)
                 }
@@ -333,7 +411,7 @@ class LocalFileTransfer(private val context: Context) {
                 if (ok) {
                     callback(true)
                 } else if (attempt < MAX_SEND_RETRIES) {
-                    sendSourcesWithRetry(roomId, sources, attempt + 1, callback)
+                    sendSourcesWithRetry(pairing, sources, attempt + 1, callback)
                 } else {
                     callback(false)
                 }
@@ -859,6 +937,8 @@ class LocalFileTransfer(private val context: Context) {
         private const val PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS = 1300L
         private const val PAYLOAD_RETRY_DELAY_MS = 220L
         private const val SCAN_TIMEOUT_MS = 450
+        private const val SERVER_HINT_PROBE_TIMEOUT_MS = 1000
+        private const val PEER_ANNOUNCE_INTERVAL_MS = 25_000L
         private const val CONNECT_TIMEOUT_MS = 3500
         private const val FAST_CONNECT_TIMEOUT_MS = 900
         private const val PAYLOAD_RETRY_CONNECT_TIMEOUT_MS = 1400

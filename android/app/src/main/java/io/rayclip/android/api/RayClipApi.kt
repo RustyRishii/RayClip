@@ -2,10 +2,12 @@ package io.rayclip.android.api
 
 import android.content.Context
 import io.rayclip.android.RayClipConfig
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
+import java.net.URLEncoder
 import java.net.URL
 import java.util.concurrent.Executors
 
@@ -31,6 +33,12 @@ class RayClipApi(context: Context) {
     data class PairStatus(val status: String, val peerDeviceName: String)
     data class Clip(val id: String, val ciphertext: String,
                     val sourceDeviceId: String, val sourceDeviceName: String)
+    data class LocalPeer(
+        val deviceId: String,
+        val deviceName: String,
+        val port: Int,
+        val addresses: List<String>,
+    )
 
     fun interface Callback<T> {
         fun onComplete(result: Result<T>)
@@ -126,6 +134,32 @@ class RayClipApi(context: Context) {
         }
     }
 
+    /** Publish short-lived local endpoint hints for office Wi-Fi discovery fallback. */
+    fun postLocalPeer(
+        roomId: String,
+        roomToken: String,
+        deviceId: String,
+        deviceName: String,
+        port: Int,
+        addresses: List<String>,
+    ) = fetchExecutor.execute {
+        runCatching {
+            val body = JSONObject()
+                .put("deviceId", deviceId)
+                .put("deviceName", deviceName)
+                .put("port", port)
+                .put("addresses", JSONArray(addresses))
+            request("POST", "/v1/rooms/$roomId/local-peer", body, roomToken)
+        }
+    }
+
+    /** Blocking fetch used from local-transfer worker threads. */
+    fun fetchLocalPeer(roomId: String, roomToken: String, excludeDeviceId: String): LocalPeer? {
+        val encoded = URLEncoder.encode(excludeDeviceId, "UTF-8")
+        val r = request("GET", "/v1/rooms/$roomId/local-peer?excludeDeviceId=$encoded", null, roomToken)
+        return parseLocalPeer(r.optJSONObject("peer"))
+    }
+
     /** Tell the room we're unpairing; the server notifies the peer and drops the room. */
     fun unpair(roomId: String, roomToken: String) = pairExecutor.execute {
         runCatching { request("POST", "/v1/rooms/$roomId/unpair", null, roomToken) }
@@ -175,5 +209,22 @@ class RayClipApi(context: Context) {
         val ciphertext = obj.optString("ciphertext", "")
         if (id.isEmpty() || ciphertext.isEmpty()) return null
         return Clip(id, ciphertext, obj.optString("sourceDeviceId", ""), obj.optString("sourceDeviceName", ""))
+    }
+
+    private fun parseLocalPeer(obj: JSONObject?): LocalPeer? {
+        if (obj == null) return null
+        val port = obj.optInt("port", -1)
+        if (port !in 1..65535) return null
+        val deviceId = obj.optString("deviceId", "")
+        val deviceName = obj.optString("deviceName", "")
+        val addressesJson = obj.optJSONArray("addresses") ?: return null
+        val addresses = buildList {
+            for (i in 0 until addressesJson.length()) {
+                val raw = addressesJson.optString(i, "").trim()
+                if (raw.isNotEmpty()) add(raw)
+            }
+        }.distinct()
+        if (addresses.isEmpty()) return null
+        return LocalPeer(deviceId = deviceId, deviceName = deviceName, port = port, addresses = addresses)
     }
 }

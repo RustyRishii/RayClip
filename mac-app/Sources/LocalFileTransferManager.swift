@@ -34,6 +34,8 @@ final class LocalFileTransferManager: ObservableObject {
     private static let partialsFolder = ".rayclip-partials"
     private static let stagedPathsDefaultsKey = "rayclip.local-files.staged-paths.v1"
     private static let fixedPortProbeTimeout: TimeInterval = 0.8
+    private static let serverPeerProbeTimeout: TimeInterval = 1.1
+    private static let localPeerAnnounceInterval: TimeInterval = 25
     private static let fileReceivedRevealSeconds: TimeInterval = 6.4 * 0.65
 
     @Published private(set) var dropTargeted = false
@@ -47,9 +49,12 @@ final class LocalFileTransferManager: ObservableObject {
     @Published private(set) var sendCompletionToken = 0
 
     private let queue = DispatchQueue(label: "rayclip.local-files", qos: .utility)
+    private let api = RayClipAPI(baseURL: RayClipConfig.serverURL)
     private var listener: NWListener?
     private var browser: NWBrowser?
     private var peerEndpoint: NWEndpoint?
+    private var localListenPort: UInt16 = 47857
+    private var announceTimer: DispatchSourceTimer?
     private var activeRoomId = ""
     private let outboundLock = NSLock()
     private var outboundTransferID = UUID()
@@ -67,6 +72,7 @@ final class LocalFileTransferManager: ObservableObject {
         activeRoomId = pairing.roomId
         startListener(pairing: pairing)
         startBrowser(pairing: pairing)
+        startPeerAnnouncements(pairing: pairing)
     }
 
     func stop() {
@@ -75,7 +81,10 @@ final class LocalFileTransferManager: ObservableObject {
         listener = nil
         browser?.cancel()
         browser = nil
+        announceTimer?.cancel()
+        announceTimer = nil
         peerEndpoint = nil
+        localListenPort = Self.fixedPort
         activeRoomId = ""
         DispatchQueue.main.async {
             self.busy = false
@@ -320,7 +329,7 @@ final class LocalFileTransferManager: ObservableObject {
                 attemptSend(endpoint)
                 return
             }
-            self.findFixedPortPeer { endpoint in
+            self.findPeerEndpoint(pairing: pairing) { endpoint in
                 guard let endpoint else {
                     retry()
                     return
@@ -495,7 +504,7 @@ final class LocalFileTransferManager: ObservableObject {
                 DispatchQueue.main.async {
                     self.statusText = attempt == 0 ? "Scanning local Wi-Fi..." : "Retrying local link (\(attempt)/\(Self.maxFileSendRetries))..."
                 }
-                self.findFixedPortPeer { endpoint in
+                self.findPeerEndpoint(pairing: pairing) { endpoint in
                     guard self.isOutgoingTransferCurrent(transferID) else { return }
                     guard let endpoint else {
                         if attempt < Self.maxFileSendRetries {
@@ -503,7 +512,8 @@ final class LocalFileTransferManager: ObservableObject {
                                                       pairing: pairing, clearWhenDone: clearWhenDone,
                                                     attempt: attempt + 1, transferID: transferID)
                         } else {
-                            self.finishSend(success: false, message: "Couldn't reach your phone on local Wi-Fi. Tap Send to retry.",
+                            self.finishSend(success: false,
+                                            message: "Couldn't reach your phone. This Wi-Fi may block device-to-device traffic.",
                                             clearWhenDone: clearWhenDone, transferID: transferID)
                         }
                         return
@@ -889,7 +899,7 @@ final class LocalFileTransferManager: ObservableObject {
             let normalized = message.lowercased()
             let fileIssue = normalized.contains("could not read") || normalized.contains("could not prepare")
             finishSend(success: false,
-                       message: fileIssue ? message : "Couldn't reach your phone on local Wi-Fi. Tap Send to retry.",
+                       message: fileIssue ? message : "Couldn't reach your phone. This Wi-Fi may block device-to-device traffic.",
                        clearWhenDone: clearWhenDone, transferID: transferID)
             return
         }
@@ -982,6 +992,22 @@ final class LocalFileTransferManager: ObservableObject {
             listener.newConnectionHandler = { [weak self] connection in
                 self?.receive(connection: connection)
             }
+            listener.stateUpdateHandler = { [weak self] state in
+                guard let self else { return }
+                switch state {
+                case .ready:
+                    if let p = listener.port?.rawValue {
+                        self.localListenPort = p
+                    } else {
+                        self.localListenPort = Self.fixedPort
+                    }
+                    self.announceLocalPeer(pairing: pairing, immediate: true)
+                case .failed:
+                    self.localListenPort = Self.fixedPort
+                default:
+                    break
+                }
+            }
             listener.start(queue: queue)
             self.listener = listener
         } catch {
@@ -1000,6 +1026,141 @@ final class LocalFileTransferManager: ObservableObject {
         }
         browser.start(queue: queue)
         self.browser = browser
+    }
+
+    private func startPeerAnnouncements(pairing: Pairing) {
+        announceTimer?.cancel()
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + 1, repeating: Self.localPeerAnnounceInterval)
+        timer.setEventHandler { [weak self] in
+            self?.announceLocalPeer(pairing: pairing, immediate: false)
+        }
+        announceTimer = timer
+        timer.activate()
+        announceLocalPeer(pairing: pairing, immediate: true)
+    }
+
+    private func announceLocalPeer(pairing: Pairing, immediate: Bool) {
+        let addresses = Self.localIPv4Addresses()
+        guard !addresses.isEmpty else { return }
+        let listenPort = Int(localListenPort)
+        Task {
+            try? await api.postLocalPeer(
+                roomId: pairing.roomId,
+                token: pairing.roomToken,
+                deviceId: PairStore.deviceId,
+                deviceName: PairStore.deviceName,
+                port: listenPort,
+                addresses: addresses
+            )
+        }
+        if immediate {
+            queue.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                guard let self else { return }
+                let refreshed = Self.localIPv4Addresses()
+                guard !refreshed.isEmpty else { return }
+                Task {
+                    try? await self.api.postLocalPeer(
+                        roomId: pairing.roomId,
+                        token: pairing.roomToken,
+                        deviceId: PairStore.deviceId,
+                        deviceName: PairStore.deviceName,
+                        port: Int(self.localListenPort),
+                        addresses: refreshed
+                    )
+                }
+            }
+        }
+    }
+
+    private func findPeerEndpoint(pairing: Pairing, completion: @escaping (NWEndpoint?) -> Void) {
+        findFixedPortPeer { endpoint in
+            if let endpoint {
+                completion(endpoint)
+                return
+            }
+            self.findServerHintPeer(pairing: pairing, completion: completion)
+        }
+    }
+
+    private func findServerHintPeer(pairing: Pairing, completion: @escaping (NWEndpoint?) -> Void) {
+        Task {
+            let peer = try? await api.fetchLocalPeer(
+                roomId: pairing.roomId,
+                token: pairing.roomToken,
+                excludeDeviceId: PairStore.deviceId
+            )
+            let candidates = peer?.addresses ?? []
+            let portValue = peer?.port ?? Int(Self.fixedPort)
+            guard !candidates.isEmpty,
+                  (1...65535).contains(portValue),
+                  let port = NWEndpoint.Port(rawValue: UInt16(portValue)) else {
+                queue.async { completion(nil) }
+                return
+            }
+            queue.async {
+                self.probeHosts(candidates, port: port, timeout: Self.serverPeerProbeTimeout, completion: completion)
+            }
+        }
+    }
+
+    private func probeHosts(_ hosts: [String], port: NWEndpoint.Port, timeout: TimeInterval,
+                            completion: @escaping (NWEndpoint?) -> Void) {
+        guard !hosts.isEmpty else {
+            completion(nil)
+            return
+        }
+
+        let lock = NSLock()
+        var finished = false
+        var remaining = hosts.count
+
+        func complete(_ endpoint: NWEndpoint?) {
+            lock.lock()
+            if finished {
+                lock.unlock()
+                return
+            }
+            if let endpoint {
+                finished = true
+                lock.unlock()
+                completion(endpoint)
+                return
+            }
+            remaining -= 1
+            let done = remaining <= 0
+            if done { finished = true }
+            lock.unlock()
+            if done { completion(nil) }
+        }
+
+        for host in hosts {
+            let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(host), port: port)
+            let connection = NWConnection(to: endpoint, using: .tcp)
+            var settled = false
+
+            func settle(_ result: NWEndpoint?) {
+                if settled { return }
+                settled = true
+                connection.cancel()
+                complete(result)
+            }
+
+            connection.stateUpdateHandler = { state in
+                switch state {
+                case .ready:
+                    settle(endpoint)
+                case .failed, .cancelled:
+                    settle(nil)
+                default:
+                    break
+                }
+            }
+            connection.start(queue: queue)
+            queue.asyncAfter(deadline: .now() + timeout) {
+                settle(nil)
+            }
+        }
     }
 
     private func findFixedPortPeer(completion: @escaping (NWEndpoint?) -> Void) {
