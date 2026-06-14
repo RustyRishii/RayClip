@@ -32,9 +32,15 @@ class BubbleView(context: Context) : View(context) {
 
     private var state = State.IDLE
     private var resultKind = Result.OK
+    private val sendingColor = ContextCompat.getColor(context, R.color.rayclip_bubble_sending)
+    private val successColor = ContextCompat.getColor(context, R.color.rayclip_success)
+    private val warningColor = ContextCompat.getColor(context, R.color.rayclip_warning)
+    private val errorColor = ContextCompat.getColor(context, R.color.rayclip_error)
+    private val iconColor = ContextCompat.getColor(context, R.color.rayclip_bubble_icon)
+    private val idleBorderColor = Color.BLACK
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL; color = Color.parseColor("#1565C0")
+        style = Paint.Style.FILL; color = Color.WHITE
     }
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
@@ -52,7 +58,7 @@ class BubbleView(context: Context) : View(context) {
     private val glyphPath = Path()
     private val icon: Drawable? =
         ContextCompat.getDrawable(context, android.R.drawable.ic_menu_send)?.mutate()?.apply {
-            setTint(Color.WHITE)
+            setTint(iconColor)
         }
 
     private var spinAngle = 0f
@@ -119,10 +125,14 @@ class BubbleView(context: Context) : View(context) {
         canvas.drawCircle(cx, cy, minOf(width, height) / 2f - strokeW, bgPaint)
 
         when (state) {
-            State.IDLE -> drawIcon(canvas, 1f)
+            State.IDLE -> {
+                ringPaint.color = idleBorderColor
+                canvas.drawOval(ringRect, ringPaint)
+                drawIcon(canvas, 1f)
+            }
             State.SENDING -> {
                 drawIcon(canvas, 0.45f)
-                ringPaint.color = Color.WHITE
+                ringPaint.color = sendingColor
                 canvas.drawArc(ringRect, spinAngle, 270f, false, ringPaint)
             }
             State.RESULT -> drawResult(canvas, cx, cy)
@@ -141,12 +151,14 @@ class BubbleView(context: Context) : View(context) {
 
     private fun drawResult(canvas: Canvas, cx: Float, cy: Float) {
         val color = when (resultKind) {
-            Result.OK -> Color.parseColor("#30D158")
-            Result.WARN -> Color.parseColor("#FF9F0A")
-            Result.FAIL -> Color.parseColor("#FF453A")
+            Result.OK -> successColor
+            Result.WARN -> warningColor
+            Result.FAIL -> errorColor
         }
         // Ring sweeps to full over the first 60% of the animation.
         ringPaint.color = color
+        glyphPaint.color = color
+        dotPaint.color = color
         val ringP = (completion / 0.6f).coerceAtMost(1f)
         canvas.drawArc(ringRect, -90f, 360f * ringP, false, ringPaint)
 

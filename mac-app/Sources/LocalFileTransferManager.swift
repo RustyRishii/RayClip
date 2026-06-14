@@ -9,6 +9,7 @@ struct LocalTransferFile: Identifiable, Equatable {
     let id: String
     let url: URL
     var name: String
+    let relativePath: String?
     let size: Int64
     let sizeText: String
     let badge: String
@@ -22,20 +23,26 @@ final class LocalFileTransferManager: ObservableObject {
     static let maxFiles = 5
     private static let serviceType = "_rayclip._tcp"
     private static let fixedPort: UInt16 = 47857
-    private static let chunkSize = 256 * 1024
+    private static let chunkSize = 512 * 1024
     private static let maxFrameSize = 2 * 1024 * 1024
     private static let maxScreenshotBytes: Int64 = 8 * 1024 * 1024
     private static let maxClipboardBytes: Int64 = 256 * 1024
-    private static let maxFileSendRetries = 3
-    private static let payloadSendRetries = 2
-    private static let payloadFirstTimeout: TimeInterval = 0.9
-    private static let payloadRetryTimeout: TimeInterval = 1.4
-    private static let payloadRetryDelay: TimeInterval = 0.22
+    private static let maxFileSendRetries = 4
+    private static let payloadSendRetries = 1
+    private static let payloadFirstTimeout: TimeInterval = 0.35
+    private static let payloadRetryTimeout: TimeInterval = 0.55
+    private static let payloadRetryDelay: TimeInterval = 0.08
     private static let partialsFolder = ".rayclip-partials"
     private static let stagedPathsDefaultsKey = "rayclip.local-files.staged-paths.v1"
-    private static let fixedPortProbeTimeout: TimeInterval = 0.8
-    private static let serverPeerProbeTimeout: TimeInterval = 1.1
-    private static let localPeerAnnounceInterval: TimeInterval = 25
+    private static let fixedPortProbeTimeout: TimeInterval = 0.45
+    private static let serverPeerProbeTimeout: TimeInterval = 0.6
+    private static let localPeerAnnounceInterval: TimeInterval = 12
+    private static let localPeerRefreshDelay: TimeInterval = 0.35
+    private static let initialFileSendDelay: TimeInterval = 0.0
+    private static let retryFileSendDelayStep: TimeInterval = 0.25
+    private static let fileConnectTimeout: TimeInterval = 1.45
+    private static let completionFeedbackDelay: TimeInterval = 0.08
+    private static let cachedPeerDefaultsPrefix = "rayclip.local-peer-endpoint.v2."
     private static let fileReceivedRevealSeconds: TimeInterval = 6.4 * 0.65
 
     @Published private(set) var dropTargeted = false
@@ -70,6 +77,7 @@ final class LocalFileTransferManager: ObservableObject {
         if activeRoomId == pairing.roomId, listener != nil, browser != nil { return }
         stop()
         activeRoomId = pairing.roomId
+        peerEndpoint = loadSavedPeerEndpoint(roomId: pairing.roomId)
         startListener(pairing: pairing)
         startBrowser(pairing: pairing)
         startPeerAnnouncements(pairing: pairing)
@@ -136,6 +144,15 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     func stage(urls: [URL]) {
+        guard PairStore.load() != nil else {
+            dropTargeted = false
+            pendingFiles = []
+            queuedFiles = []
+            progress = nil
+            statusText = "Please pair your phone to send files"
+            NotchController.shared.revealFiles(seconds: 5)
+            return
+        }
         let incoming = preparedFiles(from: urls)
         guard !incoming.isEmpty else {
             statusText = pendingFiles.isEmpty ? "Drop up to 5 files" : selectionStatus(for: pendingFiles.count)
@@ -275,7 +292,19 @@ final class LocalFileTransferManager: ObservableObject {
             DispatchQueue.main.async { self.statusText = "File is not available" }
             return
         }
+        if busy {
+            DispatchQueue.main.async {
+                self.queueIncomingFilesForNextSend(files)
+                NotchController.shared.revealFiles(seconds: 5)
+            }
+            return
+        }
         send(files: files, clearWhenDone: false)
+    }
+
+    func refreshLocalIdentity() {
+        guard let pairing = PairStore.load() else { return }
+        announceLocalPeer(pairing: pairing, immediate: true)
     }
 
     func sendClipboard(_ text: String, completion: @escaping (Bool) -> Void) {
@@ -320,6 +349,7 @@ final class LocalFileTransferManager: ObservableObject {
                     return
                 }
                 self.peerEndpoint = nil
+                self.clearCachedPeerEndpoint(roomId: pairing.roomId)
                 retry()
             }
         }
@@ -342,21 +372,60 @@ final class LocalFileTransferManager: ObservableObject {
 
     private func preparedFiles(from urls: [URL]) -> [LocalTransferFile] {
         var seen = Set<String>()
-        return urls.compactMap { url -> LocalTransferFile? in
-            let key = url.standardizedFileURL.path
-            guard seen.insert(key).inserted else { return nil }
-            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
-                  values.isRegularFile == true else { return nil }
+        var out: [LocalTransferFile] = []
+
+        func appendFile(_ fileURL: URL, relativePath: String?) {
+            guard out.count < Self.maxFiles else { return }
+            let key = fileURL.standardizedFileURL.path
+            guard seen.insert(key).inserted else { return }
+            guard let values = try? fileURL.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                  values.isRegularFile == true else { return }
             let size = Int64(values.fileSize ?? 0)
-            return LocalTransferFile(
+            out.append(LocalTransferFile(
                 id: key,
-                url: url,
-                name: url.lastPathComponent,
+                url: fileURL,
+                name: fileURL.lastPathComponent,
+                relativePath: relativePath,
                 size: size,
                 sizeText: Self.sizeText(size),
-                badge: Self.badge(forExtension: url.pathExtension)
+                badge: Self.badge(forExtension: fileURL.pathExtension)
+            ))
+        }
+
+        for url in urls {
+            guard out.count < Self.maxFiles else { break }
+            let key = url.standardizedFileURL.path
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey]) else { continue }
+            if values.isRegularFile == true {
+                appendFile(url, relativePath: nil)
+                continue
+            }
+            guard values.isDirectory == true else { continue }
+            let rootName = Self.sanitizedPathComponent(url.lastPathComponent.nilIfEmpty ?? "Folder")
+            let rootPath = key
+            let enumerator = FileManager.default.enumerator(
+                at: url,
+                includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey],
+                options: [.skipsHiddenFiles]
             )
-        }.prefix(Self.maxFiles).map { $0 }
+            while out.count < Self.maxFiles, let item = enumerator?.nextObject() as? URL {
+                guard let itemValues = try? item.resourceValues(forKeys: [.isRegularFileKey]),
+                      itemValues.isRegularFile == true else { continue }
+                let itemPath = item.standardizedFileURL.path
+                let suffix: String
+                if itemPath.hasPrefix(rootPath + "/") {
+                    suffix = String(itemPath.dropFirst(rootPath.count + 1))
+                } else {
+                    suffix = item.lastPathComponent
+                }
+                let relative = ([rootName] + suffix.split(separator: "/").map(String.init))
+                    .map(Self.sanitizedPathComponent)
+                    .filter { !$0.isEmpty }
+                    .joined(separator: "/")
+                appendFile(item, relativePath: relative.nilIfEmpty)
+            }
+        }
+        return out
     }
 
     private func selectionStatus(for count: Int) -> String {
@@ -393,6 +462,7 @@ final class LocalFileTransferManager: ObservableObject {
         queuedFiles = queued
         persistStagedState()
         if added > 0 {
+            statusText = added == 1 ? "1 file saved for next send" : "\(added) files saved for next send"
             return
         } else if overflow > 0 {
             statusText = "Queue full (max 5 files)"
@@ -493,7 +563,7 @@ final class LocalFileTransferManager: ObservableObject {
 
     private func startFileSendAttempt(files: [LocalTransferFile], transferIDs: [String: String],
                                       pairing: Pairing, clearWhenDone: Bool, attempt: Int, transferID: UUID) {
-        let delay: TimeInterval = attempt == 0 ? 1.1 : 0.4 * Double(attempt)
+        let delay: TimeInterval = attempt == 0 ? Self.initialFileSendDelay : Self.retryFileSendDelayStep * Double(attempt)
         queue.asyncAfter(deadline: .now() + delay) {
             guard self.isOutgoingTransferCurrent(transferID) else { return }
             if attempt == 0, let endpoint = self.peerEndpoint {
@@ -514,7 +584,8 @@ final class LocalFileTransferManager: ObservableObject {
                         } else {
                             self.finishSend(success: false,
                                             message: "Couldn't reach your phone. This Wi-Fi may block device-to-device traffic.",
-                                            clearWhenDone: clearWhenDone, transferID: transferID)
+                                            clearWhenDone: clearWhenDone, transferID: transferID,
+                                            filesInTransfer: files)
                         }
                         return
                     }
@@ -532,6 +603,33 @@ final class LocalFileTransferManager: ObservableObject {
         guard isOutgoingTransferCurrent(transferID) else { return }
         let connection = NWConnection(to: endpoint, using: .tcp)
         setActiveOutboundConnection(connection)
+        let stateLock = NSLock()
+        var settled = false
+        func settle(_ block: () -> Void) {
+            stateLock.lock()
+            if settled {
+                stateLock.unlock()
+                return
+            }
+            settled = true
+            stateLock.unlock()
+            block()
+        }
+        let timeout = Self.fileConnectTimeout + (Double(attempt) * 0.35)
+        let timeoutWork = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            guard self.isOutgoingTransferCurrent(transferID) else { return }
+            settle {
+                connection.cancel()
+                self.clearActiveOutboundConnection(connection)
+                self.peerEndpoint = nil
+                self.clearCachedPeerEndpoint(roomId: pairing.roomId)
+                self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                 clearWhenDone: clearWhenDone, attempt: attempt,
+                                 message: "Send timed out", transferID: transferID)
+            }
+        }
+        queue.asyncAfter(deadline: .now() + timeout, execute: timeoutWork)
         connection.stateUpdateHandler = { [weak self] state in
             guard let self else { return }
             guard self.isOutgoingTransferCurrent(transferID) else {
@@ -541,18 +639,28 @@ final class LocalFileTransferManager: ObservableObject {
             }
             switch state {
             case .ready:
-                self.sendTransfer(files: files, transferIDs: transferIDs, pairing: pairing, on: connection,
-                                  clearWhenDone: clearWhenDone, attempt: attempt, transferID: transferID)
+                settle {
+                    timeoutWork.cancel()
+                    self.cachePeerEndpoint(endpoint, roomId: pairing.roomId)
+                    self.sendTransfer(files: files, transferIDs: transferIDs, pairing: pairing, on: connection,
+                                      clearWhenDone: clearWhenDone, attempt: attempt, transferID: transferID)
+                }
             case .failed(let error):
-                connection.cancel()
-                self.clearActiveOutboundConnection(connection)
-                self.peerEndpoint = nil
-                self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
-                                 clearWhenDone: clearWhenDone, attempt: attempt,
-                                 message: "Send failed: \(error.localizedDescription)", transferID: transferID)
+                settle {
+                    timeoutWork.cancel()
+                    connection.cancel()
+                    self.clearActiveOutboundConnection(connection)
+                    self.peerEndpoint = nil
+                    self.clearCachedPeerEndpoint(roomId: pairing.roomId)
+                    self.retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
+                                     clearWhenDone: clearWhenDone, attempt: attempt,
+                                     message: "Send failed: \(error.localizedDescription)", transferID: transferID)
+                }
             case .cancelled:
-                self.clearActiveOutboundConnection(connection)
-                break
+                settle {
+                    timeoutWork.cancel()
+                    self.clearActiveOutboundConnection(connection)
+                }
             default:
                 break
             }
@@ -581,6 +689,7 @@ final class LocalFileTransferManager: ObservableObject {
             guard let self else { return }
             switch state {
             case .ready:
+                self.cachePeerEndpoint(endpoint, roomId: pairing.roomId)
                 self.sendPayload(payload, pairing: pairing, on: connection, requireAck: requireAck, completion: finish)
             case .failed:
                 finish(false)
@@ -695,7 +804,8 @@ final class LocalFileTransferManager: ObservableObject {
             keyBase64url: pairing.roomKey
         ) else {
             finishSend(success: false, message: "Could not prepare files",
-                       clearWhenDone: clearWhenDone, transferID: transferID)
+                       clearWhenDone: clearWhenDone, transferID: transferID,
+                       filesInTransfer: files)
             connection.cancel()
             clearActiveOutboundConnection(connection)
             return
@@ -751,7 +861,8 @@ final class LocalFileTransferManager: ObservableObject {
             clearActiveOutboundConnection(connection)
             finishSend(success: true,
                        message: files.count == 1 ? "Sent \(files[0].name)" : "Sent \(files.count) files",
-                       clearWhenDone: clearWhenDone, transferID: transferID)
+                       clearWhenDone: clearWhenDone, transferID: transferID,
+                       filesInTransfer: files)
             return
         }
 
@@ -759,7 +870,8 @@ final class LocalFileTransferManager: ObservableObject {
         let transferId = transferIDs[file.id] ?? UUID().uuidString
         let metadata = TransferFileMetadata(name: file.name, size: file.size,
                                             mimeType: Self.mimeType(for: file.url),
-                                            kind: "file", transferId: transferId)
+                                            kind: "file", transferId: transferId,
+                                            relativePath: file.relativePath)
         guard let metadataData = try? JSONEncoder().encode(metadata),
               let encryptedMetadata = RayClipCrypto.encryptData(metadataData, keyBase64url: pairing.roomKey),
               let encryptedMetadataData = encryptedMetadata.data(using: .utf8) else {
@@ -900,10 +1012,12 @@ final class LocalFileTransferManager: ObservableObject {
             let fileIssue = normalized.contains("could not read") || normalized.contains("could not prepare")
             finishSend(success: false,
                        message: fileIssue ? message : "Couldn't reach your phone. This Wi-Fi may block device-to-device traffic.",
-                       clearWhenDone: clearWhenDone, transferID: transferID)
+                       clearWhenDone: clearWhenDone, transferID: transferID,
+                       filesInTransfer: files)
             return
         }
         peerEndpoint = nil
+        clearCachedPeerEndpoint(roomId: pairing.roomId)
         let nextAttempt = attempt + 1
         DispatchQueue.main.async {
             self.statusText = "Reconnecting (\(nextAttempt)/\(Self.maxFileSendRetries))..."
@@ -912,19 +1026,29 @@ final class LocalFileTransferManager: ObservableObject {
                              clearWhenDone: clearWhenDone, attempt: nextAttempt, transferID: transferID)
     }
 
-    private func finishSend(success: Bool, message: String, clearWhenDone: Bool, transferID: UUID) {
+    private func finishSend(success: Bool, message: String, clearWhenDone: Bool, transferID: UUID,
+                            filesInTransfer: [LocalTransferFile] = []) {
         guard isOutgoingTransferCurrent(transferID) else { return }
         clearActiveOutboundConnection()
         DispatchQueue.main.async {
             self.busy = false
             self.activeOutgoingFileIDs = []
             self.progress = nil
+            let savedForRetry = (!success && !clearWhenDone)
+                ? self.saveFilesForRetry(filesInTransfer)
+                : 0
             if success && clearWhenDone {
                 self.pendingFiles = []
             }
             self.mergeQueuedIntoPending()
             if !success {
-                self.statusText = message
+                if savedForRetry > 0 {
+                    self.statusText = savedForRetry == 1
+                        ? "Send failed — 1 file saved for retry"
+                        : "Send failed — \(savedForRetry) files saved for retry"
+                } else {
+                    self.statusText = message
+                }
             } else if !self.pendingFiles.isEmpty {
                 self.statusText = self.selectionStatus(for: self.pendingFiles.count)
             } else if !self.queuedFiles.isEmpty {
@@ -934,11 +1058,31 @@ final class LocalFileTransferManager: ObservableObject {
                 self.statusText = message
             }
             if success {
-                self.sendCompletionToken = self.sendCompletionToken == Int.max ? 0 : self.sendCompletionToken + 1
+                let wasExpanded = NotchController.shared.expanded
+                NotchController.shared.revealFiles(seconds: 3.2)
+                let delay = wasExpanded ? 0 : Self.completionFeedbackDelay
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    self.sendCompletionToken = self.sendCompletionToken == Int.max ? 0 : self.sendCompletionToken + 1
+                }
             }
             self.persistStagedState()
-            NotchController.shared.revealFiles(seconds: success ? 3 : 5)
+            if !success {
+                NotchController.shared.revealFiles(seconds: 5)
+            }
         }
+    }
+
+    private func saveFilesForRetry(_ files: [LocalTransferFile]) -> Int {
+        guard !files.isEmpty else { return 0 }
+        var seen = Set((pendingFiles + queuedFiles).map(\.id))
+        var added = 0
+        for file in files {
+            guard seen.insert(file.id).inserted else { continue }
+            guard queuedFiles.count < Self.maxFiles else { break }
+            queuedFiles.append(file)
+            added += 1
+        }
+        return added
     }
 
     private func persistStagedState() {
@@ -980,7 +1124,7 @@ final class LocalFileTransferManager: ObservableObject {
             let port = NWEndpoint.Port(rawValue: Self.fixedPort) ?? .any
             let listener = try NWListener(using: .tcp, on: port)
             listener.service = NWListener.Service(
-                name: "RayClip-\(PairStore.deviceId)",
+                name: "Rayclip-\(PairStore.deviceId)",
                 type: Self.serviceType,
                 txtRecord: NWTXTRecord([
                     "room": pairing.roomId,
@@ -1019,10 +1163,12 @@ final class LocalFileTransferManager: ObservableObject {
         let browser = NWBrowser(for: .bonjour(type: Self.serviceType, domain: nil), using: .tcp)
         browser.browseResultsChangedHandler = { [weak self] results, _ in
             guard let self else { return }
-            self.peerEndpoint = results.first { result in
+            if let endpoint = results.first(where: { result in
                 guard case .bonjour(let txt) = result.metadata else { return false }
                 return txt["room"] == pairing.roomId && txt["device"] != PairStore.deviceId
-            }?.endpoint
+            })?.endpoint {
+                self.cachePeerEndpoint(endpoint, roomId: pairing.roomId)
+            }
         }
         browser.start(queue: queue)
         self.browser = browser
@@ -1031,7 +1177,7 @@ final class LocalFileTransferManager: ObservableObject {
     private func startPeerAnnouncements(pairing: Pairing) {
         announceTimer?.cancel()
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + 1, repeating: Self.localPeerAnnounceInterval)
+        timer.schedule(deadline: .now() + 0.6, repeating: Self.localPeerAnnounceInterval)
         timer.setEventHandler { [weak self] in
             self?.announceLocalPeer(pairing: pairing, immediate: false)
         }
@@ -1055,7 +1201,7 @@ final class LocalFileTransferManager: ObservableObject {
             )
         }
         if immediate {
-            queue.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            queue.asyncAfter(deadline: .now() + Self.localPeerRefreshDelay) { [weak self] in
                 guard let self else { return }
                 let refreshed = Self.localIPv4Addresses()
                 guard !refreshed.isEmpty else { return }
@@ -1074,13 +1220,37 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     private func findPeerEndpoint(pairing: Pairing, completion: @escaping (NWEndpoint?) -> Void) {
-        findFixedPortPeer { endpoint in
+        if let endpoint = peerEndpoint {
+            completion(endpoint)
+            return
+        }
+
+        let lock = NSLock()
+        var finished = false
+        var pending = 2
+
+        func resolve(_ endpoint: NWEndpoint?) {
+            lock.lock()
+            if finished {
+                lock.unlock()
+                return
+            }
             if let endpoint {
+                finished = true
+                lock.unlock()
+                self.cachePeerEndpoint(endpoint, roomId: pairing.roomId)
                 completion(endpoint)
                 return
             }
-            self.findServerHintPeer(pairing: pairing, completion: completion)
+            pending -= 1
+            let done = pending <= 0
+            if done { finished = true }
+            lock.unlock()
+            if done { completion(nil) }
         }
+
+        findFixedPortPeer { resolve($0) }
+        findServerHintPeer(pairing: pairing) { resolve($0) }
     }
 
     private func findServerHintPeer(pairing: Pairing, completion: @escaping (NWEndpoint?) -> Void) {
@@ -1090,7 +1260,7 @@ final class LocalFileTransferManager: ObservableObject {
                 token: pairing.roomToken,
                 excludeDeviceId: PairStore.deviceId
             )
-            let candidates = peer?.addresses ?? []
+            let candidates = prioritizedHosts(peer?.addresses ?? [])
             let portValue = peer?.port ?? Int(Self.fixedPort)
             guard !candidates.isEmpty,
                   (1...65535).contains(portValue),
@@ -1164,7 +1334,7 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     private func findFixedPortPeer(completion: @escaping (NWEndpoint?) -> Void) {
-        let candidates = Self.localSubnetCandidates()
+        let candidates = prioritizedHosts(Self.localSubnetCandidates())
         guard !candidates.isEmpty,
               let port = NWEndpoint.Port(rawValue: Self.fixedPort) else {
             completion(nil)
@@ -1285,6 +1455,10 @@ final class LocalFileTransferManager: ObservableObject {
                 self.statusText = saved.count == 1 ? "File received from \(header.sourceDeviceName)" : "\(saved.count) files received from \(header.sourceDeviceName)"
                 DownloadsManager.shared.refresh()
                 NotchController.shared.revealFiles(seconds: Self.fileReceivedRevealSeconds)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    NotchController.shared.playIncomingFeedback()
+                    NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                }
             }
             return
         }
@@ -1338,7 +1512,7 @@ final class LocalFileTransferManager: ObservableObject {
                 return
             }
 
-            guard let output = self.outputURL(for: metadata.name),
+            guard let output = self.outputURL(for: metadata.name, relativePath: metadata.relativePath),
                   FileManager.default.createFile(atPath: output.path, contents: nil),
                   let handle = try? FileHandle(forWritingTo: output) else {
                 connection.cancel()
@@ -1406,7 +1580,7 @@ final class LocalFileTransferManager: ObservableObject {
                                         saved: [URL], resumeCapable: Bool) {
         if fileOffset >= metadata.size {
             try? handle.close()
-            guard let output = outputURL(for: metadata.name) else {
+            guard let output = outputURL(for: metadata.name, relativePath: metadata.relativePath) else {
                 connection.cancel()
                 DispatchQueue.main.async {
                     self.busy = false
@@ -1663,15 +1837,19 @@ final class LocalFileTransferManager: ObservableObject {
         readMore()
     }
 
-    private func outputURL(for rawName: String) -> URL? {
+    private func outputURL(for rawName: String, relativePath: String?) -> URL? {
         guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return nil }
-        let dir = downloads.appendingPathComponent("RayClip", isDirectory: true)
+        let dir = downloads.appendingPathComponent("Rayclip", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let clean = rawName
-            .replacingOccurrences(of: "/", with: "-")
-            .replacingOccurrences(of: ":", with: "-")
-            .nilIfEmpty ?? "RayClip File"
-        var candidate = dir.appendingPathComponent(clean)
+        let pathComponents = (relativePath?.split(separator: "/").map(String.init) ?? [])
+            .map(Self.sanitizedPathComponent)
+            .filter { !$0.isEmpty }
+        let cleanName = Self.sanitizedPathComponent(pathComponents.last ?? rawName)
+            .nilIfEmpty ?? "Rayclip File"
+        let subdirs = pathComponents.dropLast()
+        let targetDir = subdirs.reduce(dir) { $0.appendingPathComponent($1, isDirectory: true) }
+        try? FileManager.default.createDirectory(at: targetDir, withIntermediateDirectories: true)
+        var candidate = targetDir.appendingPathComponent(cleanName)
         let ext = candidate.pathExtension
         let base = candidate.deletingPathExtension().lastPathComponent
         var i = 2
@@ -1686,7 +1864,7 @@ final class LocalFileTransferManager: ObservableObject {
     private func partialsDirectoryURL() -> URL? {
         guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return nil }
         let dir = downloads
-            .appendingPathComponent("RayClip", isDirectory: true)
+            .appendingPathComponent("Rayclip", isDirectory: true)
             .appendingPathComponent(Self.partialsFolder, isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
@@ -1743,12 +1921,84 @@ final class LocalFileTransferManager: ObservableObject {
         }
     }
 
+    private static func sanitizedPathComponent(_ raw: String) -> String {
+        raw.replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: "\\", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private static func mimeType(for url: URL) -> String {
         if let type = UTType(filenameExtension: url.pathExtension),
            let mime = type.preferredMIMEType {
             return mime
         }
         return "application/octet-stream"
+    }
+
+    private static func cachedPeerDefaultsKey(roomId: String) -> String {
+        cachedPeerDefaultsPrefix + roomId
+    }
+
+    private func cachePeerEndpoint(_ endpoint: NWEndpoint, roomId: String) {
+        guard case .hostPort(let host, let port) = endpoint else { return }
+        let hostString = "\(host)".trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !hostString.isEmpty else { return }
+        peerEndpoint = endpoint
+        UserDefaults.standard.set(
+            ["host": hostString, "port": Int(port.rawValue)],
+            forKey: Self.cachedPeerDefaultsKey(roomId: roomId)
+        )
+    }
+
+    private func clearCachedPeerEndpoint(roomId: String) {
+        UserDefaults.standard.removeObject(forKey: Self.cachedPeerDefaultsKey(roomId: roomId))
+    }
+
+    private func loadSavedPeerEndpoint(roomId: String) -> NWEndpoint? {
+        guard let cached = UserDefaults.standard.dictionary(forKey: Self.cachedPeerDefaultsKey(roomId: roomId)),
+              let host = cached["host"] as? String,
+              let portValue = cached["port"] as? Int,
+              (1...65535).contains(portValue),
+              let port = NWEndpoint.Port(rawValue: UInt16(portValue)) else {
+            return nil
+        }
+        let normalizedHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedHost.isEmpty else { return nil }
+        guard isHostOnCurrentLocalNetwork(normalizedHost) else {
+            clearCachedPeerEndpoint(roomId: roomId)
+            return nil
+        }
+        return .hostPort(host: NWEndpoint.Host(normalizedHost), port: port)
+    }
+
+    private func prioritizedHosts(_ hosts: [String]) -> [String] {
+        var ordered: [String] = []
+        var seen = Set<String>()
+        if let knownHost = currentPeerHost(), seen.insert(knownHost).inserted {
+            ordered.append(knownHost)
+        }
+        for raw in hosts {
+            let host = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !host.isEmpty else { continue }
+            if seen.insert(host).inserted {
+                ordered.append(host)
+            }
+        }
+        return ordered
+    }
+
+    private func currentPeerHost() -> String? {
+        guard case .hostPort(let host, _) = peerEndpoint else { return nil }
+        let value = "\(host)".trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty ? nil : value
+    }
+
+    private func isHostOnCurrentLocalNetwork(_ host: String) -> Bool {
+        let parts = host.split(separator: ".").compactMap { Int($0) }
+        guard parts.count == 4 else { return true } // non-IPv4 or hostname: keep it
+        let prefix = "\(parts[0]).\(parts[1]).\(parts[2])."
+        return Self.localIPv4Addresses().contains { $0.hasPrefix(prefix) }
     }
 
     private static func localSubnetCandidates() -> [String] {
@@ -1817,15 +2067,17 @@ private struct TransferFileMetadata: Codable {
     let kind: String?
     let transferId: String?
     let sentAtMs: Int64?
+    let relativePath: String?
 
     init(name: String, size: Int64, mimeType: String, kind: String? = "file",
-         transferId: String? = nil, sentAtMs: Int64? = nil) {
+         transferId: String? = nil, sentAtMs: Int64? = nil, relativePath: String? = nil) {
         self.name = name
         self.size = size
         self.mimeType = mimeType
         self.kind = kind
         self.transferId = transferId
         self.sentAtMs = sentAtMs
+        self.relativePath = relativePath
     }
 }
 

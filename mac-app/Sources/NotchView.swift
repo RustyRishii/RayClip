@@ -18,13 +18,29 @@ struct NotchView: View {
     @State private var panelRevealWork: DispatchWorkItem?
     @State private var showFileSendCompletion = false
     @State private var fileSendCompletionWork: DispatchWorkItem?
+    @State private var dropMagnetized = false
+    @State private var textArrivalPulse = false
+    @State private var screenshotArrivalPulse = false
+    @State private var filesStatusPulse = false
+    @State private var hoveredTopTab: NotchController.Tab?
+    @State private var hoveredHomeTab: NotchController.HomeTab?
 
     private var shapeSize: CGSize {
         controller.expanded ? controller.expandedSize : controller.compactSize
     }
 
-    private let fileContentWidth: CGFloat = 360
-    private let panelRevealDelay: TimeInterval = 0.36
+    private let fileContentWidth: CGFloat = 392
+
+    private enum Motion {
+        static let panelRevealDelay: TimeInterval = 0.08
+        static let panelShow = Animation.easeOut(duration: 0.12)
+        static let panelHide = Animation.easeOut(duration: 0.1)
+        static let dropMagnet = Animation.spring(response: 0.28, dampingFraction: 0.76, blendDuration: 0.04)
+        static let arrivalIn = Animation.spring(response: 0.26, dampingFraction: 0.72, blendDuration: 0.02)
+        static let arrivalOut = Animation.easeOut(duration: 0.18)
+        static let screenSlide = Animation.spring(response: 0.34, dampingFraction: 0.86, blendDuration: 0.08)
+        static let hoverFade = Animation.easeOut(duration: 0.14)
+    }
 
     private func isWifiWarning(_ text: String) -> Bool {
         let normalized = text.lowercased()
@@ -32,6 +48,64 @@ struct NotchView: View {
             normalized.contains("same wifi") ||
             normalized.contains("connect your android device") ||
             normalized.contains("couldn't reach your phone")
+    }
+
+    private func triggerTextArrivalPulse() {
+        withAnimation(Motion.arrivalIn) { textArrivalPulse = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            withAnimation(Motion.arrivalOut) { textArrivalPulse = false }
+        }
+    }
+
+    private func triggerScreenshotArrivalPulse() {
+        withAnimation(Motion.arrivalIn) { screenshotArrivalPulse = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+            withAnimation(Motion.arrivalOut) { screenshotArrivalPulse = false }
+        }
+    }
+
+    private func shouldPulseFilesStatus(_ text: String) -> Bool {
+        let lowered = text.lowercased()
+        if lowered.hasPrefix("queue "), lowered.contains(": sending") { return false }
+        if lowered.hasPrefix("receiving "), lowered.hasPrefix("resuming ") { return false }
+        return lowered.contains("selected")
+            || lowered.contains("sent")
+            || lowered.contains("received")
+            || lowered.contains("failed")
+            || lowered.contains("couldn't")
+            || lowered.contains("retry")
+            || lowered.contains("canceled")
+            || lowered.contains("wait for this transfer")
+            || isWifiWarning(text)
+    }
+
+    private func statusHaptic(for text: String) -> NSHapticFeedbackManager.FeedbackPattern? {
+        let lowered = text.lowercased()
+        if lowered.hasPrefix("queue "), lowered.contains(": sending") { return nil }
+        if lowered.hasPrefix("receiving "), lowered.hasPrefix("resuming ") { return nil }
+        if lowered.contains("failed")
+            || lowered.contains("couldn't")
+            || lowered.contains("wait for this transfer")
+            || isWifiWarning(text) {
+            return .levelChange
+        }
+        if lowered.contains("sent")
+            || lowered.contains("received")
+            || lowered.contains("selected") {
+            return .alignment
+        }
+        return nil
+    }
+
+    private func triggerFilesStatusPulse(_ text: String) {
+        guard shouldPulseFilesStatus(text) else { return }
+        withAnimation(Motion.arrivalIn) { filesStatusPulse = true }
+        if let pattern = statusHaptic(for: text) {
+            NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            withAnimation(Motion.arrivalOut) { filesStatusPulse = false }
+        }
     }
 
     private var transferProgressPercentText: String {
@@ -43,15 +117,13 @@ struct NotchView: View {
     private func transferProgress(_ width: CGFloat) -> some View {
         if let progress = fileTransfer.progress {
             VStack(spacing: 4) {
-                ProgressView(value: max(0, min(1, progress)))
-                    .progressViewStyle(.linear)
-                    .tint(.notchTextSecondary)
-                    .animation(.linear(duration: 0.12), value: progress)
+                NotchProgressBar(progress: max(0, min(1, progress)))
+                    .frame(width: width, height: 8)
                 Text(transferProgressPercentText)
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(Color.notchTextSecondary)
             }
-            .frame(width: width)
+            .frame(width: width, alignment: .center)
         }
     }
 
@@ -78,15 +150,26 @@ struct NotchView: View {
             .frame(width: shapeSize.width, height: shapeSize.height)
             .overlay {
                 if fileTransfer.dropTargeted {
-                    NotchShape(
-                        topCornerRadius: controller.expanded ? 12 : 6,
-                        bottomCornerRadius: controller.expanded ? 24 : 14
-                    )
-                    .stroke(Color.white.opacity(0.38),
-                            style: StrokeStyle(lineWidth: 1.4, dash: [7, 6]))
+                    ZStack {
+                        NotchShape(
+                            topCornerRadius: controller.expanded ? 12 : 6,
+                            bottomCornerRadius: controller.expanded ? 24 : 14
+                        )
+                        .fill(Color.rayClipMuted.opacity(0.12))
+                        NotchShape(
+                            topCornerRadius: controller.expanded ? 12 : 6,
+                            bottomCornerRadius: controller.expanded ? 24 : 14
+                        )
+                        .stroke(Color.rayClipSecondary.opacity(0.72),
+                                style: StrokeStyle(lineWidth: 1.2, dash: [6, 4]))
+                    }
                     .transition(.opacity)
                 }
             }
+            .scaleEffect(dropMagnetized ? 1.012 : 1, anchor: .top)
+            .shadow(color: Color.rayClipSecondary.opacity(dropMagnetized ? 0.18 : 0),
+                    radius: dropMagnetized ? 22 : 0,
+                    y: dropMagnetized ? 8 : 0)
             .overlay(alignment: .top) {
                 if controller.expanded && panelContentVisible {
                     panelContent
@@ -109,13 +192,33 @@ struct NotchView: View {
             .animation(.notch, value: fileTransfer.lastReceivedFiles)
             .animation(.notch, value: fileTransfer.busy)
             .onAppear {
+                dropMagnetized = fileTransfer.dropTargeted
                 syncPanelVisibility(animated: false)
             }
             .onChange(of: controller.expanded) { _, _ in
                 syncPanelVisibility(animated: true)
             }
+            .onChange(of: fileTransfer.dropTargeted) { _, targeted in
+                withAnimation(Motion.dropMagnet) { dropMagnetized = targeted }
+                if targeted {
+                    NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                }
+            }
+            .onChange(of: controller.lastClipText) { _, text in
+                guard !text.isEmpty else { return }
+                triggerTextArrivalPulse()
+            }
+            .onChange(of: controller.hasScreenshot) { _, hasScreenshot in
+                guard hasScreenshot else { return }
+                triggerScreenshotArrivalPulse()
+            }
+            .onChange(of: fileTransfer.statusText) { _, text in
+                triggerFilesStatusPulse(text)
+            }
             .onChange(of: fileTransfer.sendCompletionToken) { _, token in
                 guard token > 0 else { return }
+                controller.playIncomingFeedback()
+                NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
                 playFileSendCompletionAnimation()
             }
             .onDisappear {
@@ -143,7 +246,7 @@ struct NotchView: View {
 
         guard controller.expanded else {
             if animated {
-                withAnimation(.easeOut(duration: 0.08)) {
+                withAnimation(Motion.panelHide) {
                     panelContentVisible = false
                 }
             } else {
@@ -155,12 +258,12 @@ struct NotchView: View {
         panelContentVisible = false
         let work = DispatchWorkItem {
             guard controller.expanded else { return }
-            withAnimation(.easeOut(duration: 0.12)) {
+            withAnimation(Motion.panelShow) {
                 panelContentVisible = true
             }
         }
         panelRevealWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + panelRevealDelay, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + Motion.panelRevealDelay, execute: work)
     }
 
     private func playFileSendCompletionAnimation() {
@@ -229,8 +332,8 @@ struct NotchView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
-        .animation(.notch, value: controller.tab)
-        .animation(.notch, value: controller.isOffline)
+        .animation(Motion.screenSlide, value: controller.tab)
+        .animation(Motion.screenSlide, value: controller.isOffline)
     }
 
     private var offlineView: some View {
@@ -264,12 +367,23 @@ struct NotchView: View {
                 tabButton("arrow.down.circle.fill", tab: .downloads)
             }
             Spacer()
-            // Right: Settings first, then battery.
-            HStack(spacing: 14) {
+            // Right: sound toggle, settings, then battery.
+            HStack(alignment: .center, spacing: 8) {
+                Button { controller.toggleSoundEnabled() } label: {
+                    Image(systemName: controller.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(controller.soundEnabled ? Color.notchTextSecondary : Color.notchTextTertiary)
+                        .frame(width: 32, height: 26, alignment: .center)
+                }
+                .buttonStyle(PressableButtonStyle())
+                .pointingHand()
+                .help(controller.soundEnabled ? "Disable notification sound" : "Enable notification sound")
+
                 Button { controller.openSettings() } label: {
                     Image(systemName: "gearshape.fill")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color.notchTextSecondary)
+                        .frame(width: 32, height: 26, alignment: .center)
                 }
                 .buttonStyle(PressableButtonStyle())
                 .pointingHand()
@@ -281,36 +395,51 @@ struct NotchView: View {
 
     private func tabButton(_ symbol: String, tab: NotchController.Tab) -> some View {
         let selected = controller.tab == tab
-        return Button { controller.select(tab: tab) } label: {
+        let hovering = hoveredTopTab == tab
+        return Button {
+            if controller.tab != tab {
+                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            }
+            controller.select(tab: tab)
+        } label: {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(selected ? Color.notchTextPrimary : Color.notchTextTertiary)
                 .frame(width: 32, height: 26)
                 .background {
-                    if selected {
-                        RoundedRectangle(cornerRadius: 7)
-                            .fill(Color.rayClipBrand.opacity(0.28))
-                            .matchedGeometryEffect(id: "tabPill", in: tabPill)
+                    ZStack {
+                        if hovering && !selected {
+                            RoundedRectangle(cornerRadius: 7)
+                                .fill(Color.white.opacity(0.08))
+                        }
+                        if selected {
+                            RoundedRectangle(cornerRadius: 7)
+                                .fill(Color.rayClipBrand.opacity(0.28))
+                                .matchedGeometryEffect(id: "tabPill", in: tabPill)
+                        }
                     }
                 }
                 .contentShape(Rectangle())
+                .scaleEffect(hovering && !selected ? 1.04 : 1)
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()
+        .onHover { inside in
+            withAnimation(Motion.hoverFade) {
+                hoveredTopTab = inside ? tab : (hoveredTopTab == tab ? nil : hoveredTopTab)
+            }
+        }
         .animation(.notch, value: controller.tab)
     }
 
     @ViewBuilder
     private var batteryView: some View {
         if let pct = controller.phoneBattery {
-            HStack(spacing: 5) {
-                Text("\(pct)%")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color.notchTextPrimary)
-                Image(systemName: batterySymbol(pct, charging: controller.phoneCharging))
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(batteryColor(pct, charging: controller.phoneCharging))
-            }
+            let value = max(0, min(100, pct))
+            BatteryValueIcon(
+                percent: value,
+                charging: controller.phoneCharging
+            )
         }
     }
 
@@ -335,7 +464,7 @@ struct NotchView: View {
                 Image(systemName: "paperclip.circle.fill")
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(Color.rayClipBrand)
-                Text("Welcome to RayClip")
+                Text("Welcome to Rayclip")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.notchTextPrimary)
                     .multilineTextAlignment(.center)
@@ -358,7 +487,7 @@ struct NotchView: View {
                 Image(systemName: "paperclip")
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(Color.notchTextPrimary)
-                Text("RayClip")
+                Text("Rayclip")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.notchTextPrimary)
                 Text("Sync clipboard, screenshots & share files with your Android phone")
@@ -379,19 +508,23 @@ struct NotchView: View {
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .padding(.horizontal, 22).padding(.vertical, 9)
                 .background(RoundedRectangle(cornerRadius: 9).fill(Color.rayClipBrand))
-                .foregroundStyle(Color.notchTextPrimary)
+                .foregroundStyle(Color.rayClipDeep)
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()
     }
 
     private var pairButton: some View {
-        Button { controller.openSettings() } label: {
+        Button { controller.openPairingQRCode() } label: {
             Text("Pair")
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .padding(.horizontal, 26).padding(.vertical, 9)
-                .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
-                .foregroundStyle(.black)
+                .background(RoundedRectangle(cornerRadius: 9).fill(Color.rayClipBrand))
+                .foregroundStyle(Color.rayClipDeep)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 9)
+                        .stroke(Color.white.opacity(0.22), lineWidth: 0.8)
+                )
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()
@@ -425,7 +558,13 @@ struct NotchView: View {
     private func homePillButton(_ title: String, _ icon: String,
                                 _ tab: NotchController.HomeTab) -> some View {
         let selected = controller.homeTab == tab
-        return Button { controller.selectHome(tab) } label: {
+        let hovering = hoveredHomeTab == tab
+        return Button {
+            if controller.homeTab != tab {
+                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            }
+            controller.selectHome(tab)
+        } label: {
             HStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 10, weight: .bold))
                 Text(title).font(.system(size: 12, weight: .semibold, design: .rounded))
@@ -433,17 +572,28 @@ struct NotchView: View {
             .foregroundStyle(selected ? Color.notchTextPrimary : Color.notchTextTertiary)
             .padding(.horizontal, 16).padding(.vertical, 8)
             .background {
-                if selected {
-                    Capsule().fill(Color.rayClipBrand.opacity(0.28))
-                        .matchedGeometryEffect(id: "homePill", in: homePill)
+                ZStack {
+                    if hovering && !selected {
+                        Capsule().fill(Color.white.opacity(0.08))
+                    }
+                    if selected {
+                        Capsule().fill(Color.rayClipBrand.opacity(0.28))
+                            .matchedGeometryEffect(id: "homePill", in: homePill)
+                    }
                 }
             }
             // Make the whole pill tappable, not just the glyphs — an unselected
             // pill has no background, so without this only the text registered.
             .contentShape(Capsule())
+            .scaleEffect(hovering && !selected ? 1.02 : 1)
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()
+        .onHover { inside in
+            withAnimation(Motion.hoverFade) {
+                hoveredHomeTab = inside ? tab : (hoveredHomeTab == tab ? nil : hoveredHomeTab)
+            }
+        }
         .animation(.notch, value: controller.homeTab)
     }
 
@@ -494,6 +644,8 @@ struct NotchView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 8)
+        .scaleEffect(textArrivalPulse ? 1.015 : 1)
+        .shadow(color: Color.white.opacity(textArrivalPulse ? 0.12 : 0), radius: textArrivalPulse ? 10 : 0)
     }
 
     // MARK: Files screen
@@ -515,25 +667,38 @@ struct NotchView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.scale(scale: 0.92).combined(with: .opacity))
+                } else if !controller.isPaired && fileTransfer.statusText == "Please pair your phone to send files" {
+                    VStack(spacing: 12) {
+                        Image(systemName: "iphone.gen2")
+                            .font(.system(size: 26, weight: .semibold))
+                            .foregroundStyle(Color.notchTextPrimary)
+                        Text("Please pair your phone to send files")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Color.notchTextPrimary)
+                            .multilineTextAlignment(.center)
+                        pairButton
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.scale(scale: 0.94).combined(with: .opacity))
                 } else if !fileTransfer.pendingFiles.isEmpty {
-                    VStack(spacing: 0) {
+                    VStack(spacing: 10) {
                         let warning = isWifiWarning(fileTransfer.statusText)
-                        Spacer(minLength: 6)
                         VStack(spacing: 3) {
                             HStack(alignment: .center, spacing: 7) {
                                 Image(systemName: warning ? "exclamationmark.triangle.fill" : "paperplane.fill")
                                     .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(warning ? Color.yellow : Color.notchTextPrimary)
+                                    .foregroundStyle(Color.notchTextPrimary)
                                 Text(fileTransfer.statusText)
                                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                                     .foregroundStyle(Color.notchTextPrimary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.84)
-                                    .truncationMode(.tail)
+                                    .lineLimit(warning ? 3 : 2)
+                                    .minimumScaleFactor(0.88)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
                             .background {
                                 if warning {
                                     RoundedRectangle(cornerRadius: 10)
@@ -543,7 +708,7 @@ struct NotchView: View {
                             .overlay {
                                 if warning {
                                     RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.yellow.opacity(0.52), lineWidth: 1)
+                                        .stroke(Color.white.opacity(0.42), lineWidth: 1)
                                 }
                             }
                             .modifier(ShakeEffect(animatableData: wifiWarningShake, amplitude: warning ? 5 : 0))
@@ -552,16 +717,19 @@ struct NotchView: View {
                                 withAnimation(.linear(duration: 0.38)) {
                                     wifiWarningShake += 1
                                 }
-                            }
+                        }
+                        .scaleEffect(filesStatusPulse ? 1.012 : 1)
+                        .shadow(color: Color.white.opacity(filesStatusPulse ? 0.09 : 0),
+                                radius: filesStatusPulse ? 8 : 0)
 
-                            Text("to \(controller.peerName)")
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                        Text("to \(controller.peerName)")
+                            .font(.system(size: 11, weight: .medium, design: .rounded))
                                 .foregroundStyle(Color.notchTextSecondary)
                                 .lineLimit(1)
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 2)
 
                         fileShelf(fileTransfer.pendingFiles)
                             .frame(height: 92)
@@ -571,7 +739,6 @@ struct NotchView: View {
                         }
                         queuedNextHint
                             .padding(.top, fileTransfer.queuedFiles.isEmpty ? 0 : 4)
-                        Spacer(minLength: 10)
                         HStack(spacing: 10) {
                             notchButton("Clear", "xmark", prominent: false) {
                                 fileTransfer.clearPending()
@@ -584,49 +751,53 @@ struct NotchView: View {
                                 }
                             }
                         }
-                        Spacer(minLength: 6)
                     }
                     .frame(width: fileContentWidth)
                     .padding(.horizontal, 8)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if !fileTransfer.lastReceivedFiles.isEmpty {
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 6)
+                    VStack(spacing: 10) {
                         HStack(alignment: .center, spacing: 9) {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(.green)
+                                .foregroundStyle(Color.notchTextPrimary)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(fileTransfer.statusText)
                                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                                     .foregroundStyle(Color.notchTextPrimary)
                                     .lineLimit(1)
-                                Text("saved to Downloads/RayClip")
+                                Text("saved to Downloads/Rayclip")
                                     .font(.system(size: 11, weight: .medium, design: .rounded))
                                     .foregroundStyle(Color.notchTextTertiary)
                                     .lineLimit(1)
                             }
                         }
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 2)
+                        .scaleEffect(filesStatusPulse ? 1.012 : 1)
+                        .shadow(color: Color.white.opacity(filesStatusPulse ? 0.08 : 0),
+                                radius: filesStatusPulse ? 8 : 0)
                         fileShelf(fileTransfer.lastReceivedFiles)
                             .frame(height: 92)
                         if fileTransfer.progress != nil {
                             transferProgress(280)
-                                .padding(.top, 8)
+                                .padding(.top, 2)
                         }
-                        Spacer(minLength: 10)
                         HStack(spacing: 10) {
-                            notchButton(fileTransfer.lastReceivedFiles.count == 1 ? "Open" : "Open Folder",
-                                        "arrow.up.right", prominent: true, iconTrailing: true) {
+                            LaunchingNotchButton(
+                                title: fileTransfer.lastReceivedFiles.count == 1 ? "Open" : "Open Folder",
+                                symbol: "arrow.up.right",
+                                prominent: true
+                            ) {
                                 fileTransfer.openReceived()
                             }
                         }
-                        Spacer(minLength: 6)
                     }
                     .frame(width: fileContentWidth)
                     .padding(.horizontal, 8)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
                     VStack(spacing: 0) {
@@ -649,13 +820,16 @@ struct NotchView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                         if !fileTransfer.busy {
-                            Text("Files can be shared only if both devices are on the same Wi-Fi")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundStyle(Color.notchTextTertiary)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.bottom, 7)
+                            HStack(spacing: 6) {
+                                Circle().fill(Color.green).frame(width: 7, height: 7)
+                                Text("Files can be shared only if both devices are on the same Wi-Fi")
+                                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                                    .foregroundStyle(Color.notchTextTertiary)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(.bottom, 5)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -678,6 +852,7 @@ struct NotchView: View {
         .animation(.notch, value: fileTransfer.queuedFiles)
         .animation(.notch, value: fileTransfer.lastReceivedFiles)
         .animation(.notch, value: fileTransfer.busy)
+        .animation(.notch, value: fileTransfer.statusText)
         .animation(.spring(response: 0.24, dampingFraction: 0.8), value: showFileSendCompletion)
     }
 
@@ -706,7 +881,7 @@ struct NotchView: View {
     // MARK: Downloads screen
 
     private var downloadsScreen: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 9) {
             if !downloads.hasAccess {
                 downloadsAccessPrompt
             } else if downloads.items.isEmpty {
@@ -726,7 +901,7 @@ struct NotchView: View {
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.notchTextSecondary)
                 .padding(.horizontal, 14).padding(.vertical, 6)
-                .background(Capsule().fill(Color.white.opacity(0.08)))
+                .background(Capsule().fill(Color.rayClipSecondary.opacity(0.2)))
             HStack(spacing: 6) {
                 Circle().fill(Color.green).frame(width: 7, height: 7)
                 Text("Keep both devices on the same Wi-Fi to share files")
@@ -739,6 +914,7 @@ struct NotchView: View {
         // Top-align so the list hugs the top and the labels sit right beneath it
         // (any spare height falls below the labels, not as a gap above them).
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 14)
     }
 
     private var downloadsAccessPrompt: some View {
@@ -746,7 +922,7 @@ struct NotchView: View {
             Image(systemName: "folder.badge.questionmark")
                 .font(.system(size: 26, weight: .semibold))
                 .foregroundStyle(Color.notchTextPrimary)
-            Text("Let RayClip see your Downloads")
+            Text("Enable quick sending from Downloads")
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.notchTextPrimary)
                 .multilineTextAlignment(.center)
@@ -754,8 +930,8 @@ struct NotchView: View {
                 Text("Allow access")
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .padding(.horizontal, 22).padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.white))
-                    .foregroundStyle(.black)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.rayClipMuted))
+                    .foregroundStyle(Color.rayClipDeep)
             }
             .buttonStyle(PressableButtonStyle())
             .pointingHand()
@@ -781,11 +957,13 @@ struct NotchView: View {
                 notchButton("Copy", "doc.on.doc", prominent: true) {
                     SyncManager.shared.fetchPendingImage(); controller.clearScreenshot()
                 }
-                notchButton("Open", "arrow.up.right", prominent: false, iconTrailing: true) {
+                LaunchingNotchButton(title: "Open", symbol: "arrow.up.right", prominent: false) {
                     SyncManager.shared.editPendingImage(); controller.clearScreenshot()
                 }
             }
         }
+        .scaleEffect(screenshotArrivalPulse ? 1.015 : 1)
+        .shadow(color: Color.white.opacity(screenshotArrivalPulse ? 0.12 : 0), radius: screenshotArrivalPulse ? 10 : 0)
     }
 
     // MARK: Banner / hint
@@ -815,22 +993,6 @@ struct NotchView: View {
 
     // MARK: Bits
 
-    private func batterySymbol(_ pct: Int, charging: Bool) -> String {
-        if charging { return "battery.100.bolt" }
-        switch pct {
-        case ...10: return "battery.0"
-        case ...35: return "battery.25"
-        case ...60: return "battery.50"
-        case ...85: return "battery.75"
-        default: return "battery.100"
-        }
-    }
-
-    private func batteryColor(_ pct: Int, charging: Bool) -> Color {
-        if charging { return .green }
-        return pct <= 15 ? .red : .notchTextPrimary
-    }
-
     private func notchButton(_ title: String, _ symbol: String, prominent: Bool, iconTrailing _: Bool = false,
                              _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -844,8 +1006,8 @@ struct NotchView: View {
             .frame(minWidth: 92)
             .padding(.horizontal, 18).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 9)
-                .fill(prominent ? Color.rayClipBrand : Color.white.opacity(0.16)))
-            .foregroundStyle(Color.notchTextPrimary)
+                .fill(prominent ? Color.rayClipBrand : Color.rayClipSecondary.opacity(0.26)))
+            .foregroundStyle(prominent ? Color.rayClipDeep : Color.notchTextPrimary)
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()
@@ -860,6 +1022,7 @@ private struct LaunchingNotchButton: View {
 
     @State private var launching = false
     @State private var pressedPulse = false
+    @State private var hovering = false
 
     var body: some View {
         Button {
@@ -898,12 +1061,22 @@ private struct LaunchingNotchButton: View {
             .frame(minWidth: 92)
             .padding(.horizontal, 18).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 9)
-                .fill(prominent ? Color.rayClipBrand : Color.white.opacity(0.16)))
-            .foregroundStyle(Color.notchTextPrimary)
+                .fill(prominent ? Color.rayClipBrand : Color.rayClipSecondary.opacity(hovering ? 0.34 : 0.26)))
+            .foregroundStyle(prominent ? Color.rayClipDeep : Color.notchTextPrimary)
             .scaleEffect(pressedPulse ? 0.97 : 1.0)
+            .overlay(
+                RoundedRectangle(cornerRadius: 9)
+                    .stroke(Color.rayClipMuted.opacity(hovering ? 0.34 : 0.16), lineWidth: 0.8)
+            )
+            .shadow(color: Color.rayClipSecondary.opacity(hovering ? 0.24 : 0),
+                    radius: hovering ? 7 : 0,
+                    y: hovering ? 3 : 0)
         }
         .buttonStyle(PressableButtonStyle())
         .pointingHand()
+        .onHover { inside in
+            withAnimation(.easeOut(duration: 0.16)) { hovering = inside }
+        }
     }
 }
 
@@ -956,11 +1129,11 @@ private struct FaceIDCompletionBadge: View {
         .padding(.vertical, 14)
         .background(
             RoundedRectangle(cornerRadius: 13)
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.rayClipSecondary.opacity(0.18))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 13)
-                .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                .stroke(Color.rayClipMuted.opacity(0.26), lineWidth: 1)
         )
         .onAppear { runSequence() }
     }
@@ -1025,6 +1198,52 @@ private struct CheckmarkPath: Shape {
     }
 }
 
+private struct NotchProgressBar: View {
+    let progress: Double
+    @State private var sheenTravel: CGFloat = -0.35
+
+    var body: some View {
+        GeometryReader { geo in
+            let clamped = max(0, min(1, progress))
+            let width = geo.size.width
+            let fillWidth = max(6, width * clamped)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.white.opacity(0.12))
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.rayClipBrand.opacity(0.92), Color.rayClipBrand.opacity(0.78)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: fillWidth)
+                    .animation(.linear(duration: 0.12), value: clamped)
+                if clamped > 0.02, clamped < 1 {
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0), Color.white.opacity(0.5), Color.white.opacity(0)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: max(14, min(34, fillWidth * 0.3)))
+                        .offset(x: fillWidth * sheenTravel)
+                        .blendMode(.plusLighter)
+                }
+            }
+        }
+        .frame(height: 8)
+        .onAppear {
+            withAnimation(.linear(duration: 1.15).repeatForever(autoreverses: false)) {
+                sheenTravel = 1.02
+            }
+        }
+    }
+}
+
 private struct LocalFileCard: View {
     let file: LocalTransferFile
     let index: Int
@@ -1035,6 +1254,7 @@ private struct LocalFileCard: View {
     @State private var shown = false
     @State private var editing = false
     @State private var draftBaseName = ""
+    @State private var hovering = false
     @FocusState private var renameFocused: Bool
 
     private var extensionLabel: String {
@@ -1119,8 +1339,8 @@ private struct LocalFileCard: View {
                     Button(action: cancelRename) {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 15, weight: .semibold))
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(Color.notchTextPrimary, Color.white.opacity(0.15))
+                            .symbolRenderingMode(.monochrome)
+                            .foregroundStyle(Color.notchTextPrimary)
                     }
                     .buttonStyle(PressableButtonStyle())
                     .pointingHand()
@@ -1129,8 +1349,8 @@ private struct LocalFileCard: View {
                     Button(action: commitRename) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 15, weight: .semibold))
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(Color.notchTextPrimary, Color.rayClipBrand)
+                            .symbolRenderingMode(.monochrome)
+                            .foregroundStyle(Color.notchTextPrimary)
                     }
                     .buttonStyle(PressableButtonStyle())
                     .pointingHand()
@@ -1140,8 +1360,8 @@ private struct LocalFileCard: View {
                         Button(action: beginRename) {
                             Image(systemName: "pencil.circle.fill")
                                 .font(.system(size: 15, weight: .semibold))
-                                .symbolRenderingMode(.palette)
-                                .foregroundStyle(Color.notchTextPrimary, Color.white.opacity(0.15))
+                                .symbolRenderingMode(.monochrome)
+                                .foregroundStyle(Color.notchTextPrimary)
                         }
                         .buttonStyle(PressableButtonStyle())
                         .pointingHand()
@@ -1151,8 +1371,8 @@ private struct LocalFileCard: View {
                         Button(action: onRemove) {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 17, weight: .semibold))
-                                .symbolRenderingMode(.palette)
-                                .foregroundStyle(Color.notchTextPrimary, Color.rayClipBrand)
+                                .symbolRenderingMode(.monochrome)
+                                .foregroundStyle(Color.notchTextPrimary)
                         }
                         .buttonStyle(PressableButtonStyle())
                         .pointingHand()
@@ -1162,11 +1382,16 @@ private struct LocalFileCard: View {
             }
             .padding(5)
         }
-        .background(RoundedRectangle(cornerRadius: 11).fill(Color.white.opacity(0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 11).fill(Color.white.opacity(hovering ? 0.08 : 0.06)))
+        .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.white.opacity(hovering ? 0.14 : 0.08)))
         .opacity(shown ? 1 : 0)
         .offset(y: shown ? 0 : 8)
+        .scaleEffect(hovering ? 1.01 : 1)
+        .shadow(color: Color.white.opacity(hovering ? 0.08 : 0), radius: hovering ? 8 : 0, y: hovering ? 3 : 0)
         .onAppear { withAnimation(.notch.delay(Double(index) * 0.035)) { shown = true } }
+        .onHover { inside in
+            withAnimation(.easeOut(duration: 0.16)) { hovering = inside }
+        }
         .onChange(of: file.name) { _, _ in
             if !editing { draftBaseName = currentBaseName }
         }
@@ -1184,6 +1409,7 @@ private struct DownloadRowView: View {
     let onSend: () -> Void
 
     @State private var shown = false
+    @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -1206,14 +1432,23 @@ private struct DownloadRowView: View {
             sendButton
         }
         .padding(.horizontal, 12).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(hovering ? 0.08 : 0.05)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.white.opacity(hovering ? 0.12 : 0), lineWidth: 0.8)
+        )
         .contentShape(Rectangle())
         .onTapGesture { onOpen() }
         .pointingHand()
         .opacity(shown ? 1 : 0)
         .offset(y: shown ? 0 : 10)
+        .scaleEffect(hovering ? 1.005 : 1)
+        .shadow(color: Color.white.opacity(hovering ? 0.08 : 0), radius: hovering ? 6 : 0, y: hovering ? 2 : 0)
         .onAppear {
             withAnimation(.notch.delay(Double(index) * 0.05)) { shown = true }
+        }
+        .onHover { inside in
+            withAnimation(.easeOut(duration: 0.16)) { hovering = inside }
         }
     }
 
@@ -1223,8 +1458,8 @@ private struct DownloadRowView: View {
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .padding(.horizontal, 16).padding(.vertical, 7)
                 .background(RoundedRectangle(cornerRadius: 9)
-                    .fill(paired ? Color.white : Color.white.opacity(0.12)))
-                .foregroundStyle(paired ? Color.black : Color.notchTextTertiary)
+                    .fill(paired ? Color.rayClipBrand : Color.rayClipSecondary.opacity(0.2)))
+                .foregroundStyle(paired ? Color.rayClipDeep : Color.notchTextTertiary)
         }
         .buttonStyle(PressableButtonStyle())
         .help(paired ? "Send to \(peerName)" : "Pair your phone")
@@ -1247,8 +1482,10 @@ private extension View {
 private struct PressableButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
-            .animation(.spring(response: 0.3, dampingFraction: 0.5), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
+            .brightness(configuration.isPressed ? -0.01 : 0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.76, blendDuration: 0.05),
+                       value: configuration.isPressed)
     }
 }
 
@@ -1288,19 +1525,62 @@ private struct ScreenshotThumb: View {
     }
 }
 
+private struct BatteryValueIcon: View {
+    let percent: Int
+    let charging: Bool
+
+    var body: some View {
+        let bodyWidth: CGFloat = charging ? 43 : (percent >= 100 ? 36 : 31)
+        let fill = charging ? Color.green : Color.white.opacity(0.95)
+        HStack(spacing: 2) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                    .fill(fill)
+                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                    .stroke(Color.white.opacity(0.14), lineWidth: 0.6)
+                HStack(spacing: charging ? 1.5 : 0) {
+                    Text("\(percent)")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.72)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .foregroundStyle(Color.black)
+                    if charging {
+                        Image(systemName: "bolt.fill")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(Color.black)
+                    }
+                }
+                .padding(.horizontal, 4)
+            }
+            .frame(width: bodyWidth, height: 16)
+
+            RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                .fill(fill)
+                .frame(width: 2.4, height: 7)
+        }
+        .frame(width: bodyWidth + 5, height: 26, alignment: .center)
+    }
+}
+
 /// Steady green "paired" dot shown next to "Connected to {peer}".
 private struct StatusDot: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var breathing = false
+
     var body: some View {
         Circle()
             .fill(Color.green)
             .frame(width: 7, height: 7)
+            .scaleEffect(breathing ? 1.1 : 0.95)
+            .opacity(breathing ? 1 : 0.82)
+            .shadow(color: Color.green.opacity(0.52), radius: breathing ? 5 : 2)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.15).repeatForever(autoreverses: true)) {
+                    breathing = true
+                }
+            }
     }
-}
-
-private extension Color {
-    static let rayClipBrand = Color(red: 1.0, green: 4.0 / 255.0, blue: 54.0 / 255.0)
-    static let notchSurface = Color.black
-    static let notchTextPrimary = Color(red: 0.93, green: 0.94, blue: 0.96)
-    static let notchTextSecondary = Color(red: 0.79, green: 0.81, blue: 0.85)
-    static let notchTextTertiary = Color(red: 0.67, green: 0.69, blue: 0.73)
 }

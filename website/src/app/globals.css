@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f7f8;
+  --foreground: #0a0a0a;
+  --brand: #730012;
+  --muted: #52525b;
+  --divider: #e4e4e7;
+  --panel: #ffffff;
+  --panel-2: #f4f4f5;
+
+  /* Brand accent — used sparingly for a clean productivity aesthetic */
+  --accent: #ff0436;
+  --accent-hover: #e6002e;
+  --accent-soft: rgba(255, 4, 54, 0.08);
+  --accent-line: rgba(255, 4, 54, 0.2);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-muted: var(--muted);
+  --color-divider: var(--divider);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Inter, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Minimal, high-quality base styles for a clean productivity site */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: inherit;
+}
+
+/* Primary action buttons get the accent */
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+.btn-primary:active {
+  transform: translateY(0.5px);
+}
+
+/* Subtle card polish while staying minimal */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover {
+  border-color: #d1d1d6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}

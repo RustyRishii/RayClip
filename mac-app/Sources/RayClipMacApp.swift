@@ -15,7 +15,7 @@ struct RayClipMacApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("RayClip", systemImage: syncManager.isPaired ? "paperclip" : "paperclip.badge.ellipsis", isInserted: $isMenuBarIconVisible) {
+        MenuBarExtra("Rayclip", systemImage: syncManager.isPaired ? "paperclip" : "paperclip.badge.ellipsis", isInserted: $isMenuBarIconVisible) {
             MenuBarPanelView(syncManager: syncManager, isMenuBarIconVisible: $isMenuBarIconVisible)
         }
         .menuBarExtraStyle(.window)

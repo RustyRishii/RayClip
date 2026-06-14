@@ -61,6 +61,14 @@ object PairStore {
             .apply()
     }
 
+    fun updatePeerDeviceName(context: Context, name: String) {
+        val clean = name.trim().take(20)
+        if (clean.isEmpty()) return
+        val existing = load(context) ?: return
+        if (existing.peerDeviceName == clean) return
+        save(context, existing.copy(peerDeviceName = clean))
+    }
+
     fun clear(context: Context) {
         prefs(context).edit().clear().apply()
     }

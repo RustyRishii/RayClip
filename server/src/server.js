@@ -331,16 +331,21 @@ async function handleSetStatus(req, res, room) {
   const body = await readJson(req, res);
   if (body === undefined) return;
 
-  const battery = Number.isFinite(body.battery)
+  const hasBattery = Number.isFinite(body.battery);
+  const battery = hasBattery
     ? Math.max(0, Math.min(100, Math.round(body.battery)))
-    : null;
-  if (battery === null) return sendJson(res, 400, { error: "invalid_battery" });
+    : undefined;
+  const sourceDeviceId = sanitizeId(body.sourceDeviceId);
+  const sourceDeviceName = sanitizeName(body.sourceDeviceName);
+  if (!hasBattery && !sourceDeviceName) {
+    return sendJson(res, 400, { error: "invalid_status" });
+  }
 
   room.status = {
-    battery,
-    charging: !!body.charging,
-    sourceDeviceId: sanitizeId(body.sourceDeviceId),
-    sourceDeviceName: sanitizeName(body.sourceDeviceName),
+    ...(room.status || {}),
+    ...(hasBattery ? { battery, charging: !!body.charging } : {}),
+    sourceDeviceId,
+    sourceDeviceName,
     at: new Date().toISOString(),
   };
   room.lastActive = Date.now();

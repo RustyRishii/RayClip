@@ -27,6 +27,7 @@ class RayClipSseClient(
     interface Listener {
         fun onConnected()
         fun onClip(clip: RayClipApi.Clip)
+        fun onStatus(status: RayClipApi.Status) {}
         fun onUnpaired()
     }
 
@@ -97,6 +98,16 @@ class RayClipSseClient(
                 main.post { listener.onUnpaired() }
                 return
             }
+            obj.optJSONObject("status")?.let { statusJson ->
+                val status = RayClipApi.Status(
+                    battery = if (statusJson.has("battery")) statusJson.optInt("battery") else null,
+                    charging = statusJson.optBoolean("charging", false),
+                    sourceDeviceId = statusJson.optString("sourceDeviceId", ""),
+                    sourceDeviceName = statusJson.optString("sourceDeviceName", ""),
+                )
+                main.post { listener.onStatus(status) }
+                return
+            }
             val clipJson = obj.optJSONObject("clip") ?: return
             val clip = RayClipApi.Clip(
                 id = clipJson.optString("id", ""),
@@ -112,7 +123,7 @@ class RayClipSseClient(
     }
 
     companion object {
-        private const val TAG = "RayClipSse"
+        private const val TAG = "RayclipSse"
         private const val BASE_BACKOFF_MS = 1000
         private const val MAX_BACKOFF_MS = 30000
         private const val CONNECT_TIMEOUT_MS = 5000

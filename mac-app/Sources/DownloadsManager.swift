@@ -14,7 +14,7 @@ struct DownloadItem: Identifiable, Equatable {
 /// Reads the user's Downloads folder for the notch's Downloads screen.
 ///
 /// macOS guards `~/Downloads` behind TCC. Rather than trip an automatic prompt
-/// at launch, RayClip asks explicitly: the Downloads screen shows an "Allow
+/// at launch, Rayclip asks explicitly: the Downloads screen shows an "Allow
 /// access" button that opens an `NSOpenPanel` pointed at Downloads. Picking the
 /// folder grants access; we persist that grant as a security-scoped bookmark so
 /// it survives relaunches.
@@ -41,7 +41,7 @@ final class DownloadsManager: ObservableObject {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = "Allow Access"
-        panel.message = "Choose your Downloads folder so RayClip can show your latest files."
+        panel.message = "Choose your Downloads folder so Rayclip can show your latest files."
         panel.directoryURL = defaultDownloadsURL
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }

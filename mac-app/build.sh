@@ -3,17 +3,17 @@
 # Exit on error
 set -e
 
-echo "Building RayClip native macOS app..."
+echo "Building Rayclip native macOS app..."
 
 # Compile the Swift files into an executable
-swiftc -o RayClip \
+swiftc -o Rayclip \
     Sources/RayClipMacApp.swift \
+    Sources/RayClipTheme.swift \
     Sources/AppDelegate.swift \
     Sources/MenuBarPanelView.swift \
     Sources/SettingsView.swift \
     Sources/SyncManager.swift \
     Sources/RayClipConfig.swift \
-    Sources/Keychain.swift \
     Sources/PairStore.swift \
     Sources/RayClipCrypto.swift \
     Sources/RayClipAPI.swift \
@@ -25,14 +25,35 @@ swiftc -o RayClip \
     Sources/DownloadsManager.swift
 
 # Create the standard macOS App Bundle structure
-APP_DIR="RayClip.app"
+APP_DIR="Rayclip.app"
 MACOS_DIR="$APP_DIR/Contents/MacOS"
+RESOURCES_DIR="$APP_DIR/Contents/Resources"
 
-rm -rf "$APP_DIR"
+rm -rf "$APP_DIR" "RayClip.app"
 mkdir -p "$MACOS_DIR"
+mkdir -p "$RESOURCES_DIR"
 
 # Move the executable into the bundle
-mv RayClip "$MACOS_DIR/"
+mv Rayclip "$MACOS_DIR/"
+
+# Generate the app icon and DMG artwork used by the packaging script.
+ASSET_SCRIPT="Scripts/GeneratePackagingAssets.swift"
+ICONSET_DIR="Packaging/Rayclip.iconset"
+DMG_BACKGROUND="Packaging/dmg-background.tiff"
+if [ -f "$ASSET_SCRIPT" ]; then
+    swift "$ASSET_SCRIPT" --iconset "$ICONSET_DIR" --background "$DMG_BACKGROUND" >/dev/null
+    if command -v iconutil >/dev/null 2>&1; then
+        iconutil -c icns "$ICONSET_DIR" -o "$RESOURCES_DIR/Rayclip.icns"
+    else
+        echo "Warning: iconutil not found; Rayclip.app will use the default app icon."
+    fi
+fi
+
+# Bundle custom notification sound (used by notch receive feedback).
+SOUND_FILE="../dragon-studio-notification-click-sound-455421.mp3"
+if [ -f "$SOUND_FILE" ]; then
+    cp "$SOUND_FILE" "$RESOURCES_DIR/"
+fi
 
 # Create the Info.plist
 # LSUIElement = true tells macOS this is a background/menu-bar app and shouldn't show in the Dock
@@ -42,11 +63,13 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key>
-    <string>RayClip</string>
+    <string>Rayclip</string>
     <key>CFBundleIdentifier</key>
     <string>com.rayclip.mac</string>
     <key>CFBundleName</key>
-    <string>RayClip</string>
+    <string>Rayclip</string>
+    <key>CFBundleIconFile</key>
+    <string>Rayclip</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -58,7 +81,7 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <key>LSUIElement</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>RayClip uses your local network to transfer files directly between your paired Mac and Android device.</string>
+    <string>Rayclip uses your local network to transfer files directly between your paired Mac and Android device.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_rayclip._tcp</string>
@@ -77,5 +100,5 @@ codesign --force --sign - --identifier com.rayclip.mac "$APP_DIR"
 # can find it.
 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f "$APP_DIR"
 
-echo "Done! The app has been built at mac-app/RayClip.app"
+echo "Done! The app has been built at mac-app/Rayclip.app"
 echo "You can double click it in Finder to start it."

@@ -25,8 +25,9 @@ One device "shows a code", the other "enters a code".
 3. Show side's next `pair/status` returns `{ status:"claimed", peerDeviceName }`,
    then the server **deletes the pairing session** (forgets `roomKey`).
 
-Both devices persist `{ roomId, roomKey, roomToken, peerDeviceName }` securely
-(Mac: Keychain, Android: EncryptedSharedPreferences).
+Both devices persist `{ roomId, roomKey, roomToken, peerDeviceName }` locally
+(Mac: Application Support pairing file with user-only permissions, Android:
+EncryptedSharedPreferences with a private-prefs fallback).
 
 Code safety: 120 s TTL · one-time · max 5 bad `status` auth attempts.
 

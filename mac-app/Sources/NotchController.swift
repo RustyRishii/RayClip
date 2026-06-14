@@ -10,6 +10,7 @@ import AppKit
 final class NotchController: ObservableObject {
     static let shared = NotchController()
     static let hasCompletedFirstRunWelcomeKey = "hasCompletedFirstRunWelcome"
+    private static let soundEnabledDefaultsKey = "rayclip.notch.sound.enabled"
 
     enum Tab: Int { case home, files, downloads }
     /// The Home screen's two sub-views: latest copied text, latest screenshot.
@@ -32,6 +33,7 @@ final class NotchController: ObservableObject {
     @Published var phoneCharging = false
     @Published private(set) var isOffline = false
     @Published private(set) var showFirstRunWelcome = false
+    @Published private(set) var soundEnabled = NotchController.loadSoundEnabled()
 
     // Retained recent items (for Home / Files)
     @Published var thumbnail: NSImage?
@@ -58,6 +60,7 @@ final class NotchController: ObservableObject {
     private static let incomingAutoCloseScale: TimeInterval = 0.65
     private static let incomingScreenshotPinSeconds: TimeInterval = 3.6 * incomingAutoCloseScale
     private static let incomingClipboardPinSeconds: TimeInterval = 2.4 * incomingAutoCloseScale
+    private let incomingSound: NSSound? = NotchController.makeIncomingSound()
 
     /// The expanded notch grows *taller* on the Downloads screen to fit the
     /// list — but keeps the same width as Home so the top bar doesn't shift.
@@ -75,10 +78,10 @@ final class NotchController: ObservableObject {
         case .files:
             let files = LocalFileTransferManager.shared
             if files.busy || !files.pendingFiles.isEmpty || !files.lastReceivedFiles.isEmpty {
-                return CGSize(width: 480, height: 338)
+                return CGSize(width: 480, height: 356)
             }
             return CGSize(width: 480, height: 230)
-        case .downloads: return CGSize(width: 480, height: 440)
+        case .downloads: return CGSize(width: 480, height: 408)
         }
     }
 
@@ -114,6 +117,10 @@ final class NotchController: ObservableObject {
         select(tab: .home)
         selectHome(.screenshot) // pop to the screenshot sub-view
         pin(seconds: Self.incomingScreenshotPinSeconds)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            self.playIncomingFeedback()
+            NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        }
     }
 
     func noteClip(text: String, deviceName: String) {
@@ -123,6 +130,27 @@ final class NotchController: ObservableObject {
         select(tab: .home)
         selectHome(.text) // pop to the text sub-view (the latest clip lives here now)
         pin(seconds: Self.incomingClipboardPinSeconds)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            self.playIncomingFeedback()
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
+    }
+
+    /// Plays the receive sound for incoming clipboard/screenshot/file events.
+    func playIncomingFeedback(force: Bool = false) {
+        guard force || soundEnabled else { return }
+        incomingSound?.stop()
+        incomingSound?.play()
+    }
+
+    /// Toggle notch receive sounds. Re-enabling previews the sound immediately.
+    func toggleSoundEnabled() {
+        let enabled = !soundEnabled
+        soundEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.soundEnabledDefaultsKey)
+        if enabled {
+            playIncomingFeedback(force: true)
+        }
     }
 
     /// Switch the Home sub-view (text ↔ screenshot), remembering slide direction.
@@ -171,7 +199,7 @@ final class NotchController: ObservableObject {
     }
 
     /// First-run welcome: open the notch so the unpaired Home screen (the
-    /// "Welcome to RayClip" + Get started action) is visible right away.
+    /// "Welcome to Rayclip" + Get started action) is visible right away.
     func showFirstRunWelcomePrompt() {
         activate()
         showFirstRunWelcome = true
@@ -191,7 +219,7 @@ final class NotchController: ObservableObject {
         AppDelegate.shared?.showSettings(promptPairing: true)
     }
 
-    /// Briefly reveals the notch on app launch so the user can see RayClip is
+    /// Briefly reveals the notch on app launch so the user can see Rayclip is
     /// active after opening it from Finder/Spotlight.
     func revealOnLaunch(seconds: TimeInterval = 2.8) {
         activate()
@@ -277,6 +305,10 @@ final class NotchController: ObservableObject {
         AppDelegate.shared?.showSettings()
     }
 
+    func openPairingQRCode() {
+        AppDelegate.shared?.showSettings(promptPairing: true)
+    }
+
     // MARK: - Internals
 
     private func pin(seconds: TimeInterval) {
@@ -349,6 +381,29 @@ final class NotchController: ObservableObject {
         } else {
             compactSize = CGSize(width: 200, height: 32)
         }
+    }
+
+    private static func makeIncomingSound() -> NSSound? {
+        if let url = Bundle.main.url(forResource: "dragon-studio-notification-click-sound-455421",
+                                     withExtension: "mp3"),
+           let sound = NSSound(contentsOf: url, byReference: true) {
+            sound.volume = 0.9
+            return sound
+        }
+        let candidates = ["Glass", "Ping", "Pop", "Tink", "Hero"]
+        for name in candidates {
+            if let sound = NSSound(named: NSSound.Name(name)) {
+                sound.volume = 0.72
+                return sound
+            }
+        }
+        return nil
+    }
+
+    private static func loadSoundEnabled() -> Bool {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: soundEnabledDefaultsKey) != nil else { return true }
+        return defaults.bool(forKey: soundEnabledDefaultsKey)
     }
 }
 

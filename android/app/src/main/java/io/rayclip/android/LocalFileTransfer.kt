@@ -15,6 +15,8 @@ import android.net.nsd.NsdServiceInfo
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Environment
+import android.os.PowerManager
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
@@ -25,6 +27,7 @@ import io.rayclip.android.settings.Pairing
 import io.rayclip.android.settings.PairStore
 import io.rayclip.android.settings.RayClipSettings
 import io.rayclip.android.util.RayClipCrypto
+import io.rayclip.android.util.RayClipSoundPlayer
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -50,6 +53,7 @@ class LocalFileTransfer(private val context: Context) {
     private val api = RayClipApi(app)
     private val nsd = app.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val wifi = app.getSystemService(Context.WIFI_SERVICE) as WifiManager
+    private val power = app.getSystemService(Context.POWER_SERVICE) as PowerManager
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val io = Executors.newCachedThreadPool()
 
@@ -59,6 +63,9 @@ class LocalFileTransfer(private val context: Context) {
     private var serverSocket: ServerSocket? = null
     private var registration: NsdManager.RegistrationListener? = null
     private var multicastLock: WifiManager.MulticastLock? = null
+    private var transferWifiLock: WifiManager.WifiLock? = null
+    private var transferWakeLock: PowerManager.WakeLock? = null
+    private val transferLockHolders = AtomicInteger(0)
     private var announceRunnable: Runnable? = null
 
     fun start() {
@@ -82,6 +89,7 @@ class LocalFileTransfer(private val context: Context) {
         announceRunnable?.let { main.removeCallbacks(it) }
         announceRunnable = null
         releaseMulticastLock()
+        forceReleaseTransferLocks()
     }
 
     fun sendFromIntent(intent: Intent?) {
@@ -97,17 +105,24 @@ class LocalFileTransfer(private val context: Context) {
         }
         toast(app.resources.getQuantityString(R.plurals.files_toast_sending, uris.size, uris.size))
         io.execute {
+            acquireTransferLocks()
             val sources = prepareSources(uris)
             if (sources.isEmpty()) {
+                releaseTransferLocks()
                 toast(app.getString(R.string.files_toast_failed))
                 return@execute
             }
             sendSourcesWithRetry(pairing, sources, attempt = 0) { ok ->
-                sources.forEach { it.cleanup?.invoke() }
-                if (ok) {
-                    toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
-                } else {
-                    toast(app.getString(R.string.files_toast_same_wifi))
+                try {
+                    sources.forEach { it.cleanup?.invoke() }
+                    if (ok) {
+                        toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
+                        RayClipSoundPlayer.play(app)
+                    } else {
+                        toast(app.getString(R.string.files_toast_same_wifi))
+                    }
+                } finally {
+                    releaseTransferLocks()
                 }
             }
         }
@@ -121,19 +136,25 @@ class LocalFileTransfer(private val context: Context) {
         }
 
         io.execute {
+            acquireTransferLocks()
             val source = cacheBytesForSend(
                 bytes = bytes,
-                name = name.ifBlank { "RayClip Screenshot.png" },
+                name = name.ifBlank { "Rayclip Screenshot.png" },
                 mime = mimeType.ifBlank { "image/png" },
                 kind = KIND_SCREENSHOT,
             )
             if (source == null) {
+                releaseTransferLocks()
                 callback(false)
                 return@execute
             }
             sendLowLatencyPayloadWithRetry(pairing, source, attempt = 0) { ok ->
-                source.cleanup?.invoke()
-                callback(ok)
+                try {
+                    source.cleanup?.invoke()
+                    callback(ok)
+                } finally {
+                    releaseTransferLocks()
+                }
             }
         }
     }
@@ -146,6 +167,7 @@ class LocalFileTransfer(private val context: Context) {
             return
         }
         io.execute {
+            acquireTransferLocks()
             val source = cacheBytesForSend(
                 bytes = bytes,
                 name = "Clipboard.txt",
@@ -153,12 +175,17 @@ class LocalFileTransfer(private val context: Context) {
                 kind = KIND_CLIPBOARD,
             )
             if (source == null) {
+                releaseTransferLocks()
                 callback(false)
                 return@execute
             }
             sendLowLatencyPayloadWithRetry(pairing, source, attempt = 0) { ok ->
-                source.cleanup?.invoke()
-                callback(ok)
+                try {
+                    source.cleanup?.invoke()
+                    callback(ok)
+                } finally {
+                    releaseTransferLocks()
+                }
             }
         }
     }
@@ -169,6 +196,26 @@ class LocalFileTransfer(private val context: Context) {
         attempt: Int,
         callback: (Boolean) -> Unit,
     ) {
+        val cachedPeer = loadCachedPeer(pairing)
+        if (attempt == 0 && cachedPeer != null) {
+            io.execute {
+                val fromCache = sendSources(
+                    peer = cachedPeer,
+                    sources = listOf(source),
+                    notifyUser = false,
+                    requireAck = true,
+                    connectTimeoutMs = FAST_CONNECT_TIMEOUT_MS,
+                )
+                if (fromCache) {
+                    callback(true)
+                    return@execute
+                }
+                clearCachedPeer(pairing.roomId)
+                sendLowLatencyPayloadWithRetry(pairing, source, attempt = 1, callback = callback)
+            }
+            return
+        }
+
         val scanDelay = if (attempt == 0) FAST_DISCOVERY_TIMEOUT_MS else PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS
         val connectTimeout = if (attempt == 0) FAST_CONNECT_TIMEOUT_MS else PAYLOAD_RETRY_CONNECT_TIMEOUT_MS
         discoverPeer(pairing, scanDelayMs = scanDelay) { peer ->
@@ -227,7 +274,7 @@ class LocalFileTransfer(private val context: Context) {
 
     private fun registerService(roomId: String, port: Int) {
         val info = NsdServiceInfo().apply {
-            serviceName = "RayClip-${RayClipSettings.getDeviceId(app)}"
+            serviceName = "Rayclip-${RayClipSettings.getDeviceId(app)}"
             serviceType = SERVICE_TYPE
             this.port = port
             setAttribute("room", roomId)
@@ -287,6 +334,7 @@ class LocalFileTransfer(private val context: Context) {
         fun finish(peer: Peer?) {
             if (!done.compareAndSet(false, true)) return
             discovery?.let { runCatching { nsd.stopServiceDiscovery(it) } }
+            if (peer != null) cachePeer(pairing, peer)
             callback(peer)
         }
 
@@ -318,18 +366,27 @@ class LocalFileTransfer(private val context: Context) {
         discovery = listener
         nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
         main.postDelayed({
-            scanFixedPortPeer { peer ->
-                if (peer != null) {
+            val racedDone = AtomicBoolean(false)
+            val pending = AtomicInteger(2)
+
+            fun resolve(peer: Peer?) {
+                if (peer != null && racedDone.compareAndSet(false, true)) {
                     finish(peer)
-                    return@scanFixedPortPeer
+                    return
                 }
-                fetchServerHintPeer(pairing) { hinted -> finish(hinted) }
+                if (pending.decrementAndGet() == 0 && racedDone.compareAndSet(false, true)) {
+                    finish(null)
+                }
             }
+
+            val preferred = loadCachedPeer(pairing)?.host
+            scanFixedPortPeer(preferredHost = preferred) { resolve(it) }
+            fetchServerHintPeer(pairing) { resolve(it) }
         }, scanDelayMs)
     }
 
-    private fun scanFixedPortPeer(callback: (Peer?) -> Unit) {
-        val candidates = localSubnetCandidates()
+    private fun scanFixedPortPeer(preferredHost: String? = null, callback: (Peer?) -> Unit) {
+        val candidates = prioritizeHosts(localSubnetCandidates(), preferredHost)
         if (candidates.isEmpty()) {
             callback(null)
             return
@@ -369,7 +426,9 @@ class LocalFileTransfer(private val context: Context) {
             }.getOrNull()
             val peer = hinted?.let { hint ->
                 val own = localIPv4Addresses().toSet()
-                hint.addresses.firstNotNullOfOrNull { host ->
+                val preferred = loadCachedPeer(pairing)?.host
+                val orderedHosts = prioritizeHosts(hint.addresses, preferred)
+                orderedHosts.firstNotNullOfOrNull { host ->
                     if (host in own) return@firstNotNullOfOrNull null
                     val reachable = try {
                         Socket().use { socket ->
@@ -388,6 +447,26 @@ class LocalFileTransfer(private val context: Context) {
 
     private fun sendSourcesWithRetry(pairing: Pairing, sources: List<FileSource>, attempt: Int,
                                      callback: (Boolean) -> Unit) {
+        val cachedPeer = loadCachedPeer(pairing)
+        if (attempt == 0 && cachedPeer != null) {
+            io.execute {
+                val fromCache = sendSources(
+                    peer = cachedPeer,
+                    sources = sources,
+                    notifyUser = false,
+                    requireAck = false,
+                    connectTimeoutMs = FAST_CONNECT_TIMEOUT_MS,
+                )
+                if (fromCache) {
+                    callback(true)
+                    return@execute
+                }
+                clearCachedPeer(pairing.roomId)
+                sendSourcesWithRetry(pairing, sources, attempt = 1, callback = callback)
+            }
+            return
+        }
+
         val scanDelay = if (attempt == 0) DISCOVERY_TIMEOUT_MS else FAST_DISCOVERY_TIMEOUT_MS
         discoverPeer(pairing, scanDelayMs = scanDelay) { peer ->
             if (peer == null) {
@@ -430,8 +509,8 @@ class LocalFileTransfer(private val context: Context) {
         val fileResume = sources.isNotEmpty() && sources.all { it.kind == KIND_FILE }
         return try {
             Socket().use { socket ->
+                configureTransferSocket(socket)
                 socket.connect(InetSocketAddress(peer.host, peer.port), connectTimeoutMs)
-                socket.soTimeout = SOCKET_TIMEOUT_MS
                 val input = DataInputStream(socket.getInputStream())
                 val out = DataOutputStream(socket.getOutputStream())
                 val header = JSONObject()
@@ -463,6 +542,9 @@ class LocalFileTransfer(private val context: Context) {
                         .put("mimeType", source.mimeType)
                         .put("kind", source.kind)
                         .put("transferId", source.transferId)
+                    if (!source.relativePath.isNullOrBlank()) {
+                        metadata.put("relativePath", source.relativePath)
+                    }
                     val encryptedMeta = RayClipCrypto.encryptBytes(
                         metadata.toString().toByteArray(Charsets.UTF_8),
                         pairing.roomKey
@@ -513,6 +595,7 @@ class LocalFileTransfer(private val context: Context) {
             if (notifyUser) {
                 toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
             }
+            PairStore.load(app)?.let { cachePeer(it, peer) }
             true
         } catch (e: Exception) {
             Log.w(TAG, "File send failed: ${e.message}")
@@ -522,9 +605,10 @@ class LocalFileTransfer(private val context: Context) {
     }
 
     private fun handleIncoming(socket: Socket) {
+        acquireTransferLocks()
         try {
             socket.use {
-                it.soTimeout = SOCKET_TIMEOUT_MS
+                configureTransferSocket(it)
                 val input = DataInputStream(it.getInputStream())
                 val output = DataOutputStream(it.getOutputStream())
                 val pairing = PairStore.load(app) ?: return
@@ -545,6 +629,7 @@ class LocalFileTransfer(private val context: Context) {
                 if (expectedAuth == null || expectedAuth != header.optString("auth")) return
                 val saved = mutableListOf<ReceivedFile>()
                 var shouldAck = false
+                var receivedClipboard = false
 
                 repeat(count) {
                     val metaBlob = String(readFrame(input), Charsets.UTF_8)
@@ -560,6 +645,7 @@ class LocalFileTransfer(private val context: Context) {
                         val text = String(clipBytes, Charsets.UTF_8)
                         if (text.isEmpty()) throw IllegalStateException("empty clipboard payload")
                         applyIncomingClipboard(text)
+                        receivedClipboard = true
                         shouldAck = true
                     } else if (fileResume && kind == KIND_FILE) {
                         val transferId = meta.optString("transferId", "")
@@ -592,8 +678,9 @@ class LocalFileTransfer(private val context: Context) {
 
                         val received = finalizeIncomingPartial(
                             partial = partial,
-                            name = meta.optString("name", "RayClip File"),
-                            mime = meta.optString("mimeType", "application/octet-stream")
+                            name = meta.optString("name", "Rayclip File"),
+                            mime = meta.optString("mimeType", "application/octet-stream"),
+                            relativePath = meta.optString("relativePath", "")
                         ) ?: throw IllegalStateException("could not finalize file")
                         saved.add(received)
 
@@ -601,8 +688,9 @@ class LocalFileTransfer(private val context: Context) {
                         output.flush()
                     } else {
                         val target = createOutputTarget(
-                            meta.optString("name", "RayClip File"),
-                            meta.optString("mimeType", "application/octet-stream")
+                            meta.optString("name", "Rayclip File"),
+                            meta.optString("mimeType", "application/octet-stream"),
+                            meta.optString("relativePath", "")
                         )
                         var remaining = size
                         try {
@@ -632,33 +720,116 @@ class LocalFileTransfer(private val context: Context) {
                     postReceivedNotification(saved)
                     toast(app.resources.getQuantityString(R.plurals.files_toast_received, saved.size, saved.size))
                 }
+                if (receivedClipboard || saved.isNotEmpty()) {
+                    RayClipSoundPlayer.play(app)
+                }
             }
         } catch (e: Exception) {
             Log.w(TAG, "Incoming file transfer failed: ${e.message}")
+        } finally {
+            releaseTransferLocks()
         }
     }
 
-    private fun prepareSources(uris: List<Uri>): List<FileSource> =
-        uris.mapNotNull { uri ->
-            val name = displayName(uri).ifEmpty { "RayClip File" }
+    private fun prepareSources(uris: List<Uri>): List<FileSource> {
+        val out = mutableListOf<FileSource>()
+        for (uri in uris) {
+            if (out.size >= MAX_FILES) break
+            val treeSources = prepareTreeSources(uri, MAX_FILES - out.size)
+            if (treeSources.isNotEmpty()) {
+                out.addAll(treeSources)
+                continue
+            }
+            val name = displayName(uri).ifEmpty { "Rayclip File" }
             val mime = app.contentResolver.getType(uri) ?: "application/octet-stream"
             val size = sizeOf(uri)
-            if (size >= 0) {
+            val source = if (size >= 0) {
                 FileSource(uri, name, size, mime, cleanup = null)
             } else {
                 cacheUnknownSize(uri, name, mime)
             }
+            if (source != null) out.add(source)
         }
+        return out
+    }
 
-    private fun cacheUnknownSize(uri: Uri, name: String, mime: String): FileSource? {
+    private fun prepareTreeSources(uri: Uri, limit: Int): List<FileSource> {
+        if (limit <= 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return emptyList()
+        if (!DocumentsContract.isTreeUri(uri)) return emptyList()
+        return runCatching {
+            val rootName = sanitize(displayName(uri)).ifBlank { "Folder" }
+            val rootDocId = DocumentsContract.getTreeDocumentId(uri)
+            val out = mutableListOf<FileSource>()
+            collectDocumentChildren(uri, rootDocId, rootName, out, limit)
+            out
+        }.getOrElse {
+            Log.w(TAG, "Could not read shared folder: ${it.message}")
+            emptyList()
+        }
+    }
+
+    private fun collectDocumentChildren(
+        treeUri: Uri,
+        parentDocId: String,
+        relativeRoot: String,
+        out: MutableList<FileSource>,
+        limit: Int,
+    ) {
+        if (out.size >= limit || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId)
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE,
+        )
+        app.contentResolver.query(children, projection, null, null, null)?.use { cursor ->
+            val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val mimeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+            while (out.size < limit && cursor.moveToNext()) {
+                if (idCol < 0) continue
+                val docId = cursor.getString(idCol)
+                val name = sanitize(if (nameCol >= 0) cursor.getString(nameCol) ?: "Rayclip File" else "Rayclip File")
+                    .ifBlank { "Rayclip File" }
+                val mime = if (mimeCol >= 0) {
+                    cursor.getString(mimeCol) ?: "application/octet-stream"
+                } else {
+                    "application/octet-stream"
+                }
+                val childRelative = "$relativeRoot/$name"
+                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
+                    collectDocumentChildren(treeUri, docId, childRelative, out, limit)
+                    continue
+                }
+                val childUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+                val size = if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else sizeOf(childUri)
+                val source = if (size >= 0) {
+                    FileSource(childUri, name, size, mime, cleanup = null, relativePath = childRelative)
+                } else {
+                    cacheUnknownSize(childUri, name, mime, relativePath = childRelative)
+                }
+                if (source != null) out.add(source)
+            }
+        }
+    }
+
+    private fun cacheUnknownSize(
+        uri: Uri,
+        name: String,
+        mime: String,
+        relativePath: String? = null,
+    ): FileSource? {
         return try {
-            val dir = File(app.cacheDir, "rayclip-share").apply { mkdirs() }
+            val dir = transferCacheDir("rayclip-share")
             val file = File.createTempFile("share-", "-" + sanitize(name), dir)
             val input = app.contentResolver.openInputStream(uri) ?: return null
             input.use { src ->
-                FileOutputStream(file).use { output -> src.copyTo(output) }
+                FileOutputStream(file).use { output -> src.copyTo(output, COPY_BUFFER_SIZE) }
             }
-            FileSource(Uri.fromFile(file), name, file.length(), mime, cleanup = { file.delete() })
+            FileSource(Uri.fromFile(file), name, file.length(), mime, cleanup = { file.delete() },
+                relativePath = relativePath)
         } catch (e: Exception) {
             null
         }
@@ -666,7 +837,7 @@ class LocalFileTransfer(private val context: Context) {
 
     private fun cacheBytesForSend(bytes: ByteArray, name: String, mime: String, kind: String): FileSource? {
         return try {
-            val dir = File(app.cacheDir, "rayclip-share").apply { mkdirs() }
+            val dir = transferCacheDir("rayclip-share")
             val file = File.createTempFile("share-", "-" + sanitize(name), dir)
             file.writeBytes(bytes)
             FileSource(Uri.fromFile(file), name, file.length(), mime, cleanup = { file.delete() }, kind = kind)
@@ -707,7 +878,7 @@ class LocalFileTransfer(private val context: Context) {
 
     private fun applyIncomingClipboard(text: String) {
         val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("RayClip", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("Rayclip", text))
     }
 
     private fun extractUris(intent: Intent?): List<Uri> {
@@ -728,7 +899,7 @@ class LocalFileTransfer(private val context: Context) {
     private fun displayName(uri: Uri): String {
         app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { c -> if (c.moveToFirst()) return c.getString(0).orEmpty() }
-        return uri.lastPathSegment?.substringAfterLast('/') ?: "RayClip File"
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "Rayclip File"
     }
 
     private fun sizeOf(uri: Uri): Long {
@@ -737,13 +908,20 @@ class LocalFileTransfer(private val context: Context) {
         return -1
     }
 
-    private fun createOutputTarget(name: String, mime: String): OutputTarget {
-        val cleanName = sanitize(name).ifEmpty { "RayClip File" }
+    private fun createOutputTarget(name: String, mime: String, relativePath: String? = null): OutputTarget {
+        val pathParts = relativePath.orEmpty()
+            .split('/')
+            .map { sanitize(it) }
+            .filter { it.isNotEmpty() }
+        val cleanName = (pathParts.lastOrNull() ?: sanitize(name)).ifEmpty { "Rayclip File" }
+        val subPath = pathParts.dropLast(1).joinToString("/")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, cleanName)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/RayClip")
+                put(MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/Rayclip" +
+                        if (subPath.isBlank()) "" else "/$subPath")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -758,8 +936,8 @@ class LocalFileTransfer(private val context: Context) {
                 abort = { runCatching { app.contentResolver.delete(uri, null, null) } })
         }
 
-        val dir = File(app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "RayClip")
-            .apply { mkdirs() }
+        val dir = File(app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Rayclip" +
+            if (subPath.isBlank()) "" else "/$subPath").apply { mkdirs() }
         var file = File(dir, cleanName)
         val ext = file.extension
         val base = file.nameWithoutExtension
@@ -774,7 +952,7 @@ class LocalFileTransfer(private val context: Context) {
 
     private fun prepareIncomingPartial(transferId: String, expectedSize: Long): File? {
         return try {
-            val dir = File(app.cacheDir, "rayclip-partials").apply { mkdirs() }
+            val dir = transferCacheDir("rayclip-partials")
             val safeId = sanitize(transferId).ifBlank { return null }
             val part = File(dir, "$safeId.part")
             if (!part.exists()) {
@@ -783,17 +961,27 @@ class LocalFileTransfer(private val context: Context) {
                 part.delete()
                 part.createNewFile()
             }
+            val remainingBytes = (expectedSize - part.length()).coerceAtLeast(0L)
+            if (remainingBytes > 0 && dir.usableSpace < remainingBytes + MIN_TRANSFER_FREE_BYTES) {
+                Log.w(TAG, "Not enough temp storage for incoming file: need=$remainingBytes usable=${dir.usableSpace}")
+                return null
+            }
             part
         } catch (_: Exception) {
             null
         }
     }
 
-    private fun finalizeIncomingPartial(partial: File, name: String, mime: String): ReceivedFile? {
+    private fun finalizeIncomingPartial(
+        partial: File,
+        name: String,
+        mime: String,
+        relativePath: String? = null,
+    ): ReceivedFile? {
         return try {
-            val target = createOutputTarget(name, mime)
+            val target = createOutputTarget(name, mime, relativePath)
             FileInputStream(partial).use { input ->
-                target.output.use { out -> input.copyTo(out) }
+                target.output.use { out -> input.copyTo(out, COPY_BUFFER_SIZE) }
             }
             target.finish()
             partial.delete()
@@ -810,7 +998,12 @@ class LocalFileTransfer(private val context: Context) {
                 EVENTS_CHANNEL_ID,
                 app.getString(R.string.notif_events_channel),
                 NotificationManager.IMPORTANCE_DEFAULT
-            ))
+            ).apply {
+                setSound(
+                    RayClipSoundPlayer.notificationUri(app),
+                    RayClipSoundPlayer.notificationAttributes()
+                )
+            })
         }
         val title = app.resources.getQuantityString(R.plurals.files_notif_received_title, files.size, files.size)
         val body = files.take(2).joinToString(", ") { it.name } + if (files.size > 2) "..." else ""
@@ -829,6 +1022,7 @@ class LocalFileTransfer(private val context: Context) {
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(tap)
+            .setSound(RayClipSoundPlayer.notificationUri(app))
             .setAutoCancel(true)
             .build()
         nm.notify(NOTIF_RECEIVED_ID, notification)
@@ -846,6 +1040,21 @@ class LocalFileTransfer(private val context: Context) {
         val bytes = ByteArray(len)
         input.readFully(bytes)
         return bytes
+    }
+
+    private fun configureTransferSocket(socket: Socket) {
+        runCatching { socket.tcpNoDelay = true }
+        runCatching { socket.keepAlive = true }
+        runCatching { socket.sendBufferSize = SOCKET_BUFFER_SIZE }
+        runCatching { socket.receiveBufferSize = SOCKET_BUFFER_SIZE }
+        socket.soTimeout = SOCKET_TIMEOUT_MS
+    }
+
+    private fun transferCacheDir(name: String): File {
+        val base = listOfNotNull(app.externalCacheDir, app.cacheDir)
+            .maxByOrNull { it.usableSpace }
+            ?: app.cacheDir
+        return File(base, name).apply { mkdirs() }
     }
 
     private fun toast(text: String) {
@@ -867,8 +1076,93 @@ class LocalFileTransfer(private val context: Context) {
         multicastLock = null
     }
 
+    @Synchronized
+    private fun acquireTransferLocks() {
+        if (transferLockHolders.getAndIncrement() > 0) return
+        transferWifiLock = runCatching {
+            wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "rayclip-active-transfer").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        }.onFailure { Log.w(TAG, "Could not acquire Wi-Fi transfer lock: ${it.message}") }
+            .getOrNull()
+        transferWakeLock = runCatching {
+            power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${app.packageName}:rayclip-transfer").apply {
+                setReferenceCounted(false)
+                acquire(TRANSFER_LOCK_TIMEOUT_MS)
+            }
+        }.onFailure { Log.w(TAG, "Could not acquire wake transfer lock: ${it.message}") }
+            .getOrNull()
+    }
+
+    @Synchronized
+    private fun releaseTransferLocks() {
+        val left = transferLockHolders.decrementAndGet()
+        if (left > 0) return
+        if (left < 0) transferLockHolders.set(0)
+        transferWifiLock?.let { lock ->
+            if (lock.isHeld) runCatching { lock.release() }
+        }
+        transferWakeLock?.let { lock ->
+            if (lock.isHeld) runCatching { lock.release() }
+        }
+        transferWifiLock = null
+        transferWakeLock = null
+    }
+
+    @Synchronized
+    private fun forceReleaseTransferLocks() {
+        transferLockHolders.set(0)
+        transferWifiLock?.let { lock ->
+            if (lock.isHeld) runCatching { lock.release() }
+        }
+        transferWakeLock?.let { lock ->
+            if (lock.isHeld) runCatching { lock.release() }
+        }
+        transferWifiLock = null
+        transferWakeLock = null
+    }
+
     private fun matchesRayClipService(type: String): Boolean =
         type.trimEnd('.').lowercase().startsWith("_rayclip._tcp")
+
+    private fun cachePeer(pairing: Pairing, peer: Peer) {
+        val prefs = app.getSharedPreferences(LOCAL_PEER_PREFS, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString(KEY_PEER_ROOM_ID, pairing.roomId)
+            .putString(KEY_PEER_HOST, peer.host)
+            .putInt(KEY_PEER_PORT, peer.port)
+            .apply()
+    }
+
+    private fun loadCachedPeer(pairing: Pairing): Peer? {
+        val prefs = app.getSharedPreferences(LOCAL_PEER_PREFS, Context.MODE_PRIVATE)
+        val room = prefs.getString(KEY_PEER_ROOM_ID, null)
+        if (room != pairing.roomId) return null
+        val host = prefs.getString(KEY_PEER_HOST, null)?.trim().orEmpty()
+        val port = prefs.getInt(KEY_PEER_PORT, -1)
+        if (host.isEmpty() || port !in 1..65535) return null
+        return Peer(host, port)
+    }
+
+    private fun clearCachedPeer(roomId: String? = null) {
+        val prefs = app.getSharedPreferences(LOCAL_PEER_PREFS, Context.MODE_PRIVATE)
+        if (roomId != null) {
+            val existingRoom = prefs.getString(KEY_PEER_ROOM_ID, null)
+            if (existingRoom != roomId) return
+        }
+        prefs.edit().remove(KEY_PEER_ROOM_ID).remove(KEY_PEER_HOST).remove(KEY_PEER_PORT).apply()
+    }
+
+    private fun prioritizeHosts(hosts: List<String>, preferredHost: String?): List<String> {
+        val out = LinkedHashSet<String>()
+        preferredHost?.trim()?.takeIf { it.isNotEmpty() }?.let(out::add)
+        hosts.forEach { raw ->
+            val host = raw.trim()
+            if (host.isNotEmpty()) out.add(host)
+        }
+        return out.toList()
+    }
 
     private fun localSubnetCandidates(): List<String> {
         val own = localIPv4Addresses().toSet()
@@ -910,6 +1204,7 @@ class LocalFileTransfer(private val context: Context) {
         val cleanup: (() -> Unit)?,
         val kind: String = KIND_FILE,
         val transferId: String = UUID.randomUUID().toString(),
+        val relativePath: String? = null,
     )
     private data class OutputTarget(
         val name: String,
@@ -922,7 +1217,7 @@ class LocalFileTransfer(private val context: Context) {
     private data class ReceivedFile(val name: String, val uri: Uri, val mimeType: String)
 
     companion object {
-        private const val TAG = "RayClipFiles"
+        private const val TAG = "RayclipFiles"
         private const val SERVICE_TYPE = "_rayclip._tcp."
         private const val LOCAL_PORT = 47857
         private const val MAX_FILES = 5
@@ -930,23 +1225,31 @@ class LocalFileTransfer(private val context: Context) {
         private const val KIND_FILE = "file"
         private const val KIND_CLIPBOARD = "clipboard"
         private const val KIND_SCREENSHOT = "screenshot"
-        private const val CHUNK_SIZE = 256 * 1024
+        private const val CHUNK_SIZE = 512 * 1024
+        private const val COPY_BUFFER_SIZE = 512 * 1024
         private const val MAX_FRAME_SIZE = 2 * 1024 * 1024
-        private const val DISCOVERY_TIMEOUT_MS = 4500L
-        private const val FAST_DISCOVERY_TIMEOUT_MS = 700L
-        private const val PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS = 1300L
-        private const val PAYLOAD_RETRY_DELAY_MS = 220L
-        private const val SCAN_TIMEOUT_MS = 450
-        private const val SERVER_HINT_PROBE_TIMEOUT_MS = 1000
+        private const val SOCKET_BUFFER_SIZE = 1024 * 1024
+        private const val DISCOVERY_TIMEOUT_MS = 450L
+        private const val FAST_DISCOVERY_TIMEOUT_MS = 120L
+        private const val PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS = 300L
+        private const val PAYLOAD_RETRY_DELAY_MS = 80L
+        private const val SCAN_TIMEOUT_MS = 150
+        private const val SERVER_HINT_PROBE_TIMEOUT_MS = 250
         private const val PEER_ANNOUNCE_INTERVAL_MS = 25_000L
-        private const val CONNECT_TIMEOUT_MS = 3500
-        private const val FAST_CONNECT_TIMEOUT_MS = 900
-        private const val PAYLOAD_RETRY_CONNECT_TIMEOUT_MS = 1400
+        private const val CONNECT_TIMEOUT_MS = 850
+        private const val FAST_CONNECT_TIMEOUT_MS = 320
+        private const val PAYLOAD_RETRY_CONNECT_TIMEOUT_MS = 500
         private const val MAX_SEND_RETRIES = 3
         private const val MAX_PAYLOAD_RETRIES = 2
-        private const val ACK_TIMEOUT_MS = 900
-        private const val SOCKET_TIMEOUT_MS = 120_000
-        private const val EVENTS_CHANNEL_ID = "rayclip_events"
+        private const val ACK_TIMEOUT_MS = 5_000
+        private const val SOCKET_TIMEOUT_MS = 10 * 60 * 1000
+        private const val TRANSFER_LOCK_TIMEOUT_MS = 30 * 60 * 1000L
+        private const val MIN_TRANSFER_FREE_BYTES = 32L * 1024L * 1024L
+        private const val EVENTS_CHANNEL_ID = "rayclip_events_v2"
         private const val NOTIF_RECEIVED_ID = 4244
+        private const val LOCAL_PEER_PREFS = "rayclip_local_peer_cache"
+        private const val KEY_PEER_ROOM_ID = "room_id"
+        private const val KEY_PEER_HOST = "host"
+        private const val KEY_PEER_PORT = "port"
     }
 }

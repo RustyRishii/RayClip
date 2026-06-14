@@ -13,7 +13,7 @@ See `PROTOCOL.md` for the exact wire format and crypto contract.
 graph TD
     subgraph Mac["💻 Mac app (Swift, menu bar)"]
         pb[NSPasteboard]
-        mc[AES-GCM + Keychain]
+        mc[AES-GCM + local pairing store]
         pb <--> mc
     end
 
@@ -67,7 +67,7 @@ Native Swift menu-bar app (LSUIElement, macOS 13+).
 
 - **Send:** watches `NSPasteboard` (1 s), AES-GCM encrypts, POSTs to the room.
 - **Receive:** holds an SSE stream, decrypts, writes `NSPasteboard`.
-- **Pairing UI:** show a 6-digit code or enter one. Creds live in the Keychain.
+- **Pairing UI:** show a QR code or enter a 6-digit code. Credentials live in a local Application Support pairing file with user-only permissions.
 
 ### 3. Android app (`/android`)
 Standalone app — **Gboard stays your default keyboard**.

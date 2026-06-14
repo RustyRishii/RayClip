@@ -175,7 +175,7 @@ from the top center of the screen and **expands on hover or on events**.
 - `RayClipAPI.swift` — typed async HTTP client (incl. `ping`, `unpair`).
 - `DownloadsManager.swift` — lists latest 5 from `~/Downloads` behind a
   security-scoped bookmark (explicit TCC grant, not a launch-time prompt).
-- `PairStore.swift` / `Keychain.swift` — persisted pairing + device id/name.
+- `PairStore.swift` — local pairing store + device id/name.
 - `RayClipCrypto.swift` — AES-GCM (CryptoKit).
 - `SettingsView.swift`, `MenuBarPanelView.swift`, `PrivacyView.swift`,
   `AppDelegate.swift`, `RayClipMacApp.swift`, `RayClipConfig.swift`.

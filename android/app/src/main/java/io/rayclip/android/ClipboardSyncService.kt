@@ -23,6 +23,7 @@ import io.rayclip.android.settings.PairStore
 import io.rayclip.android.settings.Pairing
 import io.rayclip.android.settings.RayClipSettings
 import io.rayclip.android.util.RayClipCrypto
+import io.rayclip.android.util.RayClipSoundPlayer
 import java.security.MessageDigest
 
 /**
@@ -136,9 +137,17 @@ class ClipboardSyncService : Service() {
                     reportBatteryNow()
                 }
                 override fun onClip(clip: RayClipApi.Clip) = applyRemoteClip(clip)
+                override fun onStatus(status: RayClipApi.Status) = applyRemoteStatus(status)
                 override fun onUnpaired() = handleRemoteUnpair()
             }).also { it.start() }
         Log.d(TAG, "Receiver started for ${RayClipSettings.getDeviceId(this)}")
+    }
+
+    private fun applyRemoteStatus(status: RayClipApi.Status) {
+        if (status.sourceDeviceId == RayClipSettings.getDeviceId(this)) return
+        if (status.sourceDeviceName.isBlank()) return
+        PairStore.updatePeerDeviceName(this, status.sourceDeviceName)
+        sendBroadcast(Intent(ACTION_PAIRING_UPDATED).setPackage(packageName))
     }
 
     /** On (re)connect, pull the latest clip once to catch anything missed while offline. */
@@ -176,10 +185,11 @@ class ClipboardSyncService : Service() {
             return
         }
         try {
-            clipboard.setPrimaryClip(ClipData.newPlainText("RayClip", text))
+            clipboard.setPrimaryClip(ClipData.newPlainText("Rayclip", text))
             lastAppliedRemoteId = clip.id
             lastAppliedRemoteHash = hash
             lastAppliedRemoteAtMs = now
+            RayClipSoundPlayer.play(this)
             Log.d(TAG, "Applied remote clip from ${clip.sourceDeviceName} (${text.length} chars)")
         } catch (e: Exception) {
             Log.w(TAG, "Clipboard write failed: ${e.message}")
@@ -227,6 +237,7 @@ class ClipboardSyncService : Service() {
             .setContentTitle(getString(R.string.notif_unpaired_title))
             .setContentText(getString(R.string.notif_unpaired_body, peer))
             .setContentIntent(tap)
+            .setSound(RayClipSoundPlayer.notificationUri(this))
             .setAutoCancel(true)
             .build()
         getSystemService(NotificationManager::class.java).notify(NOTIF_UNPAIRED_ID, n)
@@ -240,7 +251,13 @@ class ClipboardSyncService : Service() {
                     EVENTS_CHANNEL_ID,
                     getString(R.string.notif_events_channel),
                     NotificationManager.IMPORTANCE_DEFAULT
-                ).apply { description = "Pairing & connection alerts" }
+                ).apply {
+                    description = "Pairing & connection alerts"
+                    setSound(
+                        RayClipSoundPlayer.notificationUri(this@ClipboardSyncService),
+                        RayClipSoundPlayer.notificationAttributes()
+                    )
+                }
             )
         }
     }
@@ -442,13 +459,14 @@ class ClipboardSyncService : Service() {
     }
 
     companion object {
-        private const val TAG = "RayClipSync"
+        private const val TAG = "RayclipSync"
         private const val REMOTE_HASH_DEDUPE_WINDOW_MS = 8_000L
         private const val NOTIF_ID = 4242
         private const val NOTIF_UNPAIRED_ID = 4243
         private const val NOTIF_CHANNEL_ID = "rayclip_sync"
-        private const val EVENTS_CHANNEL_ID = "rayclip_events"
+        private const val EVENTS_CHANNEL_ID = "rayclip_events_v2"
         const val ACTION_UNPAIRED = "io.rayclip.android.UNPAIRED"
+        const val ACTION_PAIRING_UPDATED = "io.rayclip.android.PAIRING_UPDATED"
         private const val SNOOZE_DURATION_MS = 10 * 60 * 1000L
 
         const val ACTION_SHOW_BUBBLE = "io.rayclip.android.SHOW_BUBBLE"

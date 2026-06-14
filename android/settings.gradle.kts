@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "RayClip"
+rootProject.name = "Rayclip"
 include(":app")

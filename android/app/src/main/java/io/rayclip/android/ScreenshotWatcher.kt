@@ -12,6 +12,7 @@ import io.rayclip.android.settings.PairStore
 import io.rayclip.android.settings.Pairing
 import io.rayclip.android.settings.RayClipSettings
 import io.rayclip.android.util.RayClipCrypto
+import io.rayclip.android.util.RayClipSoundPlayer
 
 /**
  * Watches MediaStore for new screenshots and (per the user's chosen mode) syncs
@@ -97,12 +98,13 @@ class ScreenshotWatcher(
         }
 
         val contentType = context.contentResolver.getType(uri) ?: "image/png"
-        val name = displayName(uri).ifBlank { "RayClip Screenshot.png" }
+        val name = displayName(uri).ifBlank { "Rayclip Screenshot.png" }
         val localTransfer = localFiles
         if (localTransfer != null) {
             localTransfer.sendScreenshot(bytes, name, contentType) { deliveredLocally ->
                 if (deliveredLocally) {
                     ScreenshotNotifier.result(context, R.string.shot_result_sent)
+                    RayClipSoundPlayer.play(context)
                 } else {
                     postScreenshotViaServer(bytes, contentType, pairing)
                 }
@@ -128,7 +130,12 @@ class ScreenshotWatcher(
         ) { result ->
             val msg = result.fold(
                 onSuccess = { delivered ->
-                    if (delivered > 0) R.string.shot_result_sent else R.string.shot_result_offline
+                    if (delivered > 0) {
+                        RayClipSoundPlayer.play(context)
+                        R.string.shot_result_sent
+                    } else {
+                        R.string.shot_result_offline
+                    }
                 },
                 onFailure = { R.string.shot_result_failed },
             )
@@ -203,14 +210,28 @@ class ScreenshotWatcher(
     }
 
     private fun looksLikeScreenshot(relativePath: String, data: String, name: String): Boolean {
-        val hay = (relativePath + " " + data + " " + name).lowercase()
-        return hay.contains("screenshot")
+        val rel = relativePath.lowercase()
+        val dataPath = data.lowercase()
+        val fileName = name.lowercase()
+        val hay = "$rel $dataPath $fileName"
+
+        // Ignore files that Rayclip itself received/saved (prevents screenshot echo loops).
+        if (hay.contains("rayclip")) return false
+
+        val hasScreenshotToken =
+            fileName.contains("screenshot") ||
+            fileName.contains("screen_shot") ||
+            fileName.contains("screen-shot") ||
+            rel.contains("screenshot") ||
+            dataPath.contains("/screenshots/")
+
+        return hasScreenshotToken
     }
 
     data class Screenshot(val id: Long, val uri: Uri)
 
     companion object {
-        private const val TAG = "RayClipShot"
+        private const val TAG = "RayclipShot"
         // Keep under the server's image body limit, with headroom for base64 growth.
         private const val MAX_IMAGE_BYTES = 5 * 1024 * 1024
     }

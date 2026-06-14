@@ -13,6 +13,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     static private(set) var shared: AppDelegate?
 
     private var settingsWindow: NSWindow?
+    private var allowImmediateTerminate = false
+    private var showingQuitPrompt = false
 
     override init() {
         super.init()
@@ -35,7 +37,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Every fresh app launch should briefly reveal the notch so the user
-        // knows RayClip is active.
+        // knows Rayclip is active.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             NotchController.shared.revealOnLaunch()
         }
@@ -49,11 +51,33 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Called when the app is "opened" again while already running — e.g. the
-    /// user searches "RayClip" in Spotlight or Raycast and hits return. Since
+    /// user searches "Rayclip" in Spotlight or Raycast and hits return. Since
     /// the sync agent is normally always running, this is the usual path.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showSettings()
         return true
+    }
+
+    /// Intercepts all quit paths (menu bar button, Cmd+Q from notch, etc.) so
+    /// the user always gets the same "Run in Background" choice.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if allowImmediateTerminate { return .terminateNow }
+        if showingQuitPrompt { return .terminateCancel }
+
+        showingQuitPrompt = true
+        let decision = presentQuitPrompt()
+        showingQuitPrompt = false
+
+        switch decision {
+        case .quit:
+            allowImmediateTerminate = true
+            return .terminateNow
+        case .runInBackground:
+            UserDefaults.standard.set(false, forKey: "isMenuBarIconVisible")
+            return .terminateCancel
+        case .cancel:
+            return .terminateCancel
+        }
     }
 
     func showSettings(promptPairing: Bool = false) {
@@ -61,7 +85,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil {
             let hosting = NSHostingController(rootView: rootView)
             let window = NSWindow(contentViewController: hosting)
-            window.title = "RayClip Settings"
+            window.title = "Rayclip Settings"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
@@ -79,5 +103,36 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         settingsWindow?.makeKeyAndOrderFront(nil)
         settingsWindow?.orderFrontRegardless()
+    }
+
+    private enum QuitDecision {
+        case quit
+        case runInBackground
+        case cancel
+    }
+
+    private func presentQuitPrompt() -> QuitDecision {
+        let alert = NSAlert()
+        alert.messageText = "Stop Clipboard Sync?"
+        alert.informativeText = "If you quit Rayclip, your clipboard will no longer sync across your devices.\n\nIf you want to keep syncing but just want to hide the paperclip icon from your menu bar, choose 'Run in Background'."
+        alert.addButton(withTitle: "Quit App")
+        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "Run in Background")
+
+        if #available(macOS 14.0, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+
+        let response = alert.runModal()
+        switch response {
+        case .alertFirstButtonReturn:
+            return .quit
+        case .alertThirdButtonReturn:
+            return .runInBackground
+        default:
+            return .cancel
+        }
     }
 }

@@ -10,23 +10,83 @@ struct Pairing: Codable {
     var peerDeviceName: String
 }
 
-/// Persists the pairing secret in the Keychain and the (non-secret) device
-/// identity in UserDefaults.
+/// Persists the pairing locally without touching Keychain so first-run and
+/// tester builds do not show a scary Keychain access prompt.
 enum PairStore {
-    private static let account = "rayclip.pairing"
+    private static let appSupportFolder = "Rayclip"
+    private static let legacyAppSupportFolder = "RayClip"
+    private static let pairingFileName = "pairing.json"
+    static let maxDeviceNameLength = 20
 
     static func load() -> Pairing? {
-        guard let data = Keychain.load(account: account) else { return nil }
-        return try? JSONDecoder().decode(Pairing.self, from: data)
+        if let pairing = loadPairing(from: pairingFileURL()) {
+            return pairing
+        }
+        if let pairing = loadPairing(from: legacyPairingFileURL()) {
+            save(pairing)
+            return pairing
+        }
+        return nil
     }
 
     static func save(_ pairing: Pairing) {
-        guard let data = try? JSONEncoder().encode(pairing) else { return }
-        Keychain.save(data, account: account)
+        guard let url = pairingFileURL(createDirectory: true),
+              let data = try? JSONEncoder().encode(pairing) else { return }
+        do {
+            try data.write(to: url, options: [.atomic])
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        } catch {
+            NSLog("Rayclip: could not save pairing: \(error.localizedDescription)")
+        }
+    }
+
+    static func updatePeerDeviceName(_ name: String) {
+        guard var pairing = load() else { return }
+        let clean = sanitizedDeviceName(name)
+        guard !clean.isEmpty, clean != pairing.peerDeviceName else { return }
+        pairing.peerDeviceName = clean
+        save(pairing)
     }
 
     static func clear() {
-        Keychain.delete(account: account)
+        [pairingFileURL(), legacyPairingFileURL()].compactMap { $0 }.forEach {
+            try? FileManager.default.removeItem(at: $0)
+        }
+    }
+
+    private static func pairingFileURL(createDirectory: Bool = false) -> URL? {
+        storeFileURL(folder: appSupportFolder, createDirectory: createDirectory)
+    }
+
+    private static func legacyPairingFileURL() -> URL? {
+        storeFileURL(folder: legacyAppSupportFolder)
+    }
+
+    private static func loadPairing(from url: URL?) -> Pairing? {
+        guard let url,
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(Pairing.self, from: data)
+    }
+
+    private static func storeFileURL(folder: String, createDirectory: Bool = false) -> URL? {
+        guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent(folder, isDirectory: true) else {
+            return nil
+        }
+        if createDirectory {
+            do {
+                try FileManager.default.createDirectory(
+                    at: dir,
+                    withIntermediateDirectories: true,
+                    attributes: [.posixPermissions: 0o700]
+                )
+                try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path)
+            } catch {
+                NSLog("Rayclip: could not prepare pairing store: \(error.localizedDescription)")
+                return nil
+            }
+        }
+        return dir.appendingPathComponent(pairingFileName, isDirectory: false)
     }
 
     /// Stable per-install identifier used for echo-suppression.
@@ -43,6 +103,13 @@ enum PairStore {
             let saved = UserDefaults.standard.string(forKey: "deviceName") ?? ""
             return saved.isEmpty ? (Host.current().localizedName ?? "Mac") : saved
         }
-        set { UserDefaults.standard.set(newValue, forKey: "deviceName") }
+        set { UserDefaults.standard.set(sanitizedDeviceName(newValue), forKey: "deviceName") }
+    }
+
+    static func sanitizedDeviceName(_ value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fallback = Host.current().localizedName ?? "Mac"
+        let clean = trimmed.isEmpty ? fallback : trimmed
+        return String(clean.prefix(maxDeviceNameLength))
     }
 }

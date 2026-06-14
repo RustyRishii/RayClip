@@ -10,16 +10,33 @@ struct MenuBarPanelView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            themedDivider
             if syncManager.pendingImageDeviceName != nil {
                 pendingImage
-                Divider()
+                themedDivider
             }
             lastClip
-            Divider()
+            themedDivider
             actions
         }
         .frame(width: 280)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.black.opacity(0.12), lineWidth: 1)
+        )
+        .tint(Color.black)
+        .foregroundStyle(Color.black)
+    }
+
+    private var themedDivider: some View {
+        Rectangle()
+            .fill(Color.black.opacity(0.12))
+            .frame(height: 1)
+            .padding(.horizontal, 8)
     }
 
     // MARK: Pending screenshot (on-demand)
@@ -36,7 +53,7 @@ struct MenuBarPanelView: View {
                         .lineLimit(1)
                     Text(syncManager.fetchingImage ? "Working…" : "Copy it, or save to Downloads")
                         .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.black.opacity(0.58))
                 }
                 Spacer()
                 if syncManager.fetchingImage { ProgressView().controlSize(.small) }
@@ -71,7 +88,7 @@ struct MenuBarPanelView: View {
             Image(systemName: "paperclip")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.tint)
-            Text("RayClip")
+            Text("Rayclip")
                 .font(.system(size: 13, weight: .semibold))
             Spacer()
             statusPill
@@ -83,15 +100,15 @@ struct MenuBarPanelView: View {
     private var statusPill: some View {
         HStack(spacing: 4) {
             Circle()
-                .fill(syncManager.isPaired ? Color.green : Color.orange)
+                .fill(syncManager.isPaired ? Color.green : Color.black.opacity(0.38))
                 .frame(width: 6, height: 6)
             Text(syncManager.isPaired ? "Synced" : "Not paired")
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.black.opacity(0.66))
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
-        .background(Capsule().fill(Color.secondary.opacity(0.12)))
+        .background(Capsule().fill(Color.black.opacity(0.08)))
     }
 
     // MARK: Last clip card
@@ -100,7 +117,7 @@ struct MenuBarPanelView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("LAST CLIP")
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Color.black.opacity(0.5))
 
             if syncManager.lastClipText.isEmpty {
                 emptyState
@@ -119,12 +136,12 @@ struct MenuBarPanelView: View {
             VStack(spacing: 4) {
                 Image(systemName: "tray")
                     .font(.system(size: 18))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Color.black.opacity(0.42))
                 Text(syncManager.isPaired
                      ? "Waiting for clips…"
-                     : "Open Settings to pair your phone")
+                    : "Open Settings to pair your phone")
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.black.opacity(0.62))
                     .multilineTextAlignment(.center)
             }
             Spacer()
@@ -151,10 +168,10 @@ struct MenuBarPanelView: View {
                 }
             }
             .font(.system(size: 10))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.black.opacity(0.58))
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color.secondary.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.06)))
     }
 
     // MARK: Actions
@@ -167,8 +184,8 @@ struct MenuBarPanelView: View {
             PanelButton(title: "Hide Menu Bar Icon", systemImage: "eye.slash") {
                 isMenuBarIconVisible = false
             }
-            PanelButton(title: "Quit RayClip", systemImage: "power") {
-                confirmQuit()
+            PanelButton(title: "Quit Rayclip", systemImage: "power") {
+                NSApplication.shared.terminate(nil)
             }
         }
         .padding(8)
@@ -182,24 +199,6 @@ struct MenuBarPanelView: View {
         // teardown steals focus back and the window never appears.
         DispatchQueue.main.async {
             AppDelegate.shared?.showSettings()
-        }
-    }
-
-    private func confirmQuit() {
-        let alert = NSAlert()
-        alert.messageText = "Stop Clipboard Sync?"
-        alert.informativeText = "If you quit RayClip, your clipboard will no longer sync across your devices.\n\nIf you want to keep syncing but just want to hide the paperclip icon from your menu bar, choose 'Run in Background'."
-        alert.addButton(withTitle: "Quit App")
-        alert.addButton(withTitle: "Cancel")
-        alert.addButton(withTitle: "Run in Background")
-
-        NSApp.activate(ignoringOtherApps: true)
-
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            NSApplication.shared.terminate(nil)
-        } else if response == .alertThirdButtonReturn {
-            isMenuBarIconVisible = false
         }
     }
 }
@@ -227,7 +226,7 @@ struct PanelButton: View {
             .contentShape(Rectangle())
             .background(
                 RoundedRectangle(cornerRadius: 5)
-                    .fill(hovering ? Color.secondary.opacity(0.15) : Color.clear)
+                    .fill(hovering ? Color.black.opacity(0.07) : Color.clear)
             )
         }
         .buttonStyle(.plain)

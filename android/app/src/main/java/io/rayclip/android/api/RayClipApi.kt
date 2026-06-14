@@ -12,7 +12,7 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Typed HTTP client for the RayClip relay server.
+ * Typed HTTP client for the Rayclip relay server.
  *
  * Pairing (pairNew/pairClaim/pairStatus) plus room-scoped clip relay. The
  * server URL is fixed (RayClipConfig); auth is the per-room bearer token.
@@ -33,6 +33,12 @@ class RayClipApi(context: Context) {
     data class PairStatus(val status: String, val peerDeviceName: String)
     data class Clip(val id: String, val ciphertext: String,
                     val sourceDeviceId: String, val sourceDeviceName: String)
+    data class Status(
+        val battery: Int?,
+        val charging: Boolean,
+        val sourceDeviceId: String,
+        val sourceDeviceName: String,
+    )
     data class LocalPeer(
         val deviceId: String,
         val deviceName: String,
@@ -128,6 +134,19 @@ class RayClipApi(context: Context) {
             val body = JSONObject()
                 .put("battery", battery)
                 .put("charging", charging)
+                .put("sourceDeviceId", sourceDeviceId)
+                .put("sourceDeviceName", sourceDeviceName)
+            request("POST", "/v1/rooms/$roomId/status", body, roomToken)
+        }
+    }
+
+    /** Publish a device-name-only status update. */
+    fun postDeviceName(
+        roomId: String, roomToken: String,
+        sourceDeviceId: String, sourceDeviceName: String,
+    ) = fetchExecutor.execute {
+        runCatching {
+            val body = JSONObject()
                 .put("sourceDeviceId", sourceDeviceId)
                 .put("sourceDeviceName", sourceDeviceName)
             request("POST", "/v1/rooms/$roomId/status", body, roomToken)

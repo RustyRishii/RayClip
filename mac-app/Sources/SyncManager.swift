@@ -49,6 +49,9 @@ final class SyncManager: ObservableObject {
     private var lastRemoteHash = ""
     private var lastRemoteId = ""
     private var lastRemoteHashDate = Date.distantPast
+    private var lastPasteboardChangeCount = NSPasteboard.general.changeCount
+
+    private static let clipboardPollInterval: TimeInterval = 0.12
 
     init() {
         if let p = PairStore.load() {
@@ -57,8 +60,9 @@ final class SyncManager: ObservableObject {
             isPaired = true
         }
 
-        // Watch the local clipboard (lightweight, every 1s).
-        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        // Watch the local clipboard with low latency. We gate on pasteboard
+        // changeCount, so the faster cadence does not mean repeated heavy reads.
+        Timer.scheduledTimer(withTimeInterval: Self.clipboardPollInterval, repeats: true) { [weak self] _ in
             self?.checkLocalClipboard()
         }
         // Fallback fetch every 10s in case SSE silently drops.
@@ -249,6 +253,9 @@ final class SyncManager: ObservableObject {
     private func checkLocalClipboard() {
         guard let pairing else { return }
         let pb = NSPasteboard.general
+        let currentChangeCount = pb.changeCount
+        guard currentChangeCount != lastPasteboardChangeCount else { return }
+        lastPasteboardChangeCount = currentChangeCount
         guard let text = pb.string(forType: .string), !text.isEmpty else { return }
         let hash = Self.sha(text)
         if hash == lastLocalHash || hash == lastRemoteHash { return }
@@ -358,6 +365,13 @@ final class SyncManager: ObservableObject {
 
     @MainActor
     private func applyStatus(_ status: [String: Any]) {
+        let sourceDeviceId = status["sourceDeviceId"] as? String ?? ""
+        if sourceDeviceId != PairStore.deviceId,
+           let name = (status["sourceDeviceName"] as? String)?.nilIfEmpty {
+            PairStore.updatePeerDeviceName(name)
+            peerDeviceName = name
+            NotchController.shared.setPaired(true, peerName: name)
+        }
         guard let battery = status["battery"] as? Int else { return }
         let charging = status["charging"] as? Bool ?? false
         NotchController.shared.setPhoneBattery(percent: battery, charging: charging)
@@ -367,7 +381,31 @@ final class SyncManager: ObservableObject {
         guard let pairing else { return }
         guard let s = try? await api.fetchStatus(roomId: pairing.roomId, token: pairing.roomToken) else { return }
         await MainActor.run {
-            NotchController.shared.setPhoneBattery(percent: s.battery, charging: s.charging)
+            if let sourceDeviceId = s.sourceDeviceId,
+               sourceDeviceId != PairStore.deviceId,
+               let name = s.sourceDeviceName?.nilIfEmpty {
+                PairStore.updatePeerDeviceName(name)
+                peerDeviceName = name
+                NotchController.shared.setPaired(true, peerName: name)
+            }
+            if let battery = s.battery {
+                NotchController.shared.setPhoneBattery(percent: battery, charging: s.charging ?? false)
+            }
+        }
+    }
+
+    @MainActor
+    func updateLocalDeviceName(_ name: String) {
+        PairStore.deviceName = name
+        LocalFileTransferManager.shared.refreshLocalIdentity()
+        guard let pairing else { return }
+        Task {
+            try? await api.postDeviceName(
+                roomId: pairing.roomId,
+                token: pairing.roomToken,
+                sourceDeviceId: PairStore.deviceId,
+                sourceDeviceName: PairStore.deviceName
+            )
         }
     }
 
@@ -509,7 +547,7 @@ final class SyncManager: ObservableObject {
     private func openImageForEditing(_ data: Data, contentType: String, deviceName: String) {
         if let url = writeScreenshot(data, contentType: contentType) {
             // Interim: open in the system editor. TODO: replace with the built-in
-            // RayClip annotation editor (arrows, blur, censor, crop, lines).
+            // Rayclip annotation editor (arrows, blur, censor, crop, lines).
             NSWorkspace.shared.open(url)
         }
         clearPendingImage()
@@ -535,7 +573,7 @@ final class SyncManager: ObservableObject {
             : contentType.contains("webp") ? "webp" : "png"
         let fmt = DateFormatter()
         fmt.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        let name = "RayClip Screenshot \(fmt.string(from: Date())).\(ext)"
+        let name = "Rayclip Screenshot \(fmt.string(from: Date())).\(ext)"
         guard let dir = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return nil }
         let url = dir.appendingPathComponent(name)
         do { try data.write(to: url); return url } catch { return nil }
@@ -598,4 +636,8 @@ final class SyncManager: ObservableObject {
     private static func sha(_ s: String) -> String {
         SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()
     }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }

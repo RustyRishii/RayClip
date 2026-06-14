@@ -1,0 +1,4 @@
+  warning: could not transcribe /Users/rishikeshbidkar/projects/RayClip/600639547-b9ab077a-e99a-4d95-93ed-caadc147e713.mov: Video transcription requires faster-whisper. Run: pip install 'graphifyy[video]'
+  warning: could not transcribe /Users/rishikeshbidkar/projects/RayClip/android/app/src/main/res/raw/dragon_studio_notification_click_sound_455421.mp3: Video transcription requires faster-whisper. Run: pip install 'graphifyy[video]'
+  warning: could not transcribe /Users/rishikeshbidkar/projects/RayClip/dragon-studio-notification-click-sound-455421.mp3: Video transcription requires faster-whisper. Run: pip install 'graphifyy[video]'
+[]

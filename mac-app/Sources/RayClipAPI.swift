@@ -1,6 +1,6 @@
 import Foundation
 
-/// Typed async client for the RayClip relay server.
+/// Typed async client for the Rayclip relay server.
 struct RayClipAPI {
     let baseURL: String
 
@@ -21,7 +21,12 @@ struct RayClipAPI {
         let ciphertext: String?   // present only on the on-demand GET, not the SSE notification
     }
     struct ImageEnvelope: Decodable { let image: ImageDTO? }
-    struct StatusDTO: Decodable { let battery: Int; let charging: Bool; let sourceDeviceName: String? }
+    struct StatusDTO: Decodable {
+        let battery: Int?
+        let charging: Bool?
+        let sourceDeviceId: String?
+        let sourceDeviceName: String?
+    }
     struct StatusEnvelope: Decodable { let status: StatusDTO? }
     struct LocalPeerDTO: Decodable {
         let deviceId: String
@@ -85,6 +90,18 @@ struct RayClipAPI {
         req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let env: StatusEnvelope = try await send(req)
         return env.status
+    }
+
+    func postDeviceName(roomId: String, token: String,
+                        sourceDeviceId: String, sourceDeviceName: String) async throws {
+        let _: Ignored = try await postJSON(
+            "/v1/rooms/\(roomId)/status",
+            body: [
+                "sourceDeviceId": sourceDeviceId,
+                "sourceDeviceName": sourceDeviceName,
+            ],
+            token: token
+        )
     }
 
     func postLocalPeer(roomId: String, token: String, deviceId: String, deviceName: String,

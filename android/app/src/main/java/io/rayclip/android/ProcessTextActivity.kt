@@ -11,9 +11,10 @@ import io.rayclip.android.api.RayClipApi
 import io.rayclip.android.settings.PairStore
 import io.rayclip.android.settings.RayClipSettings
 import io.rayclip.android.util.RayClipCrypto
+import io.rayclip.android.util.RayClipSoundPlayer
 
 /**
- * Handles ACTION_PROCESS_TEXT: select text anywhere → "RayClip" appears in the
+ * Handles ACTION_PROCESS_TEXT: select text anywhere → "Rayclip" appears in the
  * floating toolbar → tap. The selected text arrives in the intent (no clipboard
  * read needed); we encrypt it and POST it.
  */
@@ -38,6 +39,7 @@ class ProcessTextActivity : Activity() {
                     if (deliveredLocally) {
                         Handler(Looper.getMainLooper()).post {
                             toast(app, getString(R.string.toast_sent))
+                            RayClipSoundPlayer.play(app)
                         }
                         return@sendClipboard
                     }
@@ -67,6 +69,9 @@ class ProcessTextActivity : Activity() {
                     onFailure = { R.string.toast_send_failed },
                 )
                 toast(app, getString(msg))
+                if (msg == R.string.toast_sent) {
+                    RayClipSoundPlayer.play(app)
+                }
             }
         }
     }

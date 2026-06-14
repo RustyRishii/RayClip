@@ -14,6 +14,9 @@ struct SettingsView: View {
     @State private var mode: Mode = .choose
     @State private var working = false
     @State private var showUnpairConfirmation = false
+    @State private var editingDeviceName = false
+    @State private var deviceNameWarning: String?
+    @State private var didAutoStartPairing = false
     private let ciContext = CIContext()
 
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
@@ -35,7 +38,7 @@ struct SettingsView: View {
             footer
         }
         .frame(width: 460, height: 560)
-        .tint(.rayClipBrand)
+        .tint(.rayClipDeep)
         .sheet(isPresented: $showPrivacy) { PrivacyView(isPresented: $showPrivacy) }
         .alert("Unpair this device?", isPresented: $showUnpairConfirmation) {
             Button("Cancel", role: .cancel) {}
@@ -45,7 +48,7 @@ struct SettingsView: View {
                 enteredCode = ""
             }
         } message: {
-            Text("RayClip will stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired device" : syncManager.peerDeviceName).")
+            Text("Rayclip will stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired device" : syncManager.peerDeviceName).")
         }
         .onAppear {
             if #available(macOS 13.0, *) {
@@ -57,7 +60,14 @@ struct SettingsView: View {
                 enteredCode = ""
                 syncManager.cancelPairing()
                 syncManager.pairError = nil
+                startPairingQRCodeIfNeeded()
             }
+            deviceName = PairStore.deviceName
+        }
+        .onChange(of: syncManager.isPaired) { _, _ in
+            deviceName = PairStore.deviceName
+            editingDeviceName = false
+            deviceNameWarning = nil
         }
     }
 
@@ -136,7 +146,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Pair with your phone")
                     .font(.title3).fontWeight(.semibold)
-                Text("Link this Mac and your Android phone to start syncing your clipboard. Scan a QR in one step, or use the 6-digit code.")
+                Text("Link this Mac and your Android phone to start syncing your clipboard. Scan a QR in one step, or use the 6-digit code shown with it.")
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -153,15 +163,6 @@ struct SettingsView: View {
                 .controlSize(.large)
                 .buttonStyle(.borderedProminent)
                 .disabled(working)
-
-                Button {
-                    mode = .entering
-                    syncManager.pairError = nil
-                } label: {
-                    Label("Enter a code from my other device", systemImage: "keyboard")
-                        .frame(maxWidth: .infinity)
-                }
-                .controlSize(.large)
             }
 
             proTipBanner
@@ -176,34 +177,32 @@ struct SettingsView: View {
     private func showingCodeView(_ code: String) -> some View {
         let qrValue = syncManager.displayedPairQRValue ?? "rayclip://pair?code=\(code)&v=1"
         return VStack(spacing: 16) {
-            Text("On your phone, open RayClip and tap “Scan QR to pair”.")
+            Text("On your phone, open Rayclip and tap “Scan QR to pair”.")
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
             if let qrImage = makeBrandedQRCode(from: qrValue, moduleScale: 8) {
-                VStack(spacing: 8) {
-                    Image(nsImage: qrImage)
-                        .interpolation(.none)
-                        .resizable()
-                        .frame(width: 216, height: 216)
-                        .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(.white)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(Color.rayClipBrand.opacity(0.35), lineWidth: 1)
-                        )
-                    Text("Scan this QR from your Android device")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                Image(nsImage: qrImage)
+                    .interpolation(.none)
+                    .resizable()
+                    .frame(width: 216, height: 216)
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(.white)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color.black.opacity(0.18), lineWidth: 1)
+                    )
             }
 
-            Text("Code fallback")
-                .font(.caption).foregroundStyle(.secondary)
+            Text("If the QR code did not work, Enter this code on your android device.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(spaced(code))
                 .font(.system(size: 44, weight: .bold, design: .monospaced))
                 .tracking(4)
@@ -233,7 +232,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Enter the 6-digit code")
                 .font(.title3).fontWeight(.semibold)
-            Text("Open RayClip on your other device, choose \"Show a pairing code\", and type the code here.")
+            Text("Open Rayclip on your other device, choose \"Show a pairing code\", and type the code here.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -276,7 +275,7 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 34))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(.primary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Paired").font(.title3).fontWeight(.semibold)
                     Text(syncManager.peerDeviceName.isEmpty
@@ -312,18 +311,71 @@ struct SettingsView: View {
     // MARK: Shared pieces
 
     private var deviceNameField: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("This device's name").font(.subheadline).fontWeight(.medium)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("This device's name").font(.subheadline).fontWeight(.medium)
+                Spacer()
+                Button(editingDeviceName ? "Save" : "Edit") {
+                    if editingDeviceName {
+                        saveDeviceName()
+                    } else {
+                        deviceName = PairStore.deviceName
+                        deviceNameWarning = nil
+                        editingDeviceName = true
+                    }
+                }
+                .disabled(editingDeviceName && !canSaveDeviceName)
+            }
             TextField("e.g. Kevin's Mac", text: $deviceName)
                 .textFieldStyle(.roundedBorder)
-                .onChange(of: deviceName) { _, new in PairStore.deviceName = new }
+                .disabled(!editingDeviceName)
+                .onChange(of: deviceName) { _, new in
+                    if new.trimmingCharacters(in: .whitespacesAndNewlines).count > PairStore.maxDeviceNameLength {
+                        deviceNameWarning = "Device name must be 20 characters or less."
+                    } else {
+                        deviceNameWarning = nil
+                    }
+                }
+                .onSubmit { if canSaveDeviceName { saveDeviceName() } }
+            if let deviceNameWarning {
+                Text(deviceNameWarning)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
             Text("Shown on your phone when a clip arrives.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
+    private var canSaveDeviceName: Bool {
+        let trimmed = deviceName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && trimmed.count <= PairStore.maxDeviceNameLength
+    }
+
+    private func saveDeviceName() {
+        guard canSaveDeviceName else {
+            deviceNameWarning = "Device name must be 20 characters or less."
+            return
+        }
+        let trimmed = deviceName.trimmingCharacters(in: .whitespacesAndNewlines)
+        syncManager.updateLocalDeviceName(trimmed)
+        deviceName = PairStore.deviceName
+        editingDeviceName = false
+        deviceNameWarning = nil
+    }
+
+    private func startPairingQRCodeIfNeeded() {
+        guard !didAutoStartPairing, !syncManager.isPaired, syncManager.displayedCode == nil else { return }
+        didAutoStartPairing = true
+        Task {
+            working = true
+            await syncManager.generateCode()
+            working = false
+        }
+    }
+
     private var generalSection: some View {
-        Toggle("Launch RayClip at Login", isOn: Binding(
+        Toggle("Launch Rayclip at Login", isOn: Binding(
             get: { launchAtLogin },
             set: { launchAtLogin = $0; updateLaunchAtLogin($0) }
         ))
@@ -332,7 +384,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var errorText: some View {
         if let err = syncManager.pairError {
-            Text(err).font(.callout).foregroundStyle(.red)
+            Text(err).font(.callout).foregroundStyle(.primary)
         }
     }
 
@@ -340,7 +392,7 @@ struct SettingsView: View {
         HStack(alignment: .center, spacing: 9) {
             Image(systemName: "wifi")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.rayClipBrand)
+                .foregroundStyle(Color.rayClipDeep)
             Text("Pro tip: Keep both devices on same Wi-Fi for faster sync")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.primary.opacity(0.86))
@@ -369,7 +421,7 @@ struct SettingsView: View {
 
         let falseColor = CIFilter.falseColor()
         falseColor.inputImage = raw
-        falseColor.color0 = CIColor(red: 1.0, green: 4.0 / 255.0, blue: 54.0 / 255.0)
+        falseColor.color0 = CIColor(red: 0, green: 0, blue: 0)
         falseColor.color1 = CIColor(red: 1, green: 1, blue: 1)
         let colored = falseColor.outputImage ?? raw
         let scaled = colored.transformed(by: CGAffineTransform(scaleX: moduleScale, y: moduleScale))
@@ -386,7 +438,7 @@ struct SettingsView: View {
                 .resizable().frame(width: 38, height: 38)
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text("RayClip").font(.title3).fontWeight(.semibold)
+                Text("Rayclip").font(.title3).fontWeight(.semibold)
                 Text("Cross-device clipboard sync").font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
@@ -398,7 +450,7 @@ struct SettingsView: View {
     private var footer: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(syncManager.isPaired ? Color.green : Color.orange)
+                .fill(syncManager.isPaired ? Color.rayClipPrimary : Color.rayClipSecondary)
                 .frame(width: 8, height: 8)
             Text(syncManager.isPaired ? "Sync active" : "Not paired")
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -428,8 +480,4 @@ struct SettingsView: View {
             } catch { print("Failed to update login items: \(error)") }
         }
     }
-}
-
-private extension Color {
-    static let rayClipBrand = Color(red: 1.0, green: 4.0 / 255.0, blue: 54.0 / 255.0)
 }

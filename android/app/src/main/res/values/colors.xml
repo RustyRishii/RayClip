@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="rayclip_brand">#FF0436</color>
+    <color name="rayclip_brand">#000000</color>
+    <color name="rayclip_brand_secondary">#1A1A1A</color>
+    <color name="rayclip_brand_tint">#F5F5F5</color>
+    <color name="rayclip_deep">#000000</color>
+
+    <color name="rayclip_brand_12">#1F000000</color>
+    <color name="rayclip_secondary_30">#4D000000</color>
+    <color name="rayclip_tint_18">#2E000000</color>
+    <color name="rayclip_text_dark">#000000</color>
+    <color name="rayclip_text_dark_55">#8C000000</color>
+    <color name="rayclip_header_text">#000000</color>
+    <color name="rayclip_header_subtle">#99000000</color>
+
+    <color name="rayclip_success">#22C55E</color>
+    <color name="rayclip_warning">#F59E0B</color>
+    <color name="rayclip_error">#EF4444</color>
+    <color name="rayclip_bubble_sending">#2563EB</color>
+    <color name="rayclip_bubble_icon">#7A7A7A</color>
 </resources>
