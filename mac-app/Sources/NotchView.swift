@@ -1200,47 +1200,15 @@ private struct CheckmarkPath: Shape {
 
 private struct NotchProgressBar: View {
     let progress: Double
-    @State private var sheenTravel: CGFloat = -0.35
 
     var body: some View {
-        GeometryReader { geo in
-            let clamped = max(0, min(1, progress))
-            let width = geo.size.width
-            let fillWidth = max(6, width * clamped)
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(Color.white.opacity(0.12))
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.rayClipBrand.opacity(0.92), Color.rayClipBrand.opacity(0.78)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(width: fillWidth)
-                    .animation(.linear(duration: 0.12), value: clamped)
-                if clamped > 0.02, clamped < 1 {
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0), Color.white.opacity(0.5), Color.white.opacity(0)],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: max(14, min(34, fillWidth * 0.3)))
-                        .offset(x: fillWidth * sheenTravel)
-                        .blendMode(.plusLighter)
-                }
-            }
-        }
-        .frame(height: 8)
-        .onAppear {
-            withAnimation(.linear(duration: 1.15).repeatForever(autoreverses: false)) {
-                sheenTravel = 1.02
-            }
-        }
+        let clamped = max(0, min(1, progress))
+        ProgressView(value: clamped, total: 1)
+            .progressViewStyle(.linear)
+            .controlSize(.small)
+            .tint(Color.notchTextPrimary.opacity(0.92))
+            .frame(height: 6)
+            .animation(.easeInOut(duration: 0.18), value: clamped)
     }
 }
 
@@ -1530,7 +1498,7 @@ private struct BatteryValueIcon: View {
     let charging: Bool
 
     var body: some View {
-        let bodyWidth: CGFloat = charging ? 43 : (percent >= 100 ? 36 : 31)
+        let bodyWidth: CGFloat = percent >= 100 ? 33 : 29
         let fill = charging ? Color.green : Color.white.opacity(0.95)
         HStack(spacing: 2) {
             ZStack {
@@ -1538,29 +1506,29 @@ private struct BatteryValueIcon: View {
                     .fill(fill)
                 RoundedRectangle(cornerRadius: 3.5, style: .continuous)
                     .stroke(Color.white.opacity(0.14), lineWidth: 0.6)
-                HStack(spacing: charging ? 1.5 : 0) {
+                HStack(spacing: charging ? 1 : 0) {
                     Text("\(percent)")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .font(.system(size: 9.5, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.72)
+                        .minimumScaleFactor(0.68)
                         .fixedSize(horizontal: true, vertical: false)
                         .foregroundStyle(Color.black)
                     if charging {
                         Image(systemName: "bolt.fill")
-                            .font(.system(size: 8, weight: .bold))
+                            .font(.system(size: 7, weight: .bold))
                             .foregroundStyle(Color.black)
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 2.5)
             }
             .frame(width: bodyWidth, height: 16)
 
             RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                 .fill(fill)
-                .frame(width: 2.4, height: 7)
+                .frame(width: 2, height: 7)
         }
-        .frame(width: bodyWidth + 5, height: 26, alignment: .center)
+        .frame(width: bodyWidth + 4, height: 26, alignment: .center)
     }
 }
 

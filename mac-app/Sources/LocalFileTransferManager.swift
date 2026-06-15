@@ -23,8 +23,8 @@ final class LocalFileTransferManager: ObservableObject {
     static let maxFiles = 5
     private static let serviceType = "_rayclip._tcp"
     private static let fixedPort: UInt16 = 47857
-    private static let chunkSize = 512 * 1024
-    private static let maxFrameSize = 2 * 1024 * 1024
+    private static let chunkSize = 1024 * 1024
+    private static let maxFrameSize = 4 * 1024 * 1024
     private static let maxScreenshotBytes: Int64 = 8 * 1024 * 1024
     private static let maxClipboardBytes: Int64 = 256 * 1024
     private static let maxFileSendRetries = 4
@@ -916,9 +916,14 @@ final class LocalFileTransferManager: ObservableObject {
                     try? handle.seek(toOffset: UInt64(resumeOffset))
                 }
                 DispatchQueue.main.async {
-                    self.statusText = resumeOffset > 0
-                        ? "Queue \(index + 1)/\(files.count): resuming \(file.name)"
-                        : "Queue \(index + 1)/\(files.count): sending \(file.name)"
+                    self.statusText = self.fileProgressStatus(
+                        index: index,
+                        count: files.count,
+                        action: resumeOffset > 0 ? "Resuming" : "Sending",
+                        name: file.name
+                    )
+                    let ratio = totalBytes == 0 ? 1 : Double(sentBytes + resumeOffset) / Double(totalBytes)
+                    self.progress = max(0, min(1, ratio))
                 }
                 self.sendChunks(from: handle, file: file, fileOffset: resumeOffset, files: files,
                                 fileIndex: index, totalBytes: totalBytes, sentBytes: sentBytes + resumeOffset,
@@ -993,7 +998,12 @@ final class LocalFileTransferManager: ObservableObject {
             let nextFileOffset = fileOffset + Int64(chunk.count)
             let nextSent = sentBytes + Int64(chunk.count)
             DispatchQueue.main.async {
-                self.statusText = "Queue \(fileIndex + 1)/\(files.count): sending \(file.name)"
+                self.statusText = self.fileProgressStatus(
+                    index: fileIndex,
+                    count: files.count,
+                    action: "Sending",
+                    name: file.name
+                )
                 let ratio = totalBytes == 0 ? 1 : Double(nextSent) / Double(totalBytes)
                 self.progress = max(0, min(1, ratio))
             }
@@ -1024,6 +1034,10 @@ final class LocalFileTransferManager: ObservableObject {
         }
         startFileSendAttempt(files: files, transferIDs: transferIDs, pairing: pairing,
                              clearWhenDone: clearWhenDone, attempt: nextAttempt, transferID: transferID)
+    }
+
+    private func fileProgressStatus(index: Int, count: Int, action: String, name: String) -> String {
+        count == 1 ? "\(action) \(name)" : "\(action) \(index + 1)/\(count): \(name)"
     }
 
     private func finishSend(success: Bool, message: String, clearWhenDone: Bool, transferID: UUID,

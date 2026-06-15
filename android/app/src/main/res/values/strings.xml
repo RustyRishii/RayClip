@@ -40,6 +40,7 @@
     <!-- Paired -->
     <string name="btn_unpair">Unpair this device</string>
     <string name="title_send">Sending a clip</string>
+    <string name="clipboard_auto_paste_hint">Text clipboards are copied automatically. Just paste on your devices.</string>
     <string name="send_help">Two ways to send your clipboard to your Mac:\n\n• Tap the floating Rayclip button — it sends whatever you last copied.\n• Or select any text → tap \"Rayclip\" in the pop-up toolbar.\n\nLong-press the floating button to snooze it for 10 minutes.\nReceiving from your Mac is automatic.</string>
     <string name="btn_enable_overlay">Floating button (Display over other apps)</string>
     <string name="btn_ignore_battery">Disable battery optimization</string>

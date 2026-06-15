@@ -566,7 +566,7 @@ class LocalFileTransfer(private val context: Context) {
                         }
                         var remaining = source.size - resumeOffset
                         while (true) {
-                            val maxRead = if (remaining > 0) minOf(buffer.size, remaining.toInt()) else buffer.size
+                            val maxRead = if (remaining > 0) minOf(buffer.size.toLong(), remaining).toInt() else buffer.size
                             if (remaining == 0L) break
                             val read = input.read(buffer, 0, maxRead)
                             if (read <= 0) break
@@ -648,6 +648,11 @@ class LocalFileTransfer(private val context: Context) {
                         receivedClipboard = true
                         shouldAck = true
                     } else if (fileResume && kind == KIND_FILE) {
+                        if (size >= LARGE_FILE_DIRECT_WRITE_BYTES) {
+                            saved.add(receiveLargeFileDirectly(input, output, meta, size, pairing))
+                            return@repeat
+                        }
+
                         val transferId = meta.optString("transferId", "")
                         if (transferId.isBlank()) throw IllegalStateException("missing transfer id")
                         val partial = prepareIncomingPartial(transferId, size)
@@ -861,6 +866,44 @@ class LocalFileTransfer(private val context: Context) {
         return out.toByteArray()
     }
 
+    private fun receiveLargeFileDirectly(
+        input: DataInputStream,
+        output: DataOutputStream,
+        meta: JSONObject,
+        size: Long,
+        pairing: Pairing,
+    ): ReceivedFile {
+        writeFrame(output, JSONObject().put("resumeOffset", 0L).toString().toByteArray(Charsets.UTF_8))
+        output.flush()
+
+        val target = createOutputTarget(
+            meta.optString("name", "Rayclip File"),
+            meta.optString("mimeType", "application/octet-stream"),
+            meta.optString("relativePath", "")
+        )
+        var remaining = size
+        try {
+            target.output.use { out ->
+                while (remaining > 0) {
+                    val chunkBlob = String(readFrame(input), Charsets.UTF_8)
+                    val chunk = RayClipCrypto.decryptBytes(chunkBlob, pairing.roomKey)
+                        ?: throw IllegalStateException("chunk decrypt failed")
+                    if (chunk.size > remaining) throw IllegalStateException("chunk overflow")
+                    out.write(chunk)
+                    remaining -= chunk.size.toLong()
+                }
+                out.flush()
+            }
+            target.finish()
+            writeFrame(output, JSONObject().put("ok", true).toString().toByteArray(Charsets.UTF_8))
+            output.flush()
+            return ReceivedFile(target.name, target.uri, target.mimeType)
+        } catch (e: Exception) {
+            target.abort()
+            throw e
+        }
+    }
+
     private fun skipFully(input: java.io.InputStream, bytes: Long): Boolean {
         var remaining = bytes
         while (remaining > 0) {
@@ -904,7 +947,7 @@ class LocalFileTransfer(private val context: Context) {
 
     private fun sizeOf(uri: Uri): Long {
         app.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
-            ?.use { c -> if (c.moveToFirst()) return c.getLong(0) }
+            ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) return c.getLong(0) }
         return -1
     }
 
@@ -1225,10 +1268,11 @@ class LocalFileTransfer(private val context: Context) {
         private const val KIND_FILE = "file"
         private const val KIND_CLIPBOARD = "clipboard"
         private const val KIND_SCREENSHOT = "screenshot"
-        private const val CHUNK_SIZE = 512 * 1024
-        private const val COPY_BUFFER_SIZE = 512 * 1024
-        private const val MAX_FRAME_SIZE = 2 * 1024 * 1024
-        private const val SOCKET_BUFFER_SIZE = 1024 * 1024
+        private const val CHUNK_SIZE = 1024 * 1024
+        private const val COPY_BUFFER_SIZE = 1024 * 1024
+        private const val MAX_FRAME_SIZE = 4 * 1024 * 1024
+        private const val SOCKET_BUFFER_SIZE = 2 * 1024 * 1024
+        private const val LARGE_FILE_DIRECT_WRITE_BYTES = 128L * 1024L * 1024L
         private const val DISCOVERY_TIMEOUT_MS = 450L
         private const val FAST_DISCOVERY_TIMEOUT_MS = 120L
         private const val PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS = 300L
@@ -1239,11 +1283,11 @@ class LocalFileTransfer(private val context: Context) {
         private const val CONNECT_TIMEOUT_MS = 850
         private const val FAST_CONNECT_TIMEOUT_MS = 320
         private const val PAYLOAD_RETRY_CONNECT_TIMEOUT_MS = 500
-        private const val MAX_SEND_RETRIES = 3
+        private const val MAX_SEND_RETRIES = 4
         private const val MAX_PAYLOAD_RETRIES = 2
         private const val ACK_TIMEOUT_MS = 5_000
-        private const val SOCKET_TIMEOUT_MS = 10 * 60 * 1000
-        private const val TRANSFER_LOCK_TIMEOUT_MS = 30 * 60 * 1000L
+        private const val SOCKET_TIMEOUT_MS = 30 * 60 * 1000
+        private const val TRANSFER_LOCK_TIMEOUT_MS = 2 * 60 * 60 * 1000L
         private const val MIN_TRANSFER_FREE_BYTES = 32L * 1024L * 1024L
         private const val EVENTS_CHANNEL_ID = "rayclip_events_v2"
         private const val NOTIF_RECEIVED_ID = 4244
