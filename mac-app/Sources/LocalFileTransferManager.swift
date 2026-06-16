@@ -44,6 +44,7 @@ final class LocalFileTransferManager: ObservableObject {
     private static let completionFeedbackDelay: TimeInterval = 0.08
     private static let cachedPeerDefaultsPrefix = "rayclip.local-peer-endpoint.v2."
     private static let fileReceivedRevealSeconds: TimeInterval = 6.4 * 0.65
+    private static let sameWifiMessage = "Keep both devices on the same Wi-Fi"
 
     @Published private(set) var dropTargeted = false
     @Published private(set) var pendingFiles: [LocalTransferFile] = []
@@ -112,6 +113,22 @@ final class LocalFileTransferManager: ObservableObject {
 
     func stage(providers: [NSItemProvider]) -> Bool {
         guard !providers.isEmpty else { return false }
+        guard let pairing = PairStore.load() else {
+            rejectUnpairedDrop()
+            return true
+        }
+        verifyLocalPeerReachableForDrop(pairing: pairing) { [weak self] reachable in
+            guard let self else { return }
+            guard reachable else {
+                self.rejectSameWifiDrop()
+                return
+            }
+            self.loadDropURLs(from: providers)
+        }
+        return true
+    }
+
+    private func loadDropURLs(from providers: [NSItemProvider]) {
         let group = DispatchGroup()
         let lock = NSLock()
         var urls: [URL] = []
@@ -138,19 +155,30 @@ final class LocalFileTransferManager: ObservableObject {
         }
 
         group.notify(queue: .main) {
-            self.stage(urls: urls)
+            self.acceptStage(urls: urls)
         }
-        return true
     }
 
     func stage(urls: [URL]) {
+        guard let pairing = PairStore.load() else {
+            rejectUnpairedDrop()
+            return
+        }
+        verifyLocalPeerReachableForDrop(pairing: pairing) { [weak self] reachable in
+            guard let self else { return }
+            guard reachable else {
+                self.rejectSameWifiDrop()
+                return
+            }
+            DispatchQueue.main.async {
+                self.acceptStage(urls: urls)
+            }
+        }
+    }
+
+    private func acceptStage(urls: [URL]) {
         guard PairStore.load() != nil else {
-            dropTargeted = false
-            pendingFiles = []
-            queuedFiles = []
-            progress = nil
-            statusText = "Please pair your phone to send files"
-            NotchController.shared.revealFiles(seconds: 5)
+            rejectUnpairedDrop()
             return
         }
         let incoming = preparedFiles(from: urls)
@@ -436,6 +464,26 @@ final class LocalFileTransferManager: ObservableObject {
         }
     }
 
+    private func rejectUnpairedDrop() {
+        DispatchQueue.main.async {
+            self.dropTargeted = false
+            self.pendingFiles = []
+            self.queuedFiles = []
+            self.progress = nil
+            self.statusText = "Please pair your phone to send files"
+            NotchController.shared.revealFiles(seconds: 5)
+        }
+    }
+
+    private func rejectSameWifiDrop() {
+        DispatchQueue.main.async {
+            self.dropTargeted = false
+            self.progress = nil
+            self.statusText = Self.sameWifiMessage
+            NotchController.shared.revealFiles(seconds: 5)
+        }
+    }
+
     private func queueIncomingFilesForNextSend(_ incoming: [LocalTransferFile]) {
         var queued = queuedFiles
         var seen = Set(queued.map(\.id))
@@ -583,7 +631,7 @@ final class LocalFileTransferManager: ObservableObject {
                                                     attempt: attempt + 1, transferID: transferID)
                         } else {
                             self.finishSend(success: false,
-                                            message: "Couldn't reach your phone. This Wi-Fi may block device-to-device traffic.",
+                                            message: Self.sameWifiMessage,
                                             clearWhenDone: clearWhenDone, transferID: transferID,
                                             filesInTransfer: files)
                         }
@@ -1021,7 +1069,7 @@ final class LocalFileTransferManager: ObservableObject {
             let normalized = message.lowercased()
             let fileIssue = normalized.contains("could not read") || normalized.contains("could not prepare")
             finishSend(success: false,
-                       message: fileIssue ? message : "Couldn't reach your phone. This Wi-Fi may block device-to-device traffic.",
+                       message: fileIssue ? message : Self.sameWifiMessage,
                        clearWhenDone: clearWhenDone, transferID: transferID,
                        filesInTransfer: files)
             return
@@ -1265,6 +1313,54 @@ final class LocalFileTransferManager: ObservableObject {
 
         findFixedPortPeer { resolve($0) }
         findServerHintPeer(pairing: pairing) { resolve($0) }
+    }
+
+    private func verifyLocalPeerReachableForDrop(pairing: Pairing, completion: @escaping (Bool) -> Void) {
+        start()
+        queue.async {
+            if let endpoint = self.peerEndpoint {
+                self.probeEndpoint(endpoint, timeout: Self.fixedPortProbeTimeout) { reachable in
+                    if reachable {
+                        completion(true)
+                        return
+                    }
+                    self.peerEndpoint = nil
+                    self.clearCachedPeerEndpoint(roomId: pairing.roomId)
+                    self.findPeerEndpoint(pairing: pairing) { completion($0 != nil) }
+                }
+                return
+            }
+
+            self.findPeerEndpoint(pairing: pairing) { completion($0 != nil) }
+        }
+    }
+
+    private func probeEndpoint(_ endpoint: NWEndpoint, timeout: TimeInterval,
+                               completion: @escaping (Bool) -> Void) {
+        let connection = NWConnection(to: endpoint, using: .tcp)
+        var settled = false
+
+        func settle(_ reachable: Bool) {
+            if settled { return }
+            settled = true
+            connection.cancel()
+            completion(reachable)
+        }
+
+        connection.stateUpdateHandler = { state in
+            switch state {
+            case .ready:
+                settle(true)
+            case .failed, .cancelled:
+                settle(false)
+            default:
+                break
+            }
+        }
+        connection.start(queue: queue)
+        queue.asyncAfter(deadline: .now() + timeout) {
+            settle(false)
+        }
     }
 
     private func findServerHintPeer(pairing: Pairing, completion: @escaping (NWEndpoint?) -> Void) {

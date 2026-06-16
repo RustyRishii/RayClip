@@ -6,6 +6,7 @@ import CoreImage.CIFilterBuiltins
 
 struct SettingsView: View {
     @ObservedObject var syncManager: SyncManager
+    @ObservedObject private var notch = NotchController.shared
     let forcePairPrompt: Bool
 
     @State private var launchAtLogin = false
@@ -375,10 +376,21 @@ struct SettingsView: View {
     }
 
     private var generalSection: some View {
-        Toggle("Launch Rayclip at Login", isOn: Binding(
-            get: { launchAtLogin },
-            set: { launchAtLogin = $0; updateLaunchAtLogin($0) }
-        ))
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle("Launch Rayclip at Login", isOn: Binding(
+                get: { launchAtLogin },
+                set: { launchAtLogin = $0; updateLaunchAtLogin($0) }
+            ))
+
+            Toggle("Notify me when my phone reaches 80%", isOn: Binding(
+                get: { notch.battery80AlertEnabled },
+                set: { notch.setBattery80AlertEnabled($0) }
+            ))
+            Text("Rayclip always shows a notch alert when your phone reaches 100%.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     @ViewBuilder

@@ -11,6 +11,7 @@ class BootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action != Intent.ACTION_BOOT_COMPLETED &&
             action != Intent.ACTION_LOCKED_BOOT_COMPLETED) return
+        BatteryWidgetProvider.updateAll(context)
         if (!PairStore.isPaired(context)) return
         if (!RayClipSettings.isSyncEnabled(context)) return
         ClipboardSyncService.start(context)

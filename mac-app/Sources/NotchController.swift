@@ -11,6 +11,8 @@ final class NotchController: ObservableObject {
     static let shared = NotchController()
     static let hasCompletedFirstRunWelcomeKey = "hasCompletedFirstRunWelcome"
     private static let soundEnabledDefaultsKey = "rayclip.notch.sound.enabled"
+    private static let battery80AlertDefaultsKey = "rayclip.notch.battery80Alert.enabled"
+    private static let lowBatteryThresholds = [5, 10, 15, 20]
 
     enum Tab: Int { case home, files, downloads }
     /// The Home screen's two sub-views: latest copied text, latest screenshot.
@@ -31,6 +33,7 @@ final class NotchController: ObservableObject {
     @Published var peerName = "your phone"
     @Published var phoneBattery: Int?
     @Published var phoneCharging = false
+    @Published private(set) var battery80AlertEnabled = NotchController.loadBattery80AlertEnabled()
     @Published private(set) var isOffline = false
     @Published private(set) var showFirstRunWelcome = false
     @Published private(set) var soundEnabled = NotchController.loadSoundEnabled()
@@ -55,6 +58,9 @@ final class NotchController: ObservableObject {
     private var bannerWork: DispatchWorkItem?
     private var window: NotchPanel?
     private var active = false
+    private var alerted80ForCurrentCharge = false
+    private var alerted100ForCurrentCharge = false
+    private var alertedLowBatteryThresholds = Set<Int>()
 
     static let windowSize = CGSize(width: 560, height: 540)
     private static let incomingAutoCloseScale: TimeInterval = 0.65
@@ -153,6 +159,14 @@ final class NotchController: ObservableObject {
         }
     }
 
+    func setBattery80AlertEnabled(_ enabled: Bool) {
+        battery80AlertEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.battery80AlertDefaultsKey)
+        if !enabled {
+            alerted80ForCurrentCharge = false
+        }
+    }
+
     /// Switch the Home sub-view (text ↔ screenshot), remembering slide direction.
     func selectHome(_ newTab: HomeTab) {
         guard newTab != homeTab else { return }
@@ -238,8 +252,11 @@ final class NotchController: ObservableObject {
     }
 
     func setPhoneBattery(percent: Int, charging: Bool) {
-        phoneBattery = percent
+        let previous = phoneBattery
+        let clamped = max(0, min(100, percent))
+        phoneBattery = clamped
         phoneCharging = charging
+        handleBatteryThresholdAlerts(percent: clamped, previous: previous, charging: charging)
     }
 
     /// Reflect internet reachability. Going offline pops the notch with a
@@ -264,6 +281,9 @@ final class NotchController: ObservableObject {
         if !paired {
             thumbnail = nil; hasScreenshot = false; phoneBattery = nil
             homeTab = .text
+            alerted80ForCurrentCharge = false
+            alerted100ForCurrentCharge = false
+            alertedLowBatteryThresholds.removeAll()
         }
     }
 
@@ -327,6 +347,111 @@ final class NotchController: ObservableObject {
         let work = DispatchWorkItem { [weak self] in withAnimation(.notch) { self?.banner = nil } }
         bannerWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+
+    private func handleBatteryThresholdAlerts(percent: Int, previous: Int?, charging: Bool) {
+        handleLowBatteryThresholdAlerts(percent: percent, charging: charging)
+
+        if !charging || percent < 80 {
+            alerted80ForCurrentCharge = false
+        }
+        if !charging || percent < 100 {
+            alerted100ForCurrentCharge = false
+        }
+
+        guard charging, isPaired else { return }
+        let crossed100 = percent >= 100 && (previous ?? 0) < 100
+        let crossed80 = percent >= 80 && (previous ?? 0) < 80
+
+        if crossed100, !alerted100ForCurrentCharge {
+            alerted100ForCurrentCharge = true
+            showBatteryChargeAlert(percent: 100)
+        } else if battery80AlertEnabled, crossed80, percent < 100, !alerted80ForCurrentCharge {
+            alerted80ForCurrentCharge = true
+            showBatteryChargeAlert(percent: 80)
+        }
+    }
+
+    private func handleLowBatteryThresholdAlerts(percent: Int, charging: Bool) {
+        for threshold in Self.lowBatteryThresholds where percent > threshold {
+            alertedLowBatteryThresholds.remove(threshold)
+        }
+
+        guard isPaired, !charging else { return }
+        guard let threshold = Self.lowBatteryThresholds.first(where: {
+            percent <= $0 && !alertedLowBatteryThresholds.contains($0)
+        }) else {
+            return
+        }
+
+        for seenThreshold in Self.lowBatteryThresholds where seenThreshold >= threshold {
+            alertedLowBatteryThresholds.insert(seenThreshold)
+        }
+        showLowBatteryAlert(percent: percent, threshold: threshold)
+    }
+
+    private func showBatteryChargeAlert(percent: Int) {
+        activate()
+        select(tab: .home)
+        let deviceName = peerName.nilIfEmpty ?? "Your phone"
+        flashBanner(
+            Banner(symbol: percent >= 100 ? "battery.100" : "battery.75",
+                   text: "\(deviceName) is \(percent)% charged"),
+            seconds: 5
+        )
+        pin(seconds: 5)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            self.playIncomingFeedback()
+            NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        }
+    }
+
+    private func showLowBatteryAlert(percent: Int, threshold: Int) {
+        activate()
+        select(tab: .home)
+        let deviceName = peerName.nilIfEmpty ?? "Your phone"
+        let seconds = lowBatteryAlertSeconds(for: threshold)
+        flashBanner(
+            Banner(symbol: lowBatteryAlertSymbol(for: threshold),
+                   text: lowBatteryAlertText(percent: percent, threshold: threshold, deviceName: deviceName)),
+            seconds: seconds
+        )
+        pin(seconds: seconds)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            self.playIncomingFeedback()
+            NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        }
+    }
+
+    private func lowBatteryAlertSymbol(for threshold: Int) -> String {
+        switch threshold {
+        case 20: return "battery.25"
+        case 15: return "battery.0"
+        case 10: return "exclamationmark.triangle.fill"
+        default: return "exclamationmark.octagon.fill"
+        }
+    }
+
+    private func lowBatteryAlertText(percent: Int, threshold: Int, deviceName: String) -> String {
+        switch threshold {
+        case 20:
+            return "\(deviceName) battery is \(percent)%. Plug it in soon."
+        case 15:
+            return "\(deviceName) is down to \(percent)%. Connect your phone now."
+        case 10:
+            return "\(deviceName) is at \(percent)%. Critical battery — plug it in now."
+        default:
+            return "\(deviceName) is at \(percent)%. Almost dead. Connect your phone now."
+        }
+    }
+
+    private func lowBatteryAlertSeconds(for threshold: Int) -> TimeInterval {
+        switch threshold {
+        case 20: return 5
+        case 15: return 6
+        case 10: return 7
+        default: return 8
+        }
     }
 
     private func recompute() {
@@ -404,6 +529,10 @@ final class NotchController: ObservableObject {
         let defaults = UserDefaults.standard
         guard defaults.object(forKey: soundEnabledDefaultsKey) != nil else { return true }
         return defaults.bool(forKey: soundEnabledDefaultsKey)
+    }
+
+    private static func loadBattery80AlertEnabled() -> Bool {
+        UserDefaults.standard.bool(forKey: battery80AlertDefaultsKey)
     }
 }
 

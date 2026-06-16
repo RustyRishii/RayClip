@@ -18,4 +18,11 @@
     <color name="rayclip_error">#EF4444</color>
     <color name="rayclip_bubble_sending">#2563EB</color>
     <color name="rayclip_bubble_icon">#7A7A7A</color>
+
+    <!-- Semantic surfaces / accents (night variants live in values-night). -->
+    <color name="rayclip_surface">#FFFFFF</color>
+    <!-- Text/icon color drawn on top of the brand fill (inverts in dark). -->
+    <color name="rayclip_on_brand">#FFFFFF</color>
+    <!-- Always-black scrim for the status bar + splash, in both themes. -->
+    <color name="rayclip_scrim">#000000</color>
 </resources>

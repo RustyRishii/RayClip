@@ -108,6 +108,13 @@ struct NotchView: View {
         }
     }
 
+    private func triggerWifiWarningShake(_ text: String) {
+        guard isWifiWarning(text) else { return }
+        withAnimation(.linear(duration: 0.38)) {
+            wifiWarningShake += 1
+        }
+    }
+
     private var transferProgressPercentText: String {
         let ratio = max(0, min(1, fileTransfer.progress ?? 0))
         return "\(Int((ratio * 100).rounded()))%"
@@ -202,6 +209,8 @@ struct NotchView: View {
                 withAnimation(Motion.dropMagnet) { dropMagnetized = targeted }
                 if targeted {
                     NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                } else {
+                    triggerWifiWarningShake(fileTransfer.statusText)
                 }
             }
             .onChange(of: controller.lastClipText) { _, text in
@@ -214,6 +223,7 @@ struct NotchView: View {
             }
             .onChange(of: fileTransfer.statusText) { _, text in
                 triggerFilesStatusPulse(text)
+                triggerWifiWarningShake(text)
             }
             .onChange(of: fileTransfer.sendCompletionToken) { _, token in
                 guard token > 0 else { return }
@@ -680,6 +690,25 @@ struct NotchView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.scale(scale: 0.94).combined(with: .opacity))
+                } else if fileTransfer.pendingFiles.isEmpty &&
+                            fileTransfer.lastReceivedFiles.isEmpty &&
+                            isWifiWarning(fileTransfer.statusText) {
+                    Text(fileTransfer.statusText)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.notchTextPrimary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.86)
+                        .modifier(ShakeEffect(animatableData: wifiWarningShake, amplitude: 5))
+                        .scaleEffect(filesStatusPulse ? 1.018 : 1)
+                        .shadow(color: Color.white.opacity(filesStatusPulse ? 0.1 : 0),
+                                radius: filesStatusPulse ? 8 : 0)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.horizontal, 24)
+                        .transition(.asymmetric(
+                            insertion: .scale(scale: 0.92).combined(with: .opacity),
+                            removal: .opacity
+                        ))
                 } else if !fileTransfer.pendingFiles.isEmpty {
                     VStack(spacing: 10) {
                         let warning = isWifiWarning(fileTransfer.statusText)
@@ -712,12 +741,6 @@ struct NotchView: View {
                                 }
                             }
                             .modifier(ShakeEffect(animatableData: wifiWarningShake, amplitude: warning ? 5 : 0))
-                            .onChange(of: fileTransfer.statusText) { _, value in
-                                guard isWifiWarning(value) else { return }
-                                withAnimation(.linear(duration: 0.38)) {
-                                    wifiWarningShake += 1
-                                }
-                        }
                         .scaleEffect(filesStatusPulse ? 1.012 : 1)
                         .shadow(color: Color.white.opacity(filesStatusPulse ? 0.09 : 0),
                                 radius: filesStatusPulse ? 8 : 0)

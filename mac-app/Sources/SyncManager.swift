@@ -41,6 +41,8 @@ final class SyncManager: ObservableObject {
 
     private var statusTask: Task<Void, Never>?
     private var sseTask: Task<Void, Never>?
+    private var batteryReportTimer: Timer?
+    private var lastReportedMacBattery: MacBatteryMonitor.Status?
     private var lastSseActivity = Date()
 
     private let pathMonitor = NWPathMonitor()
@@ -54,6 +56,9 @@ final class SyncManager: ObservableObject {
     private static let clipboardPollInterval: TimeInterval = 0.12
 
     init() {
+        BatterySnapshotStore.updateLocalName(PairStore.deviceName)
+        BatteryWidgetReloader.reload()
+
         if let p = PairStore.load() {
             pairing = p
             peerDeviceName = p.peerDeviceName
@@ -211,8 +216,13 @@ final class SyncManager: ObservableObject {
     private func clearPairingState() {
         statusTask?.cancel()
         sseTask?.cancel()
+        batteryReportTimer?.invalidate()
+        batteryReportTimer = nil
+        lastReportedMacBattery = nil
         LocalFileTransferManager.shared.stop()
         PairStore.clear()
+        BatterySnapshotStore.clearPeer()
+        BatteryWidgetReloader.reload()
         pairing = nil
         isPaired = false
         peerDeviceName = ""
@@ -244,10 +254,43 @@ final class SyncManager: ObservableObject {
     private func startSync() {
         LocalFileTransferManager.shared.start()
         connectSSE()
+        startBatteryReporting()
         Task { await fetchLatest() }
         Task { await fetchStatus() }
         let name = pairing?.peerDeviceName
         DispatchQueue.main.async { NotchController.shared.setPaired(true, peerName: name) }
+    }
+
+    private func startBatteryReporting() {
+        batteryReportTimer?.invalidate()
+        reportMacBattery(force: true)
+        batteryReportTimer = Timer.scheduledTimer(withTimeInterval: 60.0, repeats: true) { [weak self] _ in
+            self?.reportMacBattery(force: false)
+        }
+    }
+
+    private func reportMacBattery(force: Bool) {
+        guard let status = MacBatteryMonitor.currentStatus() else { return }
+        BatterySnapshotStore.updateLocal(
+            name: PairStore.deviceName,
+            percent: status.percent,
+            charging: status.charging
+        )
+        BatteryWidgetReloader.reload()
+
+        guard let pairing else { return }
+        if !force && status == lastReportedMacBattery { return }
+        lastReportedMacBattery = status
+        Task {
+            try? await api.postStatus(
+                roomId: pairing.roomId,
+                token: pairing.roomToken,
+                battery: status.percent,
+                charging: status.charging,
+                sourceDeviceId: PairStore.deviceId,
+                sourceDeviceName: PairStore.deviceName
+            )
+        }
     }
 
     private func checkLocalClipboard() {
@@ -366,14 +409,23 @@ final class SyncManager: ObservableObject {
     @MainActor
     private func applyStatus(_ status: [String: Any]) {
         let sourceDeviceId = status["sourceDeviceId"] as? String ?? ""
-        if sourceDeviceId != PairStore.deviceId,
-           let name = (status["sourceDeviceName"] as? String)?.nilIfEmpty {
+        guard sourceDeviceId.isEmpty || sourceDeviceId != PairStore.deviceId else { return }
+
+        let statusName = (status["sourceDeviceName"] as? String)?.nilIfEmpty
+        if let name = statusName {
             PairStore.updatePeerDeviceName(name)
             peerDeviceName = name
             NotchController.shared.setPaired(true, peerName: name)
+            BatterySnapshotStore.updatePeerName(name)
         }
         guard let battery = status["battery"] as? Int else { return }
         let charging = status["charging"] as? Bool ?? false
+        BatterySnapshotStore.updatePeer(
+            name: statusName ?? peerDeviceName.nilIfEmpty ?? "Phone",
+            percent: battery,
+            charging: charging
+        )
+        BatteryWidgetReloader.reload()
         NotchController.shared.setPhoneBattery(percent: battery, charging: charging)
     }
 
@@ -381,14 +433,22 @@ final class SyncManager: ObservableObject {
         guard let pairing else { return }
         guard let s = try? await api.fetchStatus(roomId: pairing.roomId, token: pairing.roomToken) else { return }
         await MainActor.run {
-            if let sourceDeviceId = s.sourceDeviceId,
-               sourceDeviceId != PairStore.deviceId,
-               let name = s.sourceDeviceName?.nilIfEmpty {
+            guard s.sourceDeviceId == nil || s.sourceDeviceId != PairStore.deviceId else { return }
+
+            let statusName = s.sourceDeviceName?.nilIfEmpty
+            if let name = statusName {
                 PairStore.updatePeerDeviceName(name)
                 peerDeviceName = name
                 NotchController.shared.setPaired(true, peerName: name)
+                BatterySnapshotStore.updatePeerName(name)
             }
             if let battery = s.battery {
+                BatterySnapshotStore.updatePeer(
+                    name: statusName ?? peerDeviceName.nilIfEmpty ?? "Phone",
+                    percent: battery,
+                    charging: s.charging ?? false
+                )
+                BatteryWidgetReloader.reload()
                 NotchController.shared.setPhoneBattery(percent: battery, charging: s.charging ?? false)
             }
         }
@@ -397,6 +457,8 @@ final class SyncManager: ObservableObject {
     @MainActor
     func updateLocalDeviceName(_ name: String) {
         PairStore.deviceName = name
+        BatterySnapshotStore.updateLocalName(PairStore.deviceName)
+        BatteryWidgetReloader.reload()
         LocalFileTransferManager.shared.refreshLocalIdentity()
         guard let pairing else { return }
         Task {

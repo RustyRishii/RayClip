@@ -104,6 +104,20 @@ struct RayClipAPI {
         )
     }
 
+    func postStatus(roomId: String, token: String, battery: Int, charging: Bool,
+                    sourceDeviceId: String, sourceDeviceName: String) async throws {
+        let _: Ignored = try await postJSON(
+            "/v1/rooms/\(roomId)/status",
+            body: [
+                "battery": battery,
+                "charging": charging,
+                "sourceDeviceId": sourceDeviceId,
+                "sourceDeviceName": sourceDeviceName,
+            ],
+            token: token
+        )
+    }
+
     func postLocalPeer(roomId: String, token: String, deviceId: String, deviceName: String,
                        port: Int, addresses: [String]) async throws {
         let _: Ignored = try await postJSON(

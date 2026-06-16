@@ -39,7 +39,9 @@
 
     <!-- Paired -->
     <string name="btn_unpair">Unpair this device</string>
-    <string name="title_send">Sending a clip</string>
+    <string name="title_send">Send a clip</string>
+    <string name="btn_send_clipboard_now">Send clipboard to Mac</string>
+    <string name="send_ways_title">Other ways to send</string>
     <string name="clipboard_auto_paste_hint">Text clipboards are copied automatically. Just paste on your devices.</string>
     <string name="send_help">Two ways to send your clipboard to your Mac:\n\n• Tap the floating Rayclip button — it sends whatever you last copied.\n• Or select any text → tap \"Rayclip\" in the pop-up toolbar.\n\nLong-press the floating button to snooze it for 10 minutes.\nReceiving from your Mac is automatic.</string>
     <string name="btn_enable_overlay">Floating button (Display over other apps)</string>
@@ -49,13 +51,10 @@
     <string name="setting_notification_sound">Notification sound</string>
     <string name="nav_home">Home</string>
     <string name="nav_folders">Folders</string>
-    <string name="nav_history">History</string>
     <string name="nav_settings">Settings</string>
     <string name="title_files">Folders</string>
     <string name="files_help">Share photos and files with your Mac over local Wi-Fi. Use Android share sheet → Rayclip.</string>
-    <string name="title_history">History</string>
-    <string name="history_empty">Clipboard and file history will appear here soon.</string>
-    <string name="history_downloads_hint">Check downloads folder in your Files app</string>
+    <string name="history_downloads_hint">Received files land in your phone\'s Downloads folder.</string>
     <string name="title_settings">Settings</string>
     <string name="unpair_confirm_title">Unpair this device?</string>
     <string name="unpair_confirm_body">Rayclip will stop syncing with your Mac.</string>
@@ -79,7 +78,7 @@
     <string name="toast_snoozed">Floating button snoozed for 10 min</string>
     <string name="toast_unpaired">Device unpaired</string>
     <string name="files_toast_none">No files to send</string>
-    <string name="files_toast_same_wifi">Please connect your Android device to same Wi-Fi</string>
+    <string name="files_toast_same_wifi">Keep both devices on the same Wi-Fi</string>
     <string name="files_toast_failed">File send failed</string>
     <plurals name="files_toast_sending">
         <item quantity="one">Sending file to Mac…</item>
@@ -101,6 +100,17 @@
     <string name="notif_unpaired_title">Rayclip unpaired</string>
     <string name="notif_unpaired_body">%1$s unpaired this device. Tap to pair again.</string>
     <string name="notif_events_channel">Pairing &amp; alerts</string>
+
+    <!-- Home-screen battery widget -->
+    <string name="battery_widget_name">Rayclip Battery</string>
+    <string name="battery_widget_description">Shows the battery level of this phone and your paired Mac.</string>
+    <string name="battery_widget_title">Rayclip Battery</string>
+    <string name="battery_widget_refresh">Refresh</string>
+    <string name="battery_widget_phone_label">This phone</string>
+    <string name="battery_widget_mac_fallback">Mac</string>
+    <string name="battery_widget_waiting">Waiting for update</string>
+    <string name="battery_widget_charging">Charging</string>
+    <string name="battery_widget_on_battery">On battery</string>
 
     <!-- Screenshot sync -->
     <string name="title_screenshots">Screenshot sync</string>

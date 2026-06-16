@@ -143,6 +143,7 @@ class MainActivity : AppCompatActivity() {
 
         maybeShowOnboarding()
 
+        binding.sendClipboardButton.setOnClickListener { onSendClipboardNow() }
         binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
         binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
         binding.toggleSyncButton.setOnClickListener { onToggleSync() }
@@ -251,6 +252,8 @@ class MainActivity : AppCompatActivity() {
     private fun completePairing(pn: RayClipApi.PairNew, peerName: String) {
         stopPolling()
         PairStore.save(this, Pairing(pn.roomId, pn.roomKey, pn.roomToken, peerName))
+        BatterySnapshotStore.updatePeerName(this, peerName)
+        BatteryWidgetProvider.updateAll(this)
         RayClipSettings.setSyncEnabled(this, true)
         ClipboardSyncService.start(this)
         uiState = UiState.CHOOSE
@@ -329,12 +332,27 @@ class MainActivity : AppCompatActivity() {
         stopPolling()
         ClipboardSyncService.stop(this)
         PairStore.clear(this)
+        BatterySnapshotStore.clearPeer(this)
+        BatteryWidgetProvider.updateAll(this)
         uiState = UiState.CHOOSE
         pairedTab = R.id.nav_home
         refreshUi()
     }
 
     // ---------- paired controls ----------
+
+    /**
+     * Send whatever is on the clipboard right now. Delegates to SendClipActivity,
+     * the focus-trampoline that's allowed to read the clipboard (Android 10+ only
+     * lets a focused window read it), so the in-app button and the floating bubble
+     * share one code path (local Wi-Fi → server fallback, toasts, sound).
+     */
+    private fun onSendClipboardNow() {
+        if (!PairStore.isPaired(this)) {
+            toast(getString(R.string.toast_not_paired)); return
+        }
+        startActivity(Intent(this, SendClipActivity::class.java))
+    }
 
     private fun onToggleSync() {
         val nowOn = !RayClipSettings.isSyncEnabled(this)
@@ -472,7 +490,6 @@ class MainActivity : AppCompatActivity() {
         val paired = PairStore.isPaired(this)
         binding.homeTabContainer.visibility = gone(paired && pairedTab == R.id.nav_home)
         binding.foldersTabContainer.visibility = gone(paired && pairedTab == R.id.nav_folders)
-        binding.historyTabContainer.visibility = gone(paired && pairedTab == R.id.nav_history)
         binding.settingsTabContainer.visibility = gone(paired && pairedTab == R.id.nav_settings)
         binding.deviceNameLayout.visibility = gone(!paired || pairedTab == R.id.nav_settings)
         binding.deviceNameEditButton.visibility = gone(!paired || pairedTab == R.id.nav_settings)
@@ -505,8 +522,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateScreenshotModeSelection(mode: String) {
         val selectedBg = ContextCompat.getColor(this, R.color.rayclip_brand)
-        val selectedText = Color.WHITE
-        val normalBg = Color.WHITE
+        val selectedText = ContextCompat.getColor(this, R.color.rayclip_on_brand)
+        val normalBg = ContextCompat.getColor(this, R.color.rayclip_surface)
         val normalText = ContextCompat.getColor(this, R.color.rayclip_text_dark)
         val pairs = listOf(
             binding.screenshotOff to RayClipSettings.SCREENSHOT_OFF,
@@ -566,6 +583,8 @@ class MainActivity : AppCompatActivity() {
         val name = binding.deviceNameInput.text?.toString().orEmpty().trim()
         if (name.isEmpty() || name.length > RayClipSettings.MAX_DEVICE_NAME_LENGTH) return
         RayClipSettings.setDeviceName(this, name)
+        BatterySnapshotStore.updateLocalName(this, RayClipSettings.getDeviceName(this))
+        BatteryWidgetProvider.updateAll(this)
         PairStore.load(this)?.let { pairing ->
             api.postDeviceName(
                 roomId = pairing.roomId,
@@ -591,7 +610,9 @@ class MainActivity : AppCompatActivity() {
         val matrix = QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, 860, 860)
         val size = matrix.width
         val pixels = IntArray(size * size)
-        val on = ContextCompat.getColor(this, R.color.rayclip_brand)
+        // QR is always black-on-white so it stays scannable regardless of theme
+        // (the brand color inverts to white in dark mode).
+        val on = Color.BLACK
         val off = Color.WHITE
         for (y in 0 until size) {
             val row = y * size
