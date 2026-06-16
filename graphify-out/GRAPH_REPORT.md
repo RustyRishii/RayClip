@@ -1,16 +1,16 @@
-# Graph Report - RayClip  (2026-06-16)
+# Graph Report - RayClip  (2026-06-17)
 
 ## Corpus Check
-- 98 files · ~186,509 words
+- 98 files · ~186,235 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1329 nodes · 2909 edges · 83 communities (66 shown, 17 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.8)
+- 1330 nodes · 2908 edges · 82 communities (65 shown, 17 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 26 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bf329b66`
+- Built from commit: `49656a07`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -76,7 +76,6 @@
 - [[_COMMUNITY_Community 62|Community 62]]
 - [[_COMMUNITY_Community 63|Community 63]]
 - [[_COMMUNITY_Community 64|Community 64]]
-- [[_COMMUNITY_Community 65|Community 65]]
 - [[_COMMUNITY_Community 66|Community 66]]
 - [[_COMMUNITY_Community 67|Community 67]]
 - [[_COMMUNITY_Community 68|Community 68]]
@@ -95,15 +94,15 @@
 - [[_COMMUNITY_Community 82|Community 82]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `LocalFileTransferManager` - 91 edges
+1. `LocalFileTransferManager` - 93 edges
 2. `LocalFileTransfer` - 57 edges
 3. `NotchController` - 55 edges
 4. `SyncManager` - 53 edges
 5. `MainActivity` - 44 edges
 6. `ClipboardSyncService` - 42 edges
 7. `String` - 34 edges
-8. `Bool` - 26 edges
-9. `NotchView` - 26 edges
+8. `Bool` - 28 edges
+9. `NotchView` - 25 edges
 10. `NWConnection` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -121,11 +120,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (83 total, 17 thin omitted)
+## Communities (82 total, 17 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.09
-Nodes (28): DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int, Int64 (+20 more)
+Cohesion: 0.08
+Nodes (29): DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int, Int64 (+21 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.08
@@ -133,7 +132,7 @@ Nodes (30): Boolean, ByteArray, Int, Intent, JSONObject, List, Long, Pairing (+2
 
 ### Community 2 - "Community 2"
 Cohesion: 0.07
-Nodes (25): Int, Bool, CGFloat, CGSize, DispatchWorkItem, DownloadItem, NSImage, NSRect (+17 more)
+Nodes (24): Int, Bool, CGFloat, CGSize, DispatchWorkItem, DownloadItem, NSImage, NSRect (+16 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.08
@@ -188,7 +187,7 @@ Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (10): Bool, CGFloat, NSImage, String, SyncManager, Mode, Mode, choose (+2 more)
 
 ### Community 17 - "Community 17"
@@ -212,16 +211,16 @@ Cohesion: 0.16
 Nodes (11): Bool, Notification, NSApplication, NSApplicationDelegate, NSObject, NSWindow, AppDelegate, QuitDecision (+3 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.32
-Nodes (6): ButtonStyle, Color, NotchController, text, PressableButtonStyle, View
+Cohesion: 0.40
+Nodes (4): GeometryEffect, CGSize, ProjectionTransform, ShakeEffect
 
 ### Community 23 - "Community 23"
 Cohesion: 0.21
 Nodes (5): RayClipApi, String, Listener, RayClipSseClient, HttpURLConnection
 
 ### Community 24 - "Community 24"
-Cohesion: 0.27
-Nodes (8): Configuration, NSImage, TimeInterval, BatteryValueIcon, Motion, ScreenshotThumb, StatusDot, View
+Cohesion: 0.18
+Nodes (11): ButtonStyle, Configuration, NSImage, TimeInterval, NotchController, BatteryValueIcon, Motion, PressableButtonStyle (+3 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.15
@@ -244,8 +243,8 @@ Cohesion: 0.38
 Nodes (5): Context, Int, Notification, Uri, ScreenshotNotifier
 
 ### Community 30 - "Community 30"
-Cohesion: 0.24
-Nodes (8): GeometryEffect, CGFloat, CGSize, Double, ProjectionTransform, FaceIDCompletionBadge, NotchProgressBar, ShakeEffect
+Cohesion: 0.17
+Nodes (11): CGFloat, Color, Double, Bool, Color, String, text, FaceIDCompletionBadge (+3 more)
 
 ### Community 31 - "Community 31"
 Cohesion: 0.18
@@ -315,10 +314,6 @@ Nodes (8): 1. Server (`/server`), 2. Mac app (`/mac-app`), 3. Android app (`/and
 Cohesion: 0.25
 Nodes (7): graphify reference: extra exports and benchmark, Step 6b - Wiki (only if --wiki flag), Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag), Step 7b - SVG export (only if --svg flag), Step 7c - GraphML export (only if --graphml flag), Step 7d - MCP server (only if --mcp flag), Step 8 - Token reduction benchmark (only if total_words > 5000)
 
-### Community 65 - "Community 65"
-Cohesion: 0.33
-Nodes (4): Bool, Color, String, PrivacyView
-
 ### Community 66 - "Community 66"
 Cohesion: 0.40
 Nodes (5): 4. The relay server (`server/src/server.js`), Deploy, Endpoints (all under `/v1`), Security/limits already in place, SSE events emitted
@@ -376,16 +371,16 @@ Nodes (7): Boolean, Context, Int, String, BatterySnapshotStore, Reading, Snapsho
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `NotchController` connect `Community 2` to `Community 20`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
-- **Why does `SettingsView` connect `Community 16` to `Community 21`, `Community 22`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Why does `Task` connect `Community 3` to `Community 0`, `Community 16`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Why does `Task` connect `Community 3` to `Community 0`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **What connects `Int`, `String`, `Context` to the rest of the system?**
   _307 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.0854570166496772 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08188545688545688 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.0808641975308642 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.0730593607305936 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07394366197183098 - nodes in this community are weakly interconnected._

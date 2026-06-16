@@ -150,8 +150,8 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/LocalFileTransferManager.swift": {
-    "mtime": 1781544531.0173786,
-    "ast_hash": "e7b2438245071b0b5e5b2bd886931268",
+    "mtime": 1781637341.3226368,
+    "ast_hash": "b6acddb386a2f8e1b05497dcd2085b53",
     "semantic_hash": ""
   },
   "mac-app/Sources/MenuBarPanelView.swift": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/NotchController.swift": {
-    "mtime": 1781581708.8742337,
-    "ast_hash": "3772a52c6ba338de4b8879c961bbdec5",
+    "mtime": 1781638432.2295868,
+    "ast_hash": "cf0df6968bafd1bfc39b119cd20c9d82",
     "semantic_hash": ""
   },
   "mac-app/Sources/NotchShape.swift": {
@@ -170,8 +170,8 @@
     "semantic_hash": "f0612602b38edd9961b1964c02cff67e"
   },
   "mac-app/Sources/NotchView.swift": {
-    "mtime": 1781545393.1761966,
-    "ast_hash": "f7391f8e1f392af94d50ac891d388d69",
+    "mtime": 1781639217.3427947,
+    "ast_hash": "f65493b74e286ccd8223e6fe25648ee4",
     "semantic_hash": ""
   },
   "mac-app/Sources/PairStore.swift": {
@@ -210,8 +210,8 @@
     "semantic_hash": "07708d2f80c1a573ad57a162a5fb5d32"
   },
   "mac-app/Sources/SettingsView.swift": {
-    "mtime": 1781509165.738917,
-    "ast_hash": "ca4eeeed66190fd289e20d36d1e53c74",
+    "mtime": 1781637346.7502515,
+    "ast_hash": "e07522f0f17eca063a47ec37a2046e9b",
     "semantic_hash": ""
   },
   "mac-app/Sources/SyncManager.swift": {
@@ -490,52 +490,52 @@
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128.png": {
-    "mtime": 1781587001.2824352,
+    "mtime": 1781639241.2787378,
     "ast_hash": "dac499623097c5a8e1e334670b4bdee7",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128@2x.png": {
-    "mtime": 1781587001.285617,
+    "mtime": 1781639241.281998,
     "ast_hash": "2a19014855a25feb484c30b604000969",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16.png": {
-    "mtime": 1781587001.2783356,
+    "mtime": 1781639241.2746155,
     "ast_hash": "160a80a775c49bf34f617f5c2eb465df",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16@2x.png": {
-    "mtime": 1781587001.2792435,
+    "mtime": 1781639241.2756155,
     "ast_hash": "130811284ee1e0bca616fd1c72736696",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256.png": {
-    "mtime": 1781587001.2880797,
+    "mtime": 1781639241.2849305,
     "ast_hash": "2a19014855a25feb484c30b604000969",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256@2x.png": {
-    "mtime": 1781587001.297235,
+    "mtime": 1781639241.2947931,
     "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32.png": {
-    "mtime": 1781587001.2799928,
+    "mtime": 1781639241.2763085,
     "ast_hash": "130811284ee1e0bca616fd1c72736696",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32@2x.png": {
-    "mtime": 1781587001.2809143,
+    "mtime": 1781639241.277265,
     "ast_hash": "cd49d114472cb4dee04b08296bea6093",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512.png": {
-    "mtime": 1781587001.3053465,
+    "mtime": 1781639241.3040664,
     "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512@2x.png": {
-    "mtime": 1781587001.3422503,
+    "mtime": 1781639241.3435621,
     "ast_hash": "382933078bc9e3961220fb8ddbba6c03",
     "semantic_hash": ""
   },
@@ -570,7 +570,7 @@
     "semantic_hash": ""
   },
   "mac-app/Rayclip.app/Contents/Resources/dragon-studio-notification-click-sound-455421.mp3": {
-    "mtime": 1781587001.4390569,
+    "mtime": 1781639241.4126704,
     "ast_hash": "01eb6e1f258ea48927fd5d16642052b3",
     "semantic_hash": ""
   },

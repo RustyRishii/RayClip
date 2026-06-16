@@ -12,7 +12,6 @@ struct NotchView: View {
     @ObservedObject private var downloads = DownloadsManager.shared
     @ObservedObject private var fileTransfer = LocalFileTransferManager.shared
     @Namespace private var tabPill
-    @Namespace private var homePill
     @State private var wifiWarningShake: CGFloat = 0
     @State private var panelContentVisible = false
     @State private var panelRevealWork: DispatchWorkItem?
@@ -23,7 +22,6 @@ struct NotchView: View {
     @State private var screenshotArrivalPulse = false
     @State private var filesStatusPulse = false
     @State private var hoveredTopTab: NotchController.Tab?
-    @State private var hoveredHomeTab: NotchController.HomeTab?
 
     private var shapeSize: CGSize {
         controller.expanded ? controller.expandedSize : controller.compactSize
@@ -174,9 +172,12 @@ struct NotchView: View {
                 }
             }
             .scaleEffect(dropMagnetized ? 1.012 : 1, anchor: .top)
-            .shadow(color: Color.rayClipSecondary.opacity(dropMagnetized ? 0.18 : 0),
-                    radius: dropMagnetized ? 22 : 0,
-                    y: dropMagnetized ? 8 : 0)
+            .shadow(color: Color.black.opacity(controller.expanded ? 0.34 : 0.26),
+                    radius: controller.expanded ? 28 : 15,
+                    y: controller.expanded ? 16 : 7)
+            .shadow(color: Color.rayClipSecondary.opacity(dropMagnetized ? 0.22 : 0.08),
+                    radius: dropMagnetized ? 30 : 10,
+                    y: dropMagnetized ? 10 : 3)
             .overlay(alignment: .top) {
                 if controller.expanded && panelContentVisible {
                     panelContent
@@ -192,7 +193,6 @@ struct NotchView: View {
             .onHover { controller.setHovering($0) }
             .animation(.notch, value: controller.expanded)
             .animation(.notch, value: controller.tab)
-            .animation(.notch, value: controller.homeTab)
             .animation(.notch, value: controller.isOffline)
             .animation(.notch, value: fileTransfer.dropTargeted)
             .animation(.notch, value: fileTransfer.pendingFiles)
@@ -377,18 +377,8 @@ struct NotchView: View {
                 tabButton("arrow.down.circle.fill", tab: .downloads)
             }
             Spacer()
-            // Right: sound toggle, settings, then battery.
+            // Right: settings, then battery.
             HStack(alignment: .center, spacing: 8) {
-                Button { controller.toggleSoundEnabled() } label: {
-                    Image(systemName: controller.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(controller.soundEnabled ? Color.notchTextSecondary : Color.notchTextTertiary)
-                        .frame(width: 32, height: 26, alignment: .center)
-                }
-                .buttonStyle(PressableButtonStyle())
-                .pointingHand()
-                .help(controller.soundEnabled ? "Disable notification sound" : "Enable notification sound")
-
                 Button { controller.openSettings() } label: {
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 15, weight: .semibold))
@@ -540,98 +530,21 @@ struct NotchView: View {
         .pointingHand()
     }
 
-    // Two pills (Text · Screenshot) over a sliding sub-view, so the latest clip
-    // and the latest screenshot are both kept and reachable — a new clip no
-    // longer erases a screenshot you forgot to save.
     private var homeScreen: some View {
-        VStack(spacing: 10) {
-            homePills
-            ZStack {
-                switch controller.homeTab {
-                case .text:       textSubview.transition(homeSlide)
-                case .screenshot: screenshotSubview.transition(homeSlide)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-            .animation(.notch, value: controller.homeTab)
-        }
-    }
-
-    private var homePills: some View {
-        HStack(spacing: 8) {
-            homePillButton("Text", "doc.on.clipboard.fill", .text)
-            homePillButton("Screenshot", "photo.fill", .screenshot)
-        }
-    }
-
-    private func homePillButton(_ title: String, _ icon: String,
-                                _ tab: NotchController.HomeTab) -> some View {
-        let selected = controller.homeTab == tab
-        let hovering = hoveredHomeTab == tab
-        return Button {
-            if controller.homeTab != tab {
-                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
-            }
-            controller.selectHome(tab)
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: icon).font(.system(size: 10, weight: .bold))
-                Text(title).font(.system(size: 12, weight: .semibold, design: .rounded))
-            }
-            .foregroundStyle(selected ? Color.notchTextPrimary : Color.notchTextTertiary)
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .background {
-                ZStack {
-                    if hovering && !selected {
-                        Capsule().fill(Color.white.opacity(0.08))
-                    }
-                    if selected {
-                        Capsule().fill(Color.rayClipBrand.opacity(0.28))
-                            .matchedGeometryEffect(id: "homePill", in: homePill)
-                    }
-                }
-            }
-            // Make the whole pill tappable, not just the glyphs — an unselected
-            // pill has no background, so without this only the text registered.
-            .contentShape(Capsule())
-            .scaleEffect(hovering && !selected ? 1.02 : 1)
-        }
-        .buttonStyle(PressableButtonStyle())
-        .pointingHand()
-        .onHover { inside in
-            withAnimation(Motion.hoverFade) {
-                hoveredHomeTab = inside ? tab : (hoveredHomeTab == tab ? nil : hoveredHomeTab)
-            }
-        }
-        .animation(.notch, value: controller.homeTab)
-    }
-
-    private var textSubview: some View {
         Group {
-            if !controller.lastClipText.isEmpty {
+            if controller.latestHomeContent == .screenshot, controller.hasScreenshot {
+                screenshotCard(device: controller.screenshotDevice)
+            } else if !controller.lastClipText.isEmpty {
                 lastClipRow
-            } else {
-                centeredHint("doc.on.clipboard", "No copied text yet", .notchTextTertiary)
-            }
-        }
-    }
-
-    private var screenshotSubview: some View {
-        Group {
-            if controller.hasScreenshot {
+            } else if controller.hasScreenshot {
                 screenshotCard(device: controller.screenshotDevice)
             } else {
-                centeredHint("photo", "No screenshot yet", .notchTextTertiary)
+                centeredHint("tray", "Nothing received yet", .notchTextTertiary)
             }
         }
-    }
-
-    private var homeSlide: AnyTransition {
-        let f = controller.homeSlideForward
-        return .asymmetric(
-            insertion: .move(edge: f ? .trailing : .leading).combined(with: .opacity),
-            removal: .move(edge: f ? .leading : .trailing).combined(with: .opacity))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(Motion.screenSlide, value: controller.latestHomeContent)
+        .animation(.notch, value: controller.hasScreenshot)
     }
 
     private var lastClipRow: some View {
@@ -649,7 +562,7 @@ struct NotchView: View {
                 LaunchingNotchButton(title: "Open", symbol: "arrow.up.right", prominent: true) {
                     NSWorkspace.shared.open(url)
                 }
-                .padding(.top, 2)
+                .padding(.top, 12)
             }
         }
         .frame(maxWidth: .infinity)
@@ -668,10 +581,10 @@ struct NotchView: View {
                         Image(systemName: "tray.and.arrow.down.fill")
                             .font(.system(size: 26, weight: .semibold))
                             .foregroundStyle(Color.notchTextPrimary)
-                        Text("Drop to ready files")
+                        Text(fileTransfer.autoSendOnDropEnabled ? "Drop to send" : "Drop to ready files")
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.notchTextPrimary)
-                        Text("Up to 5 files, sent over local Wi-Fi")
+                        Text(fileTransfer.autoSendOnDropEnabled ? "Release to send over local Wi-Fi" : "Up to 5 files, sent over local Wi-Fi")
                             .font(.system(size: 12, weight: .medium, design: .rounded))
                             .foregroundStyle(Color.notchTextTertiary)
                     }
@@ -710,78 +623,77 @@ struct NotchView: View {
                             removal: .opacity
                         ))
                 } else if !fileTransfer.pendingFiles.isEmpty {
-                    VStack(spacing: 10) {
+                    VStack(spacing: 14) {
                         let warning = isWifiWarning(fileTransfer.statusText)
-                        VStack(spacing: 3) {
+                        if warning {
                             HStack(alignment: .center, spacing: 7) {
-                                Image(systemName: warning ? "exclamationmark.triangle.fill" : "paperplane.fill")
+                                Image(systemName: "exclamationmark.triangle.fill")
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(Color.notchTextPrimary)
                                 Text(fileTransfer.statusText)
                                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                                     .foregroundStyle(Color.notchTextPrimary)
-                                    .lineLimit(warning ? 3 : 2)
+                                    .lineLimit(2)
                                     .minimumScaleFactor(0.88)
                                     .multilineTextAlignment(.center)
-                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
                             .background {
-                                if warning {
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(Color.rayClipBrand.opacity(0.14))
-                                }
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.rayClipBrand.opacity(0.14))
                             }
                             .overlay {
-                                if warning {
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.white.opacity(0.42), lineWidth: 1)
-                                }
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(Color.white.opacity(0.42), lineWidth: 1)
                             }
-                            .modifier(ShakeEffect(animatableData: wifiWarningShake, amplitude: warning ? 5 : 0))
-                        .scaleEffect(filesStatusPulse ? 1.012 : 1)
-                        .shadow(color: Color.white.opacity(filesStatusPulse ? 0.09 : 0),
-                                radius: filesStatusPulse ? 8 : 0)
-
-                        Text("to \(controller.peerName)")
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundStyle(Color.notchTextSecondary)
-                                .lineLimit(1)
-                                .multilineTextAlignment(.center)
+                            .modifier(ShakeEffect(animatableData: wifiWarningShake, amplitude: 5))
+                            .scaleEffect(filesStatusPulse ? 1.012 : 1)
+                            .shadow(color: Color.white.opacity(filesStatusPulse ? 0.09 : 0),
+                                    radius: filesStatusPulse ? 8 : 0)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 2)
 
-                        fileShelf(fileTransfer.pendingFiles)
-                            .frame(height: 92)
+                        fileShelf(fileTransfer.pendingFiles, prominent: true)
+                            .frame(height: 96)
                         if fileTransfer.progress != nil {
-                            transferProgress(280)
-                                .padding(.top, 8)
+                            transferProgress(240)
                         }
                         queuedNextHint
                             .padding(.top, fileTransfer.queuedFiles.isEmpty ? 0 : 4)
-                        HStack(spacing: 10) {
-                            notchButton("Clear", "xmark", prominent: false) {
-                                fileTransfer.clearPending()
+                        if fileTransfer.autoSendOnDropEnabled && !fileTransfer.busy {
+                            HStack(spacing: 10) {
+                                notchButton("Clear", "xmark", prominent: false) {
+                                    fileTransfer.clearPending()
+                                }
+                                Text("Auto-send on drop is on")
+                                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(Color.notchTextSecondary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.86)
                             }
-                            if fileTransfer.busy {
-                                notchButton("Sending", "paperplane.fill", prominent: true) {}
-                            } else {
-                                LaunchingNotchButton(title: "Send", symbol: "paperplane.fill", prominent: true) {
-                                    fileTransfer.sendPending()
+                        } else {
+                            HStack(spacing: 10) {
+                                notchButton("Clear", "xmark", prominent: false) {
+                                    fileTransfer.clearPending()
+                                }
+                                if fileTransfer.busy {
+                                    notchButton("Sending", "paperplane.fill", prominent: true) {}
+                                } else {
+                                    LaunchingNotchButton(title: "Send", symbol: "paperplane.fill", prominent: true) {
+                                        fileTransfer.sendPending()
+                                    }
                                 }
                             }
                         }
                     }
                     .frame(width: fileContentWidth)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 3)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if !fileTransfer.lastReceivedFiles.isEmpty {
-                    VStack(spacing: 10) {
+                    VStack(spacing: 8) {
                         HStack(alignment: .center, spacing: 9) {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 17, weight: .semibold))
@@ -797,12 +709,11 @@ struct NotchView: View {
                                     .lineLimit(1)
                             }
                         }
-                        .padding(.bottom, 2)
                         .scaleEffect(filesStatusPulse ? 1.012 : 1)
                         .shadow(color: Color.white.opacity(filesStatusPulse ? 0.08 : 0),
                                 radius: filesStatusPulse ? 8 : 0)
                         fileShelf(fileTransfer.lastReceivedFiles)
-                            .frame(height: 92)
+                            .frame(height: 74)
                         if fileTransfer.progress != nil {
                             transferProgress(280)
                                 .padding(.top, 2)
@@ -816,10 +727,11 @@ struct NotchView: View {
                                 fileTransfer.openReceived()
                             }
                         }
+                        .padding(.top, 6)
                     }
                     .frame(width: fileContentWidth)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 3)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
@@ -832,28 +744,26 @@ struct NotchView: View {
                                 .font(.system(size: 15, weight: .semibold, design: .rounded))
                                 .foregroundStyle(Color.notchTextPrimary)
                                 .lineLimit(1)
-                            Text(fileTransfer.busy ? "Keep both devices on the same Wi-Fi" : "Drop files on the notch or send from Downloads")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundStyle(Color.notchTextSecondary)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
+                            if fileTransfer.busy {
+                                Text("Keep both devices on the same Wi-Fi")
+                                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                                    .foregroundStyle(Color.notchTextSecondary)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             transferProgress(220)
                             queuedNextHint
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                        if !fileTransfer.busy {
-                            HStack(spacing: 6) {
-                                Circle().fill(Color.green).frame(width: 7, height: 7)
-                                Text("Files can be shared only if both devices are on the same Wi-Fi")
-                                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                                    .foregroundStyle(Color.notchTextTertiary)
-                                    .multilineTextAlignment(.center)
-                                    .lineLimit(2)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                        Text(fileTransfer.busy ? "" : "Drop files on the notch or send from Downloads")
+                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color.notchTextTertiary)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(height: 28)
                             .padding(.bottom, 5)
-                        }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.horizontal, 20)
@@ -879,7 +789,7 @@ struct NotchView: View {
         .animation(.spring(response: 0.24, dampingFraction: 0.8), value: showFileSendCompletion)
     }
 
-    private func fileShelf(_ files: [LocalTransferFile]) -> some View {
+    private func fileShelf(_ files: [LocalTransferFile], prominent: Bool = false) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(Array(files.enumerated()), id: \.element.id) { idx, file in
@@ -891,13 +801,14 @@ struct NotchView: View {
                         onRemove: { fileTransfer.removePendingFile(id: file.id) },
                         onRename: { baseName in
                             fileTransfer.renamePendingFile(id: file.id, baseName: baseName)
-                        }
+                        },
+                        prominent: prominent
                     )
                 }
             }
             .frame(minWidth: fileContentWidth, alignment: files.count < 3 ? .center : .leading)
             .padding(.horizontal, 1)
-            .padding(.vertical, 2)
+            .padding(.vertical, prominent ? 0 : 2)
         }
     }
 
@@ -1242,11 +1153,20 @@ private struct LocalFileCard: View {
     let renamable: Bool
     let onRemove: () -> Void
     let onRename: (String) -> Void
+    let prominent: Bool
     @State private var shown = false
     @State private var editing = false
     @State private var draftBaseName = ""
     @State private var hovering = false
     @FocusState private var renameFocused: Bool
+
+    private var contentWidth: CGFloat { prominent ? 150 : 122 }
+    private var contentHeight: CGFloat { prominent ? 78 : 64 }
+    private var horizontalPadding: CGFloat { prominent ? 12 : 10 }
+    private var verticalPadding: CGFloat { prominent ? 9 : 0 }
+    private var badgeSize: CGSize {
+        prominent ? CGSize(width: 38, height: 28) : CGSize(width: 32, height: 24)
+    }
 
     private var extensionLabel: String {
         let ext = (file.name as NSString).pathExtension
@@ -1284,16 +1204,16 @@ private struct LocalFileCard: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(file.badge)
                     .font(.system(size: 10, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.notchTextPrimary)
-                    .frame(width: 34, height: 28)
+                    .frame(width: badgeSize.width, height: badgeSize.height)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.12)))
                 if editing {
-                    HStack(spacing: 3) {
+                    HStack(spacing: 4) {
                         TextField("Name", text: $draftBaseName)
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(.system(size: prominent ? 13 : 12, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.notchTextPrimary)
                             .textFieldStyle(.plain)
                             .lineLimit(1)
@@ -1305,25 +1225,38 @@ private struct LocalFileCard: View {
                                 .foregroundStyle(Color.notchTextSecondary)
                                 .lineLimit(1)
                         }
+                        Button(action: commitRename) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 15, weight: .semibold))
+                                .symbolRenderingMode(.monochrome)
+                                .foregroundStyle(Color.notchTextPrimary)
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                        .pointingHand()
+                        .help("Save name")
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 4)
                     .background(RoundedRectangle(cornerRadius: 7).fill(Color.white.opacity(0.08)))
                 } else {
                     Text(file.name)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: prominent ? 13 : 12, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.notchTextPrimary)
                         .lineLimit(2)
                         .truncationMode(.middle)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture(count: 2) { beginRename() }
+                        .help(renamable ? "Double-click to rename" : "")
                 }
                 Text(file.sizeText)
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundStyle(Color.notchTextTertiary)
                     .lineLimit(1)
             }
-            .frame(width: 122, height: 82, alignment: .leading)
-            .padding(.horizontal, 10)
+            .frame(width: contentWidth, height: contentHeight, alignment: .leading)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, verticalPadding)
 
             HStack(spacing: 4) {
                 if editing {
@@ -1336,28 +1269,7 @@ private struct LocalFileCard: View {
                     .buttonStyle(PressableButtonStyle())
                     .pointingHand()
                     .help("Cancel")
-
-                    Button(action: commitRename) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 15, weight: .semibold))
-                            .symbolRenderingMode(.monochrome)
-                            .foregroundStyle(Color.notchTextPrimary)
-                    }
-                    .buttonStyle(PressableButtonStyle())
-                    .pointingHand()
-                    .help("Save name")
                 } else {
-                    if renamable {
-                        Button(action: beginRename) {
-                            Image(systemName: "pencil.circle.fill")
-                                .font(.system(size: 15, weight: .semibold))
-                                .symbolRenderingMode(.monochrome)
-                                .foregroundStyle(Color.notchTextPrimary)
-                        }
-                        .buttonStyle(PressableButtonStyle())
-                        .pointingHand()
-                        .help("Rename")
-                    }
                     if removable {
                         Button(action: onRemove) {
                             Image(systemName: "xmark.circle.fill")

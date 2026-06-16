@@ -7,6 +7,7 @@ import CoreImage.CIFilterBuiltins
 struct SettingsView: View {
     @ObservedObject var syncManager: SyncManager
     @ObservedObject private var notch = NotchController.shared
+    @ObservedObject private var fileTransfer = LocalFileTransferManager.shared
     let forcePairPrompt: Bool
 
     @State private var launchAtLogin = false
@@ -387,6 +388,20 @@ struct SettingsView: View {
                 set: { notch.setBattery80AlertEnabled($0) }
             ))
             Text("Rayclip always shows a notch alert when your phone reaches 100%.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Toggle("Notification sound", isOn: Binding(
+                get: { notch.soundEnabled },
+                set: { notch.setSoundEnabled($0) }
+            ))
+
+            Toggle("Send files automatically on drop", isOn: Binding(
+                get: { fileTransfer.autoSendOnDropEnabled },
+                set: { fileTransfer.setAutoSendOnDropEnabled($0) }
+            ))
+            Text("When enabled, dropping files on the notch sends them immediately over local Wi-Fi.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

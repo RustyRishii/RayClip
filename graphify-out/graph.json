@@ -620,7 +620,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "view",
-      "community": 22,
+      "community": 30,
       "norm_label": "view"
     },
     {
@@ -5577,7 +5577,7 @@
       "label": "Double",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L52",
+      "source_location": "L53",
       "_origin": "ast",
       "id": "mac_app_sources_localfiletransfermanager_swift_double",
       "community": 0,
@@ -5587,7 +5587,7 @@
       "label": "NWListener",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L61",
+      "source_location": "L63",
       "_origin": "ast",
       "id": "nwlistener",
       "community": 0,
@@ -5597,7 +5597,7 @@
       "label": "NWBrowser",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L62",
+      "source_location": "L64",
       "_origin": "ast",
       "id": "nwbrowser",
       "community": 0,
@@ -5607,7 +5607,7 @@
       "label": "NWEndpoint",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L63",
+      "source_location": "L65",
       "_origin": "ast",
       "id": "nwendpoint",
       "community": 0,
@@ -5617,7 +5617,7 @@
       "label": "DispatchSourceTimer",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L65",
+      "source_location": "L67",
       "_origin": "ast",
       "id": "dispatchsourcetimer",
       "community": 0,
@@ -5627,7 +5627,7 @@
       "label": "NWConnection",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L69",
+      "source_location": "L71",
       "_origin": "ast",
       "id": "nwconnection",
       "community": 0,
@@ -5637,7 +5637,7 @@
       "label": ".init()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L72",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_init",
       "community": 0,
@@ -5647,7 +5647,7 @@
       "label": ".start()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L76",
+      "source_location": "L78",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_start",
       "community": 0,
@@ -5657,7 +5657,7 @@
       "label": ".stop()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L87",
+      "source_location": "L89",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_stop",
       "community": 0,
@@ -5667,7 +5667,7 @@
       "label": ".setDropTargeted()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L105",
+      "source_location": "L107",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_setdroptargeted",
       "community": 0,
@@ -5677,17 +5677,27 @@
       "label": "Bool",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L105",
+      "source_location": "L107",
       "_origin": "ast",
       "id": "mac_app_sources_localfiletransfermanager_swift_bool",
       "community": 0,
       "norm_label": "bool"
     },
     {
+      "label": ".setAutoSendOnDropEnabled()",
+      "file_type": "code",
+      "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
+      "source_location": "L116",
+      "_origin": "ast",
+      "id": "sources_localfiletransfermanager_localfiletransfermanager_setautosendondropenabled",
+      "community": 0,
+      "norm_label": ".setautosendondropenabled()"
+    },
+    {
       "label": ".stage()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L114",
+      "source_location": "L121",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_stage",
       "community": 0,
@@ -5697,7 +5707,7 @@
       "label": "NSItemProvider",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L114",
+      "source_location": "L121",
       "_origin": "ast",
       "id": "nsitemprovider",
       "community": 0,
@@ -5707,7 +5717,7 @@
       "label": ".loadDropURLs()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L131",
+      "source_location": "L138",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_loaddropurls",
       "community": 0,
@@ -5717,7 +5727,7 @@
       "label": ".acceptStage()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L179",
+      "source_location": "L186",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_acceptstage",
       "community": 0,
@@ -5727,7 +5737,7 @@
       "label": ".clearPending()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L243",
+      "source_location": "L254",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_clearpending",
       "community": 0,
@@ -5737,7 +5747,7 @@
       "label": ".removePendingFile()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L261",
+      "source_location": "L272",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_removependingfile",
       "community": 0,
@@ -5747,7 +5757,7 @@
       "label": ".renamePendingFile()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L273",
+      "source_location": "L284",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_renamependingfile",
       "community": 0,
@@ -5757,7 +5767,7 @@
       "label": ".sendPending()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L304",
+      "source_location": "L315",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendpending",
       "community": 0,
@@ -5767,7 +5777,7 @@
       "label": ".send()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L317",
+      "source_location": "L328",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_send",
       "community": 0,
@@ -5777,7 +5787,7 @@
       "label": ".refreshLocalIdentity()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L333",
+      "source_location": "L344",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_refreshlocalidentity",
       "community": 0,
@@ -5787,7 +5797,7 @@
       "label": ".sendClipboard()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L338",
+      "source_location": "L349",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendclipboard",
       "community": 0,
@@ -5797,7 +5807,7 @@
       "label": "Void",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L338",
+      "source_location": "L349",
       "_origin": "ast",
       "id": "mac_app_sources_localfiletransfermanager_swift_void",
       "community": 0,
@@ -5807,7 +5817,7 @@
       "label": ".sendPayloadWithRetry()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L357",
+      "source_location": "L368",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendpayloadwithretry",
       "community": 0,
@@ -5817,7 +5827,7 @@
       "label": "LocalPayload",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L357",
+      "source_location": "L368",
       "_origin": "ast",
       "id": "localpayload",
       "community": 0,
@@ -5827,7 +5837,7 @@
       "label": "Pairing",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L357",
+      "source_location": "L368",
       "_origin": "ast",
       "id": "mac_app_sources_localfiletransfermanager_swift_pairing",
       "community": 0,
@@ -5837,7 +5847,7 @@
       "label": "Int",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L357",
+      "source_location": "L368",
       "_origin": "ast",
       "id": "mac_app_sources_localfiletransfermanager_swift_int",
       "community": 0,
@@ -5847,7 +5857,7 @@
       "label": ".preparedFiles()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L401",
+      "source_location": "L412",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_preparedfiles",
       "community": 0,
@@ -5857,17 +5867,27 @@
       "label": ".selectionStatus()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L459",
+      "source_location": "L470",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_selectionstatus",
       "community": 0,
       "norm_label": ".selectionstatus()"
     },
     {
+      "label": ".loadAutoSendOnDropEnabled()",
+      "file_type": "code",
+      "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
+      "source_location": "L478",
+      "_origin": "ast",
+      "id": "sources_localfiletransfermanager_localfiletransfermanager_loadautosendondropenabled",
+      "community": 0,
+      "norm_label": ".loadautosendondropenabled()"
+    },
+    {
       "label": ".rejectUnpairedDrop()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L467",
+      "source_location": "L482",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_rejectunpaireddrop",
       "community": 0,
@@ -5877,7 +5897,7 @@
       "label": ".rejectSameWifiDrop()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L478",
+      "source_location": "L493",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_rejectsamewifidrop",
       "community": 0,
@@ -5887,7 +5907,7 @@
       "label": ".queueIncomingFilesForNextSend()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L487",
+      "source_location": "L502",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_queueincomingfilesfornextsend",
       "community": 0,
@@ -5897,7 +5917,7 @@
       "label": ".mergeQueuedIntoPending()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L524",
+      "source_location": "L539",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_mergequeuedintopending",
       "community": 0,
@@ -5907,7 +5927,7 @@
       "label": ".beginOutgoingTransfer()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L545",
+      "source_location": "L560",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_beginoutgoingtransfer",
       "community": 0,
@@ -5917,7 +5937,7 @@
       "label": "UUID",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L545",
+      "source_location": "L560",
       "_origin": "ast",
       "id": "uuid",
       "community": 0,
@@ -5927,7 +5947,7 @@
       "label": ".isOutgoingTransferCurrent()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L553",
+      "source_location": "L568",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_isoutgoingtransfercurrent",
       "community": 0,
@@ -5937,7 +5957,7 @@
       "label": ".setActiveOutboundConnection()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L559",
+      "source_location": "L574",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_setactiveoutboundconnection",
       "community": 0,
@@ -5947,7 +5967,7 @@
       "label": ".clearActiveOutboundConnection()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L565",
+      "source_location": "L580",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_clearactiveoutboundconnection",
       "community": 0,
@@ -5957,7 +5977,7 @@
       "label": ".cancelOutgoingTransfer()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L573",
+      "source_location": "L588",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_canceloutgoingtransfer",
       "community": 0,
@@ -5967,7 +5987,7 @@
       "label": ".startFileSendAttempt()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L612",
+      "source_location": "L627",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_startfilesendattempt",
       "community": 0,
@@ -5977,7 +5997,7 @@
       "label": ".openAndSend()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L649",
+      "source_location": "L664",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_openandsend",
       "community": 0,
@@ -5987,7 +6007,7 @@
       "label": ".openAndSendPayload()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L719",
+      "source_location": "L734",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_openandsendpayload",
       "community": 0,
@@ -5997,7 +6017,7 @@
       "label": ".sendPayload()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L756",
+      "source_location": "L771",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendpayload",
       "community": 0,
@@ -6007,7 +6027,7 @@
       "label": ".sendPayloadChunks()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L816",
+      "source_location": "L831",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendpayloadchunks",
       "community": 0,
@@ -6017,7 +6037,7 @@
       "label": "Data",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L816",
+      "source_location": "L831",
       "_origin": "ast",
       "id": "mac_app_sources_localfiletransfermanager_swift_data",
       "community": 0,
@@ -6027,7 +6047,7 @@
       "label": ".sendTransfer()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L838",
+      "source_location": "L853",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendtransfer",
       "community": 0,
@@ -6037,7 +6057,7 @@
       "label": ".sendFile()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L899",
+      "source_location": "L914",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendfile",
       "community": 0,
@@ -6047,7 +6067,7 @@
       "label": ".sendChunks()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L984",
+      "source_location": "L999",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendchunks",
       "community": 0,
@@ -6057,7 +6077,7 @@
       "label": "FileHandle",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L984",
+      "source_location": "L999",
       "_origin": "ast",
       "id": "filehandle",
       "community": 0,
@@ -6067,7 +6087,7 @@
       "label": ".retryOrFail()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1065",
+      "source_location": "L1080",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_retryorfail",
       "community": 0,
@@ -6077,7 +6097,7 @@
       "label": ".fileProgressStatus()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1087",
+      "source_location": "L1102",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_fileprogressstatus",
       "community": 0,
@@ -6087,7 +6107,7 @@
       "label": ".finishSend()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1091",
+      "source_location": "L1106",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_finishsend",
       "community": 0,
@@ -6097,7 +6117,7 @@
       "label": ".saveFilesForRetry()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1137",
+      "source_location": "L1152",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_savefilesforretry",
       "community": 0,
@@ -6107,7 +6127,7 @@
       "label": ".persistStagedState()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1150",
+      "source_location": "L1165",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_persiststagedstate",
       "community": 0,
@@ -6117,7 +6137,7 @@
       "label": ".restoreStagedState()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1160",
+      "source_location": "L1175",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_restorestagedstate",
       "community": 0,
@@ -6127,7 +6147,7 @@
       "label": ".openReceived()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1175",
+      "source_location": "L1190",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_openreceived",
       "community": 0,
@@ -6137,7 +6157,7 @@
       "label": ".startListener()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1184",
+      "source_location": "L1199",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_startlistener",
       "community": 0,
@@ -6147,7 +6167,7 @@
       "label": ".startBrowser()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1224",
+      "source_location": "L1239",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_startbrowser",
       "community": 0,
@@ -6157,7 +6177,7 @@
       "label": ".startPeerAnnouncements()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1239",
+      "source_location": "L1254",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_startpeerannouncements",
       "community": 0,
@@ -6167,7 +6187,7 @@
       "label": ".announceLocalPeer()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1251",
+      "source_location": "L1266",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_announcelocalpeer",
       "community": 0,
@@ -6177,7 +6197,7 @@
       "label": ".findPeerEndpoint()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1284",
+      "source_location": "L1299",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_findpeerendpoint",
       "community": 0,
@@ -6187,7 +6207,7 @@
       "label": ".verifyLocalPeerReachableForDrop()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1318",
+      "source_location": "L1333",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_verifylocalpeerreachablefordrop",
       "community": 0,
@@ -6197,7 +6217,7 @@
       "label": ".probeEndpoint()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1338",
+      "source_location": "L1353",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_probeendpoint",
       "community": 0,
@@ -6207,7 +6227,7 @@
       "label": ".findServerHintPeer()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1366",
+      "source_location": "L1381",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_findserverhintpeer",
       "community": 0,
@@ -6217,7 +6237,7 @@
       "label": ".probeHosts()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1387",
+      "source_location": "L1402",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_probehosts",
       "community": 0,
@@ -6227,7 +6247,7 @@
       "label": ".findFixedPortPeer()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1446",
+      "source_location": "L1461",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_findfixedportpeer",
       "community": 0,
@@ -6237,7 +6257,7 @@
       "label": ".receive()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1506",
+      "source_location": "L1521",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receive",
       "community": 0,
@@ -6247,7 +6267,7 @@
       "label": ".receiveHeader()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1521",
+      "source_location": "L1536",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receiveheader",
       "community": 0,
@@ -6257,7 +6277,7 @@
       "label": ".receiveFile()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1555",
+      "source_location": "L1570",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receivefile",
       "community": 0,
@@ -6267,7 +6287,7 @@
       "label": "TransferHeader",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1555",
+      "source_location": "L1570",
       "_origin": "ast",
       "id": "transferheader",
       "community": 0,
@@ -6277,7 +6297,7 @@
       "label": ".receiveResumableFile()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1643",
+      "source_location": "L1658",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receiveresumablefile",
       "community": 0,
@@ -6287,7 +6307,7 @@
       "label": "TransferFileMetadata",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1643",
+      "source_location": "L1658",
       "_origin": "ast",
       "id": "transferfilemetadata",
       "community": 0,
@@ -6297,7 +6317,7 @@
       "label": ".receiveResumableChunks()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1687",
+      "source_location": "L1702",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receiveresumablechunks",
       "community": 0,
@@ -6307,7 +6327,7 @@
       "label": ".receiveScreenshotChunks()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1757",
+      "source_location": "L1772",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receivescreenshotchunks",
       "community": 0,
@@ -6317,7 +6337,7 @@
       "label": ".receiveClipboardChunks()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1813",
+      "source_location": "L1828",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receiveclipboardchunks",
       "community": 0,
@@ -6327,7 +6347,7 @@
       "label": ".receiveChunks()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1878",
+      "source_location": "L1893",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receivechunks",
       "community": 0,
@@ -6337,7 +6357,7 @@
       "label": ".sendFrame()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1918",
+      "source_location": "L1933",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sendframe",
       "community": 0,
@@ -6347,7 +6367,7 @@
       "label": ".receiveFrame()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1928",
+      "source_location": "L1943",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receiveframe",
       "community": 0,
@@ -6357,7 +6377,7 @@
       "label": ".receiveExact()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1937",
+      "source_location": "L1952",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_receiveexact",
       "community": 0,
@@ -6367,7 +6387,7 @@
       "label": ".outputURL()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1950",
+      "source_location": "L1965",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_outputurl",
       "community": 0,
@@ -6377,7 +6397,7 @@
       "label": ".partialsDirectoryURL()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1974",
+      "source_location": "L1989",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_partialsdirectoryurl",
       "community": 0,
@@ -6387,7 +6407,7 @@
       "label": ".partialFileURL()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1983",
+      "source_location": "L1998",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_partialfileurl",
       "community": 0,
@@ -6397,7 +6417,7 @@
       "label": ".preparePartialFile()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L1992",
+      "source_location": "L2007",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_preparepartialfile",
       "community": 0,
@@ -6407,7 +6427,7 @@
       "label": ".sizeText()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2007",
+      "source_location": "L2022",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sizetext",
       "community": 0,
@@ -6417,7 +6437,7 @@
       "label": ".badge()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2016",
+      "source_location": "L2031",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_badge",
       "community": 0,
@@ -6427,7 +6447,7 @@
       "label": ".sanitizedPathComponent()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2034",
+      "source_location": "L2049",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_sanitizedpathcomponent",
       "community": 0,
@@ -6437,7 +6457,7 @@
       "label": ".mimeType()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2041",
+      "source_location": "L2056",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_mimetype",
       "community": 0,
@@ -6447,7 +6467,7 @@
       "label": ".cachedPeerDefaultsKey()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2049",
+      "source_location": "L2064",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_cachedpeerdefaultskey",
       "community": 0,
@@ -6457,7 +6477,7 @@
       "label": ".cachePeerEndpoint()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2053",
+      "source_location": "L2068",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_cachepeerendpoint",
       "community": 0,
@@ -6467,7 +6487,7 @@
       "label": ".clearCachedPeerEndpoint()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2064",
+      "source_location": "L2079",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_clearcachedpeerendpoint",
       "community": 0,
@@ -6477,7 +6497,7 @@
       "label": ".loadSavedPeerEndpoint()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2068",
+      "source_location": "L2083",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_loadsavedpeerendpoint",
       "community": 0,
@@ -6487,7 +6507,7 @@
       "label": ".prioritizedHosts()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2085",
+      "source_location": "L2100",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_prioritizedhosts",
       "community": 0,
@@ -6497,7 +6517,7 @@
       "label": ".currentPeerHost()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2101",
+      "source_location": "L2116",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_currentpeerhost",
       "community": 0,
@@ -6507,7 +6527,7 @@
       "label": ".isHostOnCurrentLocalNetwork()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2107",
+      "source_location": "L2122",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_ishostoncurrentlocalnetwork",
       "community": 0,
@@ -6517,7 +6537,7 @@
       "label": ".localSubnetCandidates()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2114",
+      "source_location": "L2129",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_localsubnetcandidates",
       "community": 0,
@@ -6527,7 +6547,7 @@
       "label": ".localIPv4Addresses()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2131",
+      "source_location": "L2146",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localfiletransfermanager_localipv4addresses",
       "community": 0,
@@ -6537,7 +6557,7 @@
       "label": "LocalPayload",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2154",
+      "source_location": "L2169",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_localpayload",
       "community": 0,
@@ -6547,7 +6567,7 @@
       "label": "TransferHeader",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2162",
+      "source_location": "L2177",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_transferheader",
       "community": 0,
@@ -6557,7 +6577,7 @@
       "label": "TransferFileMetadata",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2173",
+      "source_location": "L2188",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_transferfilemetadata",
       "community": 0,
@@ -6567,7 +6587,7 @@
       "label": ".init()",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2182",
+      "source_location": "L2197",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_transferfilemetadata_init",
       "community": 0,
@@ -6577,7 +6597,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
-      "source_location": "L2194",
+      "source_location": "L2209",
       "_origin": "ast",
       "id": "sources_localfiletransfermanager_string",
       "community": 0,
@@ -6780,7 +6800,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "sources_notchcontroller_tab_files",
-      "community": 2,
+      "community": 0,
       "norm_label": "files"
     },
     {
@@ -6794,14 +6814,14 @@
       "norm_label": "downloads"
     },
     {
-      "label": "HomeTab",
+      "label": "HomeContent",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
       "source_location": "L19",
       "_origin": "ast",
-      "id": "sources_notchcontroller_hometab",
+      "id": "sources_notchcontroller_homecontent",
       "community": 2,
-      "norm_label": "hometab"
+      "norm_label": "homecontent"
     },
     {
       "label": "text",
@@ -6809,8 +6829,8 @@
       "source_file": "mac-app/Sources/NotchController.swift",
       "source_location": "L19",
       "_origin": "ast",
-      "id": "sources_notchcontroller_hometab_text",
-      "community": 22,
+      "id": "sources_notchcontroller_homecontent_text",
+      "community": 30,
       "norm_label": "text"
     },
     {
@@ -6819,7 +6839,7 @@
       "source_file": "mac-app/Sources/NotchController.swift",
       "source_location": "L19",
       "_origin": "ast",
-      "id": "sources_notchcontroller_hometab_screenshot",
+      "id": "sources_notchcontroller_homecontent_screenshot",
       "community": 2,
       "norm_label": "screenshot"
     },
@@ -6847,7 +6867,7 @@
       "label": "NSImage",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L42",
+      "source_location": "L41",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_nsimage",
       "community": 2,
@@ -6857,7 +6877,7 @@
       "label": "URL",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L49",
+      "source_location": "L48",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_url",
       "community": 2,
@@ -6867,7 +6887,7 @@
       "label": "DispatchWorkItem",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L57",
+      "source_location": "L56",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_dispatchworkitem",
       "community": 2,
@@ -6877,7 +6897,7 @@
       "label": "NotchPanel",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L59",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "notchpanel",
       "community": 2,
@@ -6887,7 +6907,7 @@
       "label": "TimeInterval",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L66",
+      "source_location": "L65",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_timeinterval",
       "community": 2,
@@ -6897,7 +6917,7 @@
       "label": "NSSound",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L69",
+      "source_location": "L68",
       "_origin": "ast",
       "id": "nssound",
       "community": 2,
@@ -6907,7 +6927,7 @@
       "label": "CGSize",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L73",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_cgsize",
       "community": 2,
@@ -6917,7 +6937,7 @@
       "label": ".activate()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L96",
+      "source_location": "L88",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_activate",
       "community": 2,
@@ -6927,7 +6947,7 @@
       "label": ".deactivate()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L107",
+      "source_location": "L99",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_deactivate",
       "community": 2,
@@ -6937,7 +6957,7 @@
       "label": ".showScreenshot()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L119",
+      "source_location": "L111",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showscreenshot",
       "community": 2,
@@ -6947,7 +6967,7 @@
       "label": ".noteClip()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L132",
+      "source_location": "L124",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_noteclip",
       "community": 2,
@@ -6957,7 +6977,7 @@
       "label": ".playIncomingFeedback()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L146",
+      "source_location": "L138",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_playincomingfeedback",
       "community": 2,
@@ -6967,7 +6987,7 @@
       "label": "Bool",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L146",
+      "source_location": "L138",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_bool",
       "community": 2,
@@ -6977,37 +6997,37 @@
       "label": ".toggleSoundEnabled()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L153",
+      "source_location": "L145",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_togglesoundenabled",
       "community": 2,
       "norm_label": ".togglesoundenabled()"
     },
     {
+      "label": ".setSoundEnabled()",
+      "file_type": "code",
+      "source_file": "mac-app/Sources/NotchController.swift",
+      "source_location": "L149",
+      "_origin": "ast",
+      "id": "sources_notchcontroller_notchcontroller_setsoundenabled",
+      "community": 2,
+      "norm_label": ".setsoundenabled()"
+    },
+    {
       "label": ".setBattery80AlertEnabled()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L162",
+      "source_location": "L158",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setbattery80alertenabled",
       "community": 2,
       "norm_label": ".setbattery80alertenabled()"
     },
     {
-      "label": ".selectHome()",
-      "file_type": "code",
-      "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L171",
-      "_origin": "ast",
-      "id": "sources_notchcontroller_notchcontroller_selecthome",
-      "community": 2,
-      "norm_label": ".selecthome()"
-    },
-    {
       "label": ".revealFiles()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L177",
+      "source_location": "L166",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_revealfiles",
       "community": 2,
@@ -7017,7 +7037,7 @@
       "label": ".swipeScreen()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L185",
+      "source_location": "L174",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_swipescreen",
       "community": 2,
@@ -7027,7 +7047,7 @@
       "label": ".showFirstRunWelcomePrompt()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L217",
+      "source_location": "L199",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showfirstrunwelcomeprompt",
       "community": 2,
@@ -7037,7 +7057,7 @@
       "label": ".playDemo()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L225",
+      "source_location": "L207",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_playdemo",
       "community": 2,
@@ -7047,7 +7067,7 @@
       "label": ".startPairingFromWelcome()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L230",
+      "source_location": "L212",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_startpairingfromwelcome",
       "community": 2,
@@ -7057,7 +7077,7 @@
       "label": ".revealOnLaunch()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L238",
+      "source_location": "L220",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_revealonlaunch",
       "community": 2,
@@ -7067,7 +7087,7 @@
       "label": ".clearScreenshot()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L245",
+      "source_location": "L227",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_clearscreenshot",
       "community": 2,
@@ -7077,7 +7097,7 @@
       "label": ".setPhoneBattery()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L254",
+      "source_location": "L236",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setphonebattery",
       "community": 2,
@@ -7087,7 +7107,7 @@
       "label": ".setOffline()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L264",
+      "source_location": "L246",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setoffline",
       "community": 2,
@@ -7097,7 +7117,7 @@
       "label": ".setPaired()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L276",
+      "source_location": "L258",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setpaired",
       "community": 2,
@@ -7107,7 +7127,7 @@
       "label": ".select()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L291",
+      "source_location": "L273",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_select",
       "community": 2,
@@ -7117,7 +7137,7 @@
       "label": ".sendDownload()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L302",
+      "source_location": "L284",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_senddownload",
       "community": 2,
@@ -7127,7 +7147,7 @@
       "label": "DownloadItem",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L302",
+      "source_location": "L284",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_downloaditem",
       "community": 2,
@@ -7137,7 +7157,7 @@
       "label": ".flashPairing()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L308",
+      "source_location": "L290",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_flashpairing",
       "community": 2,
@@ -7147,7 +7167,7 @@
       "label": ".setHovering()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L315",
+      "source_location": "L297",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_sethovering",
       "community": 2,
@@ -7157,7 +7177,7 @@
       "label": ".openSettings()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L324",
+      "source_location": "L306",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_opensettings",
       "community": 2,
@@ -7167,7 +7187,7 @@
       "label": ".openPairingQRCode()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L328",
+      "source_location": "L310",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_openpairingqrcode",
       "community": 2,
@@ -7177,7 +7197,7 @@
       "label": ".pin()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L334",
+      "source_location": "L316",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_pin",
       "community": 2,
@@ -7187,7 +7207,7 @@
       "label": ".flashBanner()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L344",
+      "source_location": "L326",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_flashbanner",
       "community": 2,
@@ -7197,7 +7217,7 @@
       "label": ".handleBatteryThresholdAlerts()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L352",
+      "source_location": "L334",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_handlebatterythresholdalerts",
       "community": 2,
@@ -7207,7 +7227,7 @@
       "label": ".handleLowBatteryThresholdAlerts()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L375",
+      "source_location": "L357",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_handlelowbatterythresholdalerts",
       "community": 2,
@@ -7217,7 +7237,7 @@
       "label": ".showBatteryChargeAlert()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L393",
+      "source_location": "L375",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showbatterychargealert",
       "community": 2,
@@ -7227,7 +7247,7 @@
       "label": ".showLowBatteryAlert()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L409",
+      "source_location": "L391",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showlowbatteryalert",
       "community": 2,
@@ -7237,7 +7257,7 @@
       "label": ".lowBatteryAlertSymbol()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L426",
+      "source_location": "L408",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_lowbatteryalertsymbol",
       "community": 2,
@@ -7247,7 +7267,7 @@
       "label": ".lowBatteryAlertText()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L435",
+      "source_location": "L417",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_lowbatteryalerttext",
       "community": 2,
@@ -7257,7 +7277,7 @@
       "label": ".lowBatteryAlertSeconds()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L448",
+      "source_location": "L430",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_lowbatteryalertseconds",
       "community": 2,
@@ -7267,7 +7287,7 @@
       "label": ".recompute()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L457",
+      "source_location": "L439",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_recompute",
       "community": 2,
@@ -7277,7 +7297,7 @@
       "label": ".ensureWindow()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L465",
+      "source_location": "L447",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_ensurewindow",
       "community": 2,
@@ -7287,7 +7307,7 @@
       "label": ".position()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L473",
+      "source_location": "L455",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_position",
       "community": 2,
@@ -7297,7 +7317,7 @@
       "label": ".firstWebURL()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L483",
+      "source_location": "L465",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_firstweburl",
       "community": 2,
@@ -7307,7 +7327,7 @@
       "label": ".measureNotch()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L498",
+      "source_location": "L480",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_measurenotch",
       "community": 2,
@@ -7317,7 +7337,7 @@
       "label": ".makeIncomingSound()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L511",
+      "source_location": "L493",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_makeincomingsound",
       "community": 2,
@@ -7327,7 +7347,7 @@
       "label": ".loadSoundEnabled()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L528",
+      "source_location": "L510",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_loadsoundenabled",
       "community": 2,
@@ -7337,7 +7357,7 @@
       "label": ".loadBattery80AlertEnabled()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L534",
+      "source_location": "L516",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_loadbattery80alertenabled",
       "community": 2,
@@ -7347,7 +7367,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L539",
+      "source_location": "L521",
       "_origin": "ast",
       "id": "sources_notchcontroller_string",
       "community": 2,
@@ -7357,7 +7377,7 @@
       "label": "NotchPanel",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L544",
+      "source_location": "L526",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchpanel",
       "community": 2,
@@ -7377,7 +7397,7 @@
       "label": "CGFloat",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L547",
+      "source_location": "L529",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_cgfloat",
       "community": 2,
@@ -7387,7 +7407,7 @@
       "label": ".init()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L552",
+      "source_location": "L534",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchpanel_init",
       "community": 2,
@@ -7397,7 +7417,7 @@
       "label": "NSRect",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L552",
+      "source_location": "L534",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_nsrect",
       "community": 2,
@@ -7407,7 +7427,7 @@
       "label": ".scrollWheel()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L566",
+      "source_location": "L548",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchpanel_scrollwheel",
       "community": 2,
@@ -7417,7 +7437,7 @@
       "label": "NSEvent",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L566",
+      "source_location": "L548",
       "_origin": "ast",
       "id": "nsevent",
       "community": 2,
@@ -7427,7 +7447,7 @@
       "label": ".swipe()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L596",
+      "source_location": "L578",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchpanel_swipe",
       "community": 2,
@@ -7437,7 +7457,7 @@
       "label": ".resetSwipe()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L604",
+      "source_location": "L586",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchpanel_resetswipe",
       "community": 2,
@@ -7447,7 +7467,7 @@
       "label": ".triggerSwipe()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L609",
+      "source_location": "L591",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchpanel_triggerswipe",
       "community": 2,
@@ -7457,7 +7477,7 @@
       "label": ".isEventInsideNotch()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L616",
+      "source_location": "L598",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchpanel_iseventinsidenotch",
       "community": 2,
@@ -7590,14 +7610,14 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "notchcontroller",
-      "community": 22,
+      "community": 24,
       "norm_label": "notchcontroller"
     },
     {
       "label": "CGFloat",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L16",
+      "source_location": "L15",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_cgfloat",
       "community": 30,
@@ -7607,7 +7627,7 @@
       "label": "DispatchWorkItem",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L18",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_dispatchworkitem",
       "community": 19,
@@ -7617,17 +7637,17 @@
       "label": "CGSize",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L28",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_cgsize",
-      "community": 30,
+      "community": 22,
       "norm_label": "cgsize"
     },
     {
       "label": "Motion",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L34",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "sources_notchview_motion",
       "community": 24,
@@ -7637,7 +7657,7 @@
       "label": "TimeInterval",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L35",
+      "source_location": "L33",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_timeinterval",
       "community": 24,
@@ -7647,7 +7667,7 @@
       "label": ".isWifiWarning()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L45",
+      "source_location": "L43",
       "_origin": "ast",
       "id": "sources_notchview_notchview_iswifiwarning",
       "community": 19,
@@ -7657,7 +7677,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L45",
+      "source_location": "L43",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_string",
       "community": 19,
@@ -7667,7 +7687,7 @@
       "label": "Bool",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L45",
+      "source_location": "L43",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_bool",
       "community": 19,
@@ -7677,7 +7697,7 @@
       "label": ".triggerTextArrivalPulse()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L53",
+      "source_location": "L51",
       "_origin": "ast",
       "id": "sources_notchview_notchview_triggertextarrivalpulse",
       "community": 19,
@@ -7687,7 +7707,7 @@
       "label": ".triggerScreenshotArrivalPulse()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L60",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "sources_notchview_notchview_triggerscreenshotarrivalpulse",
       "community": 19,
@@ -7697,7 +7717,7 @@
       "label": ".shouldPulseFilesStatus()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L67",
+      "source_location": "L65",
       "_origin": "ast",
       "id": "sources_notchview_notchview_shouldpulsefilesstatus",
       "community": 19,
@@ -7707,7 +7727,7 @@
       "label": ".statusHaptic()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L82",
+      "source_location": "L80",
       "_origin": "ast",
       "id": "sources_notchview_notchview_statushaptic",
       "community": 19,
@@ -7717,7 +7737,7 @@
       "label": "NSHapticFeedbackManager",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L82",
+      "source_location": "L80",
       "_origin": "ast",
       "id": "nshapticfeedbackmanager",
       "community": 19,
@@ -7727,7 +7747,7 @@
       "label": ".triggerFilesStatusPulse()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L100",
+      "source_location": "L98",
       "_origin": "ast",
       "id": "sources_notchview_notchview_triggerfilesstatuspulse",
       "community": 19,
@@ -7737,7 +7757,7 @@
       "label": ".triggerWifiWarningShake()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L111",
+      "source_location": "L109",
       "_origin": "ast",
       "id": "sources_notchview_notchview_triggerwifiwarningshake",
       "community": 19,
@@ -7747,7 +7767,7 @@
       "label": ".transferProgress()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L123",
+      "source_location": "L121",
       "_origin": "ast",
       "id": "sources_notchview_notchview_transferprogress",
       "community": 30,
@@ -7787,27 +7807,17 @@
       "label": ".tabButton()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L406",
+      "source_location": "L396",
       "_origin": "ast",
       "id": "sources_notchview_notchview_tabbutton",
-      "community": 22,
+      "community": 24,
       "norm_label": ".tabbutton()"
-    },
-    {
-      "label": ".homePillButton()",
-      "file_type": "code",
-      "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L568",
-      "_origin": "ast",
-      "id": "sources_notchview_notchview_homepillbutton",
-      "community": 22,
-      "norm_label": ".homepillbutton()"
     },
     {
       "label": ".fileShelf()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L882",
+      "source_location": "L792",
       "_origin": "ast",
       "id": "sources_notchview_notchview_fileshelf",
       "community": 38,
@@ -7817,7 +7827,7 @@
       "label": "LocalTransferFile",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L882",
+      "source_location": "L792",
       "_origin": "ast",
       "id": "localtransferfile",
       "community": 38,
@@ -7827,57 +7837,57 @@
       "label": ".screenshotCard()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L967",
+      "source_location": "L878",
       "_origin": "ast",
       "id": "sources_notchview_notchview_screenshotcard",
-      "community": 22,
+      "community": 24,
       "norm_label": ".screenshotcard()"
     },
     {
       "label": ".bannerView()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L994",
+      "source_location": "L905",
       "_origin": "ast",
       "id": "sources_notchview_notchview_bannerview",
-      "community": 22,
+      "community": 30,
       "norm_label": ".bannerview()"
     },
     {
       "label": ".centeredHint()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1009",
+      "source_location": "L920",
       "_origin": "ast",
       "id": "sources_notchview_notchview_centeredhint",
-      "community": 22,
+      "community": 30,
       "norm_label": ".centeredhint()"
     },
     {
       "label": "Color",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1009",
+      "source_location": "L920",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_color",
-      "community": 22,
+      "community": 30,
       "norm_label": "color"
     },
     {
       "label": ".notchButton()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1019",
+      "source_location": "L930",
       "_origin": "ast",
       "id": "sources_notchview_notchview_notchbutton",
-      "community": 22,
+      "community": 24,
       "norm_label": ".notchbutton()"
     },
     {
       "label": "Void",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1019",
+      "source_location": "L930",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_void",
       "community": 38,
@@ -7887,7 +7897,7 @@
       "label": "LaunchingNotchButton",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1040",
+      "source_location": "L951",
       "_origin": "ast",
       "id": "sources_notchview_launchingnotchbutton",
       "community": 19,
@@ -7897,7 +7907,7 @@
       "label": "FaceIDCompletionBadge",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1106",
+      "source_location": "L1017",
       "_origin": "ast",
       "id": "sources_notchview_faceidcompletionbadge",
       "community": 30,
@@ -7907,7 +7917,7 @@
       "label": "Double",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1114",
+      "source_location": "L1025",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_double",
       "community": 30,
@@ -7917,7 +7927,7 @@
       "label": ".runSequence()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1164",
+      "source_location": "L1075",
       "_origin": "ast",
       "id": "sources_notchview_faceidcompletionbadge_runsequence",
       "community": 30,
@@ -7927,7 +7937,7 @@
       "label": "CheckmarkPath",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1214",
+      "source_location": "L1125",
       "_origin": "ast",
       "id": "sources_notchview_checkmarkpath",
       "community": 25,
@@ -7937,7 +7947,7 @@
       "label": ".path()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1215",
+      "source_location": "L1126",
       "_origin": "ast",
       "id": "sources_notchview_checkmarkpath_path",
       "community": 25,
@@ -7947,7 +7957,7 @@
       "label": "CGRect",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1215",
+      "source_location": "L1126",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_cgrect",
       "community": 25,
@@ -7957,7 +7967,7 @@
       "label": "Path",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1215",
+      "source_location": "L1126",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_path",
       "community": 25,
@@ -7967,7 +7977,7 @@
       "label": "NotchProgressBar",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1224",
+      "source_location": "L1135",
       "_origin": "ast",
       "id": "sources_notchview_notchprogressbar",
       "community": 30,
@@ -7977,7 +7987,7 @@
       "label": "LocalFileCard",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1238",
+      "source_location": "L1149",
       "_origin": "ast",
       "id": "sources_notchview_localfilecard",
       "community": 38,
@@ -7987,7 +7997,7 @@
       "label": "Int",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1240",
+      "source_location": "L1151",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_int",
       "community": 38,
@@ -7997,7 +8007,7 @@
       "label": ".beginRename()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1261",
+      "source_location": "L1181",
       "_origin": "ast",
       "id": "sources_notchview_localfilecard_beginrename",
       "community": 38,
@@ -8007,7 +8017,7 @@
       "label": ".commitRename()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1270",
+      "source_location": "L1190",
       "_origin": "ast",
       "id": "sources_notchview_localfilecard_commitrename",
       "community": 38,
@@ -8017,7 +8027,7 @@
       "label": ".cancelRename()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1279",
+      "source_location": "L1199",
       "_origin": "ast",
       "id": "sources_notchview_localfilecard_cancelrename",
       "community": 38,
@@ -8027,7 +8037,7 @@
       "label": "DownloadRowView",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1394",
+      "source_location": "L1306",
       "_origin": "ast",
       "id": "sources_notchview_downloadrowview",
       "community": 38,
@@ -8037,7 +8047,7 @@
       "label": "DownloadItem",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1395",
+      "source_location": "L1307",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_downloaditem",
       "community": 38,
@@ -8047,7 +8057,7 @@
       "label": "View",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1461",
+      "source_location": "L1373",
       "_origin": "ast",
       "id": "sources_notchview_view",
       "community": 24,
@@ -8057,20 +8067,20 @@
       "label": ".pointingHand()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1464",
+      "source_location": "L1376",
       "_origin": "ast",
       "id": "sources_notchview_view_pointinghand",
-      "community": 22,
+      "community": 24,
       "norm_label": ".pointinghand()"
     },
     {
       "label": "PressableButtonStyle",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1473",
+      "source_location": "L1385",
       "_origin": "ast",
       "id": "sources_notchview_pressablebuttonstyle",
-      "community": 22,
+      "community": 24,
       "norm_label": "pressablebuttonstyle"
     },
     {
@@ -8080,14 +8090,14 @@
       "source_location": "",
       "_origin": "ast",
       "id": "buttonstyle",
-      "community": 22,
+      "community": 24,
       "norm_label": "buttonstyle"
     },
     {
       "label": ".makeBody()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1474",
+      "source_location": "L1386",
       "_origin": "ast",
       "id": "sources_notchview_pressablebuttonstyle_makebody",
       "community": 24,
@@ -8097,7 +8107,7 @@
       "label": "Configuration",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1474",
+      "source_location": "L1386",
       "_origin": "ast",
       "id": "configuration",
       "community": 24,
@@ -8107,10 +8117,10 @@
       "label": "ShakeEffect",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1483",
+      "source_location": "L1395",
       "_origin": "ast",
       "id": "sources_notchview_shakeeffect",
-      "community": 30,
+      "community": 22,
       "norm_label": "shakeeffect"
     },
     {
@@ -8120,34 +8130,34 @@
       "source_location": "",
       "_origin": "ast",
       "id": "geometryeffect",
-      "community": 30,
+      "community": 22,
       "norm_label": "geometryeffect"
     },
     {
       "label": ".effectValue()",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1488",
+      "source_location": "L1400",
       "_origin": "ast",
       "id": "sources_notchview_shakeeffect_effectvalue",
-      "community": 30,
+      "community": 22,
       "norm_label": ".effectvalue()"
     },
     {
       "label": "ProjectionTransform",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1488",
+      "source_location": "L1400",
       "_origin": "ast",
       "id": "projectiontransform",
-      "community": 30,
+      "community": 22,
       "norm_label": "projectiontransform"
     },
     {
       "label": "ScreenshotThumb",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1498",
+      "source_location": "L1410",
       "_origin": "ast",
       "id": "sources_notchview_screenshotthumb",
       "community": 24,
@@ -8157,7 +8167,7 @@
       "label": "NSImage",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1499",
+      "source_location": "L1411",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_nsimage",
       "community": 24,
@@ -8167,7 +8177,7 @@
       "label": "BatteryValueIcon",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1519",
+      "source_location": "L1431",
       "_origin": "ast",
       "id": "sources_notchview_batteryvalueicon",
       "community": 24,
@@ -8177,7 +8187,7 @@
       "label": "StatusDot",
       "file_type": "code",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1559",
+      "source_location": "L1471",
       "_origin": "ast",
       "id": "sources_notchview_statusdot",
       "community": 24,
@@ -8340,7 +8350,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "sources_privacyview",
-      "community": 65,
+      "community": 30,
       "norm_label": "privacyview.swift"
     },
     {
@@ -8350,7 +8360,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "sources_privacyview_privacyview",
-      "community": 65,
+      "community": 30,
       "norm_label": "privacyview"
     },
     {
@@ -8360,7 +8370,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "mac_app_sources_privacyview_swift_bool",
-      "community": 65,
+      "community": 30,
       "norm_label": "bool"
     },
     {
@@ -8370,7 +8380,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "sources_privacyview_privacyview_row",
-      "community": 65,
+      "community": 30,
       "norm_label": ".row()"
     },
     {
@@ -8380,7 +8390,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "mac_app_sources_privacyview_swift_string",
-      "community": 65,
+      "community": 30,
       "norm_label": "string"
     },
     {
@@ -8390,7 +8400,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "mac_app_sources_privacyview_swift_color",
-      "community": 65,
+      "community": 30,
       "norm_label": "color"
     },
     {
@@ -9097,7 +9107,7 @@
       "label": "Bool",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L10",
+      "source_location": "L11",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_bool",
       "community": 16,
@@ -9107,7 +9117,7 @@
       "label": "Mode",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L15",
+      "source_location": "L16",
       "_origin": "ast",
       "id": "mode",
       "community": 16,
@@ -9117,7 +9127,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L19",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_string",
       "community": 16,
@@ -9127,7 +9137,7 @@
       "label": "Mode",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L26",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "sources_settingsview_mode",
       "community": 16,
@@ -9137,7 +9147,7 @@
       "label": "choose",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L26",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "sources_settingsview_mode_choose",
       "community": 16,
@@ -9147,7 +9157,7 @@
       "label": "entering",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L26",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "sources_settingsview_mode_entering",
       "community": 16,
@@ -9157,7 +9167,7 @@
       "label": ".init()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_init",
       "community": 16,
@@ -9167,17 +9177,17 @@
       "label": ".welcomeRow()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L129",
+      "source_location": "L130",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_welcomerow",
-      "community": 16,
+      "community": 30,
       "norm_label": ".welcomerow()"
     },
     {
       "label": ".showingCodeView()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L178",
+      "source_location": "L179",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_showingcodeview",
       "community": 16,
@@ -9187,17 +9197,17 @@
       "label": ".submit()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L267",
+      "source_location": "L268",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_submit",
-      "community": 16,
+      "community": 3,
       "norm_label": ".submit()"
     },
     {
       "label": ".saveDeviceName()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L356",
+      "source_location": "L357",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_savedevicename",
       "community": 16,
@@ -9207,17 +9217,17 @@
       "label": ".startPairingQRCodeIfNeeded()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L368",
+      "source_location": "L369",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_startpairingqrcodeifneeded",
-      "community": 16,
+      "community": 3,
       "norm_label": ".startpairingqrcodeifneeded()"
     },
     {
       "label": ".makeBrandedQRCode()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L426",
+      "source_location": "L441",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_makebrandedqrcode",
       "community": 16,
@@ -9227,7 +9237,7 @@
       "label": "CGFloat",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L426",
+      "source_location": "L441",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_cgfloat",
       "community": 16,
@@ -9237,7 +9247,7 @@
       "label": "NSImage",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L426",
+      "source_location": "L441",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_nsimage",
       "community": 16,
@@ -9247,7 +9257,7 @@
       "label": ".spaced()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L481",
+      "source_location": "L496",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_spaced",
       "community": 16,
@@ -9257,7 +9267,7 @@
       "label": ".updateLaunchAtLogin()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L487",
+      "source_location": "L502",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_updatelaunchatlogin",
       "community": 16,
@@ -13328,9 +13338,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore"
     },
     {
       "relation": "contains",
@@ -13338,9 +13348,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_reading",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_reading"
     },
     {
       "relation": "contains",
@@ -13348,9 +13358,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L25",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_snapshot",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_snapshot"
     },
     {
       "relation": "method",
@@ -13358,9 +13368,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L97",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "method",
@@ -13368,9 +13378,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L84",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_clearpeer",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_clearpeer"
     },
     {
       "relation": "method",
@@ -13378,9 +13388,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L30",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_load",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_load"
     },
     {
       "relation": "method",
@@ -13388,9 +13398,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L94",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_percentornull",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_percentornull"
     },
     {
       "relation": "method",
@@ -13398,9 +13408,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L50",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_updatelocal"
     },
     {
       "relation": "method",
@@ -13408,9 +13418,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L60",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_updatelocalname"
     },
     {
       "relation": "method",
@@ -13418,9 +13428,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L67",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_updatepeer"
     },
     {
       "relation": "method",
@@ -13428,9 +13438,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L77",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_updatepeername"
     },
     {
       "relation": "calls",
@@ -13439,9 +13449,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L33",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_load",
-      "target": "android_batterysnapshotstore_reading",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_reading"
     },
     {
       "relation": "references",
@@ -13450,9 +13460,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L30",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_load",
-      "target": "android_batterysnapshotstore_snapshot",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_snapshot"
     },
     {
       "relation": "references",
@@ -13461,9 +13471,9 @@
       "source_location": "L30",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_load",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context"
     },
     {
       "relation": "calls",
@@ -13472,9 +13482,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L36",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_load",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_percentornull",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_percentornull"
     },
     {
       "relation": "references",
@@ -13483,9 +13493,9 @@
       "source_location": "L84",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_clearpeer",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context"
     },
     {
       "relation": "references",
@@ -13494,9 +13504,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context"
     },
     {
       "relation": "references",
@@ -13505,9 +13515,9 @@
       "source_location": "L60",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context"
     },
     {
       "relation": "references",
@@ -13516,9 +13526,9 @@
       "source_location": "L67",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context"
     },
     {
       "relation": "references",
@@ -13527,9 +13537,9 @@
       "source_location": "L77",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_context"
     },
     {
       "relation": "references",
@@ -13538,9 +13548,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_boolean",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_boolean"
     },
     {
       "relation": "references",
@@ -13549,9 +13559,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_int",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_int"
     },
     {
       "relation": "references",
@@ -13560,9 +13570,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string"
     },
     {
       "relation": "calls",
@@ -13571,9 +13581,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "references",
@@ -13582,9 +13592,9 @@
       "source_location": "L97",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string"
     },
     {
       "relation": "references",
@@ -13593,9 +13603,9 @@
       "source_location": "L94",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_percentornull",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string"
     },
     {
       "relation": "references",
@@ -13604,9 +13614,9 @@
       "source_location": "L60",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string"
     },
     {
       "relation": "references",
@@ -13615,9 +13625,9 @@
       "source_location": "L67",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string"
     },
     {
       "relation": "references",
@@ -13626,9 +13636,9 @@
       "source_location": "L77",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_string"
     },
     {
       "relation": "references",
@@ -13637,9 +13647,9 @@
       "source_location": "L94",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_percentornull",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_int",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_int"
     },
     {
       "relation": "references",
@@ -13648,9 +13658,9 @@
       "source_location": "L67",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_int",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_int"
     },
     {
       "relation": "references",
@@ -13659,9 +13669,9 @@
       "source_location": "L67",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_boolean",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterysnapshotstore_kt_boolean"
     },
     {
       "relation": "calls",
@@ -13670,9 +13680,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L63",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "calls",
@@ -13681,9 +13691,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L70",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "calls",
@@ -13692,9 +13702,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatterySnapshotStore.kt",
       "source_location": "L80",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "android_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "contains",
@@ -13702,9 +13712,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_batterywidgetprovider",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_batterywidgetprovider"
     },
     {
       "relation": "contains",
@@ -13712,9 +13722,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L87",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_bindreading",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_bindreading"
     },
     {
       "relation": "contains",
@@ -13722,9 +13732,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_buildviews",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_buildviews"
     },
     {
       "relation": "contains",
@@ -13732,9 +13742,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L104",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_statustext",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_statustext"
     },
     {
       "relation": "contains",
@@ -13742,9 +13752,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L31",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_updateall",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_updateall"
     },
     {
       "relation": "contains",
@@ -13752,9 +13762,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L38",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_updatewidgets",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_updatewidgets"
     },
     {
       "relation": "method",
@@ -13762,9 +13772,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L21",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_batterywidgetprovider_onreceive",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_batterywidgetprovider_onreceive"
     },
     {
       "relation": "method",
@@ -13772,9 +13782,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider",
-      "target": "android_batterywidgetprovider_batterywidgetprovider_onupdate",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_batterywidgetprovider_onupdate"
     },
     {
       "relation": "inherits",
@@ -13782,9 +13792,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider",
-      "target": "appwidgetprovider",
-      "confidence_score": 1.0
+      "target": "appwidgetprovider"
     },
     {
       "relation": "references",
@@ -13793,9 +13803,9 @@
       "source_location": "L13",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider_onupdate",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context"
     },
     {
       "relation": "calls",
@@ -13804,9 +13814,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider_onupdate",
-      "target": "android_batterywidgetprovider_updatewidgets",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_updatewidgets"
     },
     {
       "relation": "references",
@@ -13815,9 +13825,9 @@
       "source_location": "L13",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider_onupdate",
-      "target": "appwidgetmanager",
-      "confidence_score": 1.0
+      "target": "appwidgetmanager"
     },
     {
       "relation": "references",
@@ -13826,9 +13836,9 @@
       "source_location": "L13",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider_onupdate",
-      "target": "intarray",
-      "confidence_score": 1.0
+      "target": "intarray"
     },
     {
       "relation": "references",
@@ -13837,9 +13847,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider_onreceive",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context"
     },
     {
       "relation": "references",
@@ -13848,9 +13858,9 @@
       "source_location": "L87",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_bindreading",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context"
     },
     {
       "relation": "references",
@@ -13859,9 +13869,9 @@
       "source_location": "L48",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_buildviews",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context"
     },
     {
       "relation": "references",
@@ -13870,9 +13880,9 @@
       "source_location": "L104",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_statustext",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context"
     },
     {
       "relation": "references",
@@ -13881,9 +13891,9 @@
       "source_location": "L31",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_updateall",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context"
     },
     {
       "relation": "references",
@@ -13892,9 +13902,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_updatewidgets",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_context"
     },
     {
       "relation": "references",
@@ -13903,9 +13913,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_updatewidgets",
-      "target": "appwidgetmanager",
-      "confidence_score": 1.0
+      "target": "appwidgetmanager"
     },
     {
       "relation": "references",
@@ -13914,9 +13924,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_updatewidgets",
-      "target": "intarray",
-      "confidence_score": 1.0
+      "target": "intarray"
     },
     {
       "relation": "calls",
@@ -13936,9 +13946,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider_onreceive",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_intent",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_intent"
     },
     {
       "relation": "calls",
@@ -13947,9 +13957,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_batterywidgetprovider_onreceive",
-      "target": "android_batterywidgetprovider_updateall",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_updateall"
     },
     {
       "relation": "calls",
@@ -13958,9 +13968,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L54",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_buildviews",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_intent",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_intent"
     },
     {
       "relation": "calls",
@@ -13969,9 +13979,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L35",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_updateall",
-      "target": "android_batterywidgetprovider_updatewidgets",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_updatewidgets"
     },
     {
       "relation": "calls",
@@ -13980,9 +13990,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L44",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_updatewidgets",
-      "target": "android_batterywidgetprovider_buildviews",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_buildviews"
     },
     {
       "relation": "calls",
@@ -13991,9 +14001,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L66",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_buildviews",
-      "target": "android_batterywidgetprovider_bindreading",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_bindreading"
     },
     {
       "relation": "references",
@@ -14002,9 +14012,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_buildviews",
-      "target": "remoteviews",
-      "confidence_score": 1.0
+      "target": "remoteviews"
     },
     {
       "relation": "references",
@@ -14013,9 +14023,9 @@
       "source_location": "L87",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_bindreading",
-      "target": "remoteviews",
-      "confidence_score": 1.0
+      "target": "remoteviews"
     },
     {
       "relation": "references",
@@ -14024,9 +14034,9 @@
       "source_location": "L87",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_bindreading",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_int",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_int"
     },
     {
       "relation": "calls",
@@ -14035,9 +14045,9 @@
       "source_file": "android/app/src/main/java/io/rayclip/android/BatteryWidgetProvider.kt",
       "source_location": "L99",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_bindreading",
-      "target": "android_batterywidgetprovider_statustext",
-      "confidence_score": 1.0
+      "target": "android_batterywidgetprovider_statustext"
     },
     {
       "relation": "references",
@@ -14046,9 +14056,9 @@
       "source_location": "L87",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_bindreading",
-      "target": "batterysnapshotstore",
-      "confidence_score": 1.0
+      "target": "batterysnapshotstore"
     },
     {
       "relation": "references",
@@ -14057,9 +14067,9 @@
       "source_location": "L104",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_statustext",
-      "target": "batterysnapshotstore",
-      "confidence_score": 1.0
+      "target": "batterysnapshotstore"
     },
     {
       "relation": "references",
@@ -14068,9 +14078,9 @@
       "source_location": "L104",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "android_batterywidgetprovider_statustext",
-      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_io_rayclip_android_batterywidgetprovider_kt_string"
     },
     {
       "relation": "contains",
@@ -14710,17 +14720,6 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L558",
-      "weight": 1.0,
-      "context": "return_type",
-      "confidence_score": 1.0,
-      "source": "sources_notchview_notchview_homepillbutton",
-      "target": "view"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchView.swift",
       "source_location": "L996",
       "weight": 1.0,
       "context": "return_type",
@@ -14823,9 +14822,9 @@
       "source_location": "L60",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_batteryrow",
-      "target": "view",
-      "confidence_score": 1.0
+      "target": "view"
     },
     {
       "relation": "references",
@@ -14834,9 +14833,9 @@
       "source_location": "L28",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatterywidgetview",
-      "target": "view",
-      "confidence_score": 1.0
+      "target": "view"
     },
     {
       "relation": "references",
@@ -25512,9 +25511,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batteryreading",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batteryreading"
     },
     {
       "relation": "contains",
@@ -25522,9 +25521,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshot",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshot"
     },
     {
       "relation": "contains",
@@ -25532,9 +25531,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore"
     },
     {
       "relation": "contains",
@@ -25542,9 +25541,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L126",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_int",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_int"
     },
     {
       "relation": "implements",
@@ -25552,9 +25551,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batteryreading",
-      "target": "codable",
-      "confidence_score": 1.0
+      "target": "codable"
     },
     {
       "relation": "implements",
@@ -25562,9 +25561,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batteryreading",
-      "target": "equatable",
-      "confidence_score": 1.0
+      "target": "equatable"
     },
     {
       "relation": "references",
@@ -25573,9 +25572,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batteryreading",
-      "target": "mac_app_sources_batterysnapshotstore_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_bool"
     },
     {
       "relation": "references",
@@ -25584,9 +25583,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batteryreading",
-      "target": "mac_app_sources_batterysnapshotstore_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_int"
     },
     {
       "relation": "references",
@@ -25595,9 +25594,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batteryreading",
-      "target": "mac_app_sources_batterysnapshotstore_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_string"
     },
     {
       "relation": "references",
@@ -25606,9 +25605,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batteryreading",
-      "target": "mac_app_sources_batterysnapshotstore_swift_timeinterval",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_timeinterval"
     },
     {
       "relation": "references",
@@ -25617,9 +25616,9 @@
       "source_location": "L12",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshot",
-      "target": "sources_batterysnapshotstore_batteryreading",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batteryreading"
     },
     {
       "relation": "calls",
@@ -25628,9 +25627,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L114",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot",
-      "target": "sources_batterysnapshotstore_batteryreading",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batteryreading"
     },
     {
       "relation": "calls",
@@ -25639,9 +25638,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L33",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "sources_batterysnapshotstore_batteryreading",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batteryreading"
     },
     {
       "relation": "calls",
@@ -25650,9 +25649,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L56",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "sources_batterysnapshotstore_batteryreading",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batteryreading"
     },
     {
       "relation": "implements",
@@ -25660,9 +25659,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshot",
-      "target": "codable",
-      "confidence_score": 1.0
+      "target": "codable"
     },
     {
       "relation": "implements",
@@ -25700,9 +25699,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshot",
-      "target": "equatable",
-      "confidence_score": 1.0
+      "target": "equatable"
     },
     {
       "relation": "implements",
@@ -25730,9 +25729,9 @@
       "source_file": "mac-app/Sources/MacBatteryMonitor.swift",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor_status",
-      "target": "equatable",
-      "confidence_score": 1.0
+      "target": "equatable"
     },
     {
       "relation": "implements",
@@ -25751,9 +25750,9 @@
       "source_location": "L119",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "target": "mac_app_sources_batterysnapshotstore_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_string"
     },
     {
       "relation": "references",
@@ -25762,9 +25761,9 @@
       "source_location": "L31",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "mac_app_sources_batterysnapshotstore_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_string"
     },
     {
       "relation": "references",
@@ -25773,9 +25772,9 @@
       "source_location": "L42",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "target": "mac_app_sources_batterysnapshotstore_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_string"
     },
     {
       "relation": "references",
@@ -25784,9 +25783,9 @@
       "source_location": "L54",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "mac_app_sources_batterysnapshotstore_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_string"
     },
     {
       "relation": "references",
@@ -25795,9 +25794,9 @@
       "source_location": "L48",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "target": "mac_app_sources_batterysnapshotstore_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_string"
     },
     {
       "relation": "references",
@@ -25806,9 +25805,9 @@
       "source_location": "L31",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "mac_app_sources_batterysnapshotstore_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_int"
     },
     {
       "relation": "references",
@@ -25817,9 +25816,9 @@
       "source_location": "L54",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "mac_app_sources_batterysnapshotstore_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_int"
     },
     {
       "relation": "references",
@@ -25828,9 +25827,9 @@
       "source_location": "L101",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_prepareddirectory",
-      "target": "mac_app_sources_batterysnapshotstore_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_bool"
     },
     {
       "relation": "references",
@@ -25839,9 +25838,9 @@
       "source_location": "L81",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl",
-      "target": "mac_app_sources_batterysnapshotstore_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_bool"
     },
     {
       "relation": "references",
@@ -25850,9 +25849,9 @@
       "source_location": "L31",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "mac_app_sources_batterysnapshotstore_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_bool"
     },
     {
       "relation": "references",
@@ -25861,9 +25860,9 @@
       "source_location": "L54",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "mac_app_sources_batterysnapshotstore_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_bool"
     },
     {
       "relation": "references",
@@ -25872,9 +25871,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L112",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot",
-      "target": "sources_batterysnapshotstore_batterysnapshot",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshot"
     },
     {
       "relation": "references",
@@ -25883,9 +25882,9 @@
       "source_location": "L22",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "target": "sources_batterysnapshotstore_batterysnapshot",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshot"
     },
     {
       "relation": "references",
@@ -25894,9 +25893,9 @@
       "source_location": "L71",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "target": "sources_batterysnapshotstore_batterysnapshot",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshot"
     },
     {
       "relation": "method",
@@ -25904,9 +25903,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L119",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "method",
@@ -25914,9 +25913,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L65",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_clearpeer",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_clearpeer"
     },
     {
       "relation": "method",
@@ -25924,9 +25923,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L112",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot"
     },
     {
       "relation": "method",
@@ -25934,9 +25933,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L22",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_load"
     },
     {
       "relation": "method",
@@ -25944,9 +25943,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L101",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_prepareddirectory",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_prepareddirectory"
     },
     {
       "relation": "method",
@@ -25954,9 +25953,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L71",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_save"
     },
     {
       "relation": "method",
@@ -25964,9 +25963,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L81",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl"
     },
     {
       "relation": "method",
@@ -25974,9 +25973,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L31",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal"
     },
     {
       "relation": "method",
@@ -25984,9 +25983,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L42",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatelocalname"
     },
     {
       "relation": "method",
@@ -25994,9 +25993,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L54",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer"
     },
     {
       "relation": "method",
@@ -26004,9 +26003,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_updatepeername"
     },
     {
       "relation": "calls",
@@ -26015,9 +26014,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L66",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_clearpeer",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_load"
     },
     {
       "relation": "calls",
@@ -26026,9 +26025,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L26",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot"
     },
     {
       "relation": "calls",
@@ -26037,9 +26036,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L23",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl"
     },
     {
       "relation": "calls",
@@ -26048,9 +26047,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L32",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_load"
     },
     {
       "relation": "calls",
@@ -26059,9 +26058,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L43",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_load"
     },
     {
       "relation": "calls",
@@ -26070,9 +26069,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L55",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_load"
     },
     {
       "relation": "calls",
@@ -26081,9 +26080,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L49",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_load",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_load"
     },
     {
       "relation": "calls",
@@ -26092,9 +26091,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L34",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "calls",
@@ -26103,9 +26102,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L39",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocal",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_save"
     },
     {
       "relation": "calls",
@@ -26114,9 +26113,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L44",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "calls",
@@ -26125,9 +26124,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L45",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatelocalname",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_save"
     },
     {
       "relation": "calls",
@@ -26136,9 +26135,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L50",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "calls",
@@ -26147,9 +26146,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L51",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeername",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_save"
     },
     {
       "relation": "calls",
@@ -26158,9 +26157,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L57",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_cleanname"
     },
     {
       "relation": "calls",
@@ -26169,9 +26168,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L62",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_updatepeer",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_save"
     },
     {
       "relation": "calls",
@@ -26180,9 +26179,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L67",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_clearpeer",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_defaultsnapshot"
     },
     {
       "relation": "calls",
@@ -26191,9 +26190,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L68",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_clearpeer",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_save"
     },
     {
       "relation": "calls",
@@ -26202,9 +26201,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L72",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_save",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl"
     },
     {
       "relation": "references",
@@ -26213,9 +26212,9 @@
       "source_location": "L81",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl",
-      "target": "mac_app_sources_batterysnapshotstore_swift_url",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_url"
     },
     {
       "relation": "calls",
@@ -26224,9 +26223,9 @@
       "source_file": "mac-app/Sources/BatterySnapshotStore.swift",
       "source_location": "L85",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_snapshotfileurl",
-      "target": "sources_batterysnapshotstore_batterysnapshotstore_prepareddirectory",
-      "confidence_score": 1.0
+      "target": "sources_batterysnapshotstore_batterysnapshotstore_prepareddirectory"
     },
     {
       "relation": "references",
@@ -26235,9 +26234,9 @@
       "source_location": "L101",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "sources_batterysnapshotstore_batterysnapshotstore_prepareddirectory",
-      "target": "mac_app_sources_batterysnapshotstore_swift_url",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_batterysnapshotstore_swift_url"
     },
     {
       "relation": "contains",
@@ -26245,9 +26244,9 @@
       "source_file": "mac-app/Sources/BatteryWidgetReloader.swift",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterywidgetreloader",
-      "target": "sources_batterywidgetreloader_batterywidgetreloader",
-      "confidence_score": 1.0
+      "target": "sources_batterywidgetreloader_batterywidgetreloader"
     },
     {
       "relation": "method",
@@ -26255,9 +26254,9 @@
       "source_file": "mac-app/Sources/BatteryWidgetReloader.swift",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_batterywidgetreloader_batterywidgetreloader",
-      "target": "sources_batterywidgetreloader_batterywidgetreloader_reload",
-      "confidence_score": 1.0
+      "target": "sources_batterywidgetreloader_batterywidgetreloader_reload"
     },
     {
       "relation": "contains",
@@ -27839,6 +27838,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
+      "source_location": "L478",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "sources_localfiletransfermanager_localfiletransfermanager",
+      "target": "sources_localfiletransfermanager_localfiletransfermanager_loadautosendondropenabled"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
       "source_location": "L131",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -28334,6 +28343,16 @@
       "confidence_score": 1.0,
       "source": "sources_localfiletransfermanager_localfiletransfermanager",
       "target": "sources_localfiletransfermanager_localfiletransfermanager_setactiveoutboundconnection"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
+      "source_location": "L116",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "sources_localfiletransfermanager_localfiletransfermanager",
+      "target": "sources_localfiletransfermanager_localfiletransfermanager_setautosendondropenabled"
     },
     {
       "relation": "method",
@@ -29198,6 +29217,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
+      "source_location": "L478",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "sources_localfiletransfermanager_localfiletransfermanager_loadautosendondropenabled",
+      "target": "mac_app_sources_localfiletransfermanager_swift_bool"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
       "source_location": "L601",
       "weight": 1.0,
       "context": "parameter_type",
@@ -29379,6 +29409,17 @@
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "sources_localfiletransfermanager_localfiletransfermanager_sendtransfer",
+      "target": "mac_app_sources_localfiletransfermanager_swift_bool"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
+      "source_location": "L116",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "sources_localfiletransfermanager_localfiletransfermanager_setautosendondropenabled",
       "target": "mac_app_sources_localfiletransfermanager_swift_bool"
     },
     {
@@ -29611,6 +29652,17 @@
       "confidence_score": 1.0,
       "source": "sources_localfiletransfermanager_localfiletransfermanager_acceptstage",
       "target": "sources_localfiletransfermanager_localfiletransfermanager_selectionstatus"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/LocalFileTransferManager.swift",
+      "source_location": "L248",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "sources_localfiletransfermanager_localfiletransfermanager_acceptstage",
+      "target": "sources_localfiletransfermanager_localfiletransfermanager_sendpending"
     },
     {
       "relation": "calls",
@@ -32147,9 +32199,9 @@
       "source_file": "mac-app/Sources/MacBatteryMonitor.swift",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor",
-      "target": "sources_macbatterymonitor_macbatterymonitor",
-      "confidence_score": 1.0
+      "target": "sources_macbatterymonitor_macbatterymonitor"
     },
     {
       "relation": "contains",
@@ -32157,9 +32209,9 @@
       "source_file": "mac-app/Sources/MacBatteryMonitor.swift",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor",
-      "target": "sources_macbatterymonitor_status",
-      "confidence_score": 1.0
+      "target": "sources_macbatterymonitor_status"
     },
     {
       "relation": "method",
@@ -32167,9 +32219,9 @@
       "source_file": "mac-app/Sources/MacBatteryMonitor.swift",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor_macbatterymonitor",
-      "target": "sources_macbatterymonitor_macbatterymonitor_currentstatus",
-      "confidence_score": 1.0
+      "target": "sources_macbatterymonitor_macbatterymonitor_currentstatus"
     },
     {
       "relation": "references",
@@ -32178,9 +32230,9 @@
       "source_file": "mac-app/Sources/MacBatteryMonitor.swift",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor_macbatterymonitor_currentstatus",
-      "target": "sources_macbatterymonitor_status",
-      "confidence_score": 1.0
+      "target": "sources_macbatterymonitor_status"
     },
     {
       "relation": "references",
@@ -32189,9 +32241,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor_status",
-      "target": "mac_app_sources_macbatterymonitor_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_macbatterymonitor_swift_bool"
     },
     {
       "relation": "references",
@@ -32200,9 +32252,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor_status",
-      "target": "mac_app_sources_macbatterymonitor_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_macbatterymonitor_swift_int"
     },
     {
       "relation": "calls",
@@ -32211,9 +32263,9 @@
       "source_file": "mac-app/Sources/MacBatteryMonitor.swift",
       "source_location": "L27",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_macbatterymonitor_macbatterymonitor_currentstatus",
-      "target": "mac_app_sources_macbatterymonitor_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_macbatterymonitor_swift_int"
     },
     {
       "relation": "contains",
@@ -32303,11 +32355,11 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sources_notchcontroller",
-      "target": "sources_notchcontroller_hometab"
+      "target": "sources_notchcontroller_homecontent"
     },
     {
       "relation": "contains",
@@ -32452,12 +32504,12 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L26",
+      "source_location": "L28",
       "weight": 1.0,
       "context": "field",
       "confidence_score": 1.0,
       "source": "sources_notchcontroller_notchcontroller",
-      "target": "sources_notchcontroller_hometab"
+      "target": "sources_notchcontroller_homecontent"
     },
     {
       "relation": "method",
@@ -32733,16 +32785,6 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L157",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "sources_notchcontroller_notchcontroller",
-      "target": "sources_notchcontroller_notchcontroller_selecthome"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchController.swift",
       "source_location": "L282",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -32798,6 +32840,16 @@
       "confidence_score": 1.0,
       "source": "sources_notchcontroller_notchcontroller",
       "target": "sources_notchcontroller_notchcontroller_setphonebattery"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/NotchController.swift",
+      "source_location": "L154",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "sources_notchcontroller_notchcontroller",
+      "target": "sources_notchcontroller_notchcontroller_setsoundenabled"
     },
     {
       "relation": "method",
@@ -32946,10 +32998,10 @@
       "relation": "implements",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "sources_notchcontroller_hometab",
+      "source": "sources_notchcontroller_homecontent",
       "target": "int"
     },
     {
@@ -33055,32 +33107,21 @@
       "relation": "case_of",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "sources_notchcontroller_hometab",
-      "target": "sources_notchcontroller_hometab_screenshot"
+      "source": "sources_notchcontroller_homecontent",
+      "target": "sources_notchcontroller_homecontent_screenshot"
     },
     {
       "relation": "case_of",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "sources_notchcontroller_hometab",
-      "target": "sources_notchcontroller_hometab_text"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L157",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "sources_notchcontroller_notchcontroller_selecthome",
-      "target": "sources_notchcontroller_hometab"
+      "source": "sources_notchcontroller_homecontent",
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33088,10 +33129,10 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L976",
+      "source_location": "L956",
       "weight": 1.0,
       "source": "sources_notchview_notchview_bannerview",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33099,10 +33140,10 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L989",
+      "source_location": "L969",
       "weight": 1.0,
       "source": "sources_notchview_notchview_centeredhint",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33110,21 +33151,10 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L570",
-      "weight": 1.0,
-      "source": "sources_notchview_notchview_homepillbutton",
-      "target": "sources_notchcontroller_hometab_text"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L1000",
+      "source_location": "L980",
       "weight": 1.0,
       "source": "sources_notchview_notchview_notchbutton",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33132,10 +33162,10 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L952",
+      "source_location": "L932",
       "weight": 1.0,
       "source": "sources_notchview_notchview_screenshotcard",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33143,10 +33173,10 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L122",
+      "source_location": "L134",
       "weight": 1.0,
       "source": "sources_notchview_notchview_transferprogress",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33157,7 +33187,7 @@
       "source_location": "L43",
       "weight": 1.0,
       "source": "sources_privacyview_privacyview_row",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33165,10 +33195,10 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L180",
+      "source_location": "L182",
       "weight": 1.0,
       "source": "sources_settingsview_settingsview_showingcodeview",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "calls",
@@ -33176,10 +33206,10 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L135",
+      "source_location": "L137",
       "weight": 1.0,
       "source": "sources_settingsview_settingsview_welcomerow",
-      "target": "sources_notchcontroller_hometab_text"
+      "target": "sources_notchcontroller_homecontent_text"
     },
     {
       "relation": "references",
@@ -33626,17 +33656,6 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L118",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "sources_notchcontroller_notchcontroller_showscreenshot",
-      "target": "sources_notchcontroller_notchcontroller_selecthome"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchController.swift",
       "source_location": "L129",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -33677,17 +33696,6 @@
       "target": "sources_notchcontroller_notchcontroller_select"
     },
     {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L131",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "sources_notchcontroller_notchcontroller_noteclip",
-      "target": "sources_notchcontroller_notchcontroller_selecthome"
-    },
-    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
@@ -33697,6 +33705,17 @@
       "confidence_score": 1.0,
       "source": "sources_notchcontroller_notchcontroller_playincomingfeedback",
       "target": "mac_app_sources_notchcontroller_swift_bool"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/NotchController.swift",
+      "source_location": "L159",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "sources_notchcontroller_notchcontroller_setsoundenabled",
+      "target": "sources_notchcontroller_notchcontroller_playincomingfeedback"
     },
     {
       "relation": "calls",
@@ -33834,6 +33853,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
+      "source_location": "L154",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "sources_notchcontroller_notchcontroller_setsoundenabled",
+      "target": "mac_app_sources_notchcontroller_swift_bool"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/NotchController.swift",
       "source_location": "L171",
       "weight": 1.0,
       "context": "parameter_type",
@@ -33879,22 +33909,11 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L236",
+      "source_location": "L151",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "sources_notchcontroller_notchcontroller_clearscreenshot",
-      "target": "sources_notchcontroller_notchcontroller_selecthome"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchController.swift",
-      "source_location": "L179",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "sources_notchcontroller_notchcontroller_swipescreen",
-      "target": "sources_notchcontroller_notchcontroller_selecthome"
+      "source": "sources_notchcontroller_notchcontroller_togglesoundenabled",
+      "target": "sources_notchcontroller_notchcontroller_setsoundenabled"
     },
     {
       "relation": "calls",
@@ -34816,16 +34835,6 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L558",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "sources_notchview_notchview",
-      "target": "sources_notchview_notchview_homepillbutton"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchView.swift",
       "source_location": "L45",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -34967,17 +34976,6 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L558",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "sources_notchview_notchview_homepillbutton",
-      "target": "notchcontroller"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchView.swift",
       "source_location": "L396",
       "weight": 1.0,
       "context": "parameter_type",
@@ -34995,6 +34993,17 @@
       "confidence_score": 1.0,
       "source": "sources_notchview_faceidcompletionbadge",
       "target": "mac_app_sources_notchview_swift_cgfloat"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/NotchView.swift",
+      "source_location": "L1166",
+      "weight": 1.0,
+      "context": "field",
+      "source": "sources_notchview_localfilecard",
+      "target": "mac_app_sources_notchview_swift_cgfloat",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -35050,6 +35059,17 @@
       "confidence_score": 1.0,
       "source": "sources_notchview_notchview_syncpanelvisibility",
       "target": "mac_app_sources_notchview_swift_dispatchworkitem"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/NotchView.swift",
+      "source_location": "L1167",
+      "weight": 1.0,
+      "context": "field",
+      "source": "sources_notchview_localfilecard",
+      "target": "mac_app_sources_notchview_swift_cgsize",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -35170,17 +35190,6 @@
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "sources_notchview_notchview_centeredhint",
-      "target": "mac_app_sources_notchview_swift_string"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L558",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "sources_notchview_notchview_homepillbutton",
       "target": "mac_app_sources_notchview_swift_string"
     },
     {
@@ -35308,6 +35317,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/NotchView.swift",
+      "source_location": "L792",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "sources_notchview_notchview_fileshelf",
+      "target": "mac_app_sources_notchview_swift_bool",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/NotchView.swift",
       "source_location": "L996",
       "weight": 1.0,
       "context": "parameter_type",
@@ -35401,28 +35421,6 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sources_notchview_notchview_tabbutton",
-      "target": "sources_notchview_view_pointinghand"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L590",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "sources_notchview_notchview_homepillbutton",
-      "target": "sources_notchview_pressablebuttonstyle"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Sources/NotchView.swift",
-      "source_location": "L562",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "sources_notchview_notchview_homepillbutton",
       "target": "sources_notchview_view_pointinghand"
     },
     {
@@ -36613,9 +36611,9 @@
       "source_file": "mac-app/Sources/RayClipAPI.swift",
       "source_location": "L107",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_rayclipapi_rayclipapi",
-      "target": "sources_rayclipapi_rayclipapi_poststatus",
-      "confidence_score": 1.0
+      "target": "sources_rayclipapi_rayclipapi_poststatus"
     },
     {
       "relation": "method",
@@ -36864,9 +36862,9 @@
       "source_location": "L107",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_rayclipapi_rayclipapi_poststatus",
-      "target": "mac_app_sources_rayclipapi_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_rayclipapi_swift_string"
     },
     {
       "relation": "references",
@@ -37123,9 +37121,9 @@
       "source_location": "L107",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_rayclipapi_rayclipapi_poststatus",
-      "target": "mac_app_sources_rayclipapi_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_rayclipapi_swift_int"
     },
     {
       "relation": "references",
@@ -37244,9 +37242,9 @@
       "source_location": "L107",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_rayclipapi_rayclipapi_poststatus",
-      "target": "mac_app_sources_rayclipapi_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_rayclipapi_swift_bool"
     },
     {
       "relation": "references",
@@ -37464,9 +37462,9 @@
       "source_file": "mac-app/Sources/RayClipAPI.swift",
       "source_location": "L109",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_rayclipapi_rayclipapi_poststatus",
-      "target": "sources_rayclipapi_rayclipapi_postjson",
-      "confidence_score": 1.0
+      "target": "sources_rayclipapi_rayclipapi_postjson"
     },
     {
       "relation": "calls",
@@ -38491,9 +38489,9 @@
       "source_location": "L45",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager",
-      "target": "macbatterymonitor",
-      "confidence_score": 1.0
+      "target": "macbatterymonitor"
     },
     {
       "relation": "references",
@@ -38802,9 +38800,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L272",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager",
-      "target": "sources_syncmanager_syncmanager_reportmacbattery",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_reportmacbattery"
     },
     {
       "relation": "method",
@@ -38832,9 +38830,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L264",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager",
-      "target": "sources_syncmanager_syncmanager_startbatteryreporting",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_startbatteryreporting"
     },
     {
       "relation": "method",
@@ -38924,9 +38922,9 @@
       "source_location": "L44",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager",
-      "target": "timer",
-      "confidence_score": 1.0
+      "target": "timer"
     },
     {
       "relation": "references",
@@ -39342,9 +39340,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L284",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_reportmacbattery",
-      "target": "task",
-      "confidence_score": 1.0
+      "target": "task"
     },
     {
       "relation": "calls",
@@ -39573,9 +39571,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L257",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_startsync",
-      "target": "sources_syncmanager_syncmanager_startbatteryreporting",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_startbatteryreporting"
     },
     {
       "relation": "calls",
@@ -39584,9 +39582,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L266",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_startbatteryreporting",
-      "target": "sources_syncmanager_syncmanager_reportmacbattery",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_reportmacbattery"
     },
     {
       "relation": "references",
@@ -39595,9 +39593,9 @@
       "source_location": "L272",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_reportmacbattery",
-      "target": "mac_app_sources_syncmanager_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_syncmanager_swift_bool"
     },
     {
       "relation": "references",
@@ -40107,9 +40105,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L43",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget",
-      "target": "widget_rayclipbatterywidget_batteryrow",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_batteryrow"
     },
     {
       "relation": "contains",
@@ -40117,9 +40115,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryentry"
     },
     {
       "relation": "contains",
@@ -40127,9 +40125,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider"
     },
     {
       "relation": "contains",
@@ -40137,9 +40135,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L95",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget",
-      "target": "widget_rayclipbatterywidget_rayclipbatterywidget",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatterywidget"
     },
     {
       "relation": "contains",
@@ -40147,9 +40145,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L25",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget",
-      "target": "widget_rayclipbatterywidget_rayclipbatterywidgetview",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatterywidgetview"
     },
     {
       "relation": "references",
@@ -40158,9 +40156,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "target": "batterysnapshot",
-      "confidence_score": 1.0
+      "target": "batterysnapshot"
     },
     {
       "relation": "references",
@@ -40169,9 +40167,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_date",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_date"
     },
     {
       "relation": "implements",
@@ -40179,9 +40177,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "target": "timelineentry",
-      "confidence_score": 1.0
+      "target": "timelineentry"
     },
     {
       "relation": "references",
@@ -40190,9 +40188,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L14",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_getsnapshot",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryentry"
     },
     {
       "relation": "references",
@@ -40201,9 +40199,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_gettimeline",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryentry"
     },
     {
       "relation": "references",
@@ -40212,9 +40210,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_placeholder",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryentry"
     },
     {
       "relation": "references",
@@ -40223,9 +40221,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatterywidgetview",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryentry",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryentry"
     },
     {
       "relation": "implements",
@@ -40233,9 +40231,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider",
-      "target": "timelineprovider",
-      "confidence_score": 1.0
+      "target": "timelineprovider"
     },
     {
       "relation": "method",
@@ -40243,9 +40241,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L14",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider_getsnapshot",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider_getsnapshot"
     },
     {
       "relation": "method",
@@ -40253,9 +40251,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider_gettimeline",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider_gettimeline"
     },
     {
       "relation": "method",
@@ -40263,9 +40261,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider",
-      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider_placeholder",
-      "confidence_score": 1.0
+      "target": "widget_rayclipbatterywidget_rayclipbatteryprovider_placeholder"
     },
     {
       "relation": "references",
@@ -40274,9 +40272,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_placeholder",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_context",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_context"
     },
     {
       "relation": "references",
@@ -40285,9 +40283,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_getsnapshot",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_context",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_context"
     },
     {
       "relation": "references",
@@ -40296,9 +40294,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_gettimeline",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_context",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_context"
     },
     {
       "relation": "references",
@@ -40307,9 +40305,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_getsnapshot",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_void",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_void"
     },
     {
       "relation": "references",
@@ -40318,9 +40316,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_gettimeline",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_void",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_void"
     },
     {
       "relation": "references",
@@ -40329,9 +40327,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatteryprovider_gettimeline",
-      "target": "timeline",
-      "confidence_score": 1.0
+      "target": "timeline"
     },
     {
       "relation": "references",
@@ -40340,9 +40338,9 @@
       "source_location": "L44",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_batteryrow",
-      "target": "batteryreading",
-      "confidence_score": 1.0
+      "target": "batteryreading"
     },
     {
       "relation": "references",
@@ -40351,9 +40349,9 @@
       "source_location": "L56",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_batteryrow",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_double",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_double"
     },
     {
       "relation": "references",
@@ -40362,9 +40360,9 @@
       "source_location": "L51",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_batteryrow",
-      "target": "mac_app_widget_rayclipbatterywidget_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_widget_rayclipbatterywidget_swift_string"
     },
     {
       "relation": "implements",
@@ -40372,9 +40370,9 @@
       "source_file": "mac-app/Widget/RayclipBatteryWidget.swift",
       "source_location": "L95",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatterywidget",
-      "target": "widget",
-      "confidence_score": 1.0
+      "target": "widget"
     },
     {
       "relation": "references",
@@ -40383,9 +40381,9 @@
       "source_location": "L99",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "widget_rayclipbatterywidget_rayclipbatterywidget",
-      "target": "widgetconfiguration",
-      "confidence_score": 1.0
+      "target": "widgetconfiguration"
     },
     {
       "relation": "contains",
@@ -44325,5 +44323,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "bf329b66442c6123f150650f92b8023b6a6835a8"
+  "built_at_commit": "49656a070917683b41902dbb03423b0e04463baf"
 }

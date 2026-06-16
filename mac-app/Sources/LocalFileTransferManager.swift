@@ -34,6 +34,7 @@ final class LocalFileTransferManager: ObservableObject {
     private static let payloadRetryDelay: TimeInterval = 0.08
     private static let partialsFolder = ".rayclip-partials"
     private static let stagedPathsDefaultsKey = "rayclip.local-files.staged-paths.v1"
+    private static let autoSendOnDropDefaultsKey = "rayclip.local-files.auto-send-on-drop"
     private static let fixedPortProbeTimeout: TimeInterval = 0.45
     private static let serverPeerProbeTimeout: TimeInterval = 0.6
     private static let localPeerAnnounceInterval: TimeInterval = 12
@@ -55,6 +56,7 @@ final class LocalFileTransferManager: ObservableObject {
     @Published private(set) var lastReceivedDeviceName = ""
     @Published private(set) var queuedFiles: [LocalTransferFile] = []
     @Published private(set) var sendCompletionToken = 0
+    @Published private(set) var autoSendOnDropEnabled = LocalFileTransferManager.loadAutoSendOnDropEnabled()
 
     private let queue = DispatchQueue(label: "rayclip.local-files", qos: .utility)
     private let api = RayClipAPI(baseURL: RayClipConfig.serverURL)
@@ -109,6 +111,11 @@ final class LocalFileTransferManager: ObservableObject {
                 NotchController.shared.revealFiles(seconds: 3)
             }
         }
+    }
+
+    func setAutoSendOnDropEnabled(_ enabled: Bool) {
+        autoSendOnDropEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.autoSendOnDropDefaultsKey)
     }
 
     func stage(providers: [NSItemProvider]) -> Bool {
@@ -237,6 +244,10 @@ final class LocalFileTransferManager: ObservableObject {
         }
         progress = nil
         persistStagedState()
+        if autoSendOnDropEnabled {
+            sendPending()
+            return
+        }
         NotchController.shared.revealFiles(seconds: 6)
     }
 
@@ -462,6 +473,10 @@ final class LocalFileTransferManager: ObservableObject {
         case 1: return "1 file selected for sending"
         default: return "\(count) files selected for sending"
         }
+    }
+
+    private static func loadAutoSendOnDropEnabled() -> Bool {
+        UserDefaults.standard.bool(forKey: autoSendOnDropDefaultsKey)
     }
 
     private func rejectUnpairedDrop() {

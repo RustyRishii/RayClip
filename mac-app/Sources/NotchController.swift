@@ -15,8 +15,8 @@ final class NotchController: ObservableObject {
     private static let lowBatteryThresholds = [5, 10, 15, 20]
 
     enum Tab: Int { case home, files, downloads }
-    /// The Home screen's two sub-views: latest copied text, latest screenshot.
-    enum HomeTab: Int { case text, screenshot }
+    /// The Home screen shows the latest incoming item, whether text or screenshot.
+    enum HomeContent: Int { case text, screenshot }
     struct Banner: Equatable { let symbol: String; let text: String }
 
     @Published private(set) var hovering = false
@@ -25,8 +25,7 @@ final class NotchController: ObservableObject {
     /// Direction of the last tab change, so the screens can slide the right way.
     @Published private(set) var slideForward = true
 
-    @Published private(set) var homeTab: HomeTab = .text
-    @Published private(set) var homeSlideForward = true
+    @Published private(set) var latestHomeContent: HomeContent = .text
 
     // Top-bar state
     @Published var isPaired = false
@@ -78,15 +77,8 @@ final class NotchController: ObservableObject {
         // available with no internet.
         case .home:
             if isOffline { return CGSize(width: 480, height: 190) }
-            if homeTab == .screenshot { return CGSize(width: 480, height: 285) }
-            // Text sub-view grows a little when there's a link, for the Open button.
-            return CGSize(width: 480, height: lastClipURL != nil ? 268 : 230)
-        case .files:
-            let files = LocalFileTransferManager.shared
-            if files.busy || !files.pendingFiles.isEmpty || !files.lastReceivedFiles.isEmpty {
-                return CGSize(width: 480, height: 356)
-            }
             return CGSize(width: 480, height: 230)
+        case .files: return CGSize(width: 480, height: 230)
         case .downloads: return CGSize(width: 480, height: 408)
         }
     }
@@ -120,8 +112,8 @@ final class NotchController: ObservableObject {
         self.thumbnail = thumbnail
         self.hasScreenshot = true
         self.screenshotDevice = deviceName
+        latestHomeContent = .screenshot
         select(tab: .home)
-        selectHome(.screenshot) // pop to the screenshot sub-view
         pin(seconds: Self.incomingScreenshotPinSeconds)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             self.playIncomingFeedback()
@@ -133,8 +125,8 @@ final class NotchController: ObservableObject {
         lastClipText = text
         lastClipDevice = deviceName
         lastClipURL = Self.firstWebURL(in: text)
+        latestHomeContent = .text
         select(tab: .home)
-        selectHome(.text) // pop to the text sub-view (the latest clip lives here now)
         pin(seconds: Self.incomingClipboardPinSeconds)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             self.playIncomingFeedback()
@@ -151,7 +143,11 @@ final class NotchController: ObservableObject {
 
     /// Toggle notch receive sounds. Re-enabling previews the sound immediately.
     func toggleSoundEnabled() {
-        let enabled = !soundEnabled
+        setSoundEnabled(!soundEnabled)
+    }
+
+    func setSoundEnabled(_ enabled: Bool) {
+        guard soundEnabled != enabled else { return }
         soundEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: Self.soundEnabledDefaultsKey)
         if enabled {
@@ -167,13 +163,6 @@ final class NotchController: ObservableObject {
         }
     }
 
-    /// Switch the Home sub-view (text ↔ screenshot), remembering slide direction.
-    func selectHome(_ newTab: HomeTab) {
-        guard newTab != homeTab else { return }
-        homeSlideForward = newTab.rawValue > homeTab.rawValue
-        homeTab = newTab
-    }
-
     func revealFiles(seconds: TimeInterval = 4) {
         activate()
         select(tab: .files)
@@ -187,13 +176,7 @@ final class NotchController: ObservableObject {
         if forward {
             switch tab {
             case .home:
-                if isOffline {
-                    select(tab: .files)
-                } else if homeTab == .text {
-                    selectHome(.screenshot)
-                } else {
-                    select(tab: .files)
-                }
+                select(tab: .files)
             case .files:
                 select(tab: .downloads)
             case .downloads:
@@ -202,10 +185,9 @@ final class NotchController: ObservableObject {
         } else {
             switch tab {
             case .home:
-                if !isOffline && homeTab == .screenshot { selectHome(.text) }
+                break
             case .files:
                 select(tab: .home)
-                if !isOffline { selectHome(.screenshot) }
             case .downloads:
                 select(tab: .files)
             }
@@ -245,9 +227,9 @@ final class NotchController: ObservableObject {
     func clearScreenshot() {
         hasScreenshot = false
         thumbnail = nil
-        // After acting on the screenshot, fall back to the text sub-view if there
-        // is one, so we don't sit on an empty "no screenshot" panel.
-        if !lastClipText.isEmpty { selectHome(.text) }
+        if latestHomeContent == .screenshot, !lastClipText.isEmpty {
+            latestHomeContent = .text
+        }
         recompute()
     }
 
@@ -280,7 +262,7 @@ final class NotchController: ObservableObject {
         if paired { showFirstRunWelcome = false }
         if !paired {
             thumbnail = nil; hasScreenshot = false; phoneBattery = nil
-            homeTab = .text
+            latestHomeContent = .text
             alerted80ForCurrentCharge = false
             alerted100ForCurrentCharge = false
             alertedLowBatteryThresholds.removeAll()
