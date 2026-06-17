@@ -2,14 +2,28 @@ import { Apple, Smartphone } from "lucide-react";
 
 interface DownloadButtonsProps {
   size?: "default" | "large";
+  tone?: "light" | "dark";
 }
 
-export function DownloadButtons({ size = "default" }: DownloadButtonsProps) {
+export function DownloadButtons({
+  size = "default",
+  tone = "light",
+}: DownloadButtonsProps) {
   const base =
     size === "large"
-      ? "px-7 py-3.5 text-[15px] min-w-[172px]"
-      : "px-5 py-2 text-sm";
+      ? "px-6 py-3 text-[15px] min-w-[184px]"
+      : "px-5 py-2.5 text-sm";
   const iconSize = size === "large" ? 17 : 15;
+  const isDark = tone === "dark";
+
+  // Primary always stays high-contrast against its surface.
+  const primary = isDark
+    ? "btn-lift btn-sheen bg-white text-[#0a0a0b] shadow-[0_14px_30px_rgba(0,0,0,0.30)] hover:shadow-[0_18px_40px_rgba(0,0,0,0.40)]"
+    : "btn-primary btn-sheen";
+
+  const ghost = isDark
+    ? "btn-lift border border-white/25 bg-white/10 text-white hover:bg-white/[0.16]"
+    : "btn-lift border border-divider bg-panel text-foreground hover:border-muted-2 hover:bg-panel-2";
 
   return (
     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
@@ -17,18 +31,26 @@ export function DownloadButtons({ size = "default" }: DownloadButtonsProps) {
         href="https://github.com/RustyRishii/RayClip/releases"
         target="_blank"
         rel="noopener noreferrer"
-        className={`btn-primary inline-flex items-center justify-center gap-2 rounded-[8px] font-semibold shadow-[0_14px_28px_rgba(0,0,0,0.16)] ${base}`}
+        className={`group inline-flex items-center justify-center gap-2.5 rounded-full font-medium ${primary} ${base}`}
       >
-        <Apple size={iconSize} strokeWidth={2.25} />
+        <Apple
+          size={iconSize}
+          strokeWidth={2.25}
+          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
+        />
         Download for Mac
       </a>
       <a
         href="https://github.com/RustyRishii/RayClip/releases"
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex items-center justify-center gap-2 rounded-[8px] border border-divider bg-white/85 font-semibold text-foreground shadow-[0_10px_24px_rgba(0,0,0,0.07)] transition-colors hover:bg-panel-2 ${base}`}
+        className={`group inline-flex items-center justify-center gap-2.5 rounded-full font-medium ${ghost} ${base}`}
       >
-        <Smartphone size={iconSize} strokeWidth={2.25} />
+        <Smartphone
+          size={iconSize}
+          strokeWidth={2.25}
+          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
+        />
         Get Android APK
       </a>
     </div>

@@ -1,72 +1,58 @@
 import { DownloadButtons } from "./DownloadButtons";
-import { HeroTransfersVisual } from "./visuals/HeroSyncVisual";
+import { FadeIn } from "./FadeIn";
+import { DeviceVisual } from "./visuals/DeviceVisual";
 
-const stats = [
-  {
-    value: "3 hrs",
-    label: "saved every month by skipping chat and email loops.",
-  },
-  {
-    value: "Same Wi-Fi",
-    label: "keeps transfers direct between your Mac and Android.",
-  },
-  {
-    value: "No accounts",
-    label: "pair once and share files without cloud detours.",
-  },
-];
+const trust = ["Pair by QR or code", "No accounts", "End-to-end encrypted", "Open source"];
 
 export function Hero() {
   return (
-    <section id="home" className="relative min-h-[100dvh] overflow-hidden px-5 pb-10 pt-24 sm:px-6 lg:pt-28">
-      <div
-        className="absolute inset-0 -z-10 bg-background"
-        aria-hidden="true"
-      />
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center text-center">
-        <div
-          className="inline-flex items-center rounded-full border px-4 py-2 text-[12px] font-semibold text-foreground shadow-[0_8px_26px_rgba(0,0,0,0.06)]"
-          style={{
-            background: "rgba(255,255,255,0.72)",
-            borderColor: "var(--accent-line)",
-          }}
-        >
-          Mac + Android on the same Wi-Fi
-        </div>
+    <section
+      id="home"
+      className="relative overflow-hidden px-5 pb-16 pt-28 sm:px-6 lg:pt-36"
+    >
+      <div className="mx-auto flex w-full max-w-[1080px] flex-col items-center text-center">
+        <FadeIn>
+          <span className="inline-flex items-center gap-2 rounded-full border border-divider bg-panel px-3.5 py-1.5 text-[12px] font-medium text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-foreground soft-pulse" />
+            Universal clipboard for Mac &amp; Android
+          </span>
+        </FadeIn>
 
-        <h1 className="mt-6 max-w-[1080px] font-serif text-[3.05rem] font-normal leading-[0.98] text-brand tracking-normal sm:text-[4rem] lg:text-[4.35rem]">
-          Mac and Android. Connected.
-        </h1>
+        <FadeIn delay={1}>
+          <h1 className="mt-7 max-w-[14ch] text-[2.85rem] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground sm:text-[3.75rem] lg:text-[4.25rem]">
+            Mac and Android.
+            <br />
+            <span className="text-muted-2">Finally in sync.</span>
+          </h1>
+        </FadeIn>
 
-        <p className="mt-5 max-w-[650px] text-[16px] leading-relaxed text-muted sm:text-[18px]">
-          Share clipboard, screenshots, and files without accounts, cloud detours, or sending things to yourself.
-        </p>
+        <FadeIn delay={2}>
+          <p className="mt-6 max-w-[560px] text-[16px] leading-relaxed text-muted sm:text-[18px]">
+            Move clipboard text, screenshots, and files between your devices.
+            No accounts, no cloud detours, no sending things to yourself.
+          </p>
+        </FadeIn>
 
-        <div className="mt-7">
-          <DownloadButtons size="large" />
-        </div>
+        <FadeIn delay={3}>
+          <div className="mt-9">
+            <DownloadButtons size="large" />
+          </div>
+        </FadeIn>
 
-        <div className="mt-8 w-full sm:mt-10">
-          <HeroTransfersVisual />
-        </div>
+        <FadeIn delay={4}>
+          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12.5px] text-muted">
+            {trust.map((item) => (
+              <li key={item} className="flex items-center gap-1.5">
+                <span className="h-1 w-1 rounded-full bg-muted-2" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </FadeIn>
 
-        <div className="mt-10 grid w-full gap-0 overflow-hidden border-y border-divider/80 bg-white/72 backdrop-blur sm:grid-cols-3">
-          {stats.map((stat, index) => (
-            <div
-              key={stat.value}
-              className={`px-5 py-6 sm:px-8 sm:py-7 ${
-                index > 0 ? "border-t border-divider/80 sm:border-l sm:border-t-0" : ""
-              }`}
-            >
-              <div className="font-serif text-4xl font-normal leading-none text-brand sm:text-5xl lg:text-6xl">
-                {stat.value}
-              </div>
-              <p className="mx-auto mt-3 max-w-[25ch] text-sm leading-relaxed text-muted">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
+        <FadeIn delay={5} className="mt-14 w-full sm:mt-16">
+          <DeviceVisual />
+        </FadeIn>
       </div>
     </section>
   );

@@ -1,25 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fbfbfd;
-  --foreground: #050505;
-  --brand: #050505;
-  --muted: #6e6e73;
-  --divider: #d2d2d7;
+  --background: #fcfcfd;
+  --foreground: #0a0a0b;
+  --muted: #71717a;
+  --muted-2: #a1a1aa;
+  --divider: #e6e6ea;
   --panel: #ffffff;
-  --panel-2: #f5f5f7;
+  --panel-2: #f4f4f6;
 
-  --accent: #050505;
-  --accent-hover: #1d1d1f;
-  --accent-soft: rgba(0, 0, 0, 0.06);
-  --accent-line: rgba(0, 0, 0, 0.14);
+  --accent: #0a0a0b;
+  --accent-hover: #232326;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand: var(--brand);
   --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
   --color-divider: var(--divider);
   --color-panel: var(--panel);
   --color-panel-2: var(--panel-2);
@@ -31,6 +29,8 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -38,6 +38,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Inter, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
+  letter-spacing: -0.011em;
 }
 
 ::selection {
@@ -45,38 +46,161 @@ body {
   color: var(--background);
 }
 
-/* Minimal, high-quality base styles for a clean productivity site */
 a {
   color: inherit;
   text-decoration: none;
 }
 
-a:hover {
-  color: inherit;
-}
+/* ---- Micro-interaction primitives ---- */
 
+/* Primary button: soft lift + press feedback */
 .btn-primary {
   background: var(--accent);
-  color: white;
-  transition: background-color 0.15s ease, transform 0.1s ease,
-    box-shadow 0.15s ease;
+  color: #fff;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease;
+  will-change: transform;
 }
 .btn-primary:hover {
   background: var(--accent-hover);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
 }
 .btn-primary:active {
-  transform: translateY(0.5px);
+  transform: translateY(0);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
 }
 
-/* Subtle card polish while staying minimal */
+/* Generic lift used by secondary / inverted buttons */
+.btn-lift {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease, border-color 0.18s ease, background-color 0.18s ease;
+  will-change: transform;
+}
+.btn-lift:hover {
+  transform: translateY(-2px);
+}
+.btn-lift:active {
+  transform: translateY(0);
+}
+
+/* Light sweep that crosses a button on hover */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -160%;
+  z-index: -1;
+  height: 100%;
+  width: 55%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-sheen:hover::after {
+  left: 160%;
+}
+
+/* Card: quiet by default, lifts toward the cursor on hover */
 .card {
   background: var(--panel);
   border: 1px solid var(--divider);
-  border-radius: 8px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 14px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease, box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 .card:hover {
-  border-color: #d1d1d6;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transform: translateY(-4px);
+  border-color: #d8d8de;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.22);
+}
+
+/* Underline that draws in from the left on hover */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Animated dashed connection line */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.dash-flow {
+  animation: dash-flow 1.4s linear infinite;
+}
+
+/* Soft ambient pulse for status dots */
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+.soft-pulse {
+  animation: soft-pulse 2.4s ease-in-out infinite;
+}
+
+/* QR viewfinder scan line */
+@keyframes scan-sweep {
+  0% {
+    top: 6%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+.scan-sweep {
+  animation: scan-sweep 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
