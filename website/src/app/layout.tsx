@@ -14,13 +14,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RayClip — Share files across your Mac & Android seamlessly",
+  title: "RayClip - Mac and Android. Connected.",
   description:
-    "Stop using Whatsapp and Gmail for sharing files. RayClip moves files, screenshots, and clipboard text across your Mac and Android on the same Wi-Fi.",
+    "RayClip shares clipboard text, screenshots, and files between your Mac and Android without accounts or cloud detours.",
   openGraph: {
-    title: "RayClip — Share files across your Mac & Android seamlessly",
+    title: "RayClip - Mac and Android. Connected.",
     description:
-      "Move files, screenshots, and clipboard text between your Android phone and Mac without chat or email detours.",
+      "Move clipboard text, screenshots, and files between your Android phone and Mac without accounts or cloud detours.",
     type: "website",
   },
 };

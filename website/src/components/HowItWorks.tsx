@@ -42,7 +42,7 @@ export function HowItWorks() {
               <div className="grid gap-8 md:grid-cols-12 md:gap-10 items-start">
                 <div className="md:col-span-5">
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[11px] tracking-[2px] text-accent font-medium">{step.num}</span>
+                    <span className="font-mono text-[11px] tracking-[2px] text-foreground font-medium">{step.num}</span>
                     <div className="h-px flex-1 bg-divider" />
                   </div>
                   <h3 className="mt-3 text-xl sm:text-2xl font-semibold tracking-tight">{step.title}</h3>

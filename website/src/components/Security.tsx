@@ -28,7 +28,7 @@ export function Security() {
             </div>
 
             <FadeIn delay={3}>
-              <p className="mt-8 font-mono text-xs text-muted border-l-2 border-accent/40 pl-3">
+              <p className="mt-8 font-mono text-xs text-muted border-l-2 border-foreground/30 pl-3">
                 AES-256-GCM · per-pair key · server sees ciphertext only
               </p>
             </FadeIn>

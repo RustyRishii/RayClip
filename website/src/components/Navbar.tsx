@@ -54,9 +54,9 @@ export function Navbar() {
 
         <a
           href="#download"
-          className="hidden rounded-[8px] bg-accent-soft px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-accent-line md:inline-flex"
+          className="hidden rounded-[8px] bg-foreground px-4 py-2 text-sm font-semibold text-background transition-colors hover:bg-accent-hover md:inline-flex"
         >
-          Try For Free
+          Download
         </a>
 
         <button
@@ -85,9 +85,9 @@ export function Navbar() {
             <a
               href="#download"
               onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center rounded-[8px] bg-accent px-4 py-2.5 text-sm font-semibold text-white"
+              className="mt-2 inline-flex items-center justify-center rounded-[8px] bg-foreground px-4 py-2.5 text-sm font-semibold text-background"
             >
-              Try For Free
+              Download
             </a>
           </div>
         </div>

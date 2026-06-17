@@ -5,7 +5,7 @@ export function CTAFooter() {
   return (
     <footer id="download" className="px-6 py-20 md:py-28">
       <div className="mx-auto max-w-[1100px]">
-        <div className="rounded-[12px] border border-divider bg-panel px-7 py-9 md:px-12 md:py-12 text-center">
+        <div className="rounded-[8px] border border-divider bg-panel px-7 py-9 text-center md:px-12 md:py-12">
           <div className="max-w-[460px] mx-auto mb-8 opacity-75 scale-[0.96] pointer-events-none">
             <HeroSyncVisual />
           </div>

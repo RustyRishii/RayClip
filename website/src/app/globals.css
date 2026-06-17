@@ -1,19 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f7f8;
-  --foreground: #0a0a0a;
-  --brand: #730012;
-  --muted: #52525b;
-  --divider: #e4e4e7;
+  --background: #fbfbfd;
+  --foreground: #050505;
+  --brand: #050505;
+  --muted: #6e6e73;
+  --divider: #d2d2d7;
   --panel: #ffffff;
-  --panel-2: #f4f4f5;
+  --panel-2: #f5f5f7;
 
-  /* Brand accent — used sparingly for a clean productivity aesthetic */
-  --accent: #ff0436;
-  --accent-hover: #e6002e;
-  --accent-soft: rgba(255, 4, 54, 0.08);
-  --accent-line: rgba(255, 4, 54, 0.2);
+  --accent: #050505;
+  --accent-hover: #1d1d1f;
+  --accent-soft: rgba(0, 0, 0, 0.06);
+  --accent-line: rgba(0, 0, 0, 0.14);
 }
 
 @theme inline {
@@ -42,8 +41,8 @@ body {
 }
 
 ::selection {
-  background: var(--accent);
-  color: #fff;
+  background: var(--foreground);
+  color: var(--background);
 }
 
 /* Minimal, high-quality base styles for a clean productivity site */
@@ -56,14 +55,15 @@ a:hover {
   color: inherit;
 }
 
-/* Primary action buttons get the accent */
 .btn-primary {
   background: var(--accent);
   color: white;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, transform 0.1s ease,
+    box-shadow 0.15s ease;
 }
 .btn-primary:hover {
   background: var(--accent-hover);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
 }
 .btn-primary:active {
   transform: translateY(0.5px);
@@ -73,7 +73,7 @@ a:hover {
 .card {
   background: var(--panel);
   border: 1px solid var(--divider);
-  border-radius: 10px;
+  border-radius: 8px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .card:hover {

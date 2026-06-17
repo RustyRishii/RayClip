@@ -11811,7 +11811,7 @@
       "label": "MacWindow()",
       "file_type": "code",
       "source_file": "website/src/components/visuals/HeroSyncVisual.tsx",
-      "source_location": "L48",
+      "source_location": "L55",
       "_origin": "ast",
       "id": "visuals_herosyncvisual_macwindow",
       "community": 5,
@@ -11821,7 +11821,7 @@
       "label": "AndroidPhone()",
       "file_type": "code",
       "source_file": "website/src/components/visuals/HeroSyncVisual.tsx",
-      "source_location": "L73",
+      "source_location": "L80",
       "_origin": "ast",
       "id": "visuals_herosyncvisual_androidphone",
       "community": 5,
@@ -11831,7 +11831,7 @@
       "label": "TransferChip()",
       "file_type": "code",
       "source_file": "website/src/components/visuals/HeroSyncVisual.tsx",
-      "source_location": "L117",
+      "source_location": "L124",
       "_origin": "ast",
       "id": "visuals_herosyncvisual_transferchip",
       "community": 5,
@@ -39411,9 +39411,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L515",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager",
-      "target": "sources_syncmanager_syncmanager_istrustedphonebattery",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_istrustedphonebattery"
     },
     {
       "relation": "method",
@@ -39421,9 +39421,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L537",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager",
-      "target": "sources_syncmanager_syncmanager_matchesknownmacbattery",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_matchesknownmacbattery"
     },
     {
       "relation": "method",
@@ -39731,9 +39731,9 @@
       "source_location": "L515",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_istrustedphonebattery",
-      "target": "mac_app_sources_syncmanager_swift_string",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_syncmanager_swift_string"
     },
     {
       "relation": "references",
@@ -39896,9 +39896,9 @@
       "source_location": "L515",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_istrustedphonebattery",
-      "target": "mac_app_sources_syncmanager_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_syncmanager_swift_int"
     },
     {
       "relation": "references",
@@ -39907,9 +39907,9 @@
       "source_location": "L537",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_matchesknownmacbattery",
-      "target": "mac_app_sources_syncmanager_swift_int",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_syncmanager_swift_int"
     },
     {
       "relation": "references",
@@ -40413,9 +40413,9 @@
       "source_location": "L515",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_istrustedphonebattery",
-      "target": "mac_app_sources_syncmanager_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_syncmanager_swift_bool"
     },
     {
       "relation": "references",
@@ -40424,9 +40424,9 @@
       "source_location": "L537",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_matchesknownmacbattery",
-      "target": "mac_app_sources_syncmanager_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_syncmanager_swift_bool"
     },
     {
       "relation": "references",
@@ -40578,9 +40578,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L431",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_applystatus",
-      "target": "sources_syncmanager_syncmanager_istrustedphonebattery",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_istrustedphonebattery"
     },
     {
       "relation": "calls",
@@ -40600,9 +40600,9 @@
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L467",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_syncmanager_syncmanager_fetchstatus",
-      "target": "sources_syncmanager_syncmanager_istrustedphonebattery",
-      "confidence_score": 1.0
+      "target": "sources_syncmanager_syncmanager_istrustedphonebattery"
     },
     {
       "relation": "references",
@@ -45218,5 +45218,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e3313be32acc9df765b7f9db3df0dc0162575850"
+  "built_at_commit": "8c8ac62c904134bb902c482126624ff19c4e6eb1"
 }

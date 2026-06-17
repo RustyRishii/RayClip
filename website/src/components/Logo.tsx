@@ -11,7 +11,7 @@ export function Logo({ size = "md" }: LogoProps) {
   return (
     <span className={`inline-flex items-center gap-2 font-semibold tracking-tight text-foreground ${textSize}`}>
       <span
-        className="inline-flex items-center justify-center rounded-[6px] bg-accent text-white"
+        className="inline-flex items-center justify-center rounded-[6px] bg-foreground text-background"
         style={{ width: markSize, height: markSize }}
         aria-hidden="true"
       >
