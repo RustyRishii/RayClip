@@ -69,6 +69,7 @@ disk.
 
 - **Bubble:** copy → tap the floating button → "Clipboard sent ✓".
 - **Toolbar:** select text → tap **RayClip** → "Clipboard sent ✓".
+- **Share sheet:** share selected text or a link → choose **Rayclip**.
 
 ## Sending screenshots
 
@@ -100,6 +101,10 @@ server keeps only the latest image briefly and drops it once fetched.
 No accessibility service. No clipboard background-read hacks.
 
 ## Files
+
+Share files, photos, videos, links, and plain text from Android's system share
+sheet by choosing **Rayclip**. File streams are sent as files; links and text
+are sent as encrypted clipboard text.
 
 ```
 app/src/main/

@@ -39,7 +39,7 @@ struct SettingsView: View {
             Divider()
             footer
         }
-        .frame(width: 460, height: 560)
+        .frame(width: 520, height: 620)
         .tint(.rayClipDeep)
         .sheet(isPresented: $showPrivacy) { PrivacyView(isPresented: $showPrivacy) }
         .alert("Unpair this device?", isPresented: $showUnpairConfirmation) {
@@ -273,39 +273,13 @@ struct SettingsView: View {
     // MARK: Paired
 
     private var pairedView: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 12) {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 34))
-                    .foregroundStyle(.primary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Paired").font(.title3).fontWeight(.semibold)
-                    Text(syncManager.peerDeviceName.isEmpty
-                         ? "Your clipboard is syncing."
-                         : "Synced with \(syncManager.peerDeviceName)")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-            }
-
-            deviceNameField
-
+        VStack(alignment: .leading, spacing: 16) {
+            pairedSummarySection
+            pairedDeviceNameSection
             generalSection
-
-            Button {
-                showPrivacy = true
-            } label: {
-                Label("Privacy & permissions", systemImage: "lock.shield")
-            }
-            .buttonStyle(.link)
-
-            Button(role: .destructive) {
-                showUnpairConfirmation = true
-            } label: {
-                Label("Unpair this device", systemImage: "xmark.circle")
-            }
-            .controlSize(.large)
-
-            proTipBanner
+            fileSharingSection
+            privacySection
+            accountSection
             Spacer(minLength: 0)
         }
     }
@@ -376,36 +350,197 @@ struct SettingsView: View {
         }
     }
 
+    private var pairedSummarySection: some View {
+        settingsSection("Pairing", systemImage: "checkmark.seal.fill") {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "iphone.gen2")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(syncManager.peerDeviceName.isEmpty ? "Paired device" : syncManager.peerDeviceName)
+                        .font(.headline)
+                    Text("Clipboard, screenshots, and files are synced with this Mac.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Label("Active", systemImage: "checkmark.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.rayClipPrimary)
+                    .labelStyle(.titleAndIcon)
+            }
+        }
+    }
+
+    private var pairedDeviceNameSection: some View {
+        settingsSection("Mac Name", systemImage: "macbook") {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 10) {
+                    TextField("e.g. Kevin's Mac", text: $deviceName)
+                        .textFieldStyle(.roundedBorder)
+                        .disabled(!editingDeviceName)
+                        .onChange(of: deviceName) { _, new in
+                            if new.trimmingCharacters(in: .whitespacesAndNewlines).count > PairStore.maxDeviceNameLength {
+                                deviceNameWarning = "Device name must be 20 characters or less."
+                            } else {
+                                deviceNameWarning = nil
+                            }
+                        }
+                        .onSubmit { if canSaveDeviceName { saveDeviceName() } }
+                    Button(editingDeviceName ? "Save" : "Edit") {
+                        if editingDeviceName {
+                            saveDeviceName()
+                        } else {
+                            deviceName = PairStore.deviceName
+                            deviceNameWarning = nil
+                            editingDeviceName = true
+                        }
+                    }
+                    .controlSize(.regular)
+                    .disabled(editingDeviceName && !canSaveDeviceName)
+                }
+                if let deviceNameWarning {
+                    Text(deviceNameWarning)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+                Text("Shown on your phone when a clip arrives.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
     private var generalSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Toggle("Launch Rayclip at Login", isOn: Binding(
+        settingsSection("General", systemImage: "gearshape") {
+            settingToggle("Launch Rayclip at Login", isOn: Binding(
                 get: { launchAtLogin },
                 set: { launchAtLogin = $0; updateLaunchAtLogin($0) }
             ))
 
-            Toggle("Notify me when my phone reaches 80%", isOn: Binding(
+            Divider()
+
+            settingToggle("Notify me when my phone reaches 80%",
+                          note: "Rayclip always shows a notch alert when your phone reaches 100%.",
+                          isOn: Binding(
                 get: { notch.battery80AlertEnabled },
                 set: { notch.setBattery80AlertEnabled($0) }
             ))
-            Text("Rayclip always shows a notch alert when your phone reaches 100%.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
 
-            Toggle("Notification sound", isOn: Binding(
+            Divider()
+
+            settingToggle("Notification sound", isOn: Binding(
                 get: { notch.soundEnabled },
                 set: { notch.setSoundEnabled($0) }
             ))
+        }
+    }
 
-            Toggle("Send files automatically on drop", isOn: Binding(
+    private var fileSharingSection: some View {
+        settingsSection("File Sharing", systemImage: "folder") {
+            settingToggle("Send files automatically on drop",
+                          note: "Dropping files on the notch sends them immediately over local Wi-Fi.",
+                          isOn: Binding(
                 get: { fileTransfer.autoSendOnDropEnabled },
                 set: { fileTransfer.setAutoSendOnDropEnabled($0) }
             ))
-            Text("When enabled, dropping files on the notch sends them immediately over local Wi-Fi.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: "tray.and.arrow.down.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 18)
+                Text(receivedFilesStorageNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+
+    private var privacySection: some View {
+        settingsSection("Privacy", systemImage: "lock.shield") {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Privacy & permissions")
+                        .font(.subheadline.weight(.medium))
+                    Text("Review what Rayclip can access on this Mac.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Open") { showPrivacy = true }
+            }
+        }
+    }
+
+    private var accountSection: some View {
+        settingsSection("Device", systemImage: "person.crop.circle.badge.xmark") {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Unpair this device")
+                        .font(.subheadline.weight(.medium))
+                    Text("Stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired phone" : syncManager.peerDeviceName).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(role: .destructive) {
+                    showUnpairConfirmation = true
+                } label: {
+                    Text("Unpair")
+                }
+            }
+        }
+    }
+
+    private var receivedFilesStorageNote: AttributedString {
+        var note = AttributedString("Files received from your Android device are stored in Downloads/Rayclip.")
+        if let range = note.range(of: "Downloads/Rayclip") {
+            note[range].font = .caption.bold()
+        }
+        return note
+    }
+
+    private func settingToggle(_ title: String, note: String? = nil, isOn: Binding<Bool>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(title, isOn: isOn)
+                .toggleStyle(.switch)
+            if let note {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 40)
+            }
+        }
+    }
+
+    private func settingsSection<Content: View>(
+        _ title: String,
+        systemImage: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            content()
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color(NSColor.controlBackgroundColor))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+        )
     }
 
     @ViewBuilder

@@ -61,7 +61,7 @@ final class NotchController: ObservableObject {
     private var alerted100ForCurrentCharge = false
     private var alertedLowBatteryThresholds = Set<Int>()
 
-    static let windowSize = CGSize(width: 560, height: 540)
+    static let windowSize = CGSize(width: 680, height: 540)
     private static let incomingAutoCloseScale: TimeInterval = 0.65
     private static let incomingScreenshotPinSeconds: TimeInterval = 3.6 * incomingAutoCloseScale
     private static let incomingClipboardPinSeconds: TimeInterval = 2.4 * incomingAutoCloseScale
@@ -169,6 +169,19 @@ final class NotchController: ObservableObject {
         pin(seconds: seconds)
     }
 
+    func collapseFilesAfterCompletedAnimationIfIdle() {
+        let files = LocalFileTransferManager.shared
+        guard tab == .files,
+              !files.busy,
+              files.pendingFiles.isEmpty,
+              files.queuedFiles.isEmpty,
+              files.progress == nil else { return }
+        pinnedWork?.cancel()
+        pinnedWork = nil
+        pinned = false
+        recompute()
+    }
+
     /// Trackpad swipes move through the notch's screens as one carousel:
     /// Home text → Home screenshot → Files → Downloads.
     func swipeScreen(forward: Bool) {
@@ -234,11 +247,20 @@ final class NotchController: ObservableObject {
     }
 
     func setPhoneBattery(percent: Int, charging: Bool) {
+        guard isPaired else { return }
         let previous = phoneBattery
         let clamped = max(0, min(100, percent))
         phoneBattery = clamped
         phoneCharging = charging
         handleBatteryThresholdAlerts(percent: clamped, previous: previous, charging: charging)
+    }
+
+    func clearPhoneBattery() {
+        phoneBattery = nil
+        phoneCharging = false
+        alerted80ForCurrentCharge = false
+        alerted100ForCurrentCharge = false
+        alertedLowBatteryThresholds.removeAll()
     }
 
     /// Reflect internet reachability. Going offline pops the notch with a
@@ -261,11 +283,9 @@ final class NotchController: ObservableObject {
         if let n = peerName?.nilIfEmpty { self.peerName = n }
         if paired { showFirstRunWelcome = false }
         if !paired {
-            thumbnail = nil; hasScreenshot = false; phoneBattery = nil
+            thumbnail = nil; hasScreenshot = false
+            clearPhoneBattery()
             latestHomeContent = .text
-            alerted80ForCurrentCharge = false
-            alerted100ForCurrentCharge = false
-            alertedLowBatteryThresholds.removeAll()
         }
     }
 

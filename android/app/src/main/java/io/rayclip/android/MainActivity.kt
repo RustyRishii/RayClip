@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -106,10 +107,25 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        window.statusBarColor = Color.BLACK
+        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isNight = nightMode == Configuration.UI_MODE_NIGHT_YES
+        window.statusBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            window.decorView.systemUiVisibility =
-                window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+            var flags = window.decorView.systemUiVisibility
+            flags = if (isNight) {
+                flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+            } else {
+                flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags = if (isNight) {
+                    flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+                } else {
+                    flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                }
+            }
+            window.decorView.systemUiVisibility = flags
         }
         api = RayClipApi(this)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
@@ -447,8 +463,7 @@ class MainActivity : AppCompatActivity() {
         binding.enterCodeContainer.visibility = gone(!paired && uiState == UiState.ENTERING)
         binding.pairedContainer.visibility = gone(paired)
         binding.bottomNav.visibility = gone(paired)
-        binding.deviceNameLayout.visibility = gone(!paired || pairedTab == R.id.nav_settings)
-        binding.deviceNameEditButton.visibility = gone(!paired || pairedTab == R.id.nav_settings)
+        binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
         updateDeviceNameUi()
 
         if (paired) {
@@ -491,8 +506,7 @@ class MainActivity : AppCompatActivity() {
         binding.homeTabContainer.visibility = gone(paired && pairedTab == R.id.nav_home)
         binding.foldersTabContainer.visibility = gone(paired && pairedTab == R.id.nav_folders)
         binding.settingsTabContainer.visibility = gone(paired && pairedTab == R.id.nav_settings)
-        binding.deviceNameLayout.visibility = gone(!paired || pairedTab == R.id.nav_settings)
-        binding.deviceNameEditButton.visibility = gone(!paired || pairedTab == R.id.nav_settings)
+        binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
         updateDeviceNameUi()
     }
 

@@ -29,6 +29,13 @@ struct NotchView: View {
 
     private let fileContentWidth: CGFloat = 392
 
+    private var fileDropTargeting: Binding<Bool> {
+        Binding(
+            get: { fileTransfer.dropTargeted },
+            set: { LocalFileTransferManager.shared.setDropTargeted($0) }
+        )
+    }
+
     private enum Motion {
         static let panelRevealDelay: TimeInterval = 0.08
         static let panelShow = Animation.easeOut(duration: 0.12)
@@ -121,7 +128,7 @@ struct NotchView: View {
     @ViewBuilder
     private func transferProgress(_ width: CGFloat) -> some View {
         if let progress = fileTransfer.progress {
-            VStack(spacing: 4) {
+            VStack(spacing: 1) {
                 NotchProgressBar(progress: max(0, min(1, progress)))
                     .frame(width: width, height: 8)
                 Text(transferProgressPercentText)
@@ -147,50 +154,58 @@ struct NotchView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            NotchShape(
-                topCornerRadius: controller.expanded ? 12 : 6,
-                bottomCornerRadius: controller.expanded ? 24 : 14
-            )
-            .fill(Color.notchSurface)
-            .frame(width: shapeSize.width, height: shapeSize.height)
-            .overlay {
-                if fileTransfer.dropTargeted {
-                    ZStack {
-                        NotchShape(
-                            topCornerRadius: controller.expanded ? 12 : 6,
-                            bottomCornerRadius: controller.expanded ? 24 : 14
-                        )
-                        .fill(Color.rayClipMuted.opacity(0.12))
-                        NotchShape(
-                            topCornerRadius: controller.expanded ? 12 : 6,
-                            bottomCornerRadius: controller.expanded ? 24 : 14
-                        )
-                        .stroke(Color.rayClipSecondary.opacity(0.72),
-                                style: StrokeStyle(lineWidth: 1.2, dash: [6, 4]))
-                    }
-                    .transition(.opacity)
-                }
-            }
-            .scaleEffect(dropMagnetized ? 1.012 : 1, anchor: .top)
-            .shadow(color: Color.black.opacity(controller.expanded ? 0.34 : 0.26),
-                    radius: controller.expanded ? 28 : 15,
-                    y: controller.expanded ? 16 : 7)
-            .shadow(color: Color.rayClipSecondary.opacity(dropMagnetized ? 0.22 : 0.08),
-                    radius: dropMagnetized ? 30 : 10,
-                    y: dropMagnetized ? 10 : 3)
-            .overlay(alignment: .top) {
-                if controller.expanded && panelContentVisible {
-                    panelContent
-                        // Top-align so the toolbar stays pinned to the very top
-                        // while the panel grows/shrinks between screens.
-                        .frame(width: controller.expandedSize.width,
-                               height: controller.expandedSize.height,
-                               alignment: .top)
-                        .clipped()
+            ZStack(alignment: .top) {
+                NotchShape(
+                    topCornerRadius: controller.expanded ? 12 : 6,
+                    bottomCornerRadius: controller.expanded ? 24 : 14
+                )
+                .fill(Color.notchSurface)
+                .frame(width: shapeSize.width, height: shapeSize.height)
+                .overlay {
+                    if fileTransfer.dropTargeted {
+                        ZStack {
+                            NotchShape(
+                                topCornerRadius: controller.expanded ? 12 : 6,
+                                bottomCornerRadius: controller.expanded ? 24 : 14
+                            )
+                            .fill(Color.rayClipMuted.opacity(0.12))
+                            NotchShape(
+                                topCornerRadius: controller.expanded ? 12 : 6,
+                                bottomCornerRadius: controller.expanded ? 24 : 14
+                            )
+                            .stroke(Color.rayClipSecondary.opacity(0.72),
+                                    style: StrokeStyle(lineWidth: 1.2, dash: [6, 4]))
+                        }
                         .transition(.opacity)
+                    }
+                }
+                .scaleEffect(dropMagnetized ? 1.012 : 1, anchor: .top)
+                .shadow(color: Color.black.opacity(controller.expanded ? 0.34 : 0.26),
+                        radius: controller.expanded ? 28 : 15,
+                        y: controller.expanded ? 16 : 7)
+                .shadow(color: Color.rayClipSecondary.opacity(dropMagnetized ? 0.22 : 0.08),
+                        radius: dropMagnetized ? 30 : 10,
+                        y: dropMagnetized ? 10 : 3)
+                .overlay(alignment: .top) {
+                    if controller.expanded && panelContentVisible {
+                        panelContent
+                            // Top-align so the toolbar stays pinned to the very top
+                            // while the panel grows/shrinks between screens.
+                            .frame(width: controller.expandedSize.width,
+                                   height: controller.expandedSize.height,
+                                   alignment: .top)
+                            .clipped()
+                            .transition(.opacity)
+                    }
+                }
+                .onHover { controller.setHovering($0) }
+                .onDrop(
+                    of: [UTType.fileURL.identifier],
+                    isTargeted: fileDropTargeting
+                ) { providers in
+                    LocalFileTransferManager.shared.stage(providers: providers)
                 }
             }
-            .onHover { controller.setHovering($0) }
             .animation(.notch, value: controller.expanded)
             .animation(.notch, value: controller.tab)
             .animation(.notch, value: controller.isOffline)
@@ -235,15 +250,6 @@ struct NotchView: View {
                 panelRevealWork?.cancel()
                 fileSendCompletionWork?.cancel()
             }
-            .onDrop(
-                of: [UTType.fileURL.identifier],
-                isTargeted: Binding(
-                    get: { fileTransfer.dropTargeted },
-                    set: { LocalFileTransferManager.shared.setDropTargeted($0) }
-                )
-            ) { providers in
-                LocalFileTransferManager.shared.stage(providers: providers)
-            }
 
             Spacer(minLength: 0) // empty → not hit-testable → clicks pass through
         }
@@ -285,6 +291,7 @@ struct NotchView: View {
             withAnimation(.easeOut(duration: 0.2)) {
                 showFileSendCompletion = false
             }
+            controller.collapseFilesAfterCompletedAnimationIfIdle()
         }
         fileSendCompletionWork = work
         // Hold long enough for the full (slowed) tick sequence to land and rest,
@@ -623,7 +630,7 @@ struct NotchView: View {
                             removal: .opacity
                         ))
                 } else if !fileTransfer.pendingFiles.isEmpty {
-                    VStack(spacing: 14) {
+                    VStack(spacing: fileTransfer.busy ? 6 : 12) {
                         let warning = isWifiWarning(fileTransfer.statusText)
                         if warning {
                             HStack(alignment: .center, spacing: 7) {
@@ -655,24 +662,13 @@ struct NotchView: View {
                         }
 
                         fileShelf(fileTransfer.pendingFiles, prominent: true)
-                            .frame(height: 96)
+                            .frame(height: 84)
                         if fileTransfer.progress != nil {
                             transferProgress(240)
                         }
                         queuedNextHint
                             .padding(.top, fileTransfer.queuedFiles.isEmpty ? 0 : 4)
-                        if fileTransfer.autoSendOnDropEnabled && !fileTransfer.busy {
-                            HStack(spacing: 10) {
-                                notchButton("Clear", "xmark", prominent: false) {
-                                    fileTransfer.clearPending()
-                                }
-                                Text("Auto-send on drop is on")
-                                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                                    .foregroundStyle(Color.notchTextSecondary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.86)
-                            }
-                        } else {
+                        if !fileTransfer.autoSendOnDropEnabled {
                             HStack(spacing: 10) {
                                 notchButton("Clear", "xmark", prominent: false) {
                                     fileTransfer.clearPending()
@@ -685,6 +681,7 @@ struct NotchView: View {
                                     }
                                 }
                             }
+                            .padding(.top, fileTransfer.busy ? 0 : 8)
                         }
                     }
                     .frame(width: fileContentWidth)
@@ -693,41 +690,25 @@ struct NotchView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if !fileTransfer.lastReceivedFiles.isEmpty {
-                    VStack(spacing: 8) {
+                    VStack(spacing: 20) {
                         HStack(alignment: .center, spacing: 9) {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundStyle(Color.notchTextPrimary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(fileTransfer.statusText)
-                                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                                    .foregroundStyle(Color.notchTextPrimary)
-                                    .lineLimit(1)
-                                Text("saved to Downloads/Rayclip")
-                                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                                    .foregroundStyle(Color.notchTextTertiary)
-                                    .lineLimit(1)
-                            }
+                            Text(fileTransfer.lastReceivedFiles.count == 1 ? "File Received" : "Files Received")
+                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color.notchTextPrimary)
+                                .lineLimit(1)
                         }
                         .scaleEffect(filesStatusPulse ? 1.012 : 1)
                         .shadow(color: Color.white.opacity(filesStatusPulse ? 0.08 : 0),
                                 radius: filesStatusPulse ? 8 : 0)
-                        fileShelf(fileTransfer.lastReceivedFiles)
-                            .frame(height: 74)
+                        fileShelf(fileTransfer.lastReceivedFiles, prominent: true)
+                            .frame(height: 84)
                         if fileTransfer.progress != nil {
                             transferProgress(280)
                                 .padding(.top, 2)
                         }
-                        HStack(spacing: 10) {
-                            LaunchingNotchButton(
-                                title: fileTransfer.lastReceivedFiles.count == 1 ? "Open" : "Open Folder",
-                                symbol: "arrow.up.right",
-                                prominent: true
-                            ) {
-                                fileTransfer.openReceived()
-                            }
-                        }
-                        .padding(.top, 6)
                     }
                     .frame(width: fileContentWidth)
                     .padding(.horizontal, 8)
@@ -802,13 +783,16 @@ struct NotchView: View {
                         onRename: { baseName in
                             fileTransfer.renamePendingFile(id: file.id, baseName: baseName)
                         },
+                        onOpen: fileTransfer.lastReceivedFiles.contains(where: { $0.id == file.id })
+                            ? { NSWorkspace.shared.open(file.url) }
+                            : nil,
                         prominent: prominent
                     )
                 }
             }
             .frame(minWidth: fileContentWidth, alignment: files.count < 3 ? .center : .leading)
             .padding(.horizontal, 1)
-            .padding(.vertical, prominent ? 0 : 2)
+            .padding(.vertical, prominent ? 2 : 2)
         }
     }
 
@@ -881,7 +865,7 @@ struct NotchView: View {
                 ScreenshotThumb(image: controller.thumbnail)
             }
             .buttonStyle(PressableButtonStyle())
-            .pointingHand()
+            .interactiveHoverFeedback()
             .help("Open the full screenshot")
             Text("Screenshot from \(device)")
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -895,6 +879,7 @@ struct NotchView: View {
                     SyncManager.shared.editPendingImage(); controller.clearScreenshot()
                 }
             }
+            .padding(.top, 8)
         }
         .scaleEffect(screenshotArrivalPulse ? 1.015 : 1)
         .shadow(color: Color.white.opacity(screenshotArrivalPulse ? 0.12 : 0), radius: screenshotArrivalPulse ? 10 : 0)
@@ -1153,6 +1138,7 @@ private struct LocalFileCard: View {
     let renamable: Bool
     let onRemove: () -> Void
     let onRename: (String) -> Void
+    let onOpen: (() -> Void)?
     let prominent: Bool
     @State private var shown = false
     @State private var editing = false
@@ -1161,11 +1147,11 @@ private struct LocalFileCard: View {
     @FocusState private var renameFocused: Bool
 
     private var contentWidth: CGFloat { prominent ? 150 : 122 }
-    private var contentHeight: CGFloat { prominent ? 78 : 64 }
+    private var contentHeight: CGFloat { prominent ? 70 : 64 }
     private var horizontalPadding: CGFloat { prominent ? 12 : 10 }
-    private var verticalPadding: CGFloat { prominent ? 9 : 0 }
+    private var verticalPadding: CGFloat { prominent ? 7 : 0 }
     private var badgeSize: CGSize {
-        prominent ? CGSize(width: 38, height: 28) : CGSize(width: 32, height: 24)
+        prominent ? CGSize(width: 36, height: 26) : CGSize(width: 32, height: 24)
     }
 
     private var extensionLabel: String {
@@ -1286,11 +1272,21 @@ private struct LocalFileCard: View {
             .padding(5)
         }
         .background(RoundedRectangle(cornerRadius: 11).fill(Color.white.opacity(hovering ? 0.08 : 0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.white.opacity(hovering ? 0.14 : 0.08)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 11)
+                .stroke(Color.white.opacity(hovering ? 0.28 : 0.08), lineWidth: hovering ? 1.2 : 1)
+                .padding(hovering ? 1 : 0)
+        )
         .opacity(shown ? 1 : 0)
         .offset(y: shown ? 0 : 8)
         .scaleEffect(hovering ? 1.01 : 1)
         .shadow(color: Color.white.opacity(hovering ? 0.08 : 0), radius: hovering ? 8 : 0, y: hovering ? 3 : 0)
+        .contentShape(RoundedRectangle(cornerRadius: 11))
+        .onTapGesture {
+            onOpen?()
+        }
+        .interactiveHoverFeedback(enabled: onOpen != nil)
+        .help(onOpen == nil ? (renamable ? "Double-click to rename" : "") : "Open file")
         .onAppear { withAnimation(.notch.delay(Double(index) * 0.035)) { shown = true } }
         .onHover { inside in
             withAnimation(.easeOut(duration: 0.16)) { hovering = inside }
@@ -1370,13 +1366,44 @@ private struct DownloadRowView: View {
     }
 }
 
+private struct HoverPointerModifier: ViewModifier {
+    let enabled: Bool
+    let haptics: Bool
+    @State private var cursorPushed = false
+
+    func body(content: Content) -> some View {
+        content
+            .onHover { inside in
+                guard enabled else { return }
+                if inside, !cursorPushed {
+                    cursorPushed = true
+                    NSCursor.pointingHand.push()
+                    if haptics {
+                        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                    }
+                } else if !inside, cursorPushed {
+                    cursorPushed = false
+                    NSCursor.pop()
+                }
+            }
+            .onDisappear {
+                if cursorPushed {
+                    cursorPushed = false
+                    NSCursor.pop()
+                }
+            }
+    }
+}
+
 private extension View {
     /// Show the pointing-hand cursor while hovered. SwiftUI doesn't do this for
     /// `.onTapGesture`/plain buttons, so the notch sets it manually.
     func pointingHand() -> some View {
-        onHover { inside in
-            if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
-        }
+        modifier(HoverPointerModifier(enabled: true, haptics: false))
+    }
+
+    func interactiveHoverFeedback(enabled: Bool = true) -> some View {
+        modifier(HoverPointerModifier(enabled: enabled, haptics: true))
     }
 }
 

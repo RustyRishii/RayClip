@@ -337,15 +337,27 @@ async function handleSetStatus(req, res, room) {
     : undefined;
   const sourceDeviceId = sanitizeId(body.sourceDeviceId);
   const sourceDeviceName = sanitizeName(body.sourceDeviceName);
+  const platform = sanitizePlatform(body.platform);
+  if (!sourceDeviceId) {
+    return sendJson(res, 400, { error: "missing_source_device_id" });
+  }
   if (!hasBattery && !sourceDeviceName) {
     return sendJson(res, 400, { error: "invalid_status" });
   }
 
+  const previous = room.status || {};
+  const sameSource = previous.sourceDeviceId === sourceDeviceId;
+  const preservedBattery =
+    !hasBattery && sameSource && Number.isFinite(previous.battery)
+      ? { battery: previous.battery, charging: !!previous.charging }
+      : {};
+
   room.status = {
-    ...(room.status || {}),
+    ...preservedBattery,
     ...(hasBattery ? { battery, charging: !!body.charging } : {}),
     sourceDeviceId,
     sourceDeviceName,
+    ...(platform ? { platform } : {}),
     at: new Date().toISOString(),
   };
   room.lastActive = Date.now();
@@ -700,6 +712,12 @@ function sanitizeId(value) {
 function sanitizeName(value) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, 120);
+}
+
+function sanitizePlatform(value) {
+  if (typeof value !== "string") return "";
+  const platform = value.trim().toLowerCase();
+  return platform === "android" || platform === "mac" ? platform : "";
 }
 
 function sanitizeAddressList(value) {

@@ -252,13 +252,16 @@ final class SyncManager: ObservableObject {
     // MARK: - Sync
 
     private func startSync() {
+        let name = pairing?.peerDeviceName
+        DispatchQueue.main.async {
+            NotchController.shared.setPaired(true, peerName: name)
+            NotchController.shared.clearPhoneBattery()
+        }
         LocalFileTransferManager.shared.start()
         connectSSE()
         startBatteryReporting()
         Task { await fetchLatest() }
         Task { await fetchStatus() }
-        let name = pairing?.peerDeviceName
-        DispatchQueue.main.async { NotchController.shared.setPaired(true, peerName: name) }
     }
 
     private func startBatteryReporting() {
@@ -408,10 +411,15 @@ final class SyncManager: ObservableObject {
 
     @MainActor
     private func applyStatus(_ status: [String: Any]) {
-        let sourceDeviceId = status["sourceDeviceId"] as? String ?? ""
-        guard sourceDeviceId.isEmpty || sourceDeviceId != PairStore.deviceId else { return }
-
+        let sourceDeviceId = (status["sourceDeviceId"] as? String)?.nilIfEmpty
         let statusName = (status["sourceDeviceName"] as? String)?.nilIfEmpty
+        let platform = (status["platform"] as? String)?.nilIfEmpty
+        guard isPairedPhoneStatus(sourceDeviceId: sourceDeviceId,
+                                  sourceDeviceName: statusName,
+                                  platform: platform) else {
+            return
+        }
+
         if let name = statusName {
             PairStore.updatePeerDeviceName(name)
             peerDeviceName = name
@@ -420,6 +428,14 @@ final class SyncManager: ObservableObject {
         }
         guard let battery = status["battery"] as? Int else { return }
         let charging = status["charging"] as? Bool ?? false
+        guard isTrustedPhoneBattery(sourceDeviceId: sourceDeviceId,
+                                    sourceDeviceName: statusName,
+                                    platform: platform,
+                                    battery: battery,
+                                    charging: charging) else {
+            NotchController.shared.clearPhoneBattery()
+            return
+        }
         BatterySnapshotStore.updatePeer(
             name: statusName ?? peerDeviceName.nilIfEmpty ?? "Phone",
             percent: battery,
@@ -433,9 +449,13 @@ final class SyncManager: ObservableObject {
         guard let pairing else { return }
         guard let s = try? await api.fetchStatus(roomId: pairing.roomId, token: pairing.roomToken) else { return }
         await MainActor.run {
-            guard s.sourceDeviceId == nil || s.sourceDeviceId != PairStore.deviceId else { return }
-
             let statusName = s.sourceDeviceName?.nilIfEmpty
+            guard self.isPairedPhoneStatus(sourceDeviceId: s.sourceDeviceId?.nilIfEmpty,
+                                           sourceDeviceName: statusName,
+                                           platform: s.platform?.nilIfEmpty) else {
+                return
+            }
+
             if let name = statusName {
                 PairStore.updatePeerDeviceName(name)
                 peerDeviceName = name
@@ -443,15 +463,102 @@ final class SyncManager: ObservableObject {
                 BatterySnapshotStore.updatePeerName(name)
             }
             if let battery = s.battery {
+                let charging = s.charging ?? false
+                guard self.isTrustedPhoneBattery(sourceDeviceId: s.sourceDeviceId?.nilIfEmpty,
+                                                sourceDeviceName: statusName,
+                                                platform: s.platform?.nilIfEmpty,
+                                                battery: battery,
+                                                charging: charging) else {
+                    NotchController.shared.clearPhoneBattery()
+                    return
+                }
                 BatterySnapshotStore.updatePeer(
                     name: statusName ?? peerDeviceName.nilIfEmpty ?? "Phone",
                     percent: battery,
-                    charging: s.charging ?? false
+                    charging: charging
                 )
                 BatteryWidgetReloader.reload()
-                NotchController.shared.setPhoneBattery(percent: battery, charging: s.charging ?? false)
+                NotchController.shared.setPhoneBattery(percent: battery, charging: charging)
             }
         }
+    }
+
+    @MainActor
+    private func isPairedPhoneStatus(sourceDeviceId: String?,
+                                     sourceDeviceName: String?,
+                                     platform: String?) -> Bool {
+        let sourceId = sourceDeviceId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if sourceId == PairStore.deviceId { return false }
+
+        let normalizedPlatform = platform?.lowercased() ?? ""
+        if normalizedPlatform == "mac" { return false }
+
+        let normalizedId = sourceId.lowercased()
+        if normalizedPlatform == "android" || normalizedId.hasPrefix("android-") {
+            return !isMacDeviceName(sourceDeviceName)
+        }
+        if normalizedId.hasPrefix("mac-")
+            || normalizedId.hasPrefix("macbook")
+            || normalizedId == "mac"
+            || normalizedId == "macbook-air" {
+            return false
+        }
+
+        guard let name = sourceDeviceName?.nilIfEmpty, !isMacDeviceName(name) else { return false }
+
+        if let expectedPhoneName = peerDeviceName.nilIfEmpty ?? pairing?.peerDeviceName.nilIfEmpty {
+            return name.caseInsensitiveCompare(expectedPhoneName) == .orderedSame
+        }
+        return false
+    }
+
+    private func isTrustedPhoneBattery(sourceDeviceId: String?,
+                                       sourceDeviceName: String?,
+                                       platform: String?,
+                                       battery: Int,
+                                       charging: Bool) -> Bool {
+        let sourceId = sourceDeviceId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard sourceId != PairStore.deviceId else { return false }
+
+        let normalizedPlatform = platform?.lowercased() ?? ""
+        if normalizedPlatform == "mac" { return false }
+        if normalizedPlatform == "android" {
+            return !isMacDeviceName(sourceDeviceName)
+        }
+
+        guard sourceId.lowercased().hasPrefix("android-"),
+              !isMacDeviceName(sourceDeviceName) else {
+            return false
+        }
+
+        return !matchesKnownMacBattery(percent: battery, charging: charging)
+    }
+
+    private func matchesKnownMacBattery(percent: Int, charging: Bool) -> Bool {
+        if let last = lastReportedMacBattery,
+           last.percent == percent,
+           last.charging == charging {
+            return true
+        }
+        if let current = MacBatteryMonitor.currentStatus(),
+           current.percent == percent,
+           current.charging == charging {
+            return true
+        }
+        return false
+    }
+
+    private func isMacDeviceName(_ name: String?) -> Bool {
+        guard let name = name?.nilIfEmpty else { return false }
+        if name.caseInsensitiveCompare(PairStore.deviceName) == .orderedSame {
+            return true
+        }
+        let normalizedName = name.lowercased()
+        return normalizedName.contains("macbook")
+            || normalizedName.contains("imac")
+            || normalizedName.contains("mac mini")
+            || normalizedName.contains("mac studio")
+            || normalizedName.contains("mac pro")
     }
 
     @MainActor

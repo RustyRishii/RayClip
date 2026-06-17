@@ -69,15 +69,6 @@ private func writeTIFF(_ rep: NSBitmapImageRep, to path: String) throws {
     try data.write(to: url, options: .atomic)
 }
 
-private func drawCenteredText(_ text: String, atY y: CGFloat, font: NSFont, color: NSColor, width: CGFloat) {
-    let attributes: [NSAttributedString.Key: Any] = [
-        .font: font,
-        .foregroundColor: color
-    ]
-    let size = text.size(withAttributes: attributes)
-    text.draw(at: NSPoint(x: (width - size.width) / 2, y: y), withAttributes: attributes)
-}
-
 private func drawPaperclip(in rect: NSRect, color: NSColor, lineWidth: CGFloat) {
     NSGraphicsContext.current?.cgContext.saveGState()
     NSGraphicsContext.current?.cgContext.translateBy(x: rect.midX, y: rect.midY)
@@ -204,36 +195,7 @@ private func renderBackground() -> NSBitmapImageRep {
         NSColor.white.setFill()
         rect.fill()
 
-        let titleColor = NSColor(calibratedWhite: 0.13, alpha: 1)
-        let mutedColor = NSColor(calibratedWhite: 0.45, alpha: 1)
-        drawCenteredText(
-            "Drag Rayclip to Applications",
-            atY: 455,
-            font: .systemFont(ofSize: 25, weight: .semibold),
-            color: titleColor,
-            width: rect.width
-        )
-        drawCenteredText(
-            "Then open Rayclip from Applications to start pairing.",
-            atY: 424,
-            font: .systemFont(ofSize: 16, weight: .medium),
-            color: mutedColor,
-            width: rect.width
-        )
-
         drawInstallArrow(scale: 1)
-
-        let sparkle = NSBezierPath()
-        sparkle.lineWidth = 5
-        sparkle.lineCapStyle = .round
-        sparkle.move(to: NSPoint(x: 715, y: 345))
-        sparkle.line(to: NSPoint(x: 715, y: 375))
-        sparkle.move(to: NSPoint(x: 750, y: 338))
-        sparkle.line(to: NSPoint(x: 773, y: 360))
-        sparkle.move(to: NSPoint(x: 748, y: 292))
-        sparkle.line(to: NSPoint(x: 786, y: 280))
-        sparkle.stroke()
-
     }
 }
 

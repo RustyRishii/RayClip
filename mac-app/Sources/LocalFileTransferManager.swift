@@ -45,6 +45,7 @@ final class LocalFileTransferManager: ObservableObject {
     private static let completionFeedbackDelay: TimeInterval = 0.08
     private static let cachedPeerDefaultsPrefix = "rayclip.local-peer-endpoint.v2."
     private static let fileReceivedRevealSeconds: TimeInterval = 6.4 * 0.65
+    private static let sameWifiRejectRevealSeconds: TimeInterval = 3
     private static let sameWifiMessage = "Keep both devices on the same Wi-Fi"
 
     @Published private(set) var dropTargeted = false
@@ -106,6 +107,7 @@ final class LocalFileTransferManager: ObservableObject {
 
     func setDropTargeted(_ targeted: Bool) {
         DispatchQueue.main.async {
+            guard self.dropTargeted != targeted else { return }
             self.dropTargeted = targeted
             if targeted {
                 NotchController.shared.revealFiles(seconds: 3)
@@ -116,6 +118,9 @@ final class LocalFileTransferManager: ObservableObject {
     func setAutoSendOnDropEnabled(_ enabled: Bool) {
         autoSendOnDropEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: Self.autoSendOnDropDefaultsKey)
+        if enabled, !busy, !pendingFiles.isEmpty {
+            sendPending()
+        }
     }
 
     func stage(providers: [NSItemProvider]) -> Bool {
@@ -495,7 +500,7 @@ final class LocalFileTransferManager: ObservableObject {
             self.dropTargeted = false
             self.progress = nil
             self.statusText = Self.sameWifiMessage
-            NotchController.shared.revealFiles(seconds: 5)
+            NotchController.shared.revealFiles(seconds: Self.sameWifiRejectRevealSeconds)
         }
     }
 
@@ -1134,12 +1139,19 @@ final class LocalFileTransferManager: ObservableObject {
             } else {
                 self.statusText = message
             }
+            let shouldAutoSendNext = success && clearWhenDone && self.autoSendOnDropEnabled && !self.pendingFiles.isEmpty
             if success {
                 let wasExpanded = NotchController.shared.expanded
                 NotchController.shared.revealFiles(seconds: 3.2)
                 let delay = wasExpanded ? 0 : Self.completionFeedbackDelay
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                     self.sendCompletionToken = self.sendCompletionToken == Int.max ? 0 : self.sendCompletionToken + 1
+                }
+                if shouldAutoSendNext {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.28) {
+                        guard self.autoSendOnDropEnabled, !self.busy, !self.pendingFiles.isEmpty else { return }
+                        self.sendPending()
+                    }
                 }
             }
             self.persistStagedState()

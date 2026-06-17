@@ -13,11 +13,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/rayclip_surface"
-        android:minHeight="86dp"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="14dp">
+        android:paddingHorizontal="24dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="12dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -30,7 +29,7 @@
             android:id="@+id/statusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="@color/rayclip_header_subtle" />
     </LinearLayout>
@@ -41,46 +40,77 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
+        android:paddingHorizontal="20dp"
         android:paddingBottom="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="4dp">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/deviceNameLayout"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/deviceNameCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/hint_device_name">
+                app:cardBackgroundColor="@color/rayclip_card"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/rayclip_separator"
+                app:strokeWidth="1dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/deviceNameInput"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionDone"
-                    android:inputType="text" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/deviceNameEditButton"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginTop="4dp"
-                android:text="@string/btn_edit" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/section_device_name"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        android:textColor="@color/rayclip_header_text" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/deviceNameLayout"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:hint="@string/hint_device_name">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/deviceNameInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionDone"
+                            android:inputType="text"
+                            android:singleLine="true" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/deviceNameEditButton"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="2dp"
+                        android:minHeight="40dp"
+                        android:text="@string/btn_edit" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/proTipCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/rayclip_tint_18"
-                app:strokeColor="@color/rayclip_secondary_30"
+                app:cardBackgroundColor="@color/rayclip_card"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/rayclip_separator"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -88,25 +118,25 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="10dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:contentDescription="@null"
                         android:src="@android:drawable/ic_dialog_info"
-                        android:tint="@color/rayclip_brand" />
+                        android:tint="@color/rayclip_header_subtle" />
 
                     <TextView
                         android:id="@+id/proTipText"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/pro_tip_wifi"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textStyle="bold" />
+                        android:textColor="@color/rayclip_header_subtle" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -117,37 +147,63 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <TextView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/pair_intro"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/rayclip_card"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/rayclip_separator"
+                    app:strokeWidth="1dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/scanQrButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:icon="@android:drawable/ic_menu_camera"
-                    android:text="@string/btn_scan_qr" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/showCodeButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/btn_show_code"
-                    android:visibility="gone" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/title_pair_phone"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            android:textColor="@color/rayclip_header_text" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/enterCodeButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/btn_enter_code" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/pair_intro"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/rayclip_header_subtle" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/scanQrButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:icon="@android:drawable/ic_menu_camera"
+                            android:text="@string/btn_scan_qr" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/showCodeButton"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/btn_show_code"
+                            android:visibility="gone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/enterCodeButton"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/btn_enter_code" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <LinearLayout
@@ -158,56 +214,79 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <TextView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center"
-                    android:text="@string/show_code_help"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="248dp"
-                    android:layout_height="248dp"
-                    android:layout_marginTop="14dp"
-                    app:cardBackgroundColor="@android:color/white"
-                    app:strokeColor="@color/rayclip_secondary_30"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/rayclip_card"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/rayclip_separator"
                     app:strokeWidth="1dp">
 
-                    <ImageView
-                        android:id="@+id/qrCodeImage"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/qr_code_content_desc"
-                        android:padding="14dp" />
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="@string/show_code_help"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/rayclip_header_subtle" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="236dp"
+                            android:layout_height="236dp"
+                            android:layout_marginTop="16dp"
+                            app:cardBackgroundColor="@android:color/white"
+                            app:cardCornerRadius="18dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/rayclip_separator"
+                            app:strokeWidth="1dp">
+
+                            <ImageView
+                                android:id="@+id/qrCodeImage"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="@string/qr_code_content_desc"
+                                android:padding="14dp" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <TextView
+                            android:id="@+id/codeText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.18"
+                            android:textColor="@color/rayclip_header_text"
+                            android:textSize="40sp"
+                            android:textStyle="bold"
+                            tools:text="481 920" />
+
+                        <TextView
+                            android:id="@+id/waitingText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/waiting_for_peer"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/rayclip_header_subtle" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/cancelCodeButton"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/btn_cancel" />
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:id="@+id/codeText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:fontFamily="monospace"
-                    android:letterSpacing="0.2"
-                    android:textSize="44sp"
-                    android:textStyle="bold"
-                    tools:text="481 920" />
-
-                <TextView
-                    android:id="@+id/waitingText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/waiting_for_peer"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/cancelCodeButton"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/btn_cancel" />
             </LinearLayout>
 
             <LinearLayout
@@ -217,54 +296,82 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/enter_code_help"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <com.google.android.material.textfield.TextInputLayout
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:hint="@string/hint_code">
+                    app:cardBackgroundColor="@color/rayclip_card"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/rayclip_separator"
+                    app:strokeWidth="1dp">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/codeInput"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:gravity="center"
-                        android:imeOptions="actionDone"
-                        android:inputType="number"
-                        android:maxLength="6"
-                        android:textSize="24sp" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:orientation="vertical"
+                        android:padding="18dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/pairButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/btn_pair" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/title_enter_code"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            android:textColor="@color/rayclip_header_text" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/scanQrPairButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:icon="@android:drawable/ic_menu_camera"
-                    android:text="@string/btn_scan_qr" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/enter_code_help"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/rayclip_header_subtle" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/backButton"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/btn_back" />
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:hint="@string/hint_code">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/codeInput"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:gravity="center"
+                                android:imeOptions="actionDone"
+                                android:inputType="number"
+                                android:maxLength="6"
+                                android:textSize="24sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/pairButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/btn_pair" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/scanQrPairButton"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:icon="@android:drawable/ic_menu_camera"
+                            android:text="@string/btn_scan_qr" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/backButton"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/btn_back" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <LinearLayout
@@ -280,65 +387,77 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="@string/title_send"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/sendClipboardButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:icon="@android:drawable/ic_menu_upload"
-                        android:text="@string/btn_send_clipboard_now" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/clipboard_auto_paste_hint"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?android:attr/textColorSecondary" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/bubbleSwitch"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/btn_enable_overlay" />
-
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        app:cardBackgroundColor="@color/rayclip_brand_12"
+                        android:layout_marginTop="12dp"
+                        app:cardBackgroundColor="@color/rayclip_card"
+                        app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_secondary_30"
+                        app:strokeColor="@color/rayclip_separator"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="12dp">
+                            android:padding="18dp">
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/send_ways_title"
-                                android:textAppearance="?attr/textAppearanceLabelLarge" />
+                                android:text="@string/title_send"
+                                android:textAppearance="?attr/textAppearanceTitleLarge"
+                                android:textColor="@color/rayclip_header_text" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
+                                android:text="@string/clipboard_auto_paste_hint"
+                                android:textAppearance="?attr/textAppearanceBodyMedium"
+                                android:textColor="@color/rayclip_header_subtle" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/sendClipboardButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="18dp"
+                                android:icon="@android:drawable/ic_menu_upload"
+                                android:text="@string/btn_send_clipboard_now" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:cardBackgroundColor="@color/rayclip_card"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/rayclip_separator"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="18dp"
+                            android:paddingVertical="12dp">
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/bubbleSwitch"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/btn_enable_overlay" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="48dp"
                                 android:text="@string/send_help"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?android:attr/textColorSecondary" />
+                                android:textColor="@color/rayclip_header_subtle" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
@@ -350,27 +469,46 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="@string/title_files"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/files_help"
-                        android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                    <TextView
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="@string/history_downloads_hint"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?android:attr/textColorSecondary" />
+                        app:cardBackgroundColor="@color/rayclip_card"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/rayclip_separator"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="18dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/title_files"
+                                android:textAppearance="?attr/textAppearanceTitleLarge"
+                                android:textColor="@color/rayclip_header_text" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="@string/files_help"
+                                android:textAppearance="?attr/textAppearanceBodyMedium"
+                                android:textColor="@color/rayclip_header_subtle" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:text="@string/history_downloads_hint"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="@color/rayclip_header_subtle" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
                 <LinearLayout
@@ -380,107 +518,151 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="@string/title_settings"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="@string/title_screenshots"
-                        android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/screenshots_help"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?android:attr/textColorSecondary" />
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/screenshotModeGroup"
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
+                        app:cardBackgroundColor="@color/rayclip_card"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/rayclip_separator"
+                        app:strokeWidth="1dp">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/screenshotOff"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/screenshot_mode_off" />
+                            android:orientation="vertical"
+                            android:padding="18dp">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/screenshotOneTap"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/screenshot_mode_one_tap" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/title_screenshots"
+                                android:textAppearance="?attr/textAppearanceTitleMedium"
+                                android:textColor="@color/rayclip_header_text" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/screenshotAuto"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/screenshot_mode_auto" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/screenshots_help"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="@color/rayclip_header_subtle" />
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="24dp"
-                        android:background="@color/rayclip_secondary_30" />
+                            <com.google.android.material.button.MaterialButtonToggleGroup
+                                android:id="@+id/screenshotModeGroup"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                app:selectionRequired="true"
+                                app:singleSelection="true">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/ignoreBatteryButton"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/btn_ignore_battery" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/screenshotOff"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/screenshot_mode_off" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/toggleSyncButton"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/btn_start"
-                    android:visibility="gone" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/screenshotOneTap"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/screenshot_mode_one_tap" />
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/soundSwitch"
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/screenshotAuto"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/screenshot_mode_auto" />
+                            </com.google.android.material.button.MaterialButtonToggleGroup>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="@string/setting_notification_sound" />
+                        app:cardBackgroundColor="@color/rayclip_card"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/rayclip_separator"
+                        app:strokeWidth="1dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/whyPermissionsButton"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="18dp"
+                            android:paddingVertical="12dp">
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/soundSwitch"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/setting_notification_sound" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_marginVertical="8dp"
+                                android:background="@color/rayclip_separator" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ignoreBatteryButton"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/btn_ignore_battery" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/toggleSyncButton"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="@string/btn_start"
+                                android:visibility="gone" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/why_permissions_link" />
+                        android:layout_marginTop="12dp"
+                        app:cardBackgroundColor="@color/rayclip_card"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/rayclip_separator"
+                        app:strokeWidth="1dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/unpairButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/btn_unpair"
-                        android:textColor="@color/rayclip_brand" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="18dp">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/whyPermissionsButton"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/why_permissions_link" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/unpairButton"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/btn_unpair"
+                                android:textColor="@color/rayclip_error" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -492,9 +674,10 @@
         android:layout_height="wrap_content"
         android:background="@color/rayclip_surface"
         android:visibility="gone"
-        app:itemIconTint="@color/bottom_nav_item_color"
         app:itemHorizontalTranslationEnabled="false"
-        app:labelVisibilityMode="labeled"
+        app:itemIconTint="@color/bottom_nav_item_color"
+        app:itemRippleColor="@color/rayclip_brand_12"
         app:itemTextColor="@color/bottom_nav_text_color"
+        app:labelVisibilityMode="labeled"
         app:menu="@menu/main_bottom_nav" />
 </LinearLayout>

@@ -24,6 +24,8 @@
     <string name="btn_show_code">Show pairing QR</string>
     <string name="btn_enter_code">Enter a code from my Mac</string>
     <string name="pro_tip_wifi">Pro tip: Keep both devices on same Wi-Fi for faster sync</string>
+    <string name="section_device_name">Device name</string>
+    <string name="title_pair_phone">Pair with your Mac</string>
 
     <!-- Pairing: showing a code -->
     <string name="show_code_help">On your Mac, open Rayclip and scan this QR. You can still use the code below.</string>
@@ -33,6 +35,7 @@
 
     <!-- Pairing: entering a code -->
     <string name="enter_code_help">On your Mac, choose \"Show pairing QR\", then scan it here or type the 6-digit code.</string>
+    <string name="title_enter_code">Enter pairing code</string>
     <string name="hint_code">6-digit code</string>
     <string name="btn_pair">Pair</string>
     <string name="btn_back">Back</string>
@@ -43,7 +46,7 @@
     <string name="btn_send_clipboard_now">Send clipboard to Mac</string>
     <string name="send_ways_title">Other ways to send</string>
     <string name="clipboard_auto_paste_hint">Text clipboards are copied automatically. Just paste on your devices.</string>
-    <string name="send_help">Two ways to send your clipboard to your Mac:\n\n• Tap the floating Rayclip button — it sends whatever you last copied.\n• Or select any text → tap \"Rayclip\" in the pop-up toolbar.\n\nLong-press the floating button to snooze it for 10 minutes.\nReceiving from your Mac is automatic.</string>
+    <string name="send_help">Show a small button over other apps for one-tap sends. Long-press it to snooze for 10 minutes.</string>
     <string name="btn_enable_overlay">Floating button (Display over other apps)</string>
     <string name="btn_ignore_battery">Disable battery optimization</string>
     <string name="btn_start">Start sync</string>
@@ -53,7 +56,7 @@
     <string name="nav_folders">Folders</string>
     <string name="nav_settings">Settings</string>
     <string name="title_files">Folders</string>
-    <string name="files_help">Share photos and files with your Mac over local Wi-Fi. Use Android share sheet → Rayclip.</string>
+    <string name="files_help">Share links, text, photos, and files with your Mac. Use Android share sheet → Rayclip.</string>
     <string name="history_downloads_hint">Received files land in your phone\'s Downloads folder.</string>
     <string name="title_settings">Settings</string>
     <string name="unpair_confirm_title">Unpair this device?</string>
@@ -114,7 +117,7 @@
 
     <!-- Screenshot sync -->
     <string name="title_screenshots">Screenshot sync</string>
-    <string name="screenshots_help">When you take a screenshot, send it to your Mac. It arrives on the Mac on-demand — click it there to copy.\n\nMake sure notifications are enabled for Rayclip.</string>
+    <string name="screenshots_help">Send new screenshots to your Mac. Rayclip uses notifications when you choose Ask each time.</string>
     <string name="screenshot_mode_off">Off</string>
     <string name="screenshot_mode_one_tap">Ask each time</string>
     <string name="screenshot_mode_auto">Send automatically</string>

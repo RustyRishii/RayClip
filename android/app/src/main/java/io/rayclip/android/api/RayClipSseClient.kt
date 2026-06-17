@@ -104,6 +104,7 @@ class RayClipSseClient(
                     charging = statusJson.optBoolean("charging", false),
                     sourceDeviceId = statusJson.optString("sourceDeviceId", ""),
                     sourceDeviceName = statusJson.optString("sourceDeviceName", ""),
+                    platform = statusJson.optString("platform", ""),
                 )
                 main.post { listener.onStatus(status) }
                 return

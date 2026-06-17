@@ -38,6 +38,7 @@ class RayClipApi(context: Context) {
         val charging: Boolean,
         val sourceDeviceId: String,
         val sourceDeviceName: String,
+        val platform: String,
     )
     data class LocalPeer(
         val deviceId: String,
@@ -136,6 +137,7 @@ class RayClipApi(context: Context) {
                 .put("charging", charging)
                 .put("sourceDeviceId", sourceDeviceId)
                 .put("sourceDeviceName", sourceDeviceName)
+                .put("platform", "android")
             request("POST", "/v1/rooms/$roomId/status", body, roomToken)
         }
     }
@@ -149,6 +151,7 @@ class RayClipApi(context: Context) {
             val body = JSONObject()
                 .put("sourceDeviceId", sourceDeviceId)
                 .put("sourceDeviceName", sourceDeviceName)
+                .put("platform", "android")
             request("POST", "/v1/rooms/$roomId/status", body, roomToken)
         }
     }

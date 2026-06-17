@@ -26,6 +26,7 @@ struct RayClipAPI {
         let charging: Bool?
         let sourceDeviceId: String?
         let sourceDeviceName: String?
+        let platform: String?
     }
     struct StatusEnvelope: Decodable { let status: StatusDTO? }
     struct LocalPeerDTO: Decodable {
@@ -99,6 +100,7 @@ struct RayClipAPI {
             body: [
                 "sourceDeviceId": sourceDeviceId,
                 "sourceDeviceName": sourceDeviceName,
+                "platform": "mac",
             ],
             token: token
         )
@@ -113,6 +115,7 @@ struct RayClipAPI {
                 "charging": charging,
                 "sourceDeviceId": sourceDeviceId,
                 "sourceDeviceName": sourceDeviceName,
+                "platform": "mac",
             ],
             token: token
         )

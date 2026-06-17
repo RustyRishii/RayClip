@@ -92,6 +92,12 @@ tell application "Finder"
         set current view of container window to icon view
         set toolbar visible of container window to false
         set statusbar visible of container window to false
+        try
+            set pathbar visible of container window to false
+        end try
+        try
+            set selection to {}
+        end try
         set the bounds of container window to {120, 120, 1020, 680}
         set viewOptions to the icon view options of container window
         set arrangement of viewOptions to not arranged

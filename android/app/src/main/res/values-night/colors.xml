@@ -5,17 +5,20 @@
          tints flip to alpha-on-white so dividers/hints stay visible. -->
     <color name="rayclip_brand">#FFFFFF</color>
     <color name="rayclip_brand_secondary">#B0B0B0</color>
-    <color name="rayclip_brand_tint">#2A2A2A</color>
+    <color name="rayclip_brand_tint">#252528</color>
     <color name="rayclip_deep">#FFFFFF</color>
 
-    <color name="rayclip_brand_12">#1FFFFFFF</color>
-    <color name="rayclip_secondary_30">#4DFFFFFF</color>
-    <color name="rayclip_tint_18">#2EFFFFFF</color>
+    <color name="rayclip_brand_12">#1AFFFFFF</color>
+    <color name="rayclip_secondary_30">#33FFFFFF</color>
+    <color name="rayclip_tint_18">#14FFFFFF</color>
     <color name="rayclip_text_dark">#FFFFFF</color>
     <color name="rayclip_text_dark_55">#8CFFFFFF</color>
     <color name="rayclip_header_text">#FFFFFF</color>
     <color name="rayclip_header_subtle">#99FFFFFF</color>
 
-    <color name="rayclip_surface">#121212</color>
+    <color name="rayclip_card">#1D1D20</color>
+    <color name="rayclip_separator">#24FFFFFF</color>
+
+    <color name="rayclip_surface">#121214</color>
     <color name="rayclip_on_brand">#000000</color>
 </resources>
