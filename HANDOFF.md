@@ -31,6 +31,11 @@ Android ↔ Mac," delivered through a tiny relay.
   keyboard, and users won't use `adb`. Don't design flows that need developer
   tooling.
 - **Commit/push only when the user asks.** The user usually pushes themselves.
+- **Build after implementation.** This applies to all Codex agents and
+  sub-agents. After any code change, run the relevant build before reporting
+  done: `mac-app/./build.sh` for Mac changes, `android/./gradlew assembleDebug`
+  for Android changes, and the server's strongest available validation/build
+  command for server changes. If a build cannot be run, say exactly why.
 
 ---
 

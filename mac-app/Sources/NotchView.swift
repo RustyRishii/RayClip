@@ -45,6 +45,7 @@ struct NotchView: View {
         static let arrivalOut = Animation.easeOut(duration: 0.18)
         static let screenSlide = Animation.spring(response: 0.34, dampingFraction: 0.86, blendDuration: 0.08)
         static let hoverFade = Animation.easeOut(duration: 0.14)
+        static let batteryPillDrop = Animation.spring(response: 0.34, dampingFraction: 0.78, blendDuration: 0.04)
     }
 
     private func isWifiWarning(_ text: String) -> Bool {
@@ -205,10 +206,25 @@ struct NotchView: View {
                 ) { providers in
                     LocalFileTransferManager.shared.stage(providers: providers)
                 }
+
+                if let batteryPill = controller.batteryPill {
+                    BatteryAlertPill(alert: batteryPill)
+                        .offset(y: max(controller.compactSize.height + 9, 42))
+                        .transition(.asymmetric(
+                            insertion: .offset(y: -30)
+                                .combined(with: .opacity)
+                                .combined(with: .scale(scale: 0.9, anchor: .top)),
+                            removal: .offset(y: -18)
+                                .combined(with: .opacity)
+                                .combined(with: .scale(scale: 0.96, anchor: .top))
+                        ))
+                        .zIndex(4)
+                }
             }
             .animation(.notch, value: controller.expanded)
             .animation(.notch, value: controller.tab)
             .animation(.notch, value: controller.isOffline)
+            .animation(Motion.batteryPillDrop, value: controller.batteryPill)
             .animation(.notch, value: fileTransfer.dropTargeted)
             .animation(.notch, value: fileTransfer.pendingFiles)
             .animation(.notch, value: fileTransfer.lastReceivedFiles)
@@ -591,7 +607,7 @@ struct NotchView: View {
                         Text(fileTransfer.autoSendOnDropEnabled ? "Drop to send" : "Drop to ready files")
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.notchTextPrimary)
-                        Text(fileTransfer.autoSendOnDropEnabled ? "Release to send over local Wi-Fi" : "Up to 5 files, sent over local Wi-Fi")
+                        Text(fileTransfer.autoSendOnDropEnabled ? "Release to send over local Wi-Fi" : "Up to \(LocalFileTransferManager.maxFiles) files, sent over local Wi-Fi")
                             .font(.system(size: 12, weight: .medium, design: .rounded))
                             .foregroundStyle(Color.notchTextTertiary)
                     }
@@ -1452,6 +1468,106 @@ private struct ScreenshotThumb: View {
         .scaleEffect(shown ? 1 : 0.85)
         .opacity(shown ? 1 : 0)
         .onAppear { withAnimation(.notch.delay(0.08)) { shown = true } }
+    }
+}
+
+private struct BatteryAlertPill: View {
+    let alert: NotchController.BatteryPill
+
+    private var tint: Color {
+        switch alert.tone {
+        case .charging:
+            return Color(red: 0.16, green: 0.78, blue: 0.28)
+        case .low:
+            return Color(red: 1.0, green: 0.2, blue: 0.18)
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 9) {
+            AndroidPhoneGlyph(tint: Color(red: 0.05, green: 0.42, blue: 0.75))
+                .frame(width: 32, height: 37, alignment: .center)
+
+            VStack(spacing: 1.5) {
+                Text(alert.title)
+                    .font(.system(size: 12, weight: .bold, design: .default))
+                    .foregroundStyle(Color.black.opacity(0.92))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
+                Text(alert.subtitle)
+                    .font(.system(size: 11.5, weight: .regular, design: .default))
+                    .foregroundStyle(Color.black.opacity(0.66))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+
+            BatteryPillRing(percent: alert.percent, tint: tint)
+                .frame(width: 37, height: 37)
+        }
+        .padding(.leading, 13)
+        .padding(.trailing, 7.5)
+        .frame(width: 250, height: 52)
+        .background {
+            Capsule(style: .continuous)
+                .fill(Color(nsColor: NSColor(calibratedWhite: 0.78, alpha: 0.98)))
+        }
+        .overlay {
+            Capsule(style: .continuous)
+                .stroke(Color.white.opacity(0.34), lineWidth: 1)
+        }
+        .shadow(color: Color.black.opacity(0.32), radius: 12, y: 7)
+        .shadow(color: tint.opacity(0.16), radius: 9, y: 3.5)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(alert.title), \(alert.subtitle), \(alert.percent) percent")
+    }
+}
+
+private struct AndroidPhoneGlyph: View {
+    let tint: Color
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .stroke(tint, lineWidth: 2.1)
+                .frame(width: 17, height: 30)
+            RoundedRectangle(cornerRadius: 1, style: .continuous)
+                .fill(tint.opacity(0.9))
+                .frame(width: 7, height: 1.5)
+                .offset(y: -10.5)
+            Circle()
+                .fill(tint.opacity(0.9))
+                .frame(width: 2.8, height: 2.8)
+                .offset(y: 10.5)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct BatteryPillRing: View {
+    let percent: Int
+    let tint: Color
+
+    private var progress: CGFloat {
+        CGFloat(max(0, min(100, percent))) / 100
+    }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.black.opacity(0.18), lineWidth: 3.5)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(
+                    tint,
+                    style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round)
+                )
+                .rotationEffect(.degrees(-90))
+            Text("\(max(0, min(100, percent)))")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Color.black.opacity(0.66))
+        }
     }
 }
 

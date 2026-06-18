@@ -64,8 +64,9 @@ class ShareFilesActivity : Activity() {
         } else {
             startService(serviceIntent)
         }
+        val selectedCount = uris.take(MAX_FILES).size
         Toast.makeText(this,
-            resources.getQuantityString(R.plurals.files_toast_sending, uris.take(5).size, uris.take(5).size),
+            resources.getQuantityString(R.plurals.files_toast_sending, selectedCount, selectedCount),
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -82,7 +83,7 @@ class ShareFilesActivity : Activity() {
         }
         @Suppress("DEPRECATION")
         intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let(out::add)
-        return out.take(5)
+        return out.take(MAX_FILES)
     }
 
     private fun extractSharedText(intent: Intent?): String? {
@@ -160,5 +161,9 @@ class ShareFilesActivity : Activity() {
                 }
             }
         }
+    }
+
+    private companion object {
+        const val MAX_FILES = 25
     }
 }

@@ -20,7 +20,7 @@ struct LocalTransferFile: Identifiable, Equatable {
 final class LocalFileTransferManager: ObservableObject {
     static let shared = LocalFileTransferManager()
 
-    static let maxFiles = 5
+    static let maxFiles = 25
     private static let serviceType = "_rayclip._tcp"
     private static let fixedPort: UInt16 = 47857
     private static let chunkSize = 1024 * 1024
@@ -195,7 +195,7 @@ final class LocalFileTransferManager: ObservableObject {
         }
         let incoming = preparedFiles(from: urls)
         guard !incoming.isEmpty else {
-            statusText = pendingFiles.isEmpty ? "Drop up to 5 files" : selectionStatus(for: pendingFiles.count)
+            statusText = pendingFiles.isEmpty ? "Drop up to \(Self.maxFiles) files" : selectionStatus(for: pendingFiles.count)
             NotchController.shared.revealFiles(seconds: 4)
             return
         }
@@ -227,11 +227,11 @@ final class LocalFileTransferManager: ObservableObject {
 
         guard added > 0 else {
             if merged.count >= Self.maxFiles {
-                statusText = "5 files selected for sending"
+                statusText = "\(Self.maxFiles) files selected for sending"
             } else if duplicateCount > 0 {
                 statusText = "Already selected"
             } else if overflowCount > 0 {
-                statusText = "You can send up to 5 files"
+                statusText = "You can send up to \(Self.maxFiles) files"
             } else {
                 statusText = selectionStatus(for: merged.count)
             }
@@ -243,7 +243,7 @@ final class LocalFileTransferManager: ObservableObject {
         lastReceivedFiles = []
         lastReceivedDeviceName = ""
         if overflowCount > 0 || merged.count >= Self.maxFiles {
-            statusText = "5 files selected for sending"
+            statusText = "\(Self.maxFiles) files selected for sending"
         } else {
             statusText = selectionStatus(for: merged.count)
         }
@@ -269,7 +269,7 @@ final class LocalFileTransferManager: ObservableObject {
         progress = nil
         persistStagedState()
         if !canceled {
-            statusText = "Drop up to 5 files"
+            statusText = "Drop up to \(Self.maxFiles) files"
         }
         NotchController.shared.revealFiles(seconds: 3)
     }
@@ -323,7 +323,7 @@ final class LocalFileTransferManager: ObservableObject {
             return
         }
         guard !pendingFiles.isEmpty else {
-            statusText = "Drop up to 5 files"
+            statusText = "Drop up to \(Self.maxFiles) files"
             NotchController.shared.revealFiles(seconds: 3)
             return
         }
@@ -474,7 +474,7 @@ final class LocalFileTransferManager: ObservableObject {
 
     private func selectionStatus(for count: Int) -> String {
         switch count {
-        case 0: return "Drop up to 5 files"
+        case 0: return "Drop up to \(Self.maxFiles) files"
         case 1: return "1 file selected for sending"
         default: return "\(count) files selected for sending"
         }
@@ -533,7 +533,7 @@ final class LocalFileTransferManager: ObservableObject {
             statusText = added == 1 ? "1 file saved for next send" : "\(added) files saved for next send"
             return
         } else if overflow > 0 {
-            statusText = "Queue full (max 5 files)"
+            statusText = "Queue full (max \(Self.maxFiles) files)"
         } else if duplicates > 0 {
             statusText = "Already queued"
         } else {
@@ -611,7 +611,7 @@ final class LocalFileTransferManager: ObservableObject {
             return
         }
         guard !files.isEmpty else {
-            statusText = "Drop up to 5 files"
+            statusText = "Drop up to \(Self.maxFiles) files"
             return
         }
 
@@ -1193,7 +1193,7 @@ final class LocalFileTransferManager: ObservableObject {
         pendingFiles = restored
         queuedFiles = []
         if pendingFiles.isEmpty {
-            statusText = "Drop up to 5 files"
+            statusText = "Drop up to \(Self.maxFiles) files"
         } else {
             statusText = selectionStatus(for: pendingFiles.count)
         }

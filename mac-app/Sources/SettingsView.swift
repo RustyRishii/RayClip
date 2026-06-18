@@ -422,12 +422,36 @@ struct SettingsView: View {
 
             Divider()
 
-            settingToggle("Notify me when my phone reaches 80%",
-                          note: "Rayclip always shows a notch alert when your phone reaches 100%.",
+            settingToggle("Phone battery alerts",
+                          note: "Low: 20%, 10%, 5%. Charging: start, 80%, 100%.",
                           isOn: Binding(
-                get: { notch.battery80AlertEnabled },
-                set: { notch.setBattery80AlertEnabled($0) }
+                get: { notch.batteryAlertsEnabled },
+                set: { notch.setBatteryAlertsEnabled($0) }
             ))
+
+            Divider()
+
+            HStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Battery alert style")
+                        .font(.subheadline.weight(.medium))
+                    Text("Choose the shape used for battery alerts.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 12)
+                Picker("", selection: Binding(
+                    get: { notch.batteryAlertPresentation },
+                    set: { notch.setBatteryAlertPresentation($0) }
+                )) {
+                    ForEach(NotchController.BatteryAlertPresentation.allCases) { presentation in
+                        Text(presentation.label).tag(presentation)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 250)
+            }
 
             Divider()
 

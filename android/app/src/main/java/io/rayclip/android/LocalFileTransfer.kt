@@ -1263,7 +1263,7 @@ class LocalFileTransfer(private val context: Context) {
         private const val TAG = "RayclipFiles"
         private const val SERVICE_TYPE = "_rayclip._tcp."
         private const val LOCAL_PORT = 47857
-        private const val MAX_FILES = 5
+        private const val MAX_FILES = 25
         private const val MAX_CLIPBOARD_BYTES = 256 * 1024
         private const val KIND_FILE = "file"
         private const val KIND_CLIPBOARD = "clipboard"
