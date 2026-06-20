@@ -1,16 +1,16 @@
 # Graph Report - RayClip  (2026-06-20)
 
 ## Corpus Check
-- 90 files · ~187,887 words
+- 90 files · ~190,154 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1327 nodes · 2987 edges · 85 communities (69 shown, 16 thin omitted)
+- 1327 nodes · 2988 edges · 85 communities (69 shown, 16 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0cf0472`
+- Built from commit: `5ed7ea64`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

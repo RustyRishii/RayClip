@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DOWNLOAD_URL } from "./DownloadButtons";
 import { Logo } from "./Logo";
 
 const links = [
@@ -37,14 +38,14 @@ export function Navbar() {
 
         <button
           type="button"
-          className="ml-2 inline-flex h-10 w-10 items-center justify-center rounded-[6px] text-foreground md:hidden"
+          className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-[6px] text-foreground md:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Close menu" : "Open menu"}
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-6 md:ml-12 md:flex">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -56,9 +57,11 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="hidden items-center gap-2 md:ml-auto md:flex">
           <a
-            href="#download"
+            href={DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn-primary hidden h-10 items-center rounded-[6px] px-2.5 text-[14px] font-medium md:inline-flex"
           >
             Download Apps
@@ -83,7 +86,9 @@ export function Navbar() {
             </Link>
           ))}
           <a
-            href="#download"
+            href={DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() => setOpen(false)}
             className="btn-primary mt-2 inline-flex h-10 items-center justify-center rounded-[6px] px-2.5 text-[14px] font-medium"
           >

@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>RayClip — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 1327 nodes, 2987 edges, 85 communities. Commit: c0cf047</p>
+<p class="subtitle">Generated from graphify knowledge graph: 1327 nodes, 2988 edges, 85 communities. Commit: 5ed7ea6</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -157,7 +157,7 @@ flowchart LR
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>1327 nodes · 2987 edges · 85 communities (69 shown, 16 thin omitted)</li>
+      <li>1327 nodes · 2988 edges · 85 communities (69 shown, 16 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `LocalFileTransferManager` - 96 edges</li>
@@ -2287,12 +2287,12 @@ flowchart LR
 
 <!-- ====== 9. Security & Global Graph ====== -->
 <h2 id="security-global">9. Security &amp; Global Graph</h2>
-<p>Security &amp; Global Graph groups implementation around website, components, visuals, howitworkstsx, mostly in src/components/HowItWorks.tsx, components/visuals/DeviceVisual.tsx, components/visuals/QRMatrix.tsx. This section covers 50 nodes and 76 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Security &amp; Global Graph groups implementation around website, components, visuals, howitworkstsx, mostly in src/components/HowItWorks.tsx, components/visuals/DeviceVisual.tsx, components/visuals/QRMatrix.tsx. This section covers 50 nodes and 77 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Security &amp; Global Graph (50 nodes, 76 edges)
+    %% Section: Security &amp; Global Graph (50 nodes, 77 edges)
     subgraph security_global_src_components_CTAFooter_tsx_3fb43242["src/components/CTAFooter.tsx"]
         components_ctafooter_ac8b0f83("CTAFooter.tsx")
         components_ctafooter_ctafooter_3d87e2ab("CTAFooter()<br/><small>src/components/CTAFooter.tsx</small>")
@@ -2345,13 +2345,13 @@ flowchart LR
     components_ctafooter_ac8b0f83 -->|imports| components_fadein_3a065d34
     components_ctafooter_ac8b0f83 -->|imports| components_fadein_fadein_837b8edf
     components_downloadbuttons_f07d215d -->|imports| components_hero_d261918c
+    components_downloadbuttons_f07d215d -->|imports| components_navbar_e1b10bb0
     components_downloadbuttons_downloadbuttons_bb5f99d8 -->|imports| components_hero_d261918c
     components_fadein_3a065d34 -->|imports| components_hero_d261918c
     components_fadein_3a065d34 -->|imports| components_howitworks_90fc7da5
     components_fadein_3a065d34 -->|imports| components_installationhelp_dbf99605
     components_fadein_3a065d34 -->|imports| components_security_55876161
-    components_fadein_3a065d34 -->|imports| components_whatmoves_c7f04275
-    %% Omitted for readability: 32 nodes, 5 edges
+    %% Omitted for readability: 32 nodes, 6 edges
     class components_ctafooter_ac8b0f83 ui;
     class components_ctafooter_ctafooter_3d87e2ab ui;
     class components_downloadbuttons_f07d215d ui;
@@ -2428,7 +2428,7 @@ flowchart LR
   <td><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
-  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
+  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br><code>Navbar.tsx</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small></td>
   <td>Module file in src/components/DownloadButtons.tsx.</td>
 </tr>
 <tr>
@@ -2627,7 +2627,7 @@ flowchart LR
   <td>30</td>
   <td><code>Navbar.tsx</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>Logo()</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>Logo.tsx</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
+  <td><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>Logo()</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>Logo.tsx</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br>+1 more</td>
   <td>No direct outbound edge</td>
   <td>Module file in src/components/Navbar.tsx.</td>
 </tr>
@@ -2650,7 +2650,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x36, imports x20, imports x20. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x36, imports x21, imports x20. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -4976,7 +4976,7 @@ flowchart LR
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><td>Nodes</td><td>1327</td></tr>
-      <tr><td>Edges</td><td>2987</td></tr>
+      <tr><td>Edges</td><td>2988</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
       <tr><td>Communities</td><td>85</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
@@ -4985,7 +4985,7 @@ flowchart LR
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>2957</td></tr>
+      <tr><td>EXTRACTED</td><td>2958</td></tr>
       <tr><td>INFERRED</td><td>30</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -4994,7 +4994,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>RayClip — Architecture Documentation</p>
-  <p>Generated: 2026-06-20 06:56 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-06-20 08:38 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

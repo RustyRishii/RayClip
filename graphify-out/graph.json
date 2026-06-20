@@ -11495,7 +11495,7 @@
       "label": "links",
       "file_type": "code",
       "source_file": "website/src/components/Navbar.tsx",
-      "source_location": "L8",
+      "source_location": "L9",
       "_origin": "ast",
       "id": "components_navbar_links",
       "community": 5,
@@ -11505,7 +11505,7 @@
       "label": "Navbar()",
       "file_type": "code",
       "source_file": "website/src/components/Navbar.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "_origin": "ast",
       "id": "components_navbar_navbar",
       "community": 5,
@@ -42963,9 +42963,9 @@
       "source_file": "website/src/app/page.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_page",
-      "target": "components_installationhelp",
-      "confidence_score": 1.0
+      "target": "components_installationhelp"
     },
     {
       "relation": "imports",
@@ -42974,9 +42974,9 @@
       "source_file": "website/src/app/page.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_page",
-      "target": "components_installationhelp_installationhelp",
-      "confidence_score": 1.0
+      "target": "components_installationhelp_installationhelp"
     },
     {
       "relation": "imports_from",
@@ -43174,6 +43174,17 @@
       "target": "components_downloadbuttons"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "website/src/components/Navbar.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "components_navbar",
+      "target": "components_downloadbuttons",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -43243,9 +43254,9 @@
       "source_file": "website/src/components/InstallationHelp.tsx",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "components_installationhelp",
-      "target": "components_fadein",
-      "confidence_score": 1.0
+      "target": "components_fadein"
     },
     {
       "relation": "imports_from",
@@ -43298,9 +43309,9 @@
       "source_file": "website/src/components/InstallationHelp.tsx",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "components_installationhelp",
-      "target": "components_fadein_fadein",
-      "confidence_score": 1.0
+      "target": "components_fadein_fadein"
     },
     {
       "relation": "imports",
@@ -43474,9 +43485,9 @@
       "source_file": "website/src/components/InstallationHelp.tsx",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "components_installationhelp",
-      "target": "components_installationhelp_installationhelp",
-      "confidence_score": 1.0
+      "target": "components_installationhelp_installationhelp"
     },
     {
       "relation": "contains",
@@ -45152,5 +45163,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "c0cf0472d7cb7648c91aa2b814617c709f32c4bc"
+  "built_at_commit": "5ed7ea6451ebbc17339444704bbf33d0951890ad"
 }

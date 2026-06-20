@@ -1,6 +1,6 @@
 import { Download } from "lucide-react";
 
-const DOWNLOAD_URL =
+export const DOWNLOAD_URL =
   "https://wetransfer.com/previews/158b086e3b01b313ca840cafa7fb732f20260620055126/8e79f2";
 
 interface DownloadButtonsProps {
