@@ -1,16 +1,16 @@
 # Graph Report - RayClip  (2026-06-20)
 
 ## Corpus Check
-- 89 files · ~187,736 words
+- 90 files · ~187,887 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1325 nodes · 2982 edges · 82 communities (66 shown, 16 thin omitted)
+- 1327 nodes · 2987 edges · 85 communities (69 shown, 16 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cf051f72`
+- Built from commit: `c0cf0472`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -92,6 +92,9 @@
 - [[_COMMUNITY_Community 79|Community 79]]
 - [[_COMMUNITY_Community 80|Community 80]]
 - [[_COMMUNITY_Community 81|Community 81]]
+- [[_COMMUNITY_Community 82|Community 82]]
+- [[_COMMUNITY_Community 83|Community 83]]
+- [[_COMMUNITY_Community 84|Community 84]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `LocalFileTransferManager` - 96 edges
@@ -120,19 +123,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (82 total, 16 thin omitted)
+## Communities (85 total, 16 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.08
-Nodes (30): Codable, DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int (+22 more)
+Nodes (29): Codable, DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int (+21 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.08
 Nodes (30): Boolean, ByteArray, Int, Intent, JSONObject, List, Long, Pairing (+22 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.12
-Nodes (7): DispatchWorkItem, DownloadItem, TimeInterval, URL, NotchPanel, NSSound, NotchController
+Cohesion: 0.13
+Nodes (6): CGSize, DownloadItem, NSImage, NotchPanel, NSSound, NotchController
 
 ### Community 3 - "Community 3"
 Cohesion: 0.08
@@ -144,7 +147,7 @@ Nodes (21): Boolean, Context, Int, Intent, Notification, Pairing, RayClipApi, St
 
 ### Community 5 - "Community 5"
 Cohesion: 0.06
-Nodes (28): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, GitHubIcon(), GitHubIconProps (+20 more)
+Nodes (29): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, GitHubIcon(), GitHubIconProps (+21 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.09
@@ -187,8 +190,8 @@ Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.13
-Nodes (12): AttributedString, Bool, CGFloat, Content, NSImage, String, SyncManager, Mode (+4 more)
+Cohesion: 0.15
+Nodes (12): AttributedString, Binding, Bool, CGFloat, Content, NSImage, String, SyncManager (+4 more)
 
 ### Community 17 - "Community 17"
 Cohesion: 0.19
@@ -199,8 +202,8 @@ Cohesion: 0.18
 Nodes (8): Int, ValueAnimator, BubbleView, Result, State, Canvas, Drawable, Float
 
 ### Community 19 - "Community 19"
-Cohesion: 0.27
-Nodes (5): AnyTransition, DispatchWorkItem, String, NSHapticFeedbackManager, NotchView
+Cohesion: 0.19
+Nodes (11): AnyTransition, Bool, DispatchWorkItem, DownloadItem, String, Void, NotchController, NSHapticFeedbackManager (+3 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.26
@@ -208,19 +211,19 @@ Nodes (7): Date, Int, String, URL, ObservableObject, DownloadItem, DownloadsMana
 
 ### Community 21 - "Community 21"
 Cohesion: 0.13
-Nodes (15): Binding, Any, Bool, Notification, NSApplication, NSApplicationDelegate, NSObject, NSPopover (+7 more)
+Nodes (14): Any, Bool, Notification, NSApplication, NSApplicationDelegate, NSObject, NSPopover, NSStatusItem (+6 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.17
-Nodes (11): ButtonStyle, Void, Bool, Color, String, NotchController, text, LaunchingNotchButton (+3 more)
+Cohesion: 0.21
+Nodes (6): ButtonStyle, Configuration, Content, HoverPointerModifier, PressableButtonStyle, ViewModifier
 
 ### Community 23 - "Community 23"
 Cohesion: 0.21
 Nodes (5): RayClipApi, String, Listener, RayClipSseClient, HttpURLConnection
 
 ### Community 24 - "Community 24"
-Cohesion: 0.19
-Nodes (15): Configuration, Color, DownloadItem, Int, NSImage, TimeInterval, AndroidPhoneGlyph, BatteryAlertPill (+7 more)
+Cohesion: 0.27
+Nodes (12): Color, Int, NSImage, TimeInterval, AndroidPhoneGlyph, BatteryAlertPill, BatteryPillRing, BatteryValueIcon (+4 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.15
@@ -274,6 +277,10 @@ Nodes (4): Context, Intent, BootReceiver, BroadcastReceiver
 Cohesion: 0.15
 Nodes (12): 10. Current git state (at handoff), 12. Gotchas cheat-sheet, 1. What RayClip is, 2. Architecture at a glance, 3. Repo layout, 5. Crypto & pairing (`PROTOCOL.md` has the exact format), 6. Peer presence — REMOVED (deliberately), 9. What currently works (shipped) (+4 more)
 
+### Community 38 - "Community 38"
+Cohesion: 0.23
+Nodes (4): Int, String, URL, UUID
+
 ### Community 39 - "Community 39"
 Cohesion: 0.40
 Nodes (3): App, Scene, RayClipMacApp
@@ -281,10 +288,6 @@ Nodes (3): App, Scene, RayClipMacApp
 ### Community 40 - "Community 40"
 Cohesion: 0.40
 Nodes (3): geistMono, geistSans, metadata
-
-### Community 42 - "Community 42"
-Cohesion: 0.21
-Nodes (6): LocalTransferFile, Bool, Content, HoverPointerModifier, LocalFileCard, ViewModifier
 
 ### Community 58 - "Community 58"
 Cohesion: 0.40
@@ -315,8 +318,8 @@ Cohesion: 0.25
 Nodes (7): graphify reference: extra exports and benchmark, Step 6b - Wiki (only if --wiki flag), Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag), Step 7b - SVG export (only if --svg flag), Step 7c - GraphML export (only if --graphml flag), Step 7d - MCP server (only if --mcp flag), Step 8 - Token reduction benchmark (only if total_words > 5000)
 
 ### Community 65 - "Community 65"
-Cohesion: 0.14
-Nodes (11): CaseIterable, Identifiable, BatteryAlertPresentation, notch, pill, HomeContent, screenshot, String (+3 more)
+Cohesion: 0.18
+Nodes (5): CaseIterable, Identifiable, BatteryAlertPresentation, notch, pill
 
 ### Community 66 - "Community 66"
 Cohesion: 0.40
@@ -360,11 +363,23 @@ Nodes (5): Bool, CGFloat, NSEvent, NSPanel, NotchPanel
 
 ### Community 80 - "Community 80"
 Cohesion: 0.16
-Nodes (9): CGSize, NSRect, NotchView, NSCoder, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard (+1 more)
+Nodes (8): NSRect, NotchView, NSCoder, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard, NotchDropHostingView
 
 ### Community 81 - "Community 81"
-Cohesion: 0.23
-Nodes (9): Equatable, Int, String, UUID, Banner, BatteryPill, Tone, charging (+1 more)
+Cohesion: 0.32
+Nodes (5): Equatable, DispatchWorkItem, TimeInterval, Banner, BatteryPill
+
+### Community 82 - "Community 82"
+Cohesion: 0.18
+Nodes (10): HomeContent, screenshot, String, Tab, downloads, files, home, Tone (+2 more)
+
+### Community 83 - "Community 83"
+Cohesion: 0.33
+Nodes (4): Bool, Color, String, PrivacyView
+
+### Community 84 - "Community 84"
+Cohesion: 0.50
+Nodes (3): Mode, choose, entering
 
 ## Knowledge Gaps
 - **313 isolated node(s):** `Context`, `Intent`, `ValueAnimator`, `WindowManager`, `Context` (+308 more)
@@ -374,17 +389,17 @@ Nodes (9): Equatable, Int, String, UUID, Banner, BatteryPill, Tone, charging (+1
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NotchController` connect `Community 2` to `Community 65`, `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 20`?**
+- **Why does `NotchController` connect `Community 2` to `Community 65`, `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 82`, `Community 20`?**
   _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
   _High betweenness centrality (0.057) - this node is a cross-community bridge._
-- **Why does `SettingsView` connect `Community 16` to `Community 21`, `Community 22`?**
+- **Why does `SettingsView` connect `Community 16` to `Community 84`, `Community 21`?**
   _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **What connects `Context`, `Intent`, `ValueAnimator` to the rest of the system?**
   _313 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.07976011994002999 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08100686498855836 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.0808641975308642 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.11942959001782531 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12681159420289856 - nodes in this community are weakly interconnected._

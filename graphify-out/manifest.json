@@ -270,8 +270,8 @@
     "semantic_hash": ""
   },
   "website/src/app/page.tsx": {
-    "mtime": 1781715439.4974341,
-    "ast_hash": "cf025893022fbb4aa9e89798dac480fe",
+    "mtime": 1781938550.7912736,
+    "ast_hash": "6a2a055b65916c5b31ed3d5124ac7176",
     "semantic_hash": ""
   },
   "website/src/components/CTAFooter.tsx": {
@@ -562,6 +562,11 @@
   "website/public/rayclip-icon.png": {
     "mtime": 1781800601.5731509,
     "ast_hash": "2a19014855a25feb484c30b604000969",
+    "semantic_hash": ""
+  },
+  "website/src/components/InstallationHelp.tsx": {
+    "mtime": 1781938543.5732658,
+    "ast_hash": "0d6400271394f29049c66664b296b541",
     "semantic_hash": ""
   }
 }

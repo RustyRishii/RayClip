@@ -11245,7 +11245,7 @@
       "label": "DownloadButtonsProps",
       "file_type": "code",
       "source_file": "website/src/components/DownloadButtons.tsx",
-      "source_location": "L3",
+      "source_location": "L6",
       "_origin": "ast",
       "id": "components_downloadbuttons_downloadbuttonsprops",
       "community": 5,
@@ -11255,7 +11255,7 @@
       "label": "DownloadButtons()",
       "file_type": "code",
       "source_file": "website/src/components/DownloadButtons.tsx",
-      "source_location": "L8",
+      "source_location": "L11",
       "_origin": "ast",
       "id": "components_downloadbuttons_downloadbuttons",
       "community": 5,
@@ -24645,9 +24645,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate",
-      "target": "nspopover",
-      "confidence_score": 1.0
+      "target": "nspopover"
     },
     {
       "relation": "references",
@@ -24656,9 +24656,9 @@
       "source_location": "L17",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate",
-      "target": "nsstatusitem",
-      "confidence_score": 1.0
+      "target": "nsstatusitem"
     },
     {
       "relation": "references",
@@ -24707,9 +24707,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L108",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate",
-      "target": "sources_appdelegate_appdelegate_createstatusitemifneeded",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_createstatusitemifneeded"
     },
     {
       "relation": "method",
@@ -24737,9 +24737,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L94",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate",
-      "target": "sources_appdelegate_appdelegate_setmenubariconvisible",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_setmenubariconvisible"
     },
     {
       "relation": "method",
@@ -24757,9 +24757,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L132",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate",
-      "target": "sources_appdelegate_appdelegate_togglestatuspopover",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_togglestatuspopover"
     },
     {
       "relation": "method",
@@ -24767,9 +24767,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L121",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate",
-      "target": "sources_appdelegate_appdelegate_updatestatusitemicon",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_updatestatusitemicon"
     },
     {
       "relation": "calls",
@@ -24789,9 +24789,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L139",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_togglestatuspopover",
-      "target": "nspopover",
-      "confidence_score": 1.0
+      "target": "nspopover"
     },
     {
       "relation": "references",
@@ -24811,9 +24811,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L30",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_applicationdidfinishlaunching",
-      "target": "sources_appdelegate_appdelegate_setmenubariconvisible",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_setmenubariconvisible"
     },
     {
       "relation": "calls",
@@ -24833,9 +24833,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L33",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_applicationdidfinishlaunching",
-      "target": "sources_appdelegate_appdelegate_updatestatusitemicon",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_updatestatusitemicon"
     },
     {
       "relation": "references",
@@ -24888,9 +24888,9 @@
       "source_location": "L94",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_setmenubariconvisible",
-      "target": "mac_app_sources_appdelegate_swift_bool",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_appdelegate_swift_bool"
     },
     {
       "relation": "references",
@@ -24921,9 +24921,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L87",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_applicationshouldterminate",
-      "target": "sources_appdelegate_appdelegate_setmenubariconvisible",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_setmenubariconvisible"
     },
     {
       "relation": "calls",
@@ -24932,9 +24932,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L97",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_setmenubariconvisible",
-      "target": "sources_appdelegate_appdelegate_createstatusitemifneeded",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_createstatusitemifneeded"
     },
     {
       "relation": "calls",
@@ -24943,9 +24943,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L147",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_togglestatuspopover",
-      "target": "sources_appdelegate_appdelegate_setmenubariconvisible",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_setmenubariconvisible"
     },
     {
       "relation": "calls",
@@ -24954,9 +24954,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L116",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_createstatusitemifneeded",
-      "target": "sources_appdelegate_appdelegate_togglestatuspopover",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_togglestatuspopover"
     },
     {
       "relation": "calls",
@@ -24965,9 +24965,9 @@
       "source_file": "mac-app/Sources/AppDelegate.swift",
       "source_location": "L110",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_createstatusitemifneeded",
-      "target": "sources_appdelegate_appdelegate_updatestatusitemicon",
-      "confidence_score": 1.0
+      "target": "sources_appdelegate_appdelegate_updatestatusitemicon"
     },
     {
       "relation": "calls",
@@ -24987,9 +24987,9 @@
       "source_location": "L132",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "sources_appdelegate_appdelegate_togglestatuspopover",
-      "target": "mac_app_sources_appdelegate_swift_any",
-      "confidence_score": 1.0
+      "target": "mac_app_sources_appdelegate_swift_any"
     },
     {
       "relation": "calls",
@@ -41235,9 +41235,9 @@
       "source_file": "mac-app/build.sh",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "mac_app_build",
-      "target": "mac_app_build_macosx_deployment_target",
-      "confidence_score": 1.0
+      "target": "mac_app_build_macosx_deployment_target"
     },
     {
       "relation": "contains",
