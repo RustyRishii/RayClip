@@ -40,8 +40,8 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/io/rayclip/android/MainActivity.kt": {
-    "mtime": 1781851828.9986959,
-    "ast_hash": "178d7d16ec7321cc61c2c51df4e84271",
+    "mtime": 1781947021.7623246,
+    "ast_hash": "81dd7affc5735fb7c1dc994b6203fb6b",
     "semantic_hash": ""
   },
   "android/app/src/main/java/io/rayclip/android/OnboardingActivity.kt": {
@@ -280,8 +280,8 @@
     "semantic_hash": ""
   },
   "website/src/components/DownloadButtons.tsx": {
-    "mtime": 1781936408.7709885,
-    "ast_hash": "e95e1c6fee92cc42eb3d407c64c38f25",
+    "mtime": 1781944696.6132123,
+    "ast_hash": "b30c8846fea47be670372598b0fbdba1",
     "semantic_hash": ""
   },
   "website/src/components/FadeIn.tsx": {
@@ -310,8 +310,8 @@
     "semantic_hash": ""
   },
   "website/src/components/Navbar.tsx": {
-    "mtime": 1781944350.238663,
-    "ast_hash": "452a94e3cb66a0950b56ee256f20a0d6",
+    "mtime": 1781944702.9499817,
+    "ast_hash": "4a4187634f8b58fa2d03e5fa03537343",
     "semantic_hash": ""
   },
   "website/src/components/Security.tsx": {
@@ -570,53 +570,78 @@
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
-    "mtime": 1781943963.4417784,
-    "ast_hash": "0fa2f4a016bb918ead5853e7dae020a5",
+    "mtime": 1781945485.002126,
+    "ast_hash": "8ff83f67788e548aa6bf547b96274566",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
-    "mtime": 1781943963.708323,
-    "ast_hash": "0fa2f4a016bb918ead5853e7dae020a5",
+    "mtime": 1781945485.2528734,
+    "ast_hash": "33a9e5c4ae10c1ac7091ff736feec6fa",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
-    "mtime": 1781943963.3181565,
-    "ast_hash": "c73fa89a6e4fdddf99345bfacd1798ce",
+    "mtime": 1781945484.9531422,
+    "ast_hash": "2f5ada94af0612f2df29dde7e02bfb01",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
-    "mtime": 1781943963.70643,
-    "ast_hash": "c73fa89a6e4fdddf99345bfacd1798ce",
+    "mtime": 1781945485.1966357,
+    "ast_hash": "9723a449c4c8ffec207a8db9752219bc",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
-    "mtime": 1781943963.5321074,
-    "ast_hash": "41bf575420f65164d6d0343a621da867",
+    "mtime": 1781945485.05158,
+    "ast_hash": "881a6b6e32f5c57adfde80bd64c55e89",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
-    "mtime": 1781943963.7103,
-    "ast_hash": "41bf575420f65164d6d0343a621da867",
+    "mtime": 1781945485.3079393,
+    "ast_hash": "881a6b6e32f5c57adfde80bd64c55e89",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
-    "mtime": 1781943963.620611,
-    "ast_hash": "68d22ccacbae0986b1bd5e18940dcea6",
+    "mtime": 1781945485.099069,
+    "ast_hash": "2d63309ea44766ce9d4c26185a59c1c7",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
-    "mtime": 1781943963.7123733,
-    "ast_hash": "68d22ccacbae0986b1bd5e18940dcea6",
+    "mtime": 1781945485.3615618,
+    "ast_hash": "2d63309ea44766ce9d4c26185a59c1c7",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
-    "mtime": 1781943963.7021384,
-    "ast_hash": "85645e71d46e7a7f5be73e37dcf95aad",
+    "mtime": 1781945485.1440885,
+    "ast_hash": "1afd8606d3ad846c2ea57fd4c25c295d",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
-    "mtime": 1781943963.7142465,
-    "ast_hash": "85645e71d46e7a7f5be73e37dcf95aad",
+    "mtime": 1781945485.4070463,
+    "ast_hash": "1afd8606d3ad846c2ea57fd4c25c295d",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
+    "mtime": 1781945522.3513887,
+    "ast_hash": "b22b4c96a1065f004d16b14f98cbdded",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
+    "mtime": 1781945522.3000877,
+    "ast_hash": "dae43dda312fe5defd662f966da2e873",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
+    "mtime": 1781945522.3988783,
+    "ast_hash": "e4900e5f0da09b0af80f40e9c4a4fcda",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1781945522.4509463,
+    "ast_hash": "3d0a6072d0ffe0767c24d41751156572",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1781945522.512875,
+    "ast_hash": "d880ace773c43659f04eb5d28c1d3e63",
     "semantic_hash": ""
   }
 }

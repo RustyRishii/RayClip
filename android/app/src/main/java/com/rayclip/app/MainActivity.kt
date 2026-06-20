@@ -1,0 +1,754 @@
+package com.rayclip.app
+
+import android.animation.ValueAnimator
+import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
+import android.text.Editable
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextWatcher
+import android.text.style.ForegroundColorSpan
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import com.rayclip.app.api.RayClipApi
+import com.rayclip.app.databinding.ActivityMainBinding
+import com.rayclip.app.settings.PairStore
+import com.rayclip.app.settings.Pairing
+import com.rayclip.app.settings.RayClipSettings
+import com.rayclip.app.util.RayClipSoundPlayer
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var api: RayClipApi
+
+    private enum class UiState { CHOOSE, SHOWING, ENTERING }
+    private var uiState = UiState.CHOOSE
+
+    private val pollHandler = Handler(Looper.getMainLooper())
+    private var pollRunnable: Runnable? = null
+    private var pendingPairing: RayClipApi.PairNew? = null
+    private var lastScreenKey: String? = null
+    private var pairedTab = R.id.nav_home
+    private var editingDeviceName = false
+    private var bubbleWarningAnimator: ValueAnimator? = null
+    private var waitingForOverlayPermission = false
+    private var overlayPermissionWatchStartedAt = 0L
+    private val barcodeScanner by lazy {
+        val opts = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .enableAutoZoom()
+            .build()
+        GmsBarcodeScanning.getClient(this, opts)
+    }
+
+    // Room updates while the app is open → refresh pairing/name state immediately.
+    private val unpairReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                ClipboardSyncService.ACTION_UNPAIRED -> {
+                    stopPolling()
+                    uiState = UiState.CHOOSE
+                    binding.codeInput.text?.clear()
+                    refreshUi()
+                }
+                ClipboardSyncService.ACTION_PAIRING_UPDATED -> refreshUi()
+            }
+        }
+    }
+
+    private val notifPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { refreshUi() }
+
+    private val overlayLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { onOverlayPermissionResult() }
+
+    // After the media-images grant returns, finalize the pending screenshot mode.
+    private var pendingScreenshotMode: String? = null
+    private val mediaPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val mode = pendingScreenshotMode ?: RayClipSettings.SCREENSHOT_OFF
+        pendingScreenshotMode = null
+        if (granted) {
+            RayClipSettings.setScreenshotMode(this, mode)
+            ClipboardSyncService.start(this)
+        } else {
+            RayClipSettings.setScreenshotMode(this, RayClipSettings.SCREENSHOT_OFF)
+            toast(getString(R.string.perm_images_needed))
+        }
+        refreshUi()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val isNight = nightMode == Configuration.UI_MODE_NIGHT_YES
+        window.statusBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            var flags = window.decorView.systemUiVisibility
+            flags = if (isNight) {
+                flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+            } else {
+                flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags = if (isNight) {
+                    flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+                } else {
+                    flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                }
+            }
+            window.decorView.systemUiVisibility = flags
+        }
+        api = RayClipApi(this)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, bars.top, 0, bars.bottom)
+            insets
+        }
+
+        binding.deviceNameInput.setText(RayClipSettings.getDeviceName(this))
+        binding.deviceNameInput.isEnabled = false
+        binding.deviceNameEditButton.setOnClickListener { onDeviceNameEditSave() }
+        binding.deviceNameInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                validateDeviceName(showWarning = editingDeviceName)
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        binding.showCodeButton.setOnClickListener { onShowCode() }
+        binding.enterCodeButton.setOnClickListener { uiState = UiState.ENTERING; refreshUi() }
+        binding.scanQrButton.setOnClickListener { onScanQrToPair() }
+        binding.cancelCodeButton.setOnClickListener { stopPolling(); uiState = UiState.CHOOSE; refreshUi() }
+        binding.pairButton.setOnClickListener { onPair() }
+        binding.scanQrPairButton.setOnClickListener { onScanQrToPair() }
+        binding.backButton.setOnClickListener { uiState = UiState.CHOOSE; binding.codeInput.text?.clear(); refreshUi() }
+        binding.unpairButton.setOnClickListener { onUnpair() }
+        binding.whyPermissionsButton.setOnClickListener {
+            startActivity(Intent(this, PermissionsActivity::class.java))
+        }
+
+        maybeShowOnboarding()
+
+        binding.sendClipboardButton.setOnClickListener { onSendClipboardNow() }
+        binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
+        binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
+        binding.toggleSyncButton.setOnClickListener { onToggleSync() }
+        binding.soundSwitch.setOnClickListener { onSoundSwitchClicked() }
+
+        binding.screenshotOff.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_OFF) }
+        binding.screenshotOneTap.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_ONE_TAP) }
+        binding.screenshotAuto.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_AUTO) }
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            pairedTab = item.itemId
+            refreshPairedTab()
+            true
+        }
+
+        requestNotifPermissionIfNeeded()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val filter = IntentFilter().apply {
+            addAction(ClipboardSyncService.ACTION_UNPAIRED)
+            addAction(ClipboardSyncService.ACTION_PAIRING_UPDATED)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(unpairReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(unpairReceiver, filter)
+        }
+        refreshUi()
+    }
+
+    /** Show the first-launch intro once, before the user has paired. */
+    private fun maybeShowOnboarding() {
+        if (!RayClipSettings.isOnboardingSeen(this) && !PairStore.isPaired(this)) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (!editingDeviceName) persistDeviceName()
+        try { unregisterReceiver(unpairReceiver) } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        bubbleWarningAnimator?.cancel()
+        waitingForOverlayPermission = false
+        super.onDestroy()
+    }
+
+    // ---------- pairing: show a code ----------
+
+    private fun onShowCode() {
+        persistDeviceName()
+        binding.showCodeButton.isEnabled = false
+        api.pairNew(RayClipSettings.getDeviceName(this)) { result ->
+            runOnUiThread {
+                binding.showCodeButton.isEnabled = true
+                result.fold(
+                    onSuccess = { pn ->
+                        pendingPairing = pn
+                        uiState = UiState.SHOWING
+                        binding.codeText.text = spaced(pn.code)
+                        binding.qrCodeImage.setImageBitmap(
+                            createPairQrBitmap(pn.qrValue.ifEmpty { "rayclip://pair?code=${pn.code}&v=1" })
+                        )
+                        refreshUi()
+                        startPolling(pn)
+                    },
+                    onFailure = { toast(getString(R.string.pair_error_network)) }
+                )
+            }
+        }
+    }
+
+    private fun startPolling(pn: RayClipApi.PairNew) {
+        stopPolling()
+        pendingPairing = pn
+        val deadline = System.currentTimeMillis() + pn.expiresInSec * 1000L
+        val runnable = object : Runnable {
+            override fun run() {
+                if (pendingPairing !== pn) return
+                if (System.currentTimeMillis() > deadline) {
+                    stopPolling(); uiState = UiState.CHOOSE
+                    toast(getString(R.string.pair_error_expired)); refreshUi()
+                    return
+                }
+                api.pairStatus(pn.code, pn.roomToken) { result ->
+                    runOnUiThread {
+                        if (pendingPairing !== pn) return@runOnUiThread
+                        val status = result.getOrNull()
+                        if (status?.status == "claimed") {
+                            completePairing(pn, status.peerDeviceName.ifEmpty { "Mac" })
+                        } else {
+                            pollHandler.postDelayed(this, 2000)
+                        }
+                    }
+                }
+            }
+        }
+        pollRunnable = runnable
+        pollHandler.postDelayed(runnable, 2000)
+    }
+
+    private fun stopPolling() {
+        pollRunnable?.let { pollHandler.removeCallbacks(it) }
+        pollRunnable = null
+        pendingPairing = null
+    }
+
+    private fun completePairing(pn: RayClipApi.PairNew, peerName: String) {
+        stopPolling()
+        PairStore.save(this, Pairing(pn.roomId, pn.roomKey, pn.roomToken, peerName))
+        RayClipSettings.setSyncEnabled(this, true)
+        ClipboardSyncService.start(this)
+        uiState = UiState.CHOOSE
+        refreshUi()
+    }
+
+    // ---------- pairing: enter a code ----------
+
+    private fun onPair() {
+        val code = binding.codeInput.text?.toString()?.trim().orEmpty()
+        if (code.length != 6) { toast(getString(R.string.pair_need_six)); return }
+        pairWithCode(code)
+    }
+
+    private fun pairWithCode(code: String) {
+        persistDeviceName()
+        binding.pairButton.isEnabled = false
+        binding.scanQrPairButton.isEnabled = false
+        api.pairClaim(code, RayClipSettings.getDeviceName(this)) { result ->
+            runOnUiThread {
+                binding.pairButton.isEnabled = true
+                binding.scanQrPairButton.isEnabled = true
+                result.fold(
+                    onSuccess = { pc ->
+                        PairStore.save(this, Pairing(pc.roomId, pc.roomKey, pc.roomToken,
+                            pc.peerDeviceName.ifEmpty { "Mac" }))
+                        RayClipSettings.setSyncEnabled(this, true)
+                        ClipboardSyncService.start(this)
+                        binding.codeInput.text?.clear()
+                        uiState = UiState.CHOOSE
+                        refreshUi()
+                    },
+                    onFailure = { toast(getString(R.string.pair_error_invalid)) }
+                )
+            }
+        }
+    }
+
+    private fun onScanQrToPair() {
+        persistDeviceName()
+        binding.scanQrButton.isEnabled = false
+        binding.scanQrPairButton.isEnabled = false
+        barcodeScanner.startScan()
+            .addOnSuccessListener { barcode ->
+                val code = parsePairCodeFromQr(barcode.rawValue)
+                if (code == null) {
+                    toast(getString(R.string.pair_error_qr_invalid))
+                    return@addOnSuccessListener
+                }
+                binding.codeInput.setText(code)
+                if (uiState != UiState.ENTERING) uiState = UiState.ENTERING
+                refreshUi()
+                pairWithCode(code)
+            }
+            .addOnFailureListener {
+                toast(getString(R.string.pair_error_network))
+            }
+            .addOnCompleteListener {
+                binding.scanQrButton.isEnabled = true
+                binding.scanQrPairButton.isEnabled = true
+            }
+    }
+
+    private fun onUnpair() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.unpair_confirm_title)
+            .setMessage(R.string.unpair_confirm_body)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.unpair_confirm_action) { _, _ -> performUnpair() }
+            .show()
+    }
+
+    private fun performUnpair() {
+        // Notify the Mac (so its notch shows "Device unpaired") before tearing down.
+        PairStore.load(this)?.let { api.unpair(it.roomId, it.roomToken) }
+        stopPolling()
+        ClipboardSyncService.stop(this)
+        PairStore.clear(this)
+        uiState = UiState.CHOOSE
+        pairedTab = R.id.nav_home
+        refreshUi()
+    }
+
+    // ---------- paired controls ----------
+
+    /**
+     * Send whatever is on the clipboard right now. Delegates to SendClipActivity,
+     * the focus-trampoline that's allowed to read the clipboard (Android 10+ only
+     * lets a focused window read it), so the in-app button and the floating bubble
+     * share one code path (local Wi-Fi → server fallback, toasts, sound).
+     */
+    private fun onSendClipboardNow() {
+        if (!PairStore.isPaired(this)) {
+            toast(getString(R.string.toast_not_paired)); return
+        }
+        startActivity(Intent(this, SendClipActivity::class.java))
+    }
+
+    private fun onToggleSync() {
+        val nowOn = !RayClipSettings.isSyncEnabled(this)
+        RayClipSettings.setSyncEnabled(this, nowOn)
+        if (nowOn) ClipboardSyncService.start(this) else ClipboardSyncService.stop(this)
+        refreshUi()
+    }
+
+    private fun onBubbleSwitchClicked() {
+        if (binding.bubbleSwitch.isChecked) {
+            if (!BubbleOverlay.canDrawOverlays(this)) {
+                toast(getString(R.string.bubble_permission_opening))
+                waitingForOverlayPermission = true
+                overlayPermissionWatchStartedAt = System.currentTimeMillis()
+                overlayLauncher.launch(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                )
+                scheduleOverlayPermissionCheck()
+                binding.bubbleSwitch.isChecked = false
+                return
+            }
+            enableBubble()
+        } else {
+            RayClipSettings.setBubbleEnabled(this, false)
+            ClipboardSyncService.setBubble(this, false)
+        }
+        refreshUi()
+    }
+
+    private fun onSoundSwitchClicked() {
+        val enabled = binding.soundSwitch.isChecked
+        RayClipSettings.setSoundEnabled(this, enabled)
+        if (enabled) {
+            RayClipSoundPlayer.play(this, force = true)
+        }
+    }
+
+    private fun onOverlayPermissionResult() {
+        if (BubbleOverlay.canDrawOverlays(this)) {
+            completeOverlayPermissionGrant()
+        }
+        refreshUi()
+    }
+
+    private fun enableBubble() {
+        RayClipSettings.setBubbleEnabled(this, true)
+        ClipboardSyncService.start(this)
+        ClipboardSyncService.setBubble(this, true)
+    }
+
+    private fun scheduleOverlayPermissionCheck(delayMillis: Long = 500L) {
+        pollHandler.postDelayed({ checkOverlayPermissionFromSettings() }, delayMillis)
+    }
+
+    private fun checkOverlayPermissionFromSettings() {
+        if (!waitingForOverlayPermission) return
+        if (BubbleOverlay.canDrawOverlays(this)) {
+            completeOverlayPermissionGrant()
+            startActivity(
+                Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+            )
+            return
+        }
+        val elapsed = System.currentTimeMillis() - overlayPermissionWatchStartedAt
+        if (elapsed < OVERLAY_PERMISSION_WATCH_TIMEOUT_MS) {
+            scheduleOverlayPermissionCheck(delayMillis = 700L)
+        } else {
+            waitingForOverlayPermission = false
+            refreshUi()
+        }
+    }
+
+    private fun completeOverlayPermissionGrant() {
+        val shouldToast = waitingForOverlayPermission || !RayClipSettings.isBubbleEnabled(this)
+        waitingForOverlayPermission = false
+        binding.bubbleSwitch.isChecked = true
+        enableBubble()
+        refreshUi()
+        if (shouldToast) toast(getString(R.string.bubble_enabled_toast))
+    }
+
+    private fun onScreenshotModeChosen(mode: String) {
+        if (mode == RayClipSettings.SCREENSHOT_OFF) {
+            RayClipSettings.setScreenshotMode(this, mode)
+            ClipboardSyncService.start(this) // service re-reads mode and stops watching
+            refreshUi()
+            return
+        }
+        // One-tap / Auto need media-read permission.
+        if (hasImagePermission()) {
+            RayClipSettings.setScreenshotMode(this, mode)
+            ClipboardSyncService.start(this)
+        } else {
+            pendingScreenshotMode = mode
+            mediaPermissionLauncher.launch(imagePermission())
+        }
+        refreshUi()
+    }
+
+    private fun imagePermission(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            Manifest.permission.READ_MEDIA_IMAGES
+        else
+            Manifest.permission.READ_EXTERNAL_STORAGE
+
+    private fun hasImagePermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, imagePermission()) == PackageManager.PERMISSION_GRANTED
+
+    // ---------- UI ----------
+
+    private fun refreshUi() {
+        val paired = PairStore.isPaired(this)
+        // Animate the swap between pairing screens (staging + slow-in/out) — only
+        // when the visible screen actually changes, so a plain refresh is silent.
+        val screenKey = if (paired) "paired" else uiState.name
+        if (screenKey != lastScreenKey) {
+            lastScreenKey = screenKey
+            android.transition.TransitionManager.beginDelayedTransition(
+                binding.root as android.view.ViewGroup,
+                android.transition.AutoTransition().apply { duration = 220 }
+            )
+        }
+        binding.chooseContainer.visibility = gone(!paired && uiState == UiState.CHOOSE)
+        binding.showCodeContainer.visibility = gone(!paired && uiState == UiState.SHOWING)
+        binding.enterCodeContainer.visibility = gone(!paired && uiState == UiState.ENTERING)
+        binding.pairedContainer.visibility = gone(paired)
+        binding.bottomNav.visibility = gone(paired)
+        binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
+        updateDeviceNameUi()
+
+        if (paired) {
+            val peer = PairStore.load(this)?.peerDeviceName.orEmpty()
+            if (!RayClipSettings.isSyncEnabled(this)) {
+                RayClipSettings.setSyncEnabled(this, true)
+            }
+            val syncOn = true
+            setConnectedStatus(peer)
+            binding.toggleSyncButton.visibility = View.GONE
+            binding.bubbleSwitch.isChecked =
+                RayClipSettings.isBubbleEnabled(this) && BubbleOverlay.canDrawOverlays(this)
+            binding.soundSwitch.isChecked = RayClipSettings.isSoundEnabled(this)
+            // Reflect the saved screenshot mode (treat as Off if permission was revoked).
+            val mode = RayClipSettings.getScreenshotMode(this)
+            val effective = if (mode != RayClipSettings.SCREENSHOT_OFF && !hasImagePermission())
+                RayClipSettings.SCREENSHOT_OFF else mode
+            binding.screenshotModeGroup.check(
+                when (effective) {
+                    RayClipSettings.SCREENSHOT_ONE_TAP -> binding.screenshotOneTap.id
+                    RayClipSettings.SCREENSHOT_AUTO -> binding.screenshotAuto.id
+                    else -> binding.screenshotOff.id
+                }
+            )
+            updateScreenshotModeSelection(effective)
+            if (binding.bottomNav.selectedItemId != pairedTab) {
+                binding.bottomNav.selectedItemId = pairedTab
+            }
+            refreshPairedTab()
+            // Keep the receive service alive whenever paired + sync enabled.
+            if (syncOn) ClipboardSyncService.start(this)
+        } else {
+            binding.statusText.text = getString(R.string.status_not_paired)
+            binding.statusText.setTextColor(ContextCompat.getColor(this, R.color.rayclip_header_subtle))
+        }
+    }
+
+    private fun refreshPairedTab() {
+        val paired = PairStore.isPaired(this)
+        binding.homeTabContainer.visibility = gone(paired && pairedTab == R.id.nav_home)
+        binding.foldersTabContainer.visibility = gone(paired && pairedTab == R.id.nav_folders)
+        binding.settingsTabContainer.visibility = gone(paired && pairedTab == R.id.nav_settings)
+        binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
+        updateDeviceNameUi()
+        updateBubblePrompt()
+    }
+
+    private fun gone(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
+
+    private fun setConnectedStatus(peer: String) {
+        val label = if (peer.isNotBlank()) {
+            "● Connected with $peer"
+        } else {
+            "● Connected"
+        }
+        val span = SpannableString(label)
+        span.setSpan(
+            ForegroundColorSpan(ContextCompat.getColor(this, R.color.rayclip_success)),
+            0,
+            1,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        span.setSpan(
+            ForegroundColorSpan(ContextCompat.getColor(this, R.color.rayclip_header_subtle)),
+            2,
+            label.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        binding.statusText.text = span
+    }
+
+    private fun updateScreenshotModeSelection(mode: String) {
+        val selectedBg = ContextCompat.getColor(this, R.color.rayclip_brand)
+        val selectedText = ContextCompat.getColor(this, R.color.rayclip_on_brand)
+        val normalBg = ContextCompat.getColor(this, R.color.rayclip_surface)
+        val normalText = ContextCompat.getColor(this, R.color.rayclip_text_dark)
+        val pairs = listOf(
+            binding.screenshotOff to RayClipSettings.SCREENSHOT_OFF,
+            binding.screenshotOneTap to RayClipSettings.SCREENSHOT_ONE_TAP,
+            binding.screenshotAuto to RayClipSettings.SCREENSHOT_AUTO,
+        )
+        pairs.forEach { (button, buttonMode) ->
+            val selected = buttonMode == mode
+            button.setBackgroundColor(if (selected) selectedBg else normalBg)
+            button.setTextColor(if (selected) selectedText else normalText)
+            button.strokeColor = android.content.res.ColorStateList.valueOf(selectedBg)
+        }
+    }
+
+    private fun updateDeviceNameUi() {
+        if (!editingDeviceName) {
+            val saved = RayClipSettings.getDeviceName(this)
+            if (binding.deviceNameInput.text?.toString() != saved) {
+                binding.deviceNameInput.setText(saved)
+            }
+        }
+        binding.deviceNameInput.isEnabled = editingDeviceName
+        binding.deviceNameEditButton.text = getString(if (editingDeviceName) R.string.btn_save else R.string.btn_edit)
+        validateDeviceName(showWarning = editingDeviceName)
+    }
+
+    private fun validateDeviceName(showWarning: Boolean): Boolean {
+        val name = binding.deviceNameInput.text?.toString().orEmpty().trim()
+        val valid = name.isNotEmpty() && name.length <= RayClipSettings.MAX_DEVICE_NAME_LENGTH
+        binding.deviceNameLayout.error =
+            if (showWarning && name.length > RayClipSettings.MAX_DEVICE_NAME_LENGTH)
+                getString(R.string.device_name_limit_warning)
+            else null
+        binding.deviceNameEditButton.isEnabled = !editingDeviceName || valid
+        return valid
+    }
+
+    private fun updateBubblePrompt() {
+        val showPrompt = PairStore.isPaired(this) &&
+            pairedTab == R.id.nav_home &&
+            (!RayClipSettings.isBubbleEnabled(this) || !BubbleOverlay.canDrawOverlays(this))
+        binding.bubbleWarningText.visibility = gone(showPrompt)
+        binding.bubbleWarningText.text = getString(
+            if (!BubbleOverlay.canDrawOverlays(this)) {
+                R.string.bubble_warning_permission
+            } else {
+                R.string.bubble_warning_enable
+            }
+        )
+        if (showPrompt) startBubbleWarningAnimation() else stopBubbleWarningAnimation()
+    }
+
+    private fun startBubbleWarningAnimation() {
+        if (bubbleWarningAnimator?.isRunning == true) return
+        val normal = ContextCompat.getColor(this, R.color.rayclip_separator)
+        val warning = ContextCompat.getColor(this, R.color.rayclip_error)
+        binding.bubbleCard.strokeWidth = dp(2)
+        binding.bubbleCard.setStrokeColor(warning)
+        bubbleWarningAnimator = ValueAnimator.ofArgb(warning, normal).apply {
+            duration = 780L
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { animator ->
+                binding.bubbleCard.setStrokeColor(animator.animatedValue as Int)
+            }
+            start()
+        }
+    }
+
+    private fun stopBubbleWarningAnimation() {
+        bubbleWarningAnimator?.cancel()
+        bubbleWarningAnimator = null
+        binding.bubbleCard.strokeWidth = dp(1)
+        binding.bubbleCard.setStrokeColor(ContextCompat.getColor(this, R.color.rayclip_separator))
+    }
+
+    private fun onDeviceNameEditSave() {
+        if (!editingDeviceName) {
+            editingDeviceName = true
+            updateDeviceNameUi()
+            binding.deviceNameInput.requestFocus()
+            return
+        }
+        if (!validateDeviceName(showWarning = true)) return
+        saveDeviceNameNow()
+        editingDeviceName = false
+        updateDeviceNameUi()
+    }
+
+    private fun persistDeviceName() {
+        if (editingDeviceName) return
+        saveDeviceNameNow()
+    }
+
+    private fun saveDeviceNameNow() {
+        val name = binding.deviceNameInput.text?.toString().orEmpty().trim()
+        if (name.isEmpty() || name.length > RayClipSettings.MAX_DEVICE_NAME_LENGTH) return
+        RayClipSettings.setDeviceName(this, name)
+        PairStore.load(this)?.let { pairing ->
+            api.postDeviceName(
+                roomId = pairing.roomId,
+                roomToken = pairing.roomToken,
+                sourceDeviceId = RayClipSettings.getDeviceId(this),
+                sourceDeviceName = RayClipSettings.getDeviceName(this),
+            )
+        }
+    }
+
+    private fun parsePairCodeFromQr(raw: String?): String? {
+        val text = raw?.trim().orEmpty()
+        if (text.length == 6 && text.all(Char::isDigit)) return text
+        val uri = runCatching { Uri.parse(text) }.getOrNull() ?: return null
+        val code = uri.getQueryParameter("code")?.trim().orEmpty()
+        if (code.length != 6 || !code.all(Char::isDigit)) return null
+        val scheme = uri.scheme?.lowercase().orEmpty()
+        val host = uri.host?.lowercase().orEmpty()
+        return if (scheme == "rayclip" || host == "rayclip" || host == "pair") code else null
+    }
+
+    private fun createPairQrBitmap(value: String): Bitmap? = runCatching {
+        val matrix = QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, 860, 860)
+        val size = matrix.width
+        val pixels = IntArray(size * size)
+        // QR is always black-on-white so it stays scannable regardless of theme
+        // (the brand color inverts to white in dark mode).
+        val on = Color.BLACK
+        val off = Color.WHITE
+        for (y in 0 until size) {
+            val row = y * size
+            for (x in 0 until size) {
+                pixels[row + x] = if (matrix.get(x, y)) on else off
+            }
+        }
+        Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).apply {
+            setPixels(pixels, 0, size, 0, 0, size, size)
+        }
+    }.getOrNull()
+
+    private fun spaced(code: String): String =
+        if (code.length == 6) "${code.substring(0, 3)} ${code.substring(3)}" else code
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    @Suppress("BatteryLife")
+    private fun requestIgnoreBattery() {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (pm.isIgnoringBatteryOptimizations(packageName)) {
+            toast("Already exempt"); return
+        }
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+            data = Uri.parse("package:$packageName")
+        }
+        try { startActivity(intent) } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+
+    private fun requestNotifPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val granted = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    companion object {
+        private const val OVERLAY_PERMISSION_WATCH_TIMEOUT_MS = 90_000L
+    }
+}

@@ -48,6 +48,10 @@
     <string name="clipboard_auto_paste_hint">Text clipboards are copied automatically. Just paste on your devices.</string>
     <string name="send_help">Show a small button over other apps for one-tap sends. Long-press it to snooze for 10 minutes.</string>
     <string name="btn_enable_overlay">Floating button (Display over other apps)</string>
+    <string name="bubble_warning_enable">Enable the floating button to send clipboard from any app.</string>
+    <string name="bubble_warning_permission">Allow Display over other apps so Rayclip can show the floating button.</string>
+    <string name="bubble_permission_opening">Allow Display over other apps to enable the floating button</string>
+    <string name="bubble_enabled_toast">Floating button enabled</string>
     <string name="btn_ignore_battery">Disable battery optimization</string>
     <string name="btn_start">Start sync</string>
     <string name="btn_stop">Stop sync</string>
@@ -126,8 +130,8 @@
     <string name="onboarding_get_started">Get started</string>
     <string name="onb1_title">Your clipboard, everywhere</string>
     <string name="onb1_body">Copy on your phone, paste on your Mac — and the other way around. No iCloud, no account.</string>
-    <string name="onb2_title">Pair with a 6-digit code</string>
-    <string name="onb2_body">Like setting up a TV. Your Mac shows a code, you type it here. That\'s the whole setup.</string>
+    <string name="onb2_title">Why the floating button?</string>
+    <string name="onb2_body">Android asks for Display over other apps so Rayclip can show a small send button above apps like WhatsApp, Photos, and Chrome. It only sends when you tap it; it does not read your screen.</string>
     <string name="onb3_title">Encrypted, and private</string>
     <string name="onb3_body">Every clip is end-to-end encrypted — only your paired devices can read it. Send text with one tap, and screenshots too.</string>
 

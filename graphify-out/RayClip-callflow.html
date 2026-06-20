@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>RayClip — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 1327 nodes, 2988 edges, 85 communities. Commit: 5ed7ea6</p>
+<p class="subtitle">Generated from graphify knowledge graph: 1337 nodes, 3008 edges, 83 communities. Commit: c9bef23</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -77,7 +77,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
     <a href="#community-8">Community 8</a>
     <a href="#community-80">Community 80</a>
     <a href="#community-21">Community 21</a>
-    <a href="#community-16">Community 16</a>
+    <a href="#community-2">Community 2</a>
     <a href="#other">Other</a>
 </div>
 
@@ -88,7 +88,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    EXTRACT_PIPELINE_5F350230("Extraction Pipeline<br/><small>403 nodes</small>")
+    EXTRACT_PIPELINE_5F350230("Extraction Pipeline<br/><small>413 nodes</small>")
     class EXTRACT_PIPELINE_5F350230 module;
     BUILD_GRAPH_321CBB04("Graph Build<br/><small>75 nodes</small>")
     class BUILD_GRAPH_321CBB04 module;
@@ -112,23 +112,24 @@ flowchart LR
     class COMMUNITY_8_9FC4FAC0 module;
     COMMUNITY_80_CF395CA3("Community 80<br/><small>27 nodes</small>")
     class COMMUNITY_80_CF395CA3 module;
-    COMMUNITY_21_47BA4108("Community 21<br/><small>25 nodes</small>")
+    COMMUNITY_21_47BA4108("Community 21<br/><small>26 nodes</small>")
     class COMMUNITY_21_47BA4108 module;
-    COMMUNITY_16_BD3EE841("Community 16<br/><small>24 nodes</small>")
-    class COMMUNITY_16_BD3EE841 module;
-    OTHER_D0941E68("Other<br/><small>346 nodes</small>")
+    COMMUNITY_2_8C8DF7B9("Community 2<br/><small>24 nodes</small>")
+    class COMMUNITY_2_8C8DF7B9 module;
+    OTHER_D0941E68("Other<br/><small>345 nodes</small>")
     class OTHER_D0941E68 module;
-    OTHER_D0941E68 -->|references x19| COMMUNITY_80_CF395CA3
-    COMMUNITY_16_BD3EE841 -->|references x18| OTHER_D0941E68
-    OTHER_D0941E68 -->|case of x4| COMMUNITY_16_BD3EE841
+    COMMUNITY_2_8C8DF7B9 -->|method x47| OTHER_D0941E68
+    OTHER_D0941E68 -->|references x14| COMMUNITY_80_CF395CA3
+    OTHER_D0941E68 -->|calls x11| COMMUNITY_2_8C8DF7B9
+    COMMUNITY_2_8C8DF7B9 -->|references x5| COMMUNITY_80_CF395CA3
     COMMUNITY_80_CF395CA3 -->|calls x4| OTHER_D0941E68
     OTHER_D0941E68 -->|implements x3| COMMUNITY_0_B056AD3D
-    EXTRACT_PIPELINE_5F350230 -->|inherits| COMMUNITY_16_BD3EE841
+    EXTRACT_PIPELINE_5F350230 -->|inherits| OTHER_D0941E68
     OTHER_D0941E68 -->|inherits| INGEST_CACHE_UPDATE_FF457338
     COMMUNITY_0_B056AD3D -->|implements| OTHER_D0941E68
     OTHER_D0941E68 -->|contains| ANALYSIS_CLUSTERING_C79796DA
+    OTHER_D0941E68 -->|references| COMMUNITY_21_47BA4108
     OTHER_D0941E68 -->|references| BUILD_GRAPH_321CBB04
-    BUILD_GRAPH_321CBB04 -->|references| OTHER_D0941E68
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -145,19 +146,19 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Extraction Pipeline</td><td>403</td><td><code>1, 4, 7, 10, 11, 12, 14, 17, 18, 23, 27, 28, 29, 32, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>75</td><td><code>13, 15, 31, 62, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>18</td><td><code>25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>79</td><td><code>3, 69, 72, 75</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>50</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>115</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 80</td><td>27</td><td><code>80</code></td></tr><tr><td>Community 21</td><td>25</td><td><code>21</code></td></tr><tr><td>Community 16</td><td>24</td><td><code>16</code></td></tr><tr><td>Other</td><td>346</td><td><code>2, 59, 19, 81, 20, 33, 26, 79, 22, 24, 37, 38, 60, 30, 61, 65, 82, 63, 35, 42, 78, 83, 39, 40, 58, 66, 45, 67, 68, 84, 51, 73, 46, 47, 48, 49, 50, 55, 56, 53, 57</code></td></tr>
+      <tr><td>Extraction Pipeline</td><td>413</td><td><code>1, 7, 4, 10, 11, 12, 14, 17, 18, 23, 27, 28, 29, 32, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>75</td><td><code>13, 15, 31, 62, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>18</td><td><code>25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>79</td><td><code>3, 69, 72, 75</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>50</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>115</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 80</td><td>27</td><td><code>80</code></td></tr><tr><td>Community 21</td><td>26</td><td><code>21</code></td></tr><tr><td>Community 2</td><td>24</td><td><code>2</code></td></tr><tr><td>Other</td><td>345</td><td><code>16, 59, 22, 81, 24, 20, 33, 19, 26, 79, 37, 38, 42, 60, 30, 61, 65, 82, 63, 35, 78, 39, 40, 58, 66, 45, 67, 68, 51, 73, 46, 47, 48, 49, 50, 55, 56, 53, 57</code></td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Core Flow</h4>
-    <div class="arrow-chain">Extraction Pipeline -&gt; Community 16 -&gt; Other -&gt; Community 80 -&gt; Graph Build -&gt; Analysis &amp; Clustering -&gt; Outputs &amp; Docs</div>
+    <div class="arrow-chain">Extraction Pipeline -&gt; Other -&gt; Community 80 -&gt; Graph Build -&gt; Analysis &amp; Clustering -&gt; Outputs &amp; Docs -&gt; CLI &amp; Skill Installers</div>
   </div>
 </div>
 <div class="grid">
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>1327 nodes · 2988 edges · 85 communities (69 shown, 16 thin omitted)</li>
+      <li>1337 nodes · 3008 edges · 83 communities (68 shown, 15 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `LocalFileTransferManager` - 96 edges</li>
@@ -169,75 +170,75 @@ flowchart LR
 <hr>
 <!-- ====== 2. Extraction Pipeline ====== -->
 <h2 id="extract-pipeline">2. Extraction Pipeline</h2>
-<p>Extraction Pipeline groups implementation around android, app, rayclip, localfiletransferkt, mostly in rayclip/android/LocalFileTransfer.kt, rayclip/android/ClipboardSyncService.kt, rayclip/android/MainActivity.kt. This section covers 403 nodes and 891 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Extraction Pipeline groups implementation around app, com, android, rayclip, mostly in rayclip/app/LocalFileTransfer.kt, rayclip/app/MainActivity.kt, rayclip/app/ClipboardSyncService.kt. This section covers 413 nodes and 911 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Extraction Pipeline (403 nodes, 891 edges)
-    subgraph extract_pipeline_rayclip_android_BubbleOverlay_k_ad6adb0e["rayclip/android/BubbleOverlay.kt"]
-        android_bubbleoverlay_bubbleoverlay_8e5cc92a("BubbleOverlay<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_attachtouchh_ab4904e5("attachTouchHandler()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_dp_26d94c7e("dp()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_hide_5645a0a4("hide()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_launchsend_8ac0efef("launchSend()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_overlaytype_7b6249ba("overlayType()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_show_e9848e4a("show()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_showresult_e8ee9ed2("showResult()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        android_bubbleoverlay_bubbleoverlay_snaptoedge_5905512e("snapToEdge()<br/><small>rayclip/android/BubbleOverlay.kt</small>")
-        bubbleview_a63e47b6("BubbleView<br/><small>rayclip/android/BubbleOverlay.kt</small>")
+    %% Section: Extraction Pipeline (413 nodes, 911 edges)
+    subgraph extract_pipeline_rayclip_app_BubbleOverlay_kt_4676399a["rayclip/app/BubbleOverlay.kt"]
+        app_bubbleoverlay_bubbleoverlay_fc008b4a("BubbleOverlay<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_attachtouchhandl_30630e1e("attachTouchHandler()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_dp_f2ec86bb("dp()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_hide_eca1ee4b("hide()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_launchsend_3d8ce880("launchSend()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_overlaytype_440ff21c("overlayType()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_show_b69e63d3("show()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_showresult_40125f83("showResult()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        app_bubbleoverlay_bubbleoverlay_snaptoedge_29c34aa3("snapToEdge()<br/><small>rayclip/app/BubbleOverlay.kt</small>")
+        bubbleview_a63e47b6("BubbleView<br/><small>rayclip/app/BubbleOverlay.kt</small>")
     end
-    subgraph extract_pipeline_android_settings_RayClipSetting_5e1a6d96["android/settings/RayClipSettings.kt"]
-        settings_rayclipsettings_rayclipsettings_70319207("RayClipSettings<br/><small>android/settings/RayClipSettings.kt</small>")
-        settings_rayclipsettings_rayclipsettings_prefs_dbdd3bb8("prefs()<br/><small>android/settings/RayClipSettings.kt</small>")
+    subgraph extract_pipeline_app_settings_RayClipSettings_kt_e9740c91["app/settings/RayClipSettings.kt"]
+        settings_rayclipsettings_rayclipsettings_70319207("RayClipSettings<br/><small>app/settings/RayClipSettings.kt</small>")
+        settings_rayclipsettings_rayclipsettings_prefs_dbdd3bb8("prefs()<br/><small>app/settings/RayClipSettings.kt</small>")
     end
-    subgraph extract_pipeline_rayclip_android_BootReceiver_kt_d95e1fde["rayclip/android/BootReceiver.kt"]
-        android_bootreceiver_bootreceiver_9e0d3804("BootReceiver<br/><small>rayclip/android/BootReceiver.kt</small>")
-        android_bootreceiver_bootreceiver_onreceive_a4dab2ee("onReceive()<br/><small>rayclip/android/BootReceiver.kt</small>")
+    subgraph extract_pipeline_rayclip_app_BootReceiver_kt_e0f7b7e4["rayclip/app/BootReceiver.kt"]
+        app_bootreceiver_bootreceiver_63a1bd44("BootReceiver<br/><small>rayclip/app/BootReceiver.kt</small>")
+        app_bootreceiver_bootreceiver_onreceive_8deac2bf("onReceive()<br/><small>rayclip/app/BootReceiver.kt</small>")
     end
-    subgraph extract_pipeline_rayclip_android_LocalFileTransf_657b8179["rayclip/android/LocalFileTransfer.kt"]
-        android_localfiletransfer_localfiletransfer_038bb072("LocalFileTransfer<br/><small>rayclip/android/LocalFileTransfer.kt</small>")
-        android_localfiletransfer_localfiletransfer_hand_8948e361("handleIncoming()<br/><small>rayclip/android/LocalFileTransfer.kt</small>")
+    subgraph extract_pipeline_rayclip_app_LocalFileTransfer_k_af9ecfcb["rayclip/app/LocalFileTransfer.kt"]
+        app_localfiletransfer_localfiletransfer_154d0d0c("LocalFileTransfer<br/><small>rayclip/app/LocalFileTransfer.kt</small>")
+        app_localfiletransfer_localfiletransfer_handlein_7a743ed9("handleIncoming()<br/><small>rayclip/app/LocalFileTransfer.kt</small>")
     end
-    android_clipboardsyncservice_clipboardsyncservic_ab207719("ClipboardSyncService<br/><small>rayclip/android/ClipboardSyncService.kt</small>")
-    android_mainactivity_mainactivity_eafca890("MainActivity<br/><small>rayclip/android/MainActivity.kt</small>")
-    android_bootreceiver_bootreceiver_9e0d3804 -->|method| android_bootreceiver_bootreceiver_onreceive_a4dab2ee
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_attachtouchh_ab4904e5
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_dp_26d94c7e
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_hide_5645a0a4
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_launchsend_8ac0efef
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_overlaytype_7b6249ba
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_show_e9848e4a
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_showresult_e8ee9ed2
-    android_bubbleoverlay_bubbleoverlay_8e5cc92a -->|method| android_bubbleoverlay_bubbleoverlay_snaptoedge_5905512e
-    bubbleview_a63e47b6 -->|calls| android_bubbleoverlay_bubbleoverlay_show_e9848e4a
-    android_bubbleoverlay_bubbleoverlay_show_e9848e4a -->|calls| android_bubbleoverlay_bubbleoverlay_attachtouchh_ab4904e5
-    android_bubbleoverlay_bubbleoverlay_show_e9848e4a -->|calls| android_bubbleoverlay_bubbleoverlay_dp_26d94c7e
-    android_bubbleoverlay_bubbleoverlay_show_e9848e4a -->|calls| android_bubbleoverlay_bubbleoverlay_overlaytype_7b6249ba
-    android_bubbleoverlay_bubbleoverlay_attachtouchh_ab4904e5 -->|calls| android_bubbleoverlay_bubbleoverlay_launchsend_8ac0efef
-    android_bubbleoverlay_bubbleoverlay_attachtouchh_ab4904e5 -->|calls| android_bubbleoverlay_bubbleoverlay_snaptoedge_5905512e
-    android_bubbleoverlay_bubbleoverlay_snaptoedge_5905512e -->|calls| android_bubbleoverlay_bubbleoverlay_dp_26d94c7e
-    android_localfiletransfer_localfiletransfer_038bb072 -->|method| android_localfiletransfer_localfiletransfer_hand_8948e361
+    app_clipboardsyncservice_clipboardsyncservice_1c5d78ff("ClipboardSyncService<br/><small>rayclip/app/ClipboardSyncService.kt</small>")
+    app_mainactivity_mainactivity_5abbdbdb("MainActivity<br/><small>rayclip/app/MainActivity.kt</small>")
+    app_bootreceiver_bootreceiver_63a1bd44 -->|method| app_bootreceiver_bootreceiver_onreceive_8deac2bf
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_attachtouchhandl_30630e1e
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_dp_f2ec86bb
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_hide_eca1ee4b
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_launchsend_3d8ce880
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_overlaytype_440ff21c
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_show_b69e63d3
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_showresult_40125f83
+    app_bubbleoverlay_bubbleoverlay_fc008b4a -->|method| app_bubbleoverlay_bubbleoverlay_snaptoedge_29c34aa3
+    bubbleview_a63e47b6 -->|calls| app_bubbleoverlay_bubbleoverlay_show_b69e63d3
+    app_bubbleoverlay_bubbleoverlay_show_b69e63d3 -->|calls| app_bubbleoverlay_bubbleoverlay_attachtouchhandl_30630e1e
+    app_bubbleoverlay_bubbleoverlay_show_b69e63d3 -->|calls| app_bubbleoverlay_bubbleoverlay_dp_f2ec86bb
+    app_bubbleoverlay_bubbleoverlay_show_b69e63d3 -->|calls| app_bubbleoverlay_bubbleoverlay_overlaytype_440ff21c
+    app_bubbleoverlay_bubbleoverlay_attachtouchhandl_30630e1e -->|calls| app_bubbleoverlay_bubbleoverlay_launchsend_3d8ce880
+    app_bubbleoverlay_bubbleoverlay_attachtouchhandl_30630e1e -->|calls| app_bubbleoverlay_bubbleoverlay_snaptoedge_29c34aa3
+    app_bubbleoverlay_bubbleoverlay_snaptoedge_29c34aa3 -->|calls| app_bubbleoverlay_bubbleoverlay_dp_f2ec86bb
+    app_localfiletransfer_localfiletransfer_154d0d0c -->|method| app_localfiletransfer_localfiletransfer_handlein_7a743ed9
     settings_rayclipsettings_rayclipsettings_70319207 -->|method| settings_rayclipsettings_rayclipsettings_prefs_dbdd3bb8
-    %% Omitted for readability: 385 nodes, 0 edges
-    class android_bubbleoverlay_bubbleoverlay_8e5cc92a klass;
-    class android_bubbleoverlay_bubbleoverlay_attachtouchh_ab4904e5 function;
-    class android_bubbleoverlay_bubbleoverlay_dp_26d94c7e function;
-    class android_bubbleoverlay_bubbleoverlay_hide_5645a0a4 function;
-    class android_bubbleoverlay_bubbleoverlay_launchsend_8ac0efef function;
-    class android_bubbleoverlay_bubbleoverlay_overlaytype_7b6249ba function;
-    class android_bubbleoverlay_bubbleoverlay_show_e9848e4a function;
-    class android_bubbleoverlay_bubbleoverlay_showresult_e8ee9ed2 function;
-    class android_bubbleoverlay_bubbleoverlay_snaptoedge_5905512e function;
+    %% Omitted for readability: 395 nodes, 0 edges
+    class app_bubbleoverlay_bubbleoverlay_fc008b4a klass;
+    class app_bubbleoverlay_bubbleoverlay_attachtouchhandl_30630e1e function;
+    class app_bubbleoverlay_bubbleoverlay_dp_f2ec86bb function;
+    class app_bubbleoverlay_bubbleoverlay_hide_eca1ee4b function;
+    class app_bubbleoverlay_bubbleoverlay_launchsend_3d8ce880 function;
+    class app_bubbleoverlay_bubbleoverlay_overlaytype_440ff21c function;
+    class app_bubbleoverlay_bubbleoverlay_show_b69e63d3 function;
+    class app_bubbleoverlay_bubbleoverlay_showresult_40125f83 function;
+    class app_bubbleoverlay_bubbleoverlay_snaptoedge_29c34aa3 function;
     class bubbleview_a63e47b6 klass;
     class settings_rayclipsettings_rayclipsettings_70319207 entry;
     class settings_rayclipsettings_rayclipsettings_prefs_dbdd3bb8 function;
-    class android_bootreceiver_bootreceiver_9e0d3804 klass;
-    class android_bootreceiver_bootreceiver_onreceive_a4dab2ee function;
-    class android_localfiletransfer_localfiletransfer_038bb072 klass;
-    class android_localfiletransfer_localfiletransfer_hand_8948e361 function;
-    class android_clipboardsyncservice_clipboardsyncservic_ab207719 entry;
-    class android_mainactivity_mainactivity_eafca890 klass;
+    class app_bootreceiver_bootreceiver_63a1bd44 klass;
+    class app_bootreceiver_bootreceiver_onreceive_8deac2bf function;
+    class app_localfiletransfer_localfiletransfer_154d0d0c klass;
+    class app_localfiletransfer_localfiletransfer_handlein_7a743ed9 function;
+    class app_clipboardsyncservice_clipboardsyncservice_1c5d78ff entry;
+    class app_mainactivity_mainactivity_5abbdbdb klass;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -261,243 +262,243 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>LocalFileTransfer.kt</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>LocalFileTransfer.kt</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>LocalFileTransfer.kt node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>LocalFileTransfer.kt node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>2</td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>acquireMulticastLock()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+47 more</td>
-  <td>LocalFileTransfer node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>acquireMulticastLock()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br>+47 more</td>
+  <td>LocalFileTransfer node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>Pairing</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>Pairing</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Pairing node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>Pairing node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>4</td>
-  <td><code>ServerSocket</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>ServerSocket</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>startServer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>ServerSocket node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>startServer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>ServerSocket node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>5</td>
-  <td><code>NsdManager</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>NsdManager</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>NsdManager node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>NsdManager node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>6</td>
-  <td><code>WifiManager</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>WifiManager</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>WifiManager node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>WifiManager node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>7</td>
-  <td><code>PowerManager</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>PowerManager</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PowerManager node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>PowerManager node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>8</td>
-  <td><code>Runnable</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>Runnable</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Runnable node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>Runnable node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>9</td>
-  <td><code>.start()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.start()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>acquireMulticastLock()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>schedulePeerAnnouncement()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>startServer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>.start() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>acquireMulticastLock()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>schedulePeerAnnouncement()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>startServer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>.start() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>10</td>
-  <td><code>.stop()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.stop()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>forceReleaseTransferLocks()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>releaseMulticastLock()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>.stop() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>forceReleaseTransferLocks()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>releaseMulticastLock()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>.stop() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>11</td>
-  <td><code>.sendFromIntent()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.sendFromIntent()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>extractUris()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>prepareSources()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+3 more</td>
-  <td>.sendFromIntent() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>extractUris()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>prepareSources()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br>+3 more</td>
+  <td>.sendFromIntent() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>12</td>
-  <td><code>Intent</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>Intent</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>postReceivedNotification()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>Intent node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>postReceivedNotification()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>Intent node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>13</td>
-  <td><code>.sendScreenshot()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.sendScreenshot()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>cacheBytesForSend()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>releaseTransferLocks()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+1 more</td>
-  <td>.sendScreenshot() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>cacheBytesForSend()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>releaseTransferLocks()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br>+1 more</td>
+  <td>.sendScreenshot() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>14</td>
-  <td><code>ByteArray</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>ByteArray</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>sendSources()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>ByteArray node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>sendSources()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>ByteArray node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>15</td>
-  <td><code>String</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>String</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>String node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>String node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>16</td>
-  <td><code>.sendClipboard()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.sendClipboard()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-cmd">Entry</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>cacheBytesForSend()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>releaseTransferLocks()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+1 more</td>
-  <td>.sendClipboard() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>acquireTransferLocks()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>cacheBytesForSend()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>releaseTransferLocks()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br>+1 more</td>
+  <td>.sendClipboard() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>17</td>
-  <td><code>.sendLowLatencyPayloadWithRetry()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.sendLowLatencyPayloadWithRetry()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>sendClipboard()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>sendScreenshot()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>clearCachedPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>loadCachedPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+1 more</td>
-  <td>.sendLowLatencyPayloadWithRetry() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>sendClipboard()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>sendScreenshot()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>clearCachedPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>loadCachedPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br>+1 more</td>
+  <td>.sendLowLatencyPayloadWithRetry() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>18</td>
-  <td><code>FileSource</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>FileSource</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>FileSource node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>FileSource node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>19</td>
-  <td><code>Int</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>Int</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Int node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>Int node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>20</td>
-  <td><code>.startServer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.startServer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>ServerSocket</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>start()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>handleIncoming()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>registerService()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>.startServer() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>ServerSocket</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>start()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>handleIncoming()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>registerService()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>.startServer() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>21</td>
-  <td><code>.registerService()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.registerService()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>startServer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>startServer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td>No direct outbound edge</td>
-  <td>.registerService() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>.registerService() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>22</td>
-  <td><code>.schedulePeerAnnouncement()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.schedulePeerAnnouncement()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>start()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>start()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td>No direct outbound edge</td>
-  <td>.schedulePeerAnnouncement() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>.schedulePeerAnnouncement() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>23</td>
-  <td><code>Boolean</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>Boolean</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Boolean node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>Boolean node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>24</td>
-  <td><code>.announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>startServer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>localIPv4Addresses()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>.announceLocalPeer() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>startServer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>localIPv4Addresses()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>.announceLocalPeer() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>25</td>
-  <td><code>.discoverPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.discoverPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>sendLowLatencyPayloadWithRetry()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>fetchServerHintPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>loadCachedPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>scanFixedPortPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+1 more</td>
-  <td>.discoverPeer() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>announceLocalPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>sendLowLatencyPayloadWithRetry()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>sendSourcesWithRetry()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>.discoverPeer() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>26</td>
-  <td><code>Long</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>Long</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Long node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>Long node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>27</td>
-  <td><code>.scanFixedPortPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.scanFixedPortPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>localSubnetCandidates()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>Peer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>prioritizeHosts()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+1 more</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>localSubnetCandidates()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>Peer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>prioritizeHosts()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br>+1 more</td>
   <td>Starts scanning or handles scan status.</td>
 </tr>
 <tr>
   <td>28</td>
-  <td><code>.fetchServerHintPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.fetchServerHintPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>loadCachedPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>localIPv4Addresses()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>Peer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br>+2 more</td>
-  <td>.fetchServerHintPeer() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>loadCachedPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>localIPv4Addresses()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>Peer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br>+2 more</td>
+  <td>.fetchServerHintPeer() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>29</td>
-  <td><code>.sendSourcesWithRetry()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>.sendSourcesWithRetry()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>sendFromIntent()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td><code>clearCachedPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>loadCachedPeer()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small><br><code>sendSources()</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
-  <td>.sendSourcesWithRetry() node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td><code>discoverPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>LocalFileTransfer</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>sendFromIntent()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td><code>clearCachedPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>loadCachedPeer()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small><br><code>sendSources()</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
+  <td>.sendSourcesWithRetry() node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>List</code><br><small style="color:var(--muted)">rayclip/android/LocalFileTransfer.kt</small></td>
+  <td><code>List</code><br><small style="color:var(--muted)">rayclip/app/LocalFileTransfer.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>List node in rayclip/android/LocalFileTransfer.kt.</td>
+  <td>List node in rayclip/app/LocalFileTransfer.kt.</td>
 </tr>
 </table>
 
@@ -506,19 +507,19 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>rayclip/android/LocalFileTransfer.kt</code></td><td>81 nodes</td></tr>
-<tr><td><code>rayclip/android/ClipboardSyncService.kt</code></td><td>53 nodes</td></tr>
-<tr><td><code>rayclip/android/MainActivity.kt</code></td><td>49 nodes</td></tr>
-<tr><td><code>android/settings/RayClipSettings.kt</code></td><td>25 nodes</td></tr>
-<tr><td><code>rayclip/android/ScreenshotWatcher.kt</code></td><td>21 nodes</td></tr>
-<tr><td><code>rayclip/android/OnboardingActivity.kt</code></td><td>20 nodes</td></tr>
-<tr><td><code>rayclip/android/BubbleOverlay.kt</code></td><td>18 nodes</td></tr>
-<tr><td><code>rayclip/android/BubbleView.kt</code></td><td>18 nodes</td></tr>
+      <tr><td><code>rayclip/app/LocalFileTransfer.kt</code></td><td>81 nodes</td></tr>
+<tr><td><code>rayclip/app/MainActivity.kt</code></td><td>59 nodes</td></tr>
+<tr><td><code>rayclip/app/ClipboardSyncService.kt</code></td><td>53 nodes</td></tr>
+<tr><td><code>app/settings/RayClipSettings.kt</code></td><td>25 nodes</td></tr>
+<tr><td><code>rayclip/app/ScreenshotWatcher.kt</code></td><td>21 nodes</td></tr>
+<tr><td><code>rayclip/app/OnboardingActivity.kt</code></td><td>20 nodes</td></tr>
+<tr><td><code>rayclip/app/BubbleOverlay.kt</code></td><td>18 nodes</td></tr>
+<tr><td><code>rayclip/app/BubbleView.kt</code></td><td>18 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x311, calls x310, method x221, contains x39. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x319, references x314, method x229, contains x39. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -1940,30 +1941,30 @@ flowchart LR
 
 <!-- ====== 8. Serving API ====== -->
 <h2 id="serve-api">8. Serving API</h2>
-<p>Serving API groups implementation around android, rayclipapikt, app, rayclip, mostly in android/api/RayClipApi.kt. This section covers 31 nodes and 86 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Serving API groups implementation around app, rayclipapikt, android, com, mostly in app/api/RayClipApi.kt. This section covers 31 nodes and 86 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
     %% Section: Serving API (31 nodes, 86 edges)
-    api_rayclipapi_rayclipapi_1945037a("RayClipApi<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_callback_oncomplete_c6c098d3("onComplete()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_fetchlocalpeer_325d76e8("fetchLocalPeer()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_postdevicename_34ad7de3("postDeviceName()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_postlocalpeer_2f1ce30c("postLocalPeer()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_poststatus_fb94c5c7("postStatus()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_fetchlatest_e13fd86e("fetchLatest()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_pairclaim_cb68d425("pairClaim()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_pairnew_d0db6c1b("pairNew()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_pairstatus_4d58df59("pairStatus()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_parseclip_98a503d5("parseClip()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_parselocalpeer_0d7a45cc("parseLocalPeer()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_postclip_2370ddae("postClip()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_postimage_aed76650("postImage()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_request_0fc1b916("request()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_rayclipapi_unpair_8784e61e("unpair()<br/><small>android/api/RayClipApi.kt</small>")
-    api_rayclipapi_callback_2af68524("Callback<br/><small>android/api/RayClipApi.kt</small>")
-    android_app_src_main_java_io_rayclip_android_api_b3ef39b8("JSONObject<br/><small>android/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_1945037a("RayClipApi<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_callback_oncomplete_c6c098d3("onComplete()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_fetchlocalpeer_325d76e8("fetchLocalPeer()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_postdevicename_34ad7de3("postDeviceName()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_postlocalpeer_2f1ce30c("postLocalPeer()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_poststatus_fb94c5c7("postStatus()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_fetchlatest_e13fd86e("fetchLatest()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_pairclaim_cb68d425("pairClaim()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_pairnew_d0db6c1b("pairNew()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_pairstatus_4d58df59("pairStatus()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_parseclip_98a503d5("parseClip()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_parselocalpeer_0d7a45cc("parseLocalPeer()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_postclip_2370ddae("postClip()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_postimage_aed76650("postImage()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_request_0fc1b916("request()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_rayclipapi_unpair_8784e61e("unpair()<br/><small>app/api/RayClipApi.kt</small>")
+    api_rayclipapi_callback_2af68524("Callback<br/><small>app/api/RayClipApi.kt</small>")
+    android_app_src_main_java_com_rayclip_app_api_ra_68ea55a5("JSONObject<br/><small>app/api/RayClipApi.kt</small>")
     api_rayclipapi_rayclipapi_1945037a -->|method| api_rayclipapi_rayclipapi_fetchlatest_e13fd86e
     api_rayclipapi_rayclipapi_1945037a -->|method| api_rayclipapi_rayclipapi_fetchlocalpeer_325d76e8
     api_rayclipapi_rayclipapi_1945037a -->|method| api_rayclipapi_rayclipapi_pairclaim_cb68d425
@@ -1985,9 +1986,9 @@ flowchart LR
     api_rayclipapi_callback_oncomplete_c6c098d3 -->|calls| api_rayclipapi_rayclipapi_pairstatus_4d58df59
     api_rayclipapi_callback_oncomplete_c6c098d3 -->|calls| api_rayclipapi_rayclipapi_postclip_2370ddae
     api_rayclipapi_callback_oncomplete_c6c098d3 -->|calls| api_rayclipapi_rayclipapi_postimage_aed76650
-    api_rayclipapi_rayclipapi_pairnew_d0db6c1b -->|calls| android_app_src_main_java_io_rayclip_android_api_b3ef39b8
+    api_rayclipapi_rayclipapi_pairnew_d0db6c1b -->|calls| android_app_src_main_java_com_rayclip_app_api_ra_68ea55a5
     api_rayclipapi_rayclipapi_pairnew_d0db6c1b -->|calls| api_rayclipapi_rayclipapi_request_0fc1b916
-    api_rayclipapi_rayclipapi_pairclaim_cb68d425 -->|calls| android_app_src_main_java_io_rayclip_android_api_b3ef39b8
+    api_rayclipapi_rayclipapi_pairclaim_cb68d425 -->|calls| android_app_src_main_java_com_rayclip_app_api_ra_68ea55a5
     %% Omitted for readability: 13 nodes, 17 edges
     class api_rayclipapi_rayclipapi_1945037a api;
     class api_rayclipapi_callback_oncomplete_c6c098d3 function;
@@ -2006,7 +2007,7 @@ flowchart LR
     class api_rayclipapi_rayclipapi_request_0fc1b916 function;
     class api_rayclipapi_rayclipapi_unpair_8784e61e function;
     class api_rayclipapi_callback_2af68524 klass;
-    class android_app_src_main_java_io_rayclip_android_api_b3ef39b8 klass;
+    class android_app_src_main_java_com_rayclip_app_api_ra_68ea55a5 klass;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -2030,243 +2031,243 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>RayClipApi.kt</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>RayClipApi.kt</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-endpoint">API</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>RayClipApi.kt node in android/api/RayClipApi.kt.</td>
+  <td>RayClipApi.kt node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>2</td>
-  <td><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-endpoint">API</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>fetchLocalPeer()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>pairClaim()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br>+11 more</td>
-  <td>RayClipApi node in android/api/RayClipApi.kt.</td>
+  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>fetchLocalPeer()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>pairClaim()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br>+11 more</td>
+  <td>RayClipApi node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>PairNew</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>PairNew</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PairNew node in android/api/RayClipApi.kt.</td>
+  <td>PairNew node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>4</td>
-  <td><code>PairClaim</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>PairClaim</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PairClaim node in android/api/RayClipApi.kt.</td>
+  <td>PairClaim node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>5</td>
-  <td><code>PairStatus</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>PairStatus</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PairStatus node in android/api/RayClipApi.kt.</td>
+  <td>PairStatus node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>6</td>
-  <td><code>Clip</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>Clip</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-cmd">Entry</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Clip node in android/api/RayClipApi.kt.</td>
+  <td>Clip node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>7</td>
-  <td><code>Status</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>Status</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Status node in android/api/RayClipApi.kt.</td>
+  <td>Status node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>8</td>
-  <td><code>LocalPeer</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>LocalPeer</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>LocalPeer node in android/api/RayClipApi.kt.</td>
+  <td>LocalPeer node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>9</td>
-  <td><code>Callback</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>Callback</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>Callback node in android/api/RayClipApi.kt.</td>
+  <td><code>onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>Callback node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>10</td>
-  <td><code>.onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>Callback</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>pairClaim()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>pairNew()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br>+3 more</td>
-  <td>.onComplete() node in android/api/RayClipApi.kt.</td>
+  <td><code>Callback</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>pairClaim()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>pairNew()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br>+3 more</td>
+  <td>.onComplete() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>11</td>
-  <td><code>Result</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>Result</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Result node in android/api/RayClipApi.kt.</td>
+  <td>Result node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>12</td>
-  <td><code>T</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>T</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>T node in android/api/RayClipApi.kt.</td>
+  <td>T node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>13</td>
-  <td><code>.pairNew()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.pairNew()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.pairNew() node in android/api/RayClipApi.kt.</td>
+  <td><code>onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.pairNew() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>14</td>
-  <td><code>String</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>String</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>String node in android/api/RayClipApi.kt.</td>
+  <td>String node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>15</td>
-  <td><code>.pairClaim()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.pairClaim()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.pairClaim() node in android/api/RayClipApi.kt.</td>
+  <td><code>onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.pairClaim() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>16</td>
-  <td><code>.pairStatus()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.pairStatus()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.pairStatus() node in android/api/RayClipApi.kt.</td>
+  <td><code>onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.pairStatus() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>17</td>
-  <td><code>.postClip()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.postClip()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-cmd">Entry</span></td>
-  <td><code>onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.postClip() node in android/api/RayClipApi.kt.</td>
+  <td><code>onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.postClip() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>18</td>
-  <td><code>Int</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>Int</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Int node in android/api/RayClipApi.kt.</td>
+  <td>Int node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>19</td>
-  <td><code>.postImage()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.postImage()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.postImage() node in android/api/RayClipApi.kt.</td>
+  <td><code>onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.postImage() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>20</td>
-  <td><code>.postStatus()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.postStatus()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.postStatus() node in android/api/RayClipApi.kt.</td>
+  <td><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.postStatus() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>21</td>
-  <td><code>Boolean</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>Boolean</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Boolean node in android/api/RayClipApi.kt.</td>
+  <td>Boolean node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>22</td>
-  <td><code>.postDeviceName()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.postDeviceName()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.postDeviceName() node in android/api/RayClipApi.kt.</td>
+  <td><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.postDeviceName() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>23</td>
-  <td><code>.postLocalPeer()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.postLocalPeer()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.postLocalPeer() node in android/api/RayClipApi.kt.</td>
+  <td><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.postLocalPeer() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>24</td>
-  <td><code>List</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>List</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>List node in android/api/RayClipApi.kt.</td>
+  <td>List node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>25</td>
-  <td><code>.fetchLocalPeer()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.fetchLocalPeer()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>parseLocalPeer()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.fetchLocalPeer() node in android/api/RayClipApi.kt.</td>
+  <td><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>parseLocalPeer()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.fetchLocalPeer() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>26</td>
-  <td><code>.unpair()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.unpair()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td>.unpair() node in android/api/RayClipApi.kt.</td>
+  <td><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td>.unpair() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>27</td>
-  <td><code>.fetchLatest()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.fetchLatest()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>onComplete()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
-  <td><code>parseClip()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>onComplete()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
+  <td><code>parseClip()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td>Verifies imports, entry points, or version behavior.</td>
 </tr>
 <tr>
   <td>28</td>
-  <td><code>.request()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.request()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>fetchLocalPeer()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>pairClaim()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br>+9 more</td>
+  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>fetchLocalPeer()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>pairClaim()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br>+9 more</td>
   <td>No direct outbound edge</td>
-  <td>.request() node in android/api/RayClipApi.kt.</td>
+  <td>.request() node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>29</td>
-  <td><code>JSONObject</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>JSONObject</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-class">Class</span></td>
-  <td><code>pairClaim()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>pairNew()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>postClip()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br>+4 more</td>
+  <td><code>pairClaim()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>pairNew()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>postClip()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br>+4 more</td>
   <td>No direct outbound edge</td>
-  <td>JSONObject node in android/api/RayClipApi.kt.</td>
+  <td>JSONObject node in app/api/RayClipApi.kt.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>.parseClip()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>.parseClip()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td><span class="tag tag-cmd">Entry</span></td>
-  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">android/api/RayClipApi.kt</small></td>
+  <td><code>fetchLatest()</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small><br><code>RayClipApi</code><br><small style="color:var(--muted)">app/api/RayClipApi.kt</small></td>
   <td>No direct outbound edge</td>
-  <td>.parseClip() node in android/api/RayClipApi.kt.</td>
+  <td>.parseClip() node in app/api/RayClipApi.kt.</td>
 </tr>
 </table>
 
@@ -2275,7 +2276,7 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>android/api/RayClipApi.kt</code></td><td>31 nodes</td></tr>
+      <tr><td><code>app/api/RayClipApi.kt</code></td><td>31 nodes</td></tr>
     </table>
   </div>
   <div class="card">
@@ -4020,12 +4021,12 @@ flowchart LR
 
 <!-- ====== 14. Community 21 ====== -->
 <h2 id="community-21">14. Community 21</h2>
-<p>Community 21 groups implementation around appdelegateswift, mac, app, sources, mostly in mac-app/Sources/AppDelegate.swift. This section covers 25 nodes and 40 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Community 21 groups implementation around appdelegateswift, mac, app, sources, mostly in mac-app/Sources/AppDelegate.swift, mac-app/Sources/SettingsView.swift. This section covers 26 nodes and 41 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Community 21 (25 nodes, 40 edges)
+    %% Section: Community 21 (26 nodes, 41 edges)
     subgraph community_21_mac_app_Sources_AppDelegate_swift_fac0e10e["mac-app/Sources/AppDelegate.swift"]
         sources_appdelegate_appdelegate_a21c1b0c("AppDelegate<br/><small>mac-app/Sources/AppDelegate.swift</small>")
         sources_appdelegate_appdelegate_applicationdidfi_089a5ad4("applicationDidFinishLaunching()<br/><small>mac-app/Sources/AppDelegate.swift</small>")
@@ -4070,7 +4071,7 @@ flowchart LR
     sources_appdelegate_appdelegate_setmenubariconvi_3ccc6b2a -->|calls| sources_appdelegate_appdelegate_togglestatuspopo_291237e6
     sources_appdelegate_appdelegate_createstatusitem_5d7ad876 -->|calls| sources_appdelegate_appdelegate_togglestatuspopo_291237e6
     sources_appdelegate_appdelegate_createstatusitem_5d7ad876 -->|calls| sources_appdelegate_appdelegate_updatestatusitem_27dd8693
-    %% Omitted for readability: 7 nodes, 0 edges
+    %% Omitted for readability: 8 nodes, 0 edges
     class sources_appdelegate_appdelegate_a21c1b0c klass;
     class sources_appdelegate_appdelegate_applicationdidfi_089a5ad4 function;
     class sources_appdelegate_appdelegate_applicationshoul_34b1f2a2 function;
@@ -4251,7 +4252,7 @@ flowchart LR
   <td><code>.toggleStatusPopover()</code><br><small style="color:var(--muted)">mac-app/Sources/AppDelegate.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>AppDelegate</code><br><small style="color:var(--muted)">mac-app/Sources/AppDelegate.swift</small><br><code>createStatusItemIfNeeded()</code><br><small style="color:var(--muted)">mac-app/Sources/AppDelegate.swift</small><br><code>NSPopover</code><br><small style="color:var(--muted)">mac-app/Sources/AppDelegate.swift</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
+  <td><code>Binding</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td>.toggleStatusPopover() node in mac-app/Sources/AppDelegate.swift.</td>
 </tr>
 <tr>
@@ -4310,6 +4311,14 @@ flowchart LR
   <td>No direct outbound edge</td>
   <td>Builds structured prompts for model calls.</td>
 </tr>
+<tr>
+  <td>26</td>
+  <td><code>Binding</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>toggleStatusPopover()</code><br><small style="color:var(--muted)">mac-app/Sources/AppDelegate.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>Binding node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
 </table>
 
 <div class="grid">
@@ -4318,6 +4327,7 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>mac-app/Sources/AppDelegate.swift</code></td><td>23 nodes</td></tr>
+<tr><td><code>mac-app/Sources/SettingsView.swift</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
@@ -4327,66 +4337,75 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 15. Community 16 ====== -->
-<h2 id="community-16">15. Community 16</h2>
-<p>Community 16 groups implementation around mac, app, sources, settingsviewswift, mostly in mac-app/Sources/SettingsView.swift, mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift. This section covers 24 nodes and 42 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 15. Community 2 ====== -->
+<h2 id="community-2">15. Community 2</h2>
+<p>Community 2 groups implementation around mac, app, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift. This section covers 24 nodes and 35 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Community 16 (24 nodes, 42 edges)
-    subgraph community_16_mac_app_Sources_SettingsView_swift_add95fb6["mac-app/Sources/SettingsView.swift"]
-        sources_settingsview_settingsview_1b63630b("SettingsView<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_showingcodevie_8bc7b7b9("showingCodeView()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_init_a4d94a81("init()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_makebrandedqrc_2ac36d77("makeBrandedQRCode()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_savedevicename_da18771e("saveDeviceName()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_settingssectio_77fbe156("settingsSection()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_settingtoggle_fe3dca4f("settingToggle()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_spaced_f4cda84f("spaced()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_startpairingqr_10d7b7a5("startPairingQRCodeIfNeeded()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_submit_39ec6b82("submit()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_updatelaunchat_5cae6534("updateLaunchAtLogin()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        sources_settingsview_settingsview_welcomerow_47afae1a("welcomeRow()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        attributedstring_a470dd95("AttributedString<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        binding_4a9fb8d9("Binding<br/><small>mac-app/Sources/SettingsView.swift</small>")
-        mac_app_sources_settingsview_swift_bool_f88b4af3("Bool<br/><small>mac-app/Sources/SettingsView.swift</small>")
-    end
-    view_8f3a0754("View")
-    sources_notchcontroller_homecontent_text_73164915("text<br/><small>mac-app/Sources/NotchController.swift</small>")
-    sources_notchview_notchview_centeredhint_bf360e24("centeredHint()<br/><small>mac-app/Sources/NotchView.swift</small>")
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_init_a4d94a81
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_makebrandedqrc_2ac36d77
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_savedevicename_da18771e
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_settingssectio_77fbe156
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_settingtoggle_fe3dca4f
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_showingcodevie_8bc7b7b9
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_spaced_f4cda84f
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_startpairingqr_10d7b7a5
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_submit_39ec6b82
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_updatelaunchat_5cae6534
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_welcomerow_47afae1a
-    sources_settingsview_settingsview_showingcodevie_8bc7b7b9 -->|calls| sources_settingsview_settingsview_makebrandedqrc_2ac36d77
-    sources_settingsview_settingsview_showingcodevie_8bc7b7b9 -->|calls| sources_settingsview_settingsview_spaced_f4cda84f
+    %% Section: Community 2 (24 nodes, 35 edges)
+    sources_notchcontroller_notchcontroller_23030094("NotchController<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_playinco_6bfe0279("playIncomingFeedback()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    mac_app_sources_notchcontroller_swift_cgsize_ff29bbd1("CGSize<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_clearscr_0c3376fc("clearScreenshot()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_collapse_e29577b4("collapseFilesAfterCompletedAnimationIfIdle()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_sethover_bdd00871("setHovering()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_deactiva_5013debc("deactivate()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_makeinco_d7310cc0("makeIncomingSound()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_measuren_6081d750("measureNotch()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_openpair_9f802f75("openPairingQRCode()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_opensett_eee131b2("openSettings()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_playbatt_cfd41c75("playBatteryAlertFeedback()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_playdemo_677b0421("playDemo()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_recomput_db9f2648("recompute()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_senddown_e7a44363("sendDownload()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_setoffli_9fe82f74("setOffline()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_setsound_a30c1b4d("setSoundEnabled()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_showscre_66473fda("showScreenshot()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_clearscr_0c3376fc
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_collapse_e29577b4
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_deactiva_5013debc
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_makeinco_d7310cc0
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_measuren_6081d750
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_openpair_9f802f75
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_opensett_eee131b2
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_playbatt_cfd41c75
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_playdemo_677b0421
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_playinco_6bfe0279
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_recomput_db9f2648
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_senddown_e7a44363
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_sethover_bdd00871
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_setoffli_9fe82f74
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_setsound_a30c1b4d
+    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_showscre_66473fda
+    mac_app_sources_notchcontroller_swift_cgsize_ff29bbd1 -->|calls| sources_notchcontroller_notchcontroller_measuren_6081d750
+    sources_notchcontroller_notchcontroller_showscre_66473fda -->|calls| sources_notchcontroller_notchcontroller_playinco_6bfe0279
+    sources_notchcontroller_notchcontroller_playinco_6bfe0279 -->|calls| sources_notchcontroller_notchcontroller_playbatt_cfd41c75
+    sources_notchcontroller_notchcontroller_playinco_6bfe0279 -->|calls| sources_notchcontroller_notchcontroller_setsound_a30c1b4d
+    sources_notchcontroller_notchcontroller_collapse_e29577b4 -->|calls| sources_notchcontroller_notchcontroller_recomput_db9f2648
+    sources_notchcontroller_notchcontroller_clearscr_0c3376fc -->|calls| sources_notchcontroller_notchcontroller_recomput_db9f2648
+    sources_notchcontroller_notchcontroller_setoffli_9fe82f74 -->|calls| sources_notchcontroller_notchcontroller_recomput_db9f2648
+    sources_notchcontroller_notchcontroller_sethover_bdd00871 -->|calls| sources_notchcontroller_notchcontroller_recomput_db9f2648
     %% Omitted for readability: 6 nodes, 0 edges
-    class sources_settingsview_settingsview_1b63630b klass;
-    class sources_settingsview_settingsview_showingcodevie_8bc7b7b9 function;
-    class sources_settingsview_settingsview_init_a4d94a81 function;
-    class sources_settingsview_settingsview_makebrandedqrc_2ac36d77 function;
-    class sources_settingsview_settingsview_savedevicename_da18771e function;
-    class sources_settingsview_settingsview_settingssectio_77fbe156 async;
-    class sources_settingsview_settingsview_settingtoggle_fe3dca4f function;
-    class sources_settingsview_settingsview_spaced_f4cda84f function;
-    class sources_settingsview_settingsview_startpairingqr_10d7b7a5 function;
-    class sources_settingsview_settingsview_submit_39ec6b82 function;
-    class sources_settingsview_settingsview_updatelaunchat_5cae6534 function;
-    class sources_settingsview_settingsview_welcomerow_47afae1a function;
-    class attributedstring_a470dd95 klass;
-    class binding_4a9fb8d9 klass;
-    class mac_app_sources_settingsview_swift_bool_f88b4af3 klass;
-    class view_8f3a0754 klass;
-    class sources_notchcontroller_homecontent_text_73164915 function;
-    class sources_notchview_notchview_centeredhint_bf360e24 function;
+    class sources_notchcontroller_notchcontroller_23030094 klass;
+    class sources_notchcontroller_notchcontroller_playinco_6bfe0279 function;
+    class mac_app_sources_notchcontroller_swift_cgsize_ff29bbd1 klass;
+    class sources_notchcontroller_notchcontroller_clearscr_0c3376fc function;
+    class sources_notchcontroller_notchcontroller_collapse_e29577b4 function;
+    class sources_notchcontroller_notchcontroller_sethover_bdd00871 function;
+    class sources_notchcontroller_notchcontroller_deactiva_5013debc function;
+    class sources_notchcontroller_notchcontroller_makeinco_d7310cc0 function;
+    class sources_notchcontroller_notchcontroller_measuren_6081d750 function;
+    class sources_notchcontroller_notchcontroller_openpair_9f802f75 function;
+    class sources_notchcontroller_notchcontroller_opensett_eee131b2 function;
+    class sources_notchcontroller_notchcontroller_playbatt_cfd41c75 function;
+    class sources_notchcontroller_notchcontroller_playdemo_677b0421 function;
+    class sources_notchcontroller_notchcontroller_recomput_db9f2648 function;
+    class sources_notchcontroller_notchcontroller_senddown_e7a44363 function;
+    class sources_notchcontroller_notchcontroller_setoffli_9fe82f74 function;
+    class sources_notchcontroller_notchcontroller_setsound_a30c1b4d function;
+    class sources_notchcontroller_notchcontroller_showscre_66473fda function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -4410,30 +4429,306 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>View</code><br><small style="color:var(--muted)"></small></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>View node in project.</td>
+  <td><code>clearScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>collapseFilesAfterCompletedAnimationIfIdle()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>deactivate()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br>+15 more</td>
+  <td>NotchController node in mac-app/Sources/NotchController.swift.</td>
 </tr>
 <tr>
   <td>2</td>
-  <td><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NSImage</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>centeredHint()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>settingToggle()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>showingCodeView()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br>+1 more</td>
-  <td>text node in mac-app/Sources/NotchController.swift.</td>
+  <td>No direct outbound edge</td>
+  <td>NSImage node in mac-app/Sources/NotchController.swift.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>.centeredHint()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>NotchPanel</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>.centeredHint() node in mac-app/Sources/NotchView.swift.</td>
+  <td>NotchPanel node in mac-app/Sources/NotchController.swift.</td>
 </tr>
 <tr>
   <td>4</td>
+  <td><code>NSSound</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>NSSound node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>CGSize</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>measureNotch()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>CGSize node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>.deactivate()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.deactivate() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>.showScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>.showScreenshot() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>.playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>showScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>playBatteryAlertFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>setSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>toggleSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>.playIncomingFeedback() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>.toggleSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>setSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>.toggleSoundEnabled() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>.setSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>toggleSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.setSoundEnabled() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>.collapseFilesAfterCompletedAnimationIfIdle()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>.collapseFilesAfterCompletedAnimationIfIdle() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>.playDemo()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.playDemo() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>.startPairingFromWelcome()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.startPairingFromWelcome() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>.clearScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>.clearScreenshot() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>.setOffline()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>.setOffline() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>.sendDownload()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.sendDownload() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>DownloadItem</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>DownloadItem node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>.setHovering()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>.setHovering() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>.openSettings()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.openSettings() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>.openPairingQRCode()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.openPairingQRCode() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>.playBatteryAlertFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.playBatteryAlertFeedback() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>.recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>clearScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>collapseFilesAfterCompletedAnimationIfIdle()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>.recompute() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>.measureNotch()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>CGSize</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.measureNotch() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>.makeIncomingSound()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.makeIncomingSound() node in mac-app/Sources/NotchController.swift.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>mac-app/Sources/NotchController.swift</code></td><td>24 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: method x18, calls x10, references x7. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 16. Other ====== -->
+<h2 id="other">16. Other</h2>
+<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 345 nodes and 623 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Other (345 nodes, 623 edges)
+    subgraph other_mac_app_Scripts_GeneratePackagingAssets_sw_ec3206a4["mac-app/Scripts/GeneratePackagingAssets.swift"]
+        scripts_generatepackagingassets_bitmap_fed9ddd5("bitmap()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7("CGFloat<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        scripts_generatepackagingassets_renderbackground_dd683a9c("renderBackground()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        scripts_generatepackagingassets_rendericon_1e7115ac("renderIcon()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        mac_app_scripts_generatepackagingassets_swift_in_4ffb2e11("Int<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        nssize_0eabb51c("NSSize<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        scripts_generatepackagingassets_drawpaperclip_7214af8e("drawPaperclip()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        nscolor_1186ad95("NSColor<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        scripts_generatepackagingassets_drawinstallarrow_8388232f("drawInstallArrow()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        scripts_generatepackagingassets_nsshadow_cf9beb2b("NSShadow<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+        scripts_generatepackagingassets_nsshadow_apply_3a2fce0e("apply()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
+    end
+    subgraph other_mac_app_Sources_DownloadsManager_swift_a8570cff["mac-app/Sources/DownloadsManager.swift"]
+        sources_downloadsmanager_downloadsmanager_15318173("DownloadsManager<br/><small>mac-app/Sources/DownloadsManager.swift</small>")
+        sources_downloadsmanager_downloaditem_7e6dadb6("DownloadItem<br/><small>mac-app/Sources/DownloadsManager.swift</small>")
+    end
+    sources_notchcontroller_notchcontroller_activate_a9813c47("activate()<br/><small>mac-app/Sources/NotchController.swift</small>")
+    sources_notchview_notchview_38aa0e44("NotchView<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_pairstore_pairstore_3feb638f("PairStore<br/><small>mac-app/Sources/PairStore.swift</small>")
+    sources_rayclipcrypto_rayclipcrypto_bc270968("RayClipCrypto<br/><small>mac-app/Sources/RayClipCrypto.swift</small>")
+    sources_settingsview_settingsview_1b63630b("SettingsView<br/><small>mac-app/Sources/SettingsView.swift</small>")
+    scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7
+    scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
+    scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
+    mac_app_scripts_generatepackagingassets_swift_in_4ffb2e11 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
+    nssize_0eabb51c -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
+    nssize_0eabb51c -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
+    scripts_generatepackagingassets_drawpaperclip_7214af8e -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
+    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_drawinstallarrow_8388232f
+    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
+    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
+    scripts_generatepackagingassets_drawinstallarrow_8388232f -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
+    scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_cf9beb2b
+    scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_apply_3a2fce0e
+    %% Omitted for readability: 327 nodes, 0 edges
+    class scripts_generatepackagingassets_bitmap_fed9ddd5 function;
+    class mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7 klass;
+    class scripts_generatepackagingassets_renderbackground_dd683a9c function;
+    class scripts_generatepackagingassets_rendericon_1e7115ac function;
+    class mac_app_scripts_generatepackagingassets_swift_in_4ffb2e11 klass;
+    class nssize_0eabb51c klass;
+    class scripts_generatepackagingassets_drawpaperclip_7214af8e entry;
+    class nscolor_1186ad95 klass;
+    class scripts_generatepackagingassets_drawinstallarrow_8388232f function;
+    class scripts_generatepackagingassets_nsshadow_cf9beb2b klass;
+    class scripts_generatepackagingassets_nsshadow_apply_3a2fce0e function;
+    class sources_downloadsmanager_downloadsmanager_15318173 klass;
+    class sources_downloadsmanager_downloaditem_7e6dadb6 klass;
+    class sources_notchcontroller_notchcontroller_activate_a9813c47 function;
+    class sources_notchview_notchview_38aa0e44 klass;
+    class sources_pairstore_pairstore_3feb638f ui;
+    class sources_rayclipcrypto_rayclipcrypto_bc270968 entry;
+    class sources_settingsview_settingsview_1b63630b klass;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>SettingsView.swift</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>SettingsView.swift node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
+<tr>
+  <td>2</td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4441,7 +4736,7 @@ flowchart LR
   <td>SettingsView node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>3</td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4449,12 +4744,28 @@ flowchart LR
   <td>SyncManager node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>4</td>
   <td><code>Bool</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>Bool node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>Mode</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Mode node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>String</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>String node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
   <td>7</td>
@@ -4466,27 +4777,27 @@ flowchart LR
 </tr>
 <tr>
   <td>8</td>
-  <td><code>String</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
+  <td><code>choose</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>String node in mac-app/Sources/SettingsView.swift.</td>
+  <td>choose node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
   <td>9</td>
+  <td><code>entering</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>entering node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
+<tr>
+  <td>10</td>
   <td><code>.init()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td>No direct outbound edge</td>
   <td>.init() node in mac-app/Sources/SettingsView.swift.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>.welcomeRow()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.welcomeRow() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
   <td>11</td>
@@ -4538,14 +4849,6 @@ flowchart LR
 </tr>
 <tr>
   <td>17</td>
-  <td><code>Binding</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Binding node in mac-app/Sources/SettingsView.swift.</td>
-</tr>
-<tr>
-  <td>18</td>
   <td><code>.settingsSection()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-async">Async</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -4553,7 +4856,7 @@ flowchart LR
   <td>.settingsSection() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>18</td>
   <td><code>Content</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4561,15 +4864,15 @@ flowchart LR
   <td>Content node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>19</td>
   <td><code>.makeBrandedQRCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>showingCodeView()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><code>NSSize</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small><br><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>showingCodeView()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td>No direct outbound edge</td>
   <td>.makeBrandedQRCode() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>20</td>
   <td><code>CGFloat</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4577,7 +4880,7 @@ flowchart LR
   <td>CGFloat node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>21</td>
   <td><code>NSImage</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4585,7 +4888,7 @@ flowchart LR
   <td>NSImage node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>22</td>
   <td><code>.spaced()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>showingCodeView()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -4593,312 +4896,15 @@ flowchart LR
   <td>.spaced() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>23</td>
   <td><code>.updateLaunchAtLogin()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td>No direct outbound edge</td>
   <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
-</table>
-
-<div class="grid">
-  <div class="card">
-    <h4>Key Files</h4>
-    <table style="width:100%;font-size:0.85rem;">
-      <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>mac-app/Sources/SettingsView.swift</code></td><td>21 nodes</td></tr>
-<tr><td><code>mac-app/Sources/NotchController.swift</code></td><td>1 nodes</td></tr>
-<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>1 nodes</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x25, method x11, calls x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
-  </div>
-</div>
-<hr>
-
-<!-- ====== 16. Other ====== -->
-<h2 id="other">16. Other</h2>
-<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 346 nodes and 647 internal edges; the diagram shows only representative relationships to stay readable.</p>
-
-<div class="mermaid">
-%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
-flowchart LR
-    %% Section: Other (346 nodes, 647 edges)
-    subgraph other_mac_app_Scripts_GeneratePackagingAssets_sw_ec3206a4["mac-app/Scripts/GeneratePackagingAssets.swift"]
-        scripts_generatepackagingassets_bitmap_fed9ddd5("bitmap()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7("CGFloat<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        scripts_generatepackagingassets_renderbackground_dd683a9c("renderBackground()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        scripts_generatepackagingassets_rendericon_1e7115ac("renderIcon()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        mac_app_scripts_generatepackagingassets_swift_in_4ffb2e11("Int<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        nssize_0eabb51c("NSSize<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        scripts_generatepackagingassets_drawpaperclip_7214af8e("drawPaperclip()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        nscolor_1186ad95("NSColor<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        scripts_generatepackagingassets_drawinstallarrow_8388232f("drawInstallArrow()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        scripts_generatepackagingassets_nsshadow_cf9beb2b("NSShadow<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        scripts_generatepackagingassets_nsshadow_apply_3a2fce0e("apply()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-    end
-    subgraph other_mac_app_Sources_DownloadsManager_swift_a8570cff["mac-app/Sources/DownloadsManager.swift"]
-        sources_downloadsmanager_downloadsmanager_15318173("DownloadsManager<br/><small>mac-app/Sources/DownloadsManager.swift</small>")
-        sources_downloadsmanager_downloaditem_7e6dadb6("DownloadItem<br/><small>mac-app/Sources/DownloadsManager.swift</small>")
-    end
-    subgraph other_mac_app_Sources_NotchController_swift_365c1398["mac-app/Sources/NotchController.swift"]
-        sources_notchcontroller_notchcontroller_23030094("NotchController<br/><small>mac-app/Sources/NotchController.swift</small>")
-        sources_notchcontroller_notchcontroller_activate_a9813c47("activate()<br/><small>mac-app/Sources/NotchController.swift</small>")
-    end
-    sources_notchview_notchview_38aa0e44("NotchView<br/><small>mac-app/Sources/NotchView.swift</small>")
-    sources_pairstore_pairstore_3feb638f("PairStore<br/><small>mac-app/Sources/PairStore.swift</small>")
-    sources_rayclipcrypto_rayclipcrypto_bc270968("RayClipCrypto<br/><small>mac-app/Sources/RayClipCrypto.swift</small>")
-    scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7
-    scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
-    scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
-    mac_app_scripts_generatepackagingassets_swift_in_4ffb2e11 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
-    nssize_0eabb51c -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
-    nssize_0eabb51c -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
-    scripts_generatepackagingassets_drawpaperclip_7214af8e -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
-    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_drawinstallarrow_8388232f
-    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
-    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
-    scripts_generatepackagingassets_drawinstallarrow_8388232f -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
-    scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_cf9beb2b
-    scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_apply_3a2fce0e
-    sources_notchcontroller_notchcontroller_23030094 -->|method| sources_notchcontroller_notchcontroller_activate_a9813c47
-    %% Omitted for readability: 328 nodes, 0 edges
-    class scripts_generatepackagingassets_bitmap_fed9ddd5 function;
-    class mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7 klass;
-    class scripts_generatepackagingassets_renderbackground_dd683a9c function;
-    class scripts_generatepackagingassets_rendericon_1e7115ac function;
-    class mac_app_scripts_generatepackagingassets_swift_in_4ffb2e11 klass;
-    class nssize_0eabb51c klass;
-    class scripts_generatepackagingassets_drawpaperclip_7214af8e entry;
-    class nscolor_1186ad95 klass;
-    class scripts_generatepackagingassets_drawinstallarrow_8388232f function;
-    class scripts_generatepackagingassets_nsshadow_cf9beb2b klass;
-    class scripts_generatepackagingassets_nsshadow_apply_3a2fce0e function;
-    class sources_downloadsmanager_downloadsmanager_15318173 klass;
-    class sources_downloadsmanager_downloaditem_7e6dadb6 klass;
-    class sources_notchcontroller_notchcontroller_23030094 klass;
-    class sources_notchcontroller_notchcontroller_activate_a9813c47 function;
-    class sources_notchview_notchview_38aa0e44 klass;
-    class sources_pairstore_pairstore_3feb638f ui;
-    class sources_rayclipcrypto_rayclipcrypto_bc270968 entry;
-    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
-    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
-    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
-    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
-    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
-    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
-    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
-    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
-    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
-</div>
-
-<h3>Call Details</h3>
-<table class="call-table">
-<tr>
-  <th style="width:5%">#</th>
-  <th style="width:28%">Node</th>
-  <th style="width:10%">Type</th>
-  <th style="width:17%">Caller</th>
-  <th style="width:20%">Callees</th>
-  <th style="width:20%">Description</th>
-</tr>
-<tr>
-  <td>1</td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>activate()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>clearPhoneBattery()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>clearScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br>+46 more</td>
-  <td>NotchController node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>2</td>
-  <td><code>NSImage</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>NSImage node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>3</td>
-  <td><code>NotchPanel</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>NotchPanel node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>4</td>
-  <td><code>NSSound</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>NSSound node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td><code>CGSize</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>measureNotch()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>CGSize node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td><code>.deactivate()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.deactivate() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>7</td>
-  <td><code>.showScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>pin()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>select()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>.showScreenshot() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>8</td>
-  <td><code>.playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>noteClip()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>showScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>playBatteryAlertFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>setSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>showBatteryChargeAlert()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br>+2 more</td>
-  <td>.playIncomingFeedback() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>9</td>
-  <td><code>.toggleSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>setSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>.toggleSoundEnabled() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>.setSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>toggleSoundEnabled()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.setSoundEnabled() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>11</td>
-  <td><code>.collapseFilesAfterCompletedAnimationIfIdle()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>.collapseFilesAfterCompletedAnimationIfIdle() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>12</td>
-  <td><code>.playDemo()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>showFirstRunWelcomePrompt()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.playDemo() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>13</td>
-  <td><code>.startPairingFromWelcome()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.startPairingFromWelcome() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>14</td>
-  <td><code>.clearScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>.clearScreenshot() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>15</td>
-  <td><code>.setOffline()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>activate()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>pin()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>.setOffline() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>16</td>
-  <td><code>.sendDownload()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.sendDownload() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>17</td>
-  <td><code>DownloadItem</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>DownloadItem node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>18</td>
-  <td><code>.setHovering()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>.setHovering() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>19</td>
-  <td><code>.openSettings()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.openSettings() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>20</td>
-  <td><code>.openPairingQRCode()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.openPairingQRCode() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>21</td>
-  <td><code>.playBatteryAlertFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>playIncomingFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><code>presentBatteryAlert()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>.playBatteryAlertFeedback() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>22</td>
-  <td><code>.recompute()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>clearScreenshot()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>collapseFilesAfterCompletedAnimationIfIdle()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br>+3 more</td>
-  <td>No direct outbound edge</td>
-  <td>.recompute() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>23</td>
-  <td><code>.measureNotch()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>activate()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>CGSize</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small><br><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.measureNotch() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
 <tr>
   <td>24</td>
-  <td><code>.makeIncomingSound()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.makeIncomingSound() node in mac-app/Sources/NotchController.swift.</td>
-</tr>
-<tr>
-  <td>25</td>
   <td><code>GeneratePackagingAssets.swift</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
   <td><span class="tag tag-async">Async</span></td>
   <td>External entry / no inbound edge</td>
@@ -4906,7 +4912,7 @@ flowchart LR
   <td>GeneratePackagingAssets.swift node in mac-app/Scripts/GeneratePackagingAssets.swift.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>25</td>
   <td><code>argument()</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -4914,7 +4920,7 @@ flowchart LR
   <td>argument() node in mac-app/Scripts/GeneratePackagingAssets.swift.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>26</td>
   <td><code>String</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4922,7 +4928,7 @@ flowchart LR
   <td>String node in mac-app/Scripts/GeneratePackagingAssets.swift.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>27</td>
   <td><code>bitmap()</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -4930,7 +4936,7 @@ flowchart LR
   <td>bitmap() node in mac-app/Scripts/GeneratePackagingAssets.swift.</td>
 </tr>
 <tr>
-  <td>29</td>
+  <td>28</td>
   <td><code>Int</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4938,12 +4944,20 @@ flowchart LR
   <td>Int node in mac-app/Scripts/GeneratePackagingAssets.swift.</td>
 </tr>
 <tr>
-  <td>30</td>
+  <td>29</td>
   <td><code>NSSize</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>renderBackground()</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small><br><code>renderIcon()</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
+  <td><code>makeBrandedQRCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>renderBackground()</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small><br><code>renderIcon()</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
   <td>NSSize node in mac-app/Scripts/GeneratePackagingAssets.swift.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>NSRect</code><br><small style="color:var(--muted)">mac-app/Scripts/GeneratePackagingAssets.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>NSRect node in mac-app/Scripts/GeneratePackagingAssets.swift.</td>
 </tr>
 </table>
 
@@ -4952,19 +4966,19 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>mac-app/Sources/NotchController.swift</code></td><td>88 nodes</td></tr>
-<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>61 nodes</td></tr>
+      <tr><td><code>mac-app/Sources/NotchController.swift</code></td><td>65 nodes</td></tr>
+<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>62 nodes</td></tr>
 <tr><td><code>HANDOFF.md</code></td><td>28 nodes</td></tr>
+<tr><td><code>mac-app/Sources/SettingsView.swift</code></td><td>24 nodes</td></tr>
 <tr><td><code>mac-app/Scripts/GeneratePackagingAssets.swift</code></td><td>21 nodes</td></tr>
 <tr><td><code>mac-app/Sources/DownloadsManager.swift</code></td><td>15 nodes</td></tr>
 <tr><td><code>mac-app/Sources/PairStore.swift</code></td><td>15 nodes</td></tr>
 <tr><td><code>mac-app/Sources/RayClipCrypto.swift</code></td><td>14 nodes</td></tr>
-<tr><td><code>android/README.md</code></td><td>12 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x228, calls x160, contains x122, method x105. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: references x250, calls x141, contains x122, method x68. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -4975,17 +4989,17 @@ flowchart LR
   <div class="card">
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>Nodes</td><td>1327</td></tr>
-      <tr><td>Edges</td><td>2988</td></tr>
+      <tr><td>Nodes</td><td>1337</td></tr>
+      <tr><td>Edges</td><td>3008</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
-      <tr><td>Communities</td><td>85</td></tr>
+      <tr><td>Communities</td><td>83</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>2958</td></tr>
+      <tr><td>EXTRACTED</td><td>2978</td></tr>
       <tr><td>INFERRED</td><td>30</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -4994,7 +5008,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>RayClip — Architecture Documentation</p>
-  <p>Generated: 2026-06-20 08:38 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-06-20 09:21 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

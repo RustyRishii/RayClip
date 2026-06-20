@@ -1,4 +1,4 @@
 # Keep accessibility service entry points
--keep class io.rayclip.android.RayClipAccessibilityService { *; }
--keep class io.rayclip.android.ClipboardSyncService { *; }
--keep class io.rayclip.android.BootReceiver { *; }
+-keep class com.rayclip.app.RayClipAccessibilityService { *; }
+-keep class com.rayclip.app.ClipboardSyncService { *; }
+-keep class com.rayclip.app.BootReceiver { *; }

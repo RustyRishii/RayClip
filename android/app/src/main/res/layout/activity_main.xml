@@ -388,6 +388,7 @@
                     android:orientation="vertical">
 
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/bubbleCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
@@ -458,6 +459,17 @@
                                 android:text="@string/send_help"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
                                 android:textColor="@color/rayclip_header_subtle" />
+
+                            <TextView
+                                android:id="@+id/bubbleWarningText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="48dp"
+                                android:layout_marginTop="8dp"
+                                android:text="@string/bubble_warning_enable"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="@color/rayclip_error"
+                                android:visibility="gone" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>

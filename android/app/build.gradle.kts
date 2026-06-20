@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "io.rayclip.android"
+    namespace = "com.rayclip.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.rayclip.android"
+        applicationId = "com.rayclip.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
