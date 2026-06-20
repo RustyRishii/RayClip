@@ -66,7 +66,7 @@ struct SettingsView: View {
             }
             deviceName = PairStore.deviceName
         }
-        .onChange(of: syncManager.isPaired) { _, _ in
+        .onChange(of: syncManager.isPaired) { _ in
             deviceName = PairStore.deviceName
             editingDeviceName = false
             deviceNameWarning = nil
@@ -242,7 +242,7 @@ struct SettingsView: View {
                 .textFieldStyle(.roundedBorder)
                 .font(.system(size: 28, weight: .semibold, design: .monospaced))
                 .multilineTextAlignment(.center)
-                .onChange(of: enteredCode) { _, new in
+                .onChange(of: enteredCode) { new in
                     enteredCode = String(new.filter(\.isNumber).prefix(6))
                 }
                 .onSubmit { submit() }
@@ -305,7 +305,7 @@ struct SettingsView: View {
             TextField("e.g. Kevin's Mac", text: $deviceName)
                 .textFieldStyle(.roundedBorder)
                 .disabled(!editingDeviceName)
-                .onChange(of: deviceName) { _, new in
+                .onChange(of: deviceName) { new in
                     if new.trimmingCharacters(in: .whitespacesAndNewlines).count > PairStore.maxDeviceNameLength {
                         deviceNameWarning = "Device name must be 20 characters or less."
                     } else {
@@ -381,7 +381,7 @@ struct SettingsView: View {
                     TextField("e.g. Kevin's Mac", text: $deviceName)
                         .textFieldStyle(.roundedBorder)
                         .disabled(!editingDeviceName)
-                        .onChange(of: deviceName) { _, new in
+                        .onChange(of: deviceName) { new in
                             if new.trimmingCharacters(in: .whitespacesAndNewlines).count > PairStore.maxDeviceNameLength {
                                 deviceNameWarning = "Device name must be 20 characters or less."
                             } else {

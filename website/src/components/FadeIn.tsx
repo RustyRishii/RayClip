@@ -4,14 +4,14 @@ import { motion, type Variants } from "framer-motion";
 import { type ReactNode } from "react";
 
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 6 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
     transition: {
       delay: i * 0.06,
-      duration: 0.45,
-      ease: [0.25, 0.1, 0.25, 1],
+      duration: 0.2,
+      ease: [0.175, 0.885, 0.32, 1.1],
     },
   }),
 };

@@ -3,8 +3,6 @@ import SwiftUI
 @main
 struct RayClipMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var syncManager = SyncManager.shared
-    @AppStorage("isMenuBarIconVisible") var isMenuBarIconVisible = true
 
     init() {
         // The menu bar icon is the app's only UI (it's an LSUIElement app — no
@@ -15,9 +13,8 @@ struct RayClipMacApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Rayclip", systemImage: syncManager.isPaired ? "paperclip" : "paperclip.badge.ellipsis", isInserted: $isMenuBarIconVisible) {
-            MenuBarPanelView(syncManager: syncManager, isMenuBarIconVisible: $isMenuBarIconVisible)
+        Settings {
+            EmptyView()
         }
-        .menuBarExtraStyle(.window)
     }
 }

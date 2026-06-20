@@ -81,7 +81,7 @@
     <string name="toast_snoozed">Floating button snoozed for 10 min</string>
     <string name="toast_unpaired">Device unpaired</string>
     <string name="files_toast_none">No files to send</string>
-    <string name="files_toast_same_wifi">Keep both devices on the same Wi-Fi</string>
+    <string name="files_toast_same_wifi">Keep both devices on Wi-Fi</string>
     <string name="files_toast_failed">File send failed</string>
     <plurals name="files_toast_sending">
         <item quantity="one">Sending file to Mac…</item>
@@ -103,17 +103,6 @@
     <string name="notif_unpaired_title">Rayclip unpaired</string>
     <string name="notif_unpaired_body">%1$s unpaired this device. Tap to pair again.</string>
     <string name="notif_events_channel">Pairing &amp; alerts</string>
-
-    <!-- Home-screen battery widget -->
-    <string name="battery_widget_name">Rayclip Battery</string>
-    <string name="battery_widget_description">Shows the battery level of this phone and your paired Mac.</string>
-    <string name="battery_widget_title">Rayclip Battery</string>
-    <string name="battery_widget_refresh">Refresh</string>
-    <string name="battery_widget_phone_label">This phone</string>
-    <string name="battery_widget_mac_fallback">Mac</string>
-    <string name="battery_widget_waiting">Waiting for update</string>
-    <string name="battery_widget_charging">Charging</string>
-    <string name="battery_widget_on_battery">On battery</string>
 
     <!-- Screenshot sync -->
     <string name="title_screenshots">Screenshot sync</string>

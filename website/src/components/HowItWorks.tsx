@@ -36,11 +36,11 @@ function PairedBadge({ show }: { show: boolean }) {
             initial={{ opacity: 0, scale: 0.9, y: 4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ type: "spring", stiffness: 320, damping: 22 }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-semibold text-background"
+            transition={{ duration: 0.2, ease: [0.175, 0.885, 0.32, 1.1] }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-[12px] font-medium leading-4 text-background"
           >
             <Check size={13} strokeWidth={3} />
-            Paired — devices connected
+            Devices Paired
           </motion.div>
         )}
       </AnimatePresence>
@@ -111,13 +111,13 @@ function PairingDemo() {
   }, [run]);
 
   return (
-    <div ref={containerRef} className="card relative overflow-hidden p-6 sm:p-8">
+    <div ref={containerRef} className="card relative overflow-hidden bg-panel p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <div className="inline-flex rounded-full border border-divider bg-panel-2 p-0.5 text-[12px] font-medium">
+        <div className="inline-flex rounded-[6px] border border-divider bg-panel-2 p-0.5 text-[12px] font-medium leading-4">
           {(
             [
               { id: "qr" as Mode, label: "Scan QR", icon: QrCode },
-              { id: "code" as Mode, label: "6-digit code", icon: ScanLine },
+              { id: "code" as Mode, label: "6-Digit Code", icon: ScanLine },
             ]
           ).map((opt) => {
             const active = mode === opt.id;
@@ -126,17 +126,12 @@ function PairingDemo() {
                 key={opt.id}
                 type="button"
                 onClick={() => switchMode(opt.id)}
-                className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${
-                  active ? "text-background" : "text-muted hover:text-foreground"
+                className={`inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 transition-colors duration-150 ${
+                  active
+                    ? "bg-foreground text-background"
+                    : "text-muted hover:text-foreground"
                 }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="pairing-tab"
-                    className="absolute inset-0 -z-10 rounded-full bg-foreground"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
                 <opt.icon size={13} strokeWidth={2.2} />
                 {opt.label}
               </button>
@@ -147,12 +142,9 @@ function PairingDemo() {
         <button
           type="button"
           onClick={() => run(mode)}
-          className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-divider px-2.5 py-1.5 text-[11px] font-medium text-muted transition-colors hover:text-foreground"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] border border-divider bg-panel px-2 text-[12px] font-medium leading-4 text-muted transition-colors duration-150 hover:bg-panel-2 hover:text-foreground"
         >
-          <RotateCcw
-            size={12}
-            className="transition-transform duration-500 group-hover:-rotate-180"
-          />
+          <RotateCcw size={12} />
           <span className="hidden sm:inline">Replay</span>
         </button>
       </div>
@@ -164,15 +156,14 @@ function PairingDemo() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             className="mt-6 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center"
           >
-            {/* Mac displays QR */}
-            <div className="rounded-[12px] border border-divider bg-panel-2 p-4">
-              <p className="text-[10px] font-medium uppercase tracking-[1.5px] text-muted-2">
-                Mac shows
+            <div className="rounded-[6px] border border-divider bg-panel-2 p-4">
+              <p className="text-[12px] font-medium leading-4 text-muted-2">
+                Mac Shows
               </p>
-              <div className="mx-auto mt-3 w-[112px] rounded-[10px] border border-divider bg-panel p-2.5">
+              <div className="mx-auto mt-3 w-[112px] rounded-[6px] border border-divider bg-panel p-2.5">
                 <QRMatrix />
               </div>
             </div>
@@ -182,12 +173,11 @@ function PairingDemo() {
               <span className="block sm:hidden">↓</span>
             </div>
 
-            {/* Android scans */}
-            <div className="rounded-[12px] border border-divider bg-panel p-4">
-              <p className="text-[10px] font-medium uppercase tracking-[1.5px] text-muted-2">
-                Android scans
+            <div className="rounded-[6px] border border-divider bg-panel p-4">
+              <p className="text-[12px] font-medium leading-4 text-muted-2">
+                Android Scans
               </p>
-              <div className="relative mx-auto mt-3 w-[112px] overflow-hidden rounded-[10px] border border-divider bg-panel p-2.5">
+              <div className="relative mx-auto mt-3 w-[112px] overflow-hidden rounded-[6px] border border-divider bg-panel p-2.5">
                 <div className={scanning ? "opacity-45" : "opacity-100 transition-opacity duration-300"}>
                   <QRMatrix />
                 </div>
@@ -224,12 +214,12 @@ function PairingDemo() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             className="mt-6 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center"
           >
-            <div className="rounded-[12px] border border-divider bg-panel-2 p-4">
-              <p className="text-[10px] font-medium uppercase tracking-[1.5px] text-muted-2">
-                Mac shows
+            <div className="rounded-[6px] border border-divider bg-panel-2 p-4">
+              <p className="text-[12px] font-medium leading-4 text-muted-2">
+                Mac Shows
               </p>
               <div className="mt-3 flex gap-1.5">
                 {CODE.map((d, i) => (
@@ -244,19 +234,15 @@ function PairingDemo() {
             </div>
 
             <div className="flex items-center justify-center">
-              <motion.span
-                className="text-muted-2"
-                animate={{ x: [0, 5, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
+              <span className="text-muted-2">
                 <span className="hidden sm:block">→</span>
                 <span className="block sm:hidden">↓</span>
-              </motion.span>
+              </span>
             </div>
 
-            <div className="rounded-[12px] border border-divider bg-panel p-4">
-              <p className="text-[10px] font-medium uppercase tracking-[1.5px] text-muted-2">
-                Android enters
+            <div className="rounded-[6px] border border-divider bg-panel p-4">
+              <p className="text-[12px] font-medium leading-4 text-muted-2">
+                Android Enters
               </p>
               <div className="mt-3 flex gap-1.5">
                 {CODE.map((d, i) => {
@@ -298,18 +284,18 @@ function PairingDemo() {
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="px-5 py-24 sm:px-6 md:py-32">
-      <div className="mx-auto max-w-[1080px]">
+    <section id="how-it-works" className="border-y border-divider bg-panel-2 px-5 py-20 sm:px-6 md:py-24 xl:px-8">
+      <div className="mx-auto max-w-[1200px]">
         <FadeIn>
-          <p className="text-[12px] font-medium uppercase tracking-[2.5px] text-muted-2">
-            How it works
+          <p className="text-[13px] font-medium leading-5 text-muted-2">
+            How It Works
           </p>
-          <h2 className="mt-3 max-w-[16ch] text-[2rem] font-semibold tracking-[-0.02em] sm:text-[2.6rem]">
-            Two minutes to connected.
+          <h2 className="mt-2 max-w-[18ch] text-[32px] font-semibold leading-10 text-foreground sm:text-[40px] sm:leading-[48px]">
+            Pair once. Move clips whenever.
           </h2>
         </FadeIn>
 
-        <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-2 md:gap-16 md:items-center">
+        <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-12 md:items-center">
           <div className="space-y-8">
             {steps.map((step, i) => (
               <FadeIn key={step.num} delay={i + 1}>
@@ -318,10 +304,10 @@ export function HowItWorks() {
                     {step.num}
                   </span>
                   <div className="flex-1 border-l border-divider pl-5">
-                    <h3 className="text-[18px] font-semibold tracking-tight">
+                    <h3 className="text-[18px] font-semibold leading-7 text-foreground">
                       {step.title}
                     </h3>
-                    <p className="mt-2 max-w-[42ch] text-[14px] leading-relaxed text-muted">
+                    <p className="mt-2 max-w-[44ch] text-[14px] leading-5 text-muted">
                       {step.desc}
                     </p>
                   </div>

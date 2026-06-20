@@ -1,16 +1,16 @@
 # Graph Report - RayClip  (2026-06-18)
 
 ## Corpus Check
-- 94 files · ~187,678 words
+- 94 files · ~188,353 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1369 nodes · 3026 edges · 84 communities (67 shown, 17 thin omitted)
+- 1369 nodes · 3032 edges · 84 communities (67 shown, 17 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `63928150`
+- Built from commit: `cf051f72`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -97,7 +97,7 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `LocalFileTransferManager` - 93 edges
-2. `NotchController` - 65 edges
+2. `NotchController` - 66 edges
 3. `LocalFileTransfer` - 57 edges
 4. `SyncManager` - 57 edges
 5. `MainActivity` - 44 edges
@@ -146,7 +146,7 @@ Nodes (21): Boolean, Context, Int, Intent, Notification, Pairing, RayClipApi, St
 
 ### Community 5 - "Community 5"
 Cohesion: 0.06
-Nodes (29): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, GitHubIcon(), GitHubIconProps (+21 more)
+Nodes (28): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, GitHubIcon(), GitHubIconProps (+20 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.09
@@ -373,7 +373,7 @@ Cohesion: 0.50
 Nodes (3): Mode, choose, entering
 
 ## Knowledge Gaps
-- **324 isolated node(s):** `Int`, `String`, `Context`, `Intent`, `ValueAnimator` (+319 more)
+- **323 isolated node(s):** `Int`, `String`, `Context`, `Intent`, `ValueAnimator` (+318 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -384,13 +384,13 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
-- **Why does `SettingsView` connect `Community 16` to `Community 83`, `Community 21`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `NotchView` connect `Community 19` to `Community 2`, `Community 38`, `Community 42`, `Community 16`, `Community 24`, `Community 30`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **What connects `Int`, `String`, `Context` to the rest of the system?**
-  _324 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _323 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.08220720720720721 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.0808641975308642 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.05924510272336359 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05960729312762973 - nodes in this community are weakly interconnected._

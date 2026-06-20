@@ -329,6 +329,7 @@ class LocalFileTransfer(private val context: Context) {
     private fun discoverPeer(pairing: Pairing, scanDelayMs: Long = DISCOVERY_TIMEOUT_MS, callback: (Peer?) -> Unit) {
         announceLocalPeer(pairing)
         val done = AtomicBoolean(false)
+        val fallbackStarted = AtomicBoolean(false)
         var discovery: NsdManager.DiscoveryListener? = null
 
         fun finish(peer: Peer?) {
@@ -338,9 +339,30 @@ class LocalFileTransfer(private val context: Context) {
             callback(peer)
         }
 
+        fun startFallbackLookup() {
+            if (!fallbackStarted.compareAndSet(false, true)) return
+            val racedDone = AtomicBoolean(false)
+            val pending = AtomicInteger(2)
+
+            fun resolve(peer: Peer?) {
+                if (done.get()) return
+                if (peer != null && racedDone.compareAndSet(false, true)) {
+                    finish(peer)
+                    return
+                }
+                if (pending.decrementAndGet() == 0 && racedDone.compareAndSet(false, true)) {
+                    finish(null)
+                }
+            }
+
+            val preferred = loadCachedPeer(pairing)?.host
+            scanFixedPortPeer(preferredHost = preferred) { resolve(it) }
+            fetchServerHintPeer(pairing) { resolve(it) }
+        }
+
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(regType: String) {}
-            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) { finish(null) }
+            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) { startFallbackLookup() }
             override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
             override fun onDiscoveryStopped(serviceType: String) {}
             override fun onServiceLost(serviceInfo: NsdServiceInfo) {}
@@ -364,25 +386,12 @@ class LocalFileTransfer(private val context: Context) {
             }
         }
         discovery = listener
-        nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
-        main.postDelayed({
-            val racedDone = AtomicBoolean(false)
-            val pending = AtomicInteger(2)
-
-            fun resolve(peer: Peer?) {
-                if (peer != null && racedDone.compareAndSet(false, true)) {
-                    finish(peer)
-                    return
-                }
-                if (pending.decrementAndGet() == 0 && racedDone.compareAndSet(false, true)) {
-                    finish(null)
-                }
-            }
-
-            val preferred = loadCachedPeer(pairing)?.host
-            scanFixedPortPeer(preferredHost = preferred) { resolve(it) }
-            fetchServerHintPeer(pairing) { resolve(it) }
-        }, scanDelayMs)
+        runCatching {
+            nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+        }.onFailure {
+            startFallbackLookup()
+        }
+        main.postDelayed({ startFallbackLookup() }, scanDelayMs)
     }
 
     private fun scanFixedPortPeer(preferredHost: String? = null, callback: (Peer?) -> Unit) {
@@ -455,7 +464,7 @@ class LocalFileTransfer(private val context: Context) {
                     sources = sources,
                     notifyUser = false,
                     requireAck = false,
-                    connectTimeoutMs = FAST_CONNECT_TIMEOUT_MS,
+                    connectTimeoutMs = CONNECT_TIMEOUT_MS,
                 )
                 if (fromCache) {
                     callback(true)
@@ -467,7 +476,7 @@ class LocalFileTransfer(private val context: Context) {
             return
         }
 
-        val scanDelay = if (attempt == 0) DISCOVERY_TIMEOUT_MS else FAST_DISCOVERY_TIMEOUT_MS
+        val scanDelay = DISCOVERY_TIMEOUT_MS
         discoverPeer(pairing, scanDelayMs = scanDelay) { peer ->
             if (peer == null) {
                 if (attempt < MAX_SEND_RETRIES) {
@@ -479,13 +488,12 @@ class LocalFileTransfer(private val context: Context) {
             }
 
             io.execute {
-                val connectTimeout = if (attempt == 0) CONNECT_TIMEOUT_MS else FAST_CONNECT_TIMEOUT_MS
                 val ok = sendSources(
                     peer,
                     sources,
                     notifyUser = false,
                     requireAck = false,
-                    connectTimeoutMs = connectTimeout,
+                    connectTimeoutMs = CONNECT_TIMEOUT_MS,
                 )
                 if (ok) {
                     callback(true)
@@ -1273,17 +1281,17 @@ class LocalFileTransfer(private val context: Context) {
         private const val MAX_FRAME_SIZE = 4 * 1024 * 1024
         private const val SOCKET_BUFFER_SIZE = 2 * 1024 * 1024
         private const val LARGE_FILE_DIRECT_WRITE_BYTES = 128L * 1024L * 1024L
-        private const val DISCOVERY_TIMEOUT_MS = 450L
-        private const val FAST_DISCOVERY_TIMEOUT_MS = 120L
+        private const val DISCOVERY_TIMEOUT_MS = 900L
+        private const val FAST_DISCOVERY_TIMEOUT_MS = 250L
         private const val PAYLOAD_RETRY_DISCOVERY_TIMEOUT_MS = 300L
         private const val PAYLOAD_RETRY_DELAY_MS = 80L
-        private const val SCAN_TIMEOUT_MS = 150
-        private const val SERVER_HINT_PROBE_TIMEOUT_MS = 250
+        private const val SCAN_TIMEOUT_MS = 350
+        private const val SERVER_HINT_PROBE_TIMEOUT_MS = 700
         private const val PEER_ANNOUNCE_INTERVAL_MS = 25_000L
-        private const val CONNECT_TIMEOUT_MS = 850
-        private const val FAST_CONNECT_TIMEOUT_MS = 320
-        private const val PAYLOAD_RETRY_CONNECT_TIMEOUT_MS = 500
-        private const val MAX_SEND_RETRIES = 4
+        private const val CONNECT_TIMEOUT_MS = 2_500
+        private const val FAST_CONNECT_TIMEOUT_MS = 900
+        private const val PAYLOAD_RETRY_CONNECT_TIMEOUT_MS = 900
+        private const val MAX_SEND_RETRIES = 5
         private const val MAX_PAYLOAD_RETRIES = 2
         private const val ACK_TIMEOUT_MS = 5_000
         private const val SOCKET_TIMEOUT_MS = 30 * 60 * 1000

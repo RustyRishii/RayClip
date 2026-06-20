@@ -268,8 +268,6 @@ class MainActivity : AppCompatActivity() {
     private fun completePairing(pn: RayClipApi.PairNew, peerName: String) {
         stopPolling()
         PairStore.save(this, Pairing(pn.roomId, pn.roomKey, pn.roomToken, peerName))
-        BatterySnapshotStore.updatePeerName(this, peerName)
-        BatteryWidgetProvider.updateAll(this)
         RayClipSettings.setSyncEnabled(this, true)
         ClipboardSyncService.start(this)
         uiState = UiState.CHOOSE
@@ -348,8 +346,6 @@ class MainActivity : AppCompatActivity() {
         stopPolling()
         ClipboardSyncService.stop(this)
         PairStore.clear(this)
-        BatterySnapshotStore.clearPeer(this)
-        BatteryWidgetProvider.updateAll(this)
         uiState = UiState.CHOOSE
         pairedTab = R.id.nav_home
         refreshUi()
@@ -597,8 +593,6 @@ class MainActivity : AppCompatActivity() {
         val name = binding.deviceNameInput.text?.toString().orEmpty().trim()
         if (name.isEmpty() || name.length > RayClipSettings.MAX_DEVICE_NAME_LENGTH) return
         RayClipSettings.setDeviceName(this, name)
-        BatterySnapshotStore.updateLocalName(this, RayClipSettings.getDeviceName(this))
-        BatteryWidgetProvider.updateAll(this)
         PairStore.load(this)?.let { pairing ->
             api.postDeviceName(
                 roomId = pairing.roomId,

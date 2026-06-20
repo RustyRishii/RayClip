@@ -27,7 +27,7 @@ final class LocalFileTransferManager: ObservableObject {
     private static let maxFrameSize = 4 * 1024 * 1024
     private static let maxScreenshotBytes: Int64 = 8 * 1024 * 1024
     private static let maxClipboardBytes: Int64 = 256 * 1024
-    private static let maxFileSendRetries = 4
+    private static let maxFileSendRetries = 5
     private static let payloadSendRetries = 1
     private static let payloadFirstTimeout: TimeInterval = 0.35
     private static let payloadRetryTimeout: TimeInterval = 0.55
@@ -35,18 +35,19 @@ final class LocalFileTransferManager: ObservableObject {
     private static let partialsFolder = ".rayclip-partials"
     private static let stagedPathsDefaultsKey = "rayclip.local-files.staged-paths.v1"
     private static let autoSendOnDropDefaultsKey = "rayclip.local-files.auto-send-on-drop"
-    private static let fixedPortProbeTimeout: TimeInterval = 0.45
-    private static let serverPeerProbeTimeout: TimeInterval = 0.6
+    private static let fixedPortProbeTimeout: TimeInterval = 1.0
+    private static let serverPeerProbeTimeout: TimeInterval = 1.25
     private static let localPeerAnnounceInterval: TimeInterval = 12
     private static let localPeerRefreshDelay: TimeInterval = 0.35
     private static let initialFileSendDelay: TimeInterval = 0.0
-    private static let retryFileSendDelayStep: TimeInterval = 0.25
-    private static let fileConnectTimeout: TimeInterval = 1.45
+    private static let retryFileSendDelayStep: TimeInterval = 0.35
+    private static let fileConnectTimeout: TimeInterval = 2.75
     private static let completionFeedbackDelay: TimeInterval = 0.08
     private static let cachedPeerDefaultsPrefix = "rayclip.local-peer-endpoint.v2."
     private static let fileReceivedRevealSeconds: TimeInterval = 6.4 * 0.65
-    private static let sameWifiRejectRevealSeconds: TimeInterval = 3
-    private static let sameWifiMessage = "Keep both devices on the same Wi-Fi"
+    private static let sameWifiRejectRevealSeconds: TimeInterval = 4
+    private static let reachabilityResumeInterval: TimeInterval = 3
+    private static let transferReachabilityMessage = "Keep both devices on Wi-Fi"
 
     @Published private(set) var dropTargeted = false
     @Published private(set) var pendingFiles: [LocalTransferFile] = []
@@ -71,6 +72,8 @@ final class LocalFileTransferManager: ObservableObject {
     private var outboundTransferID = UUID()
     private var activeOutboundConnection: NWConnection?
     private var activeOutgoingFileIDs = Set<String>()
+    private var reachabilityResumeTimer: DispatchSourceTimer?
+    private var resumePendingWhenReachable = false
 
     private init() {
         restoreStagedState()
@@ -88,6 +91,7 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     func stop() {
+        stopReachabilityResume()
         cancelOutgoingTransfer()
         listener?.cancel()
         listener = nil
@@ -129,13 +133,16 @@ final class LocalFileTransferManager: ObservableObject {
             rejectUnpairedDrop()
             return true
         }
+        start()
         verifyLocalPeerReachableForDrop(pairing: pairing) { [weak self] reachable in
             guard let self else { return }
             guard reachable else {
                 self.rejectSameWifiDrop()
                 return
             }
-            self.loadDropURLs(from: providers)
+            DispatchQueue.main.async {
+                self.loadDropURLs(from: providers)
+            }
         }
         return true
     }
@@ -176,6 +183,7 @@ final class LocalFileTransferManager: ObservableObject {
             rejectUnpairedDrop()
             return
         }
+        start()
         verifyLocalPeerReachableForDrop(pairing: pairing) { [weak self] reachable in
             guard let self else { return }
             guard reachable else {
@@ -258,6 +266,7 @@ final class LocalFileTransferManager: ObservableObject {
 
     func clearPending() {
         let canceled = busy
+        stopReachabilityResume()
         if canceled {
             cancelOutgoingTransfer()
             busy = false
@@ -275,11 +284,27 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     func removePendingFile(id: String) {
-        guard !busy else {
-            statusText = "Wait for this transfer to finish"
+        if busy {
+            guard pendingFiles.contains(where: { $0.id == id }) ||
+                    activeOutgoingFileIDs.contains(id) else {
+                statusText = "Wait for this transfer to finish"
+                return
+            }
+            stopReachabilityResume()
+            cancelOutgoingTransfer()
+            busy = false
+            progress = nil
+            pendingFiles.removeAll { $0.id == id }
+            mergeQueuedIntoPending()
+            statusText = pendingFiles.isEmpty ? "Transfer canceled" : selectionStatus(for: pendingFiles.count)
+            persistStagedState()
+            NotchController.shared.revealFiles(seconds: pendingFiles.isEmpty ? 3 : 5)
             return
         }
         pendingFiles.removeAll { $0.id == id }
+        if pendingFiles.isEmpty {
+            stopReachabilityResume()
+        }
         statusText = selectionStatus(for: pendingFiles.count)
         progress = nil
         persistStagedState()
@@ -498,8 +523,10 @@ final class LocalFileTransferManager: ObservableObject {
     private func rejectSameWifiDrop() {
         DispatchQueue.main.async {
             self.dropTargeted = false
-            self.progress = nil
-            self.statusText = Self.sameWifiMessage
+            if !self.busy {
+                self.progress = nil
+            }
+            self.statusText = Self.transferReachabilityMessage
             NotchController.shared.revealFiles(seconds: Self.sameWifiRejectRevealSeconds)
         }
     }
@@ -601,6 +628,59 @@ final class LocalFileTransferManager: ObservableObject {
         connection?.cancel()
     }
 
+    private func startReachabilityResume() {
+        guard reachabilityResumeTimer == nil else { return }
+        resumePendingWhenReachable = true
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + Self.reachabilityResumeInterval,
+                       repeating: Self.reachabilityResumeInterval)
+        timer.setEventHandler { [weak self] in
+            guard let self else { return }
+            guard self.resumePendingWhenReachable else {
+                self.stopReachabilityResume()
+                return
+            }
+            guard let pairing = PairStore.load() else {
+                self.stopReachabilityResume()
+                return
+            }
+            DispatchQueue.main.async {
+                guard !self.busy, !self.pendingFiles.isEmpty else {
+                    if self.pendingFiles.isEmpty {
+                        self.stopReachabilityResume()
+                    }
+                    return
+                }
+            }
+            self.findPeerEndpoint(pairing: pairing) { [weak self] endpoint in
+                guard let self else { return }
+                guard let endpoint else { return }
+                self.resumePendingFilesWhenReachable(endpoint: endpoint)
+            }
+        }
+        reachabilityResumeTimer = timer
+        timer.resume()
+    }
+
+    private func stopReachabilityResume() {
+        resumePendingWhenReachable = false
+        reachabilityResumeTimer?.cancel()
+        reachabilityResumeTimer = nil
+    }
+
+    private func resumePendingFilesWhenReachable(endpoint: NWEndpoint? = nil) {
+        guard resumePendingWhenReachable else { return }
+        if let endpoint {
+            peerEndpoint = endpoint
+        }
+        stopReachabilityResume()
+        DispatchQueue.main.async {
+            guard !self.busy, !self.pendingFiles.isEmpty else { return }
+            self.statusText = "Phone found. Resuming..."
+            self.sendPending()
+        }
+    }
+
     private func send(files: [LocalTransferFile], clearWhenDone: Bool) {
         guard !busy else {
             statusText = "Wait for this transfer to finish"
@@ -615,6 +695,7 @@ final class LocalFileTransferManager: ObservableObject {
             return
         }
 
+        stopReachabilityResume()
         let transferID = beginOutgoingTransfer()
         let transferIDs = Dictionary(uniqueKeysWithValues: files.map { ($0.id, UUID().uuidString) })
         start()
@@ -651,7 +732,7 @@ final class LocalFileTransferManager: ObservableObject {
                                                     attempt: attempt + 1, transferID: transferID)
                         } else {
                             self.finishSend(success: false,
-                                            message: Self.sameWifiMessage,
+                                            message: Self.transferReachabilityMessage,
                                             clearWhenDone: clearWhenDone, transferID: transferID,
                                             filesInTransfer: files)
                         }
@@ -1089,7 +1170,7 @@ final class LocalFileTransferManager: ObservableObject {
             let normalized = message.lowercased()
             let fileIssue = normalized.contains("could not read") || normalized.contains("could not prepare")
             finishSend(success: false,
-                       message: fileIssue ? message : Self.sameWifiMessage,
+                       message: fileIssue ? message : Self.transferReachabilityMessage,
                        clearWhenDone: clearWhenDone, transferID: transferID,
                        filesInTransfer: files)
             return
@@ -1140,7 +1221,11 @@ final class LocalFileTransferManager: ObservableObject {
                 self.statusText = message
             }
             let shouldAutoSendNext = success && clearWhenDone && self.autoSendOnDropEnabled && !self.pendingFiles.isEmpty
+            let shouldResumeWhenReachable = !success &&
+                message == Self.transferReachabilityMessage &&
+                !self.pendingFiles.isEmpty
             if success {
+                self.stopReachabilityResume()
                 let wasExpanded = NotchController.shared.expanded
                 NotchController.shared.revealFiles(seconds: 3.2)
                 let delay = wasExpanded ? 0 : Self.completionFeedbackDelay
@@ -1153,6 +1238,10 @@ final class LocalFileTransferManager: ObservableObject {
                         self.sendPending()
                     }
                 }
+            } else if shouldResumeWhenReachable {
+                self.startReachabilityResume()
+            } else {
+                self.stopReachabilityResume()
             }
             self.persistStagedState()
             if !success {
@@ -1257,6 +1346,7 @@ final class LocalFileTransferManager: ObservableObject {
                 return txt["room"] == pairing.roomId && txt["device"] != PairStore.deviceId
             })?.endpoint {
                 self.cachePeerEndpoint(endpoint, roomId: pairing.roomId)
+                self.resumePendingFilesWhenReachable(endpoint: endpoint)
             }
         }
         browser.start(queue: queue)
@@ -1346,7 +1436,7 @@ final class LocalFileTransferManager: ObservableObject {
         start()
         queue.async {
             if let endpoint = self.peerEndpoint {
-                self.probeEndpoint(endpoint, timeout: Self.fixedPortProbeTimeout) { reachable in
+                self.probeEndpoint(endpoint, timeout: Self.serverPeerProbeTimeout) { reachable in
                     if reachable {
                         completion(true)
                         return

@@ -6,10 +6,12 @@ set -e
 echo "Building Rayclip native macOS app..."
 
 APP_BUNDLE_ID="com.rayclip.mac"
-WIDGET_BUNDLE_ID="com.rayclip.mac.BatteryWidget"
+MACOS_DEPLOYMENT_TARGET="${MACOS_DEPLOYMENT_TARGET:-12.0}"
+RAYCLIP_ARCHS="${RAYCLIP_ARCHS:-arm64 x86_64}"
+SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+export MACOSX_DEPLOYMENT_TARGET="$MACOS_DEPLOYMENT_TARGET"
 
-# Compile the Swift files into an executable
-swiftc -o Rayclip \
+SOURCES=(
     Sources/RayClipMacApp.swift \
     Sources/RayClipTheme.swift \
     Sources/AppDelegate.swift \
@@ -18,9 +20,7 @@ swiftc -o Rayclip \
     Sources/SyncManager.swift \
     Sources/RayClipConfig.swift \
     Sources/PairStore.swift \
-    Sources/BatterySnapshotStore.swift \
     Sources/MacBatteryMonitor.swift \
-    Sources/BatteryWidgetReloader.swift \
     Sources/RayClipCrypto.swift \
     Sources/RayClipAPI.swift \
     Sources/LocalFileTransferManager.swift \
@@ -28,8 +28,33 @@ swiftc -o Rayclip \
     Sources/NotchShape.swift \
     Sources/NotchController.swift \
     Sources/NotchView.swift \
-    Sources/DownloadsManager.swift \
+    Sources/DownloadsManager.swift
+)
+
+FRAMEWORKS=(
     -framework IOKit
+)
+
+# Compile the Swift files into a universal executable by default so tester
+# builds work on both Apple Silicon and Intel Macs.
+THIN_BINARIES=()
+for ARCH in $RAYCLIP_ARCHS; do
+    OUT="Rayclip-$ARCH"
+    swiftc \
+        -target "$ARCH-apple-macosx$MACOS_DEPLOYMENT_TARGET" \
+        -sdk "$SDKROOT" \
+        -o "$OUT" \
+        "${SOURCES[@]}" \
+        "${FRAMEWORKS[@]}"
+    THIN_BINARIES+=("$OUT")
+done
+
+if [ "${#THIN_BINARIES[@]}" -eq 1 ]; then
+    mv "${THIN_BINARIES[0]}" Rayclip
+else
+    lipo -create -output Rayclip "${THIN_BINARIES[@]}"
+    rm -f "${THIN_BINARIES[@]}"
+fi
 
 # Create the standard macOS App Bundle structure
 APP_DIR="Rayclip.app"
@@ -84,7 +109,7 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
-    <string>13.0</string>
+    <string>$MACOS_DEPLOYMENT_TARGET</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
@@ -96,53 +121,6 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
 </dict>
 </plist>
 EOF
-
-echo "Building Rayclip battery widget extension..."
-PLUGINS_DIR="$APP_DIR/Contents/PlugIns"
-WIDGET_DIR="$PLUGINS_DIR/RayclipBatteryWidget.appex"
-WIDGET_MACOS_DIR="$WIDGET_DIR/Contents/MacOS"
-mkdir -p "$WIDGET_MACOS_DIR"
-
-swiftc -parse-as-library -application-extension -o "$WIDGET_MACOS_DIR/RayclipBatteryWidget" \
-    Sources/BatterySnapshotStore.swift \
-    Widget/RayclipBatteryWidget.swift \
-    -framework WidgetKit \
-    -framework SwiftUI
-
-cat > "$WIDGET_DIR/Contents/Info.plist" << EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
-    <key>CFBundleDisplayName</key>
-    <string>Rayclip Battery</string>
-    <key>CFBundleExecutable</key>
-    <string>RayclipBatteryWidget</string>
-    <key>CFBundleIdentifier</key>
-    <string>$WIDGET_BUNDLE_ID</string>
-    <key>CFBundleInfoDictionaryVersion</key>
-    <string>6.0</string>
-    <key>CFBundleName</key>
-    <string>RayclipBatteryWidget</string>
-    <key>CFBundlePackageType</key>
-    <string>XPC!</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
-    <key>CFBundleVersion</key>
-    <string>1</string>
-    <key>NSExtension</key>
-    <dict>
-        <key>NSExtensionPointIdentifier</key>
-        <string>com.apple.widgetkit-extension</string>
-    </dict>
-</dict>
-</plist>
-EOF
-
-codesign --force --sign - --identifier "$WIDGET_BUNDLE_ID" \
-    --entitlements Entitlements/RayclipBatteryWidget.entitlements "$WIDGET_DIR"
 
 # Code-sign the bundle with an identifier that matches the bundle id.
 # Without this, swiftc's ad-hoc "linker-signed" signature uses the bare

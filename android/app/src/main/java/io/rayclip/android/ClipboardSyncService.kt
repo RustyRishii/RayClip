@@ -146,18 +146,10 @@ class ClipboardSyncService : Service() {
     private fun applyRemoteStatus(status: RayClipApi.Status) {
         if (status.sourceDeviceId == RayClipSettings.getDeviceId(this)) return
         val cleanName = status.sourceDeviceName.trim()
-        val peerName = cleanName.ifEmpty {
-            PairStore.load(this)?.peerDeviceName.orEmpty()
-        }.ifEmpty { getString(R.string.battery_widget_mac_fallback) }
         if (cleanName.isNotEmpty()) {
             PairStore.updatePeerDeviceName(this, cleanName)
-            BatterySnapshotStore.updatePeerName(this, cleanName)
-        }
-        status.battery?.let { battery ->
-            BatterySnapshotStore.updatePeer(this, peerName, battery, status.charging)
         }
         if (cleanName.isNotEmpty() || status.battery != null) {
-            BatteryWidgetProvider.updateAll(this)
             sendBroadcast(Intent(ACTION_PAIRING_UPDATED).setPackage(packageName))
         }
     }
@@ -229,8 +221,6 @@ class ClipboardSyncService : Service() {
         val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { getString(R.string.peer_fallback) }
             ?: getString(R.string.peer_fallback)
         PairStore.clear(this)
-        BatterySnapshotStore.clearPeer(this)
-        BatteryWidgetProvider.updateAll(this)
         RayClipSettings.setSyncEnabled(this, false)
         localFiles?.stop()
         postUnpairedNotification(peer)
@@ -300,8 +290,6 @@ class ClipboardSyncService : Service() {
         if (pct == lastBatteryPct && charging == lastCharging) return
         lastBatteryPct = pct
         lastCharging = charging
-        BatterySnapshotStore.updateLocal(this, RayClipSettings.getDeviceName(this), pct, charging)
-        BatteryWidgetProvider.updateAll(this)
         val p = PairStore.load(this) ?: return
         api.postStatus(
             roomId = p.roomId, roomToken = p.roomToken,

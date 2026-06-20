@@ -1,8 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Clipboard, Lock, Server, Unlock } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType } from "react";
 import { FadeIn } from "./FadeIn";
 
 type IconType = ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
@@ -16,20 +15,20 @@ const flow: { icon: IconType; label: string; value: string; mono?: boolean; dim?
 
 export function Security() {
   return (
-    <section id="security" className="px-5 py-24 sm:px-6 md:py-32">
-      <div className="mx-auto max-w-[1080px]">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 lg:items-center">
+    <section id="security" className="px-5 py-20 sm:px-6 md:py-24 xl:px-8">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-12 lg:items-center">
           <div>
             <FadeIn>
-              <p className="text-[12px] font-medium uppercase tracking-[2.5px] text-muted-2">
+              <p className="text-[13px] font-medium leading-5 text-muted-2">
                 Security
               </p>
-              <h2 className="mt-3 max-w-[14ch] text-[2rem] font-semibold tracking-[-0.02em] sm:text-[2.6rem]">
-                Private by design.
+              <h2 className="mt-2 max-w-[16ch] text-[32px] font-semibold leading-10 text-foreground sm:text-[40px] sm:leading-[48px]">
+                Plaintext stays on your devices.
               </h2>
             </FadeIn>
 
-            <div className="mt-8 space-y-5 text-[14.5px] leading-relaxed text-muted">
+            <div className="mt-6 space-y-4 text-[15px] leading-6 text-muted">
               <FadeIn delay={1}>
                 <p>
                   Clips and images are encrypted on your device, travel as
@@ -47,32 +46,32 @@ export function Security() {
             </div>
 
             <FadeIn delay={3}>
-              <p className="mt-8 inline-block border-l-2 border-foreground/40 pl-3 font-mono text-[12px] text-muted">
+              <p className="mt-8 inline-block rounded-[6px] border border-divider bg-panel-2 px-3 py-2 font-mono text-[12px] leading-4 text-muted">
                 AES-256-GCM · per-pair key · ciphertext only
               </p>
             </FadeIn>
           </div>
 
           <FadeIn delay={1}>
-            <div className="card space-y-2.5 p-5 sm:p-6">
+            <div className="card space-y-2 p-4 sm:p-5">
               {flow.map((row, i) => (
                 <div key={row.label}>
                   <div
-                    className={`flex items-center gap-3 rounded-[10px] border p-3 ${
+                    className={`flex items-center gap-3 rounded-[6px] border p-3 ${
                       row.dim
                         ? "border-dashed border-divider bg-panel-2/50"
                         : "border-divider bg-panel-2"
                     }`}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-divider bg-panel">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-divider bg-panel">
                       <row.icon size={15} className="text-foreground" strokeWidth={1.9} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-medium uppercase tracking-[1.5px] text-muted-2">
+                      <p className="text-[12px] font-medium leading-4 text-muted-2">
                         {row.label}
                       </p>
                       <p
-                        className={`truncate text-[13px] ${
+                        className={`truncate text-[13px] leading-5 ${
                           row.mono ? "font-mono text-[11.5px] text-muted" : "font-medium text-foreground"
                         }`}
                       >
@@ -82,13 +81,9 @@ export function Security() {
                   </div>
                   {i < flow.length - 1 && (
                     <div className="flex justify-center py-0.5">
-                      <motion.span
-                        className="text-[13px] text-muted-2"
-                        animate={{ y: [0, 3, 0] }}
-                        transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.2 }}
-                      >
+                      <span className="text-[13px] text-muted-2">
                         ↓
-                      </motion.span>
+                      </span>
                     </div>
                   )}
                 </div>

@@ -1,4 +1,7 @@
-import { Apple, Smartphone } from "lucide-react";
+import { Download } from "lucide-react";
+
+const DOWNLOAD_URL =
+  "https://wetransfer.com/previews/158b086e3b01b313ca840cafa7fb732f20260620055126/8e79f2";
 
 interface DownloadButtonsProps {
   size?: "default" | "large";
@@ -11,47 +14,31 @@ export function DownloadButtons({
 }: DownloadButtonsProps) {
   const base =
     size === "large"
-      ? "px-6 py-3 text-[15px] min-w-[184px]"
-      : "px-5 py-2.5 text-sm";
-  const iconSize = size === "large" ? 17 : 15;
+      ? "h-14 min-w-[244px] px-7 text-[20px]"
+      : "h-11 px-5 text-[15px]";
+  const iconSize = size === "large" ? 22 : 17;
   const isDark = tone === "dark";
 
-  // Primary always stays high-contrast against its surface.
-  const primary = isDark
-    ? "btn-lift btn-sheen bg-white text-[#0a0a0b] shadow-[0_14px_30px_rgba(0,0,0,0.30)] hover:shadow-[0_18px_40px_rgba(0,0,0,0.40)]"
-    : "btn-primary btn-sheen";
-
-  const ghost = isDark
-    ? "btn-lift border border-white/25 bg-white/10 text-white hover:bg-white/[0.16]"
-    : "btn-lift border border-divider bg-panel text-foreground hover:border-muted-2 hover:bg-panel-2";
+  const buttonTone = isDark
+    ? "border border-white/20 bg-[#171717] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)] transition-colors hover:bg-[#252525]"
+    : "border border-[#171717] bg-[#171717] text-white transition-colors hover:bg-[#252525]";
 
   return (
     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
       <a
-        href="https://github.com/RustyRishii/RayClip/releases"
+        href={DOWNLOAD_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className={`group inline-flex items-center justify-center gap-2.5 rounded-full font-medium ${primary} ${base}`}
+        className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${buttonTone} ${base}`}
+        style={{ color: "#fff" }}
       >
-        <Apple
+        <Download
           size={iconSize}
-          strokeWidth={2.25}
-          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
+          strokeWidth={2.2}
+          color="#fff"
+          className="text-white"
         />
-        Download for Mac
-      </a>
-      <a
-        href="https://github.com/RustyRishii/RayClip/releases"
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`group inline-flex items-center justify-center gap-2.5 rounded-full font-medium ${ghost} ${base}`}
-      >
-        <Smartphone
-          size={iconSize}
-          strokeWidth={2.25}
-          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
-        />
-        Get Android APK
+        <span className="text-white">Download Rayclip</span>
       </a>
     </div>
   );

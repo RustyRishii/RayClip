@@ -585,7 +585,9 @@ final class NotchController: ObservableObject {
         if window != nil { return }
         let panel = NotchPanel(contentRect: NSRect(origin: .zero, size: Self.windowSize))
         panel.controller = self
-        panel.contentView = NSHostingView(rootView: NotchView(controller: self))
+        let hostingView = NotchDropHostingView(rootView: NotchView(controller: self))
+        hostingView.controller = self
+        panel.contentView = hostingView
         window = panel
     }
 
@@ -743,12 +745,136 @@ final class NotchPanel: NSPanel {
     }
 
     private func isEventInsideNotch(_ event: NSEvent) -> Bool {
-        guard let controller else { return false }
+        notchRect().contains(event.locationInWindow)
+    }
+
+    private func notchRect() -> NSRect {
+        guard let controller else { return .zero }
         let size = controller.expanded ? controller.expandedSize : controller.compactSize
-        let location = event.locationInWindow
-        let minX = (frame.width - size.width) / 2
-        let maxX = minX + size.width
-        let minY = frame.height - size.height
-        return location.x >= minX && location.x <= maxX && location.y >= minY && location.y <= frame.height
+        return NSRect(
+            x: (frame.width - size.width) / 2,
+            y: frame.height - size.height,
+            width: size.width,
+            height: size.height
+        )
+    }
+}
+
+final class NotchDropHostingView: NSHostingView<NotchView> {
+    weak var controller: NotchController?
+
+    private let fileDropHorizontalSlop: CGFloat = 42
+    private let fileDropBottomSlop: CGFloat = 30
+    private var fileDragTargeted = false
+
+    required init(rootView: NotchView) {
+        super.init(rootView: rootView)
+        registerForDraggedTypes([.fileURL])
+    }
+
+    @MainActor required dynamic init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        fileDragOperation(for: sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        fileDragOperation(for: sender)
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        setFileDragTargeted(false)
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        hasFileURLs(sender.draggingPasteboard) && isDragInsideFileDropZone(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        defer { setFileDragTargeted(false) }
+        guard isDragInsideFileDropZone(sender) else { return false }
+        let urls = fileURLs(from: sender.draggingPasteboard)
+        guard !urls.isEmpty else { return false }
+        LocalFileTransferManager.shared.stage(urls: urls)
+        return true
+    }
+
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) {
+        setFileDragTargeted(false)
+    }
+
+    private func fileDragOperation(for sender: NSDraggingInfo) -> NSDragOperation {
+        guard hasFileURLs(sender.draggingPasteboard) else {
+            setFileDragTargeted(false)
+            return []
+        }
+        setFileDragTargeted(isDragInsideFileDropZone(sender))
+        return .copy
+    }
+
+    private func isDragInsideFileDropZone(_ sender: NSDraggingInfo) -> Bool {
+        contains(convert(sender.draggingLocation, from: nil), in: fileDropRect())
+    }
+
+    private func setFileDragTargeted(_ targeted: Bool) {
+        guard fileDragTargeted != targeted else { return }
+        fileDragTargeted = targeted
+        LocalFileTransferManager.shared.setDropTargeted(targeted)
+    }
+
+    private func hasFileURLs(_ pasteboard: NSPasteboard) -> Bool {
+        pasteboard.canReadObject(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        )
+    }
+
+    private func fileURLs(from pasteboard: NSPasteboard) -> [URL] {
+        let objects = pasteboard.readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) ?? []
+        return objects.compactMap { object in
+            if let url = object as? URL {
+                return url.isFileURL ? url : nil
+            }
+            if let nsURL = object as? NSURL {
+                let url = nsURL as URL
+                return url.isFileURL ? url : nil
+            }
+            return nil
+        }
+    }
+
+    private func fileDropRect() -> NSRect {
+        notchRect(size: fileDropActivationSize())
+            .insetBy(dx: -fileDropHorizontalSlop, dy: -fileDropBottomSlop)
+            .intersection(bounds)
+    }
+
+    private func fileDropActivationSize() -> CGSize {
+        guard let controller else { return .zero }
+        let compact = controller.compactSize
+        let expanded = controller.expandedSize
+        return CGSize(
+            width: max(compact.width, expanded.width),
+            height: max(compact.height, expanded.height)
+        )
+    }
+
+    private func notchRect(size: CGSize) -> NSRect {
+        return NSRect(
+            x: (bounds.width - size.width) / 2,
+            y: isFlipped ? 0 : bounds.height - size.height,
+            width: size.width,
+            height: size.height
+        )
+    }
+
+    private func contains(_ point: NSPoint, in rect: NSRect) -> Bool {
+        point.x >= rect.minX && point.x <= rect.maxX &&
+            point.y >= rect.minY && point.y <= rect.maxY
     }
 }

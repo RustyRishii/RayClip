@@ -1,6 +1,5 @@
 import SwiftUI
 import AppKit
-import UniformTypeIdentifiers
 
 /// The notch panel content. A black `NotchShape` sits at the top center; its
 /// frame animates between compact and expanded with the bouncy notch spring.
@@ -29,13 +28,6 @@ struct NotchView: View {
 
     private let fileContentWidth: CGFloat = 392
 
-    private var fileDropTargeting: Binding<Bool> {
-        Binding(
-            get: { fileTransfer.dropTargeted },
-            set: { LocalFileTransferManager.shared.setDropTargeted($0) }
-        )
-    }
-
     private enum Motion {
         static let panelRevealDelay: TimeInterval = 0.08
         static let panelShow = Animation.easeOut(duration: 0.12)
@@ -52,6 +44,8 @@ struct NotchView: View {
         let normalized = text.lowercased()
         return normalized.contains("same wi-fi") ||
             normalized.contains("same wifi") ||
+            normalized.contains("keep both devices on wi-fi") ||
+            normalized.contains("keep both devices on wifi") ||
             normalized.contains("connect your android device") ||
             normalized.contains("couldn't reach your phone")
     }
@@ -200,12 +194,6 @@ struct NotchView: View {
                     }
                 }
                 .onHover { controller.setHovering($0) }
-                .onDrop(
-                    of: [UTType.fileURL.identifier],
-                    isTargeted: fileDropTargeting
-                ) { providers in
-                    LocalFileTransferManager.shared.stage(providers: providers)
-                }
 
                 if let batteryPill = controller.batteryPill {
                     BatteryAlertPill(alert: batteryPill)
@@ -233,10 +221,10 @@ struct NotchView: View {
                 dropMagnetized = fileTransfer.dropTargeted
                 syncPanelVisibility(animated: false)
             }
-            .onChange(of: controller.expanded) { _, _ in
+            .onChange(of: controller.expanded) { _ in
                 syncPanelVisibility(animated: true)
             }
-            .onChange(of: fileTransfer.dropTargeted) { _, targeted in
+            .onChange(of: fileTransfer.dropTargeted) { targeted in
                 withAnimation(Motion.dropMagnet) { dropMagnetized = targeted }
                 if targeted {
                     NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
@@ -244,19 +232,19 @@ struct NotchView: View {
                     triggerWifiWarningShake(fileTransfer.statusText)
                 }
             }
-            .onChange(of: controller.lastClipText) { _, text in
+            .onChange(of: controller.lastClipText) { text in
                 guard !text.isEmpty else { return }
                 triggerTextArrivalPulse()
             }
-            .onChange(of: controller.hasScreenshot) { _, hasScreenshot in
+            .onChange(of: controller.hasScreenshot) { hasScreenshot in
                 guard hasScreenshot else { return }
                 triggerScreenshotArrivalPulse()
             }
-            .onChange(of: fileTransfer.statusText) { _, text in
+            .onChange(of: fileTransfer.statusText) { text in
                 triggerFilesStatusPulse(text)
                 triggerWifiWarningShake(text)
             }
-            .onChange(of: fileTransfer.sendCompletionToken) { _, token in
+            .onChange(of: fileTransfer.sendCompletionToken) { token in
                 guard token > 0 else { return }
                 controller.playIncomingFeedback()
                 NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
@@ -742,7 +730,7 @@ struct NotchView: View {
                                 .foregroundStyle(Color.notchTextPrimary)
                                 .lineLimit(1)
                             if fileTransfer.busy {
-                                Text("Keep both devices on the same Wi-Fi")
+                                Text("Sending over local Wi-Fi")
                                     .font(.system(size: 12, weight: .medium, design: .rounded))
                                     .foregroundStyle(Color.notchTextSecondary)
                                     .multilineTextAlignment(.center)
@@ -838,7 +826,7 @@ struct NotchView: View {
                 .background(Capsule().fill(Color.rayClipSecondary.opacity(0.2)))
             HStack(spacing: 6) {
                 Circle().fill(Color.green).frame(width: 7, height: 7)
-                Text("Keep both devices on the same Wi-Fi to share files")
+                Text("Files are shared directly over local Wi-Fi")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundStyle(Color.notchTextTertiary)
                     .lineLimit(1)
@@ -1307,7 +1295,7 @@ private struct LocalFileCard: View {
         .onHover { inside in
             withAnimation(.easeOut(duration: 0.16)) { hovering = inside }
         }
-        .onChange(of: file.name) { _, _ in
+        .onChange(of: file.name) { _ in
             if !editing { draftBaseName = currentBaseName }
         }
     }

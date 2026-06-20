@@ -24,35 +24,35 @@ const items = [
 
 export function WhatMoves() {
   return (
-    <section id="what-moves" className="px-5 py-24 sm:px-6 md:py-32">
-      <div className="mx-auto max-w-[1080px]">
+    <section id="what-moves" className="px-5 py-20 sm:px-6 md:py-24 xl:px-8">
+      <div className="mx-auto max-w-[1200px]">
         <FadeIn>
-          <p className="text-[12px] font-medium uppercase tracking-[2.5px] text-muted-2">
-            What moves
+          <p className="text-[13px] font-medium leading-5 text-muted-2">
+            What Moves
           </p>
-          <h2 className="mt-3 max-w-[18ch] text-[2rem] font-semibold tracking-[-0.02em] sm:text-[2.6rem]">
-            Three things, between your devices.
+          <h2 className="mt-2 max-w-[20ch] text-[32px] font-semibold leading-10 text-foreground sm:text-[40px] sm:leading-[48px]">
+            Three payload types. One clipboard flow.
           </h2>
-          <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-[56ch] text-[16px] leading-6 text-muted">
             All end-to-end encrypted. No accounts, no extra apps, no lock-in.
           </p>
         </FadeIn>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-3 md:mt-16">
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {items.map((item, i) => (
             <FadeIn key={item.title} delay={i + 1}>
               <div className="card group h-full p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-[11px] border border-divider bg-panel-2 transition-colors duration-300 group-hover:bg-foreground">
+                <div className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-divider bg-panel-2 transition-colors duration-150 group-hover:bg-foreground">
                   <item.icon
                     size={19}
                     strokeWidth={1.85}
-                    className="text-foreground transition-colors duration-300 group-hover:text-background"
+                    className="text-foreground transition-colors duration-150 group-hover:text-background"
                   />
                 </div>
-                <h3 className="mt-5 text-[16px] font-semibold tracking-tight">
+                <h3 className="mt-5 text-[16px] font-semibold leading-6 text-foreground">
                   {item.title}
                 </h3>
-                <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted">
+                <p className="mt-2 text-[14px] leading-5 text-muted">
                   {item.description}
                 </p>
               </div>

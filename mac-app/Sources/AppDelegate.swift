@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Combine
 
 /// Owns the app lifecycle and the Settings window.
 ///
@@ -13,6 +14,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     static private(set) var shared: AppDelegate?
 
     private var settingsWindow: NSWindow?
+    private var statusItem: NSStatusItem?
+    private var statusPopover: NSPopover?
+    private var cancellables = Set<AnyCancellable>()
     private var allowImmediateTerminate = false
     private var showingQuitPrompt = false
 
@@ -22,6 +26,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        UserDefaults.standard.set(true, forKey: "isMenuBarIconVisible")
+        setMenuBarIconVisible(true)
+        SyncManager.shared.$isPaired
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.updateStatusItemIcon() }
+            .store(in: &cancellables)
+
         // Register the notification category + delegate (the Copy action on the
         // "screenshot received" banner). Authorization is requested during
         // onboarding, not here, so we don't prompt before the user has paired.
@@ -73,11 +84,73 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             allowImmediateTerminate = true
             return .terminateNow
         case .runInBackground:
-            UserDefaults.standard.set(false, forKey: "isMenuBarIconVisible")
+            setMenuBarIconVisible(false)
             return .terminateCancel
         case .cancel:
             return .terminateCancel
         }
+    }
+
+    func setMenuBarIconVisible(_ visible: Bool) {
+        UserDefaults.standard.set(visible, forKey: "isMenuBarIconVisible")
+        if visible {
+            createStatusItemIfNeeded()
+        } else {
+            statusPopover?.performClose(nil)
+            statusPopover = nil
+            if let statusItem {
+                NSStatusBar.system.removeStatusItem(statusItem)
+            }
+            statusItem = nil
+        }
+    }
+
+    private func createStatusItemIfNeeded() {
+        guard statusItem == nil else {
+            updateStatusItemIcon()
+            return
+        }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = item
+        item.button?.target = self
+        item.button?.action = #selector(toggleStatusPopover(_:))
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        updateStatusItemIcon()
+    }
+
+    private func updateStatusItemIcon() {
+        guard let button = statusItem?.button else { return }
+        let symbol = SyncManager.shared.isPaired ? "paperclip" : "paperclip.badge.ellipsis"
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Rayclip")
+            ?? NSImage(systemSymbolName: "paperclip", accessibilityDescription: "Rayclip")
+        image?.isTemplate = true
+        button.image = image
+        button.imagePosition = .imageOnly
+        button.toolTip = SyncManager.shared.isPaired ? "Rayclip synced" : "Rayclip not paired"
+    }
+
+    @objc private func toggleStatusPopover(_ sender: Any?) {
+        guard let button = statusItem?.button else { return }
+        if statusPopover?.isShown == true {
+            statusPopover?.performClose(sender)
+            return
+        }
+
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.contentSize = CGSize(width: 280, height: 260)
+        popover.contentViewController = NSHostingController(
+            rootView: MenuBarPanelView(
+                syncManager: SyncManager.shared,
+                isMenuBarIconVisible: Binding(
+                    get: { UserDefaults.standard.bool(forKey: "isMenuBarIconVisible") },
+                    set: { [weak self] visible in self?.setMenuBarIconVisible(visible) }
+                )
+            )
+        )
+        statusPopover = popover
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func showSettings(promptPairing: Bool = false) {
