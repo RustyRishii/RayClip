@@ -1,16 +1,16 @@
 # Graph Report - RayClip  (2026-06-20)
 
 ## Corpus Check
-- 90 files · ~189,779 words
+- 91 files · ~190,992 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1337 nodes · 3008 edges · 83 communities (68 shown, 15 thin omitted)
+- 1342 nodes · 3016 edges · 83 communities (68 shown, 15 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c9bef231`
+- Built from commit: `e11317ca`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -145,7 +145,7 @@ Nodes (21): Boolean, Context, Int, Intent, Notification, Pairing, RayClipApi, St
 
 ### Community 5 - "Community 5"
 Cohesion: 0.06
-Nodes (29): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, GitHubIcon(), GitHubIconProps (+21 more)
+Nodes (32): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, GitHubIcon(), GitHubIconProps (+24 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.09
@@ -376,7 +376,7 @@ Cohesion: 0.18
 Nodes (10): HomeContent, screenshot, String, Tab, downloads, files, home, Tone (+2 more)
 
 ## Knowledge Gaps
-- **314 isolated node(s):** `Context`, `Intent`, `ValueAnimator`, `WindowManager`, `Context` (+309 more)
+- **317 isolated node(s):** `Context`, `Intent`, `ValueAnimator`, `WindowManager`, `Context` (+312 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -384,13 +384,13 @@ Nodes (10): HomeContent, screenshot, String, Tab, downloads, files, home, Tone (
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `NotchController` connect `Community 2` to `Community 65`, `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 82`, `Community 20`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
   _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Why does `SettingsView` connect `Community 16` to `Community 21`, `Community 22`?**
   _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **What connects `Context`, `Intent`, `ValueAnimator` to the rest of the system?**
-  _314 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _317 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.08100686498855836 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**

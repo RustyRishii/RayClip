@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DownloadButtons } from "./DownloadButtons";
 import { FadeIn } from "./FadeIn";
 import { GitHubIcon } from "./GitHubIcon";
@@ -28,15 +29,23 @@ export function CTAFooter() {
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-8 sm:flex-row">
           <Logo size="sm" tone="dark" />
-          <a
-            href="https://github.com/RustyRishii/RayClip"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-underline inline-flex items-center gap-2 rounded-[6px] text-[13px] leading-5 text-white/60 transition-colors hover:text-white"
-          >
-            <GitHubIcon size={15} />
-            github.com/RustyRishii/RayClip
-          </a>
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
+            <a
+              href="https://github.com/RustyRishii/RayClip"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-underline inline-flex items-center gap-2 rounded-[6px] text-[13px] leading-5 text-white/60 transition-colors hover:text-white"
+            >
+              <GitHubIcon size={15} />
+              github.com/RustyRishii/RayClip
+            </a>
+            <Link
+              href="/privacy"
+              className="link-underline rounded-[6px] text-[13px] leading-5 text-white/60 transition-colors hover:text-white"
+            >
+              Privacy Policy
+            </Link>
+          </div>
           <p className="text-[13px] leading-5 text-white/50">Self-hostable relay</p>
         </div>
       </div>

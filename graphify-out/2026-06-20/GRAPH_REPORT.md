@@ -5,7 +5,7 @@
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1337 nodes · 3013 edges · 83 communities (68 shown, 15 thin omitted)
+- 1337 nodes · 3008 edges · 83 communities (68 shown, 15 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -164,8 +164,8 @@ Cohesion: 0.18
 Nodes (15): Boolean, Int, JSONObject, List, String, T, Callback, Clip (+7 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.10
-Nodes (19): Activity, Bundle, Context, io, String, Boolean, Context, io (+11 more)
+Cohesion: 0.09
+Nodes (19): Activity, Bundle, com, Context, String, Boolean, com, Context (+11 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.10
@@ -394,6 +394,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.08100686498855836 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.0808641975308642 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07993827160493827 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.12681159420289856 - nodes in this community are weakly interconnected._

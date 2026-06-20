@@ -7,9 +7,10 @@ import { DOWNLOAD_URL } from "./DownloadButtons";
 import { Logo } from "./Logo";
 
 const links = [
-  { href: "#what-moves", label: "What Moves" },
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#security", label: "Security" },
+  { href: "/#what-moves", label: "What Moves" },
+  { href: "/#how-it-works", label: "How It Works" },
+  { href: "/#security", label: "Security" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
 export function Navbar() {
@@ -32,7 +33,7 @@ export function Navbar() {
       }`}
     >
       <nav className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-4 sm:px-6 xl:px-8">
-        <Link href="#home" className="rounded-[6px] transition-opacity hover:opacity-70">
+        <Link href="/" className="rounded-[6px] transition-opacity hover:opacity-70">
           <Logo />
         </Link>
 

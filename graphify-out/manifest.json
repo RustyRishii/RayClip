@@ -170,8 +170,8 @@
     "semantic_hash": ""
   },
   "website/src/components/CTAFooter.tsx": {
-    "mtime": 1781800765.1756368,
-    "ast_hash": "46bcfa99dbf26cba71049e90edf11d5b",
+    "mtime": 1781952276.404807,
+    "ast_hash": "a3e556f4952c1fc704e7b4c592d3a069",
     "semantic_hash": ""
   },
   "website/src/components/DownloadButtons.tsx": {
@@ -205,8 +205,8 @@
     "semantic_hash": ""
   },
   "website/src/components/Navbar.tsx": {
-    "mtime": 1781944702.9499817,
-    "ast_hash": "4a4187634f8b58fa2d03e5fa03537343",
+    "mtime": 1781952242.219628,
+    "ast_hash": "fa3b5b3321ef0d3d756f9c78ca6745f3",
     "semantic_hash": ""
   },
   "website/src/components/Security.tsx": {
@@ -642,6 +642,11 @@
   "android/app/src/main/java/com/rayclip/app/util/RayClipSoundPlayer.kt": {
     "mtime": 1781947157.9426713,
     "ast_hash": "f6db1e6dd590335dc7ea20735f8b5843",
+    "semantic_hash": ""
+  },
+  "website/src/app/privacy/page.tsx": {
+    "mtime": 1781952283.7099183,
+    "ast_hash": "c7a3bbd2ca0ba8d5e43c862e7ede2123",
     "semantic_hash": ""
   }
 }

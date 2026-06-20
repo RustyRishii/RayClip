@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>RayClip — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 1337 nodes, 3008 edges, 83 communities. Commit: c9bef23</p>
+<p class="subtitle">Generated from graphify knowledge graph: 1342 nodes, 3016 edges, 83 communities. Commit: e11317c</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -102,7 +102,7 @@ flowchart LR
     class INGEST_CACHE_UPDATE_FF457338 module;
     SERVE_API_35EC8E86("Serving API<br/><small>31 nodes</small>")
     class SERVE_API_35EC8E86 module;
-    SECURITY_GLOBAL_5B9C6A04("Security &amp; Global Graph<br/><small>50 nodes</small>")
+    SECURITY_GLOBAL_5B9C6A04("Security &amp; Global Graph<br/><small>55 nodes</small>")
     class SECURITY_GLOBAL_5B9C6A04 module;
     COMMUNITY_0_B056AD3D("Community 0<br/><small>115 nodes</small>")
     class COMMUNITY_0_B056AD3D module;
@@ -146,7 +146,7 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Extraction Pipeline</td><td>413</td><td><code>1, 7, 4, 10, 11, 12, 14, 17, 18, 23, 27, 28, 29, 32, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>75</td><td><code>13, 15, 31, 62, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>18</td><td><code>25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>79</td><td><code>3, 69, 72, 75</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>50</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>115</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 80</td><td>27</td><td><code>80</code></td></tr><tr><td>Community 21</td><td>26</td><td><code>21</code></td></tr><tr><td>Community 2</td><td>24</td><td><code>2</code></td></tr><tr><td>Other</td><td>345</td><td><code>16, 59, 22, 81, 24, 20, 33, 19, 26, 79, 37, 38, 42, 60, 30, 61, 65, 82, 63, 35, 78, 39, 40, 58, 66, 45, 67, 68, 51, 73, 46, 47, 48, 49, 50, 55, 56, 53, 57</code></td></tr>
+      <tr><td>Extraction Pipeline</td><td>413</td><td><code>1, 7, 4, 10, 11, 12, 14, 17, 18, 23, 27, 28, 29, 32, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>75</td><td><code>13, 15, 31, 62, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>18</td><td><code>25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>79</td><td><code>3, 69, 72, 75</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>55</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>115</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 80</td><td>27</td><td><code>80</code></td></tr><tr><td>Community 21</td><td>26</td><td><code>21</code></td></tr><tr><td>Community 2</td><td>24</td><td><code>2</code></td></tr><tr><td>Other</td><td>345</td><td><code>16, 59, 22, 81, 24, 20, 33, 19, 26, 79, 37, 38, 42, 60, 30, 61, 65, 82, 63, 35, 78, 39, 40, 58, 66, 45, 67, 68, 51, 73, 46, 47, 48, 49, 50, 55, 56, 53, 57</code></td></tr>
     </table>
   </div>
   <div class="card">
@@ -158,7 +158,7 @@ flowchart LR
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>1337 nodes · 3008 edges · 83 communities (68 shown, 15 thin omitted)</li>
+      <li>1342 nodes · 3016 edges · 83 communities (68 shown, 15 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `LocalFileTransferManager` - 96 edges</li>
@@ -2288,19 +2288,15 @@ flowchart LR
 
 <!-- ====== 9. Security & Global Graph ====== -->
 <h2 id="security-global">9. Security &amp; Global Graph</h2>
-<p>Security &amp; Global Graph groups implementation around website, components, visuals, howitworkstsx, mostly in src/components/HowItWorks.tsx, components/visuals/DeviceVisual.tsx, components/visuals/QRMatrix.tsx. This section covers 50 nodes and 77 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Security &amp; Global Graph groups implementation around website, components, visuals, pagetsx, mostly in src/components/HowItWorks.tsx, components/visuals/DeviceVisual.tsx, app/privacy/page.tsx. This section covers 55 nodes and 85 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Security &amp; Global Graph (50 nodes, 77 edges)
+    %% Section: Security &amp; Global Graph (55 nodes, 85 edges)
     subgraph security_global_src_components_CTAFooter_tsx_3fb43242["src/components/CTAFooter.tsx"]
         components_ctafooter_ac8b0f83("CTAFooter.tsx")
         components_ctafooter_ctafooter_3d87e2ab("CTAFooter()<br/><small>src/components/CTAFooter.tsx</small>")
-    end
-    subgraph security_global_src_components_DownloadButtons_t_708d15a2["src/components/DownloadButtons.tsx"]
-        components_downloadbuttons_f07d215d("DownloadButtons.tsx")
-        components_downloadbuttons_downloadbuttons_bb5f99d8("DownloadButtons()<br/><small>src/components/DownloadButtons.tsx</small>")
     end
     subgraph security_global_src_components_FadeIn_tsx_fcd4221e["src/components/FadeIn.tsx"]
         components_fadein_3a065d34("FadeIn.tsx")
@@ -2326,7 +2322,9 @@ flowchart LR
         components_security_55876161("Security.tsx")
         components_security_security_7748f63c("Security()<br/><small>src/components/Security.tsx</small>")
     end
+    privacy_page_788cb5e2("page.tsx")
     app_page_c77e992c("page.tsx")
+    components_downloadbuttons_f07d215d("DownloadButtons.tsx")
     components_whatmoves_c7f04275("WhatMoves.tsx")
     app_page_c77e992c -->|imports| components_ctafooter_ac8b0f83
     app_page_c77e992c -->|imports| components_ctafooter_ctafooter_3d87e2ab
@@ -2341,22 +2339,20 @@ flowchart LR
     app_page_c77e992c -->|imports| components_security_55876161
     app_page_c77e992c -->|imports| components_security_security_7748f63c
     app_page_c77e992c -->|imports| components_whatmoves_c7f04275
+    privacy_page_788cb5e2 -->|imports| components_navbar_e1b10bb0
+    privacy_page_788cb5e2 -->|imports| components_navbar_navbar_17342590
     components_ctafooter_ac8b0f83 -->|imports| components_downloadbuttons_f07d215d
-    components_ctafooter_ac8b0f83 -->|imports| components_downloadbuttons_downloadbuttons_bb5f99d8
     components_ctafooter_ac8b0f83 -->|imports| components_fadein_3a065d34
     components_ctafooter_ac8b0f83 -->|imports| components_fadein_fadein_837b8edf
     components_downloadbuttons_f07d215d -->|imports| components_hero_d261918c
     components_downloadbuttons_f07d215d -->|imports| components_navbar_e1b10bb0
-    components_downloadbuttons_downloadbuttons_bb5f99d8 -->|imports| components_hero_d261918c
     components_fadein_3a065d34 -->|imports| components_hero_d261918c
     components_fadein_3a065d34 -->|imports| components_howitworks_90fc7da5
     components_fadein_3a065d34 -->|imports| components_installationhelp_dbf99605
     components_fadein_3a065d34 -->|imports| components_security_55876161
-    %% Omitted for readability: 32 nodes, 6 edges
+    %% Omitted for readability: 37 nodes, 6 edges
     class components_ctafooter_ac8b0f83 ui;
     class components_ctafooter_ctafooter_3d87e2ab ui;
-    class components_downloadbuttons_f07d215d ui;
-    class components_downloadbuttons_downloadbuttons_bb5f99d8 ui;
     class components_fadein_3a065d34 ui;
     class components_fadein_fadein_837b8edf ui;
     class components_hero_d261918c ui;
@@ -2369,7 +2365,9 @@ flowchart LR
     class components_navbar_navbar_17342590 ui;
     class components_security_55876161 ui;
     class components_security_security_7748f63c ui;
+    class privacy_page_788cb5e2 ui;
     class app_page_c77e992c ui;
+    class components_downloadbuttons_f07d215d ui;
     class components_whatmoves_c7f04275 ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
@@ -2410,6 +2408,46 @@ flowchart LR
 </tr>
 <tr>
   <td>3</td>
+  <td><code>page.tsx</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Logo()</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>Logo.tsx</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small><br>+1 more</td>
+  <td>Module file in app/privacy/page.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>metadata</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>metadata node in app/privacy/page.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>dataRows</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dataRows node in app/privacy/page.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>permissions</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>permissions node in app/privacy/page.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>PrivacyPolicyPage()</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>8</td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
@@ -2417,7 +2455,7 @@ flowchart LR
   <td>Module file in src/components/CTAFooter.tsx.</td>
 </tr>
 <tr>
-  <td>4</td>
+  <td>9</td>
   <td><code>CTAFooter()</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
@@ -2425,7 +2463,7 @@ flowchart LR
   <td>CTAFooter() node in src/components/CTAFooter.tsx.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>10</td>
   <td><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
@@ -2433,7 +2471,7 @@ flowchart LR
   <td>Module file in src/components/DownloadButtons.tsx.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>11</td>
   <td><code>DownloadButtonsProps</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2441,7 +2479,7 @@ flowchart LR
   <td>DownloadButtonsProps node in src/components/DownloadButtons.tsx.</td>
 </tr>
 <tr>
-  <td>7</td>
+  <td>12</td>
   <td><code>DownloadButtons()</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
@@ -2449,7 +2487,7 @@ flowchart LR
   <td>DownloadButtons() node in src/components/DownloadButtons.tsx.</td>
 </tr>
 <tr>
-  <td>8</td>
+  <td>13</td>
   <td><code>FadeIn.tsx</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
@@ -2457,7 +2495,7 @@ flowchart LR
   <td>Module file in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>9</td>
+  <td>14</td>
   <td><code>fadeUp</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2465,7 +2503,7 @@ flowchart LR
   <td>fadeUp node in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>15</td>
   <td><code>FadeInProps</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2473,7 +2511,7 @@ flowchart LR
   <td>FadeInProps node in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>16</td>
   <td><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
@@ -2481,7 +2519,7 @@ flowchart LR
   <td>FadeIn() node in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>17</td>
   <td><code>GitHubIcon.tsx</code><br><small style="color:var(--muted)">src/components/GitHubIcon.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
@@ -2489,7 +2527,7 @@ flowchart LR
   <td>Module file in src/components/GitHubIcon.tsx.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>18</td>
   <td><code>GitHubIconProps</code><br><small style="color:var(--muted)">src/components/GitHubIcon.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2497,7 +2535,7 @@ flowchart LR
   <td>Turns a local path or remote repository into analysis context.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>19</td>
   <td><code>GitHubIcon()</code><br><small style="color:var(--muted)">src/components/GitHubIcon.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
@@ -2505,7 +2543,7 @@ flowchart LR
   <td>Turns a local path or remote repository into analysis context.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>20</td>
   <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>DownloadButtons()</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br>+2 more</td>
@@ -2513,7 +2551,7 @@ flowchart LR
   <td>Module file in src/components/Hero.tsx.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>21</td>
   <td><code>facts</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2521,7 +2559,7 @@ flowchart LR
   <td>facts node in src/components/Hero.tsx.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>22</td>
   <td><code>Hero()</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
@@ -2529,7 +2567,7 @@ flowchart LR
   <td>Hero() node in src/components/Hero.tsx.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>23</td>
   <td><code>HowItWorks.tsx</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>FadeIn.tsx</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
@@ -2537,7 +2575,7 @@ flowchart LR
   <td>Module file in src/components/HowItWorks.tsx.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>24</td>
   <td><code>steps</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2545,7 +2583,7 @@ flowchart LR
   <td>steps node in src/components/HowItWorks.tsx.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>25</td>
   <td><code>CODE</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2553,7 +2591,7 @@ flowchart LR
   <td>CODE node in src/components/HowItWorks.tsx.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>26</td>
   <td><code>Mode</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2561,7 +2599,7 @@ flowchart LR
   <td>Mode node in src/components/HowItWorks.tsx.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>27</td>
   <td><code>PairedBadge()</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2569,7 +2607,7 @@ flowchart LR
   <td>PairedBadge() node in src/components/HowItWorks.tsx.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>28</td>
   <td><code>PairingDemo()</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2577,7 +2615,7 @@ flowchart LR
   <td>PairingDemo() node in src/components/HowItWorks.tsx.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>29</td>
   <td><code>HowItWorks()</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
@@ -2585,52 +2623,12 @@ flowchart LR
   <td>HowItWorks() node in src/components/HowItWorks.tsx.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>30</td>
   <td><code>InstallationHelp.tsx</code><br><small style="color:var(--muted)">src/components/InstallationHelp.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>FadeIn.tsx</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
   <td>No direct outbound edge</td>
   <td>Module file in src/components/InstallationHelp.tsx.</td>
-</tr>
-<tr>
-  <td>26</td>
-  <td><code>InstallationHelp()</code><br><small style="color:var(--muted)">src/components/InstallationHelp.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>InstallationHelp() node in src/components/InstallationHelp.tsx.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>Logo.tsx</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
-  <td><code>Navbar.tsx</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small></td>
-  <td>Module file in src/components/Logo.tsx.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>LogoProps</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>LogoProps node in src/components/Logo.tsx.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>Logo()</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
-  <td><code>Navbar.tsx</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small></td>
-  <td>Logo() node in src/components/Logo.tsx.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>Navbar.tsx</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>Logo()</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>Logo.tsx</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>Module file in src/components/Navbar.tsx.</td>
 </tr>
 </table>
 
@@ -2641,17 +2639,17 @@ flowchart LR
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>src/components/HowItWorks.tsx</code></td><td>7 nodes</td></tr>
 <tr><td><code>components/visuals/DeviceVisual.tsx</code></td><td>6 nodes</td></tr>
+<tr><td><code>app/privacy/page.tsx</code></td><td>5 nodes</td></tr>
 <tr><td><code>components/visuals/QRMatrix.tsx</code></td><td>5 nodes</td></tr>
 <tr><td><code>src/components/FadeIn.tsx</code></td><td>4 nodes</td></tr>
 <tr><td><code>src/components/Security.tsx</code></td><td>4 nodes</td></tr>
 <tr><td><code>src/components/DownloadButtons.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>src/components/GitHubIcon.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>src/components/Hero.tsx</code></td><td>3 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x36, imports x21, imports x20. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x40, imports x23, imports x22. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -4989,8 +4987,8 @@ flowchart LR
   <div class="card">
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>Nodes</td><td>1337</td></tr>
-      <tr><td>Edges</td><td>3008</td></tr>
+      <tr><td>Nodes</td><td>1342</td></tr>
+      <tr><td>Edges</td><td>3016</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
       <tr><td>Communities</td><td>83</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
@@ -4999,7 +4997,7 @@ flowchart LR
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>2978</td></tr>
+      <tr><td>EXTRACTED</td><td>2986</td></tr>
       <tr><td>INFERRED</td><td>30</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -5008,7 +5006,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>RayClip — Architecture Documentation</p>
-  <p>Generated: 2026-06-20 09:21 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-06-20 10:45 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->
