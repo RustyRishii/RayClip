@@ -140,8 +140,8 @@
     "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
   },
   "website/next-env.d.ts": {
-    "mtime": 1781944358.1113834,
-    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
+    "mtime": 1781952610.879375,
+    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
     "semantic_hash": ""
   },
   "website/next.config.ts": {
@@ -647,6 +647,136 @@
   "website/src/app/privacy/page.tsx": {
     "mtime": 1781952283.7099183,
     "ast_hash": "c7a3bbd2ca0ba8d5e43c862e7ede2123",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/generate-store-screenshots.js": {
+    "mtime": 1781954254.0345554,
+    "ast_hash": "a616ec8ac1c8b1ca15c7743fcb991b5e",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/README.md": {
+    "mtime": 1781954268.469542,
+    "ast_hash": "99c3b52b443502befd0f48113277fc2e",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/apple/mac/2880x1800/01-paste-across-phone-and-mac.png": {
+    "mtime": 1781954262.746599,
+    "ast_hash": "35f42e9adbbaa541051c2a34418b4567",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/apple/mac/2880x1800/02-drop-files-on-the-notch.png": {
+    "mtime": 1781954263.5287633,
+    "ast_hash": "294c223be3bb67042f416c826cfd6b5a",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/apple/mac/2880x1800/03-screenshots-show-up-instantly.png": {
+    "mtime": 1781954264.1791437,
+    "ast_hash": "27744e3a4a333a8235d220d88d231a6d",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/apple/mac/2880x1800/04-pair-once-with-qr.png": {
+    "mtime": 1781954264.8162937,
+    "ast_hash": "930586f99bfb17fce7d9b6091a3eb02f",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/apple/mac/2880x1800/05-know-when-your-phone-is-full.png": {
+    "mtime": 1781954265.4372358,
+    "ast_hash": "5af0fdf3d90f9eaf4d6db6a32ff02708",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/google/feature-graphic/1024x500/rayclip-feature-graphic.png": {
+    "mtime": 1781954268.4639165,
+    "ast_hash": "09caf57f7c6fb704fd7269f16c14b576",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/google/phone/1080x1920/01-copy-on-android-paste-on-mac.png": {
+    "mtime": 1781954265.887118,
+    "ast_hash": "a9688f7e5a2955fdbc5c3cba18384f6d",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/google/phone/1080x1920/02-share-files-without-cables.png": {
+    "mtime": 1781954266.3065743,
+    "ast_hash": "045860a8cf47b51da7b01f61e2c80acb",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/google/phone/1080x1920/03-screenshots-follow-you.png": {
+    "mtime": 1781954266.692122,
+    "ast_hash": "c55d80f74d47afba2a07d5807cfd1caa",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/google/phone/1080x1920/04-scan-once-stay-paired.png": {
+    "mtime": 1781954267.09371,
+    "ast_hash": "c352dc2f59439129b2d9caa8125a1493",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/google/phone/1080x1920/05-your-transfers-stay-visible.png": {
+    "mtime": 1781954267.6812646,
+    "ast_hash": "cd715d8b73ea68179eb941013804f4ba",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/google/phone/1080x1920/06-made-for-everyday-flow.png": {
+    "mtime": 1781954268.1325188,
+    "ast_hash": "4a8bc9339f66dba521720e76ad8ec6ce",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/01-copy-on-android-paste-on-mac.svg": {
+    "mtime": 1781954265.4423835,
+    "ast_hash": "26183302ba0dfecb8dd8f2e7ee1be4ef",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/01-paste-across-phone-and-mac.svg": {
+    "mtime": 1781954262.0186853,
+    "ast_hash": "f0439df8802d210d48e3d12dd582a265",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/02-drop-files-on-the-notch.svg": {
+    "mtime": 1781954262.7560585,
+    "ast_hash": "88a8cfb1bb7b93c361b8e3e27bcc9929",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/02-share-files-without-cables.svg": {
+    "mtime": 1781954265.8914998,
+    "ast_hash": "ebdbb3c7aa9a25500a360fe22b464a0f",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/03-screenshots-follow-you.svg": {
+    "mtime": 1781954266.309881,
+    "ast_hash": "586b4abb5c06a0a64d305d6e57a3fe1c",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/03-screenshots-show-up-instantly.svg": {
+    "mtime": 1781954263.5338295,
+    "ast_hash": "a9af991067a9148bf832df6db9eb1e2b",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/04-pair-once-with-qr.svg": {
+    "mtime": 1781954264.1849067,
+    "ast_hash": "4314d24fefa5a1759539fc45b0da61ac",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/04-scan-once-stay-paired.svg": {
+    "mtime": 1781954266.6966107,
+    "ast_hash": "2f0818b1de3a8a5d57819dcc8aa28ee3",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/05-know-when-your-phone-is-full.svg": {
+    "mtime": 1781954264.8203332,
+    "ast_hash": "74cf769dd3a5cab47aca3f95b4f6cb51",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/05-your-transfers-stay-visible.svg": {
+    "mtime": 1781954267.099901,
+    "ast_hash": "8d4997c316b3326e9d23a2c53a40dfd7",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/06-made-for-everyday-flow.svg": {
+    "mtime": 1781954267.6856055,
+    "ast_hash": "ffbf50c856bbb810f0a3a6dd43b4ecdb",
+    "semantic_hash": ""
+  },
+  "Store-Screenshots/sources/rayclip-feature-graphic.svg": {
+    "mtime": 1781954268.1363952,
+    "ast_hash": "e52d6a4104b1de11f0c3b7805dba036f",
     "semantic_hash": ""
   }
 }

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <linearGradient id="iconGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#292929"/>
+      <stop offset="0.55" stop-color="#050505"/>
+      <stop offset="1" stop-color="#181818"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  
+    <rect width="1024" height="500" fill="#050505"/>
+    <circle cx="870.4" cy="35" r="110" fill="#151515"/>
+    <circle cx="81.92" cy="450" r="85" fill="#101010"/>
+    
+    <g transform="translate(74 110)">
+      <rect width="132" height="132" rx="31.68" fill="url(#iconGrad)"/>
+      <rect x="3.96" y="3.96" width="124.08" height="124.08" rx="29.04" fill="none" stroke="#222" stroke-width="1.584"/>
+      <rect x="55.44" y="21.12" width="44.88" height="84.48" rx="22.44" fill="#FFFFFF"/>
+      <rect x="66" y="31.68" width="23.759999999999998" height="63.36" rx="11.879999999999999" fill="#050505"/>
+      <rect x="33" y="39.6" width="47.519999999999996" height="76.55999999999999" rx="23.759999999999998" fill="#FFFFFF"/>
+      <rect x="43.56" y="50.160000000000004" width="26.400000000000002" height="55.44" rx="13.200000000000001" fill="#050505"/>
+      <rect x="55.44" y="21.12" width="23.759999999999998" height="18.48" rx="5.28" fill="#050505"/>
+      <rect x="56.76" y="102.96000000000001" width="22.44" height="15.84" rx="5.28" fill="#050505"/>
+    </g>
+    <text x="232" y="178" font-family="Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" opacity="1" text-anchor="start">Rayclip</text>
+    <text x="74" y="310" font-family="Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="58" font-weight="930" fill="#FFFFFF" opacity="1" text-anchor="start">Copy, send, paste</text><text x="74" y="369.16" font-family="Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="58" font-weight="930" fill="#FFFFFF" opacity="1" text-anchor="start">across your devices.</text>
+    
+  <g transform="rotate(-5 799 260.5)">
+    <rect x="699.25" y="71.43" width="199.5" height="378.14" rx="25.080000000000002" fill="#0A0A0A"/>
+    <rect x="704" y="78" width="190" height="365" rx="22.8" fill="#F8F8F8"/>
+    <rect x="719.2" y="90.775" width="159.6" height="6.569999999999999" rx="3.42" fill="#D9D9D9"/>
+    
+    <text x="721.1" y="110.85" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="10.45" font-weight="800" fill="#050505">Paired with MacBook</text>
+    <circle cx="723.95" cy="130.92499999999998" r="2.66" fill="#34C759"/>
+    <text x="729.65" y="134.20999999999998" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="6.08" font-weight="700" fill="#555">Connected</text>
+    
+    <rect x="721.1" y="161.95" width="155.79999999999998" height="56.087999999999994" rx="9.347999999999999" fill="#111"/>
+    <text x="730.448" y="180.646" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="8.1016" font-weight="800" fill="#fff">Copied text</text>
+    <text x="730.448" y="196.226" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="5.920399999999999" font-weight="650" fill="#aaa">Paste on your Mac</text>
+    <rect x="811.464" y="196.226" width="43.624" height="13.243" rx="6.231999999999999" fill="#fff"/>
+    <text x="833.2760000000001" y="205.26239999999999" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="5.2972" font-weight="800" fill="#111">Sent</text>
+    <rect x="721.1" y="228.94399999999996" width="155.79999999999998" height="42.065999999999995" rx="8.568999999999999" fill="#F0F0F0"/>
+    <text x="730.448" y="247.64" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="6.231999999999999" font-weight="800" fill="#111">Screenshot synced</text>
+  
+    <rect x="721.1" y="406.5" width="155.79999999999995" height="21.9" rx="10.95" fill="#111"/>
+    <circle cx="751.5" cy="417.45" r="4.18" fill="#fff"/>
+    <circle cx="799" cy="417.45" r="3.61" fill="#777"/>
+    <circle cx="846.5" cy="417.45" r="3.61" fill="#777"/>
+  
+  </g>
+    <rect x="620" y="190" width="240" height="118" rx="34" fill="#FFFFFF" opacity="0.96"/>
+    <text x="740" y="264" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="34" font-weight="900" fill="#111">Paste ready</text>
+  
+</svg>

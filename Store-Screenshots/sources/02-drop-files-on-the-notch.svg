@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="1800" viewBox="0 0 2880 1800">
+  <defs>
+    <linearGradient id="iconGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#292929"/>
+      <stop offset="0.55" stop-color="#050505"/>
+      <stop offset="1" stop-color="#181818"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  
+    <rect width="2880" height="1800" fill="#F4F4F4"/>
+      <circle cx="2476.8" cy="90" r="432" fill="#E8E8E8"/>
+      <circle cx="288" cy="1656" r="324" fill="#FFFFFF"/>
+    
+    <g transform="translate(164 130)">
+      <rect width="134" height="134" rx="32.16" fill="url(#iconGrad)"/>
+      <rect x="4.02" y="4.02" width="125.96" height="125.96" rx="29.48" fill="none" stroke="#222" stroke-width="1.608"/>
+      <rect x="56.28" y="21.44" width="45.56" height="85.76" rx="22.78" fill="#FFFFFF"/>
+      <rect x="67" y="32.16" width="24.119999999999997" height="64.32" rx="12.059999999999999" fill="#050505"/>
+      <rect x="33.5" y="40.199999999999996" width="48.239999999999995" height="77.72" rx="24.119999999999997" fill="#FFFFFF"/>
+      <rect x="44.22" y="50.92" width="26.8" height="56.28" rx="13.4" fill="#050505"/>
+      <rect x="56.28" y="21.44" width="24.119999999999997" height="18.76" rx="5.36" fill="#050505"/>
+      <rect x="57.62" y="104.52000000000001" width="22.78" height="16.08" rx="5.36" fill="#050505"/>
+    </g>
+    <text x="330" y="210" font-family="Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="58" font-weight="850" fill="#050505" opacity="1" text-anchor="start">Rayclip</text>
+    <text x="164" y="430" font-family="Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="96" font-weight="900" fill="#050505" opacity="1" text-anchor="start">Drop files</text><text x="164" y="530.8" font-family="Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="96" font-weight="900" fill="#050505" opacity="1" text-anchor="start">on the notch.</text>
+    <text x="170" y="705" font-family="Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#707070" opacity="1" text-anchor="start">Send up to 25 files on the same Wi-Fi.</text>
+    
+    <g>
+      <rect x="1060" y="430" width="1580" height="990" rx="55.300000000000004" fill="#F8F8F8"/>
+      <rect x="1060" y="430" width="1580" height="89.1" rx="55.300000000000004" fill="#F3F3F3"/>
+      <circle cx="1131.1" cy="474.55" r="17.38" fill="#FF5F57"/>
+      <circle cx="1178.5" cy="474.55" r="17.38" fill="#FFBD2E"/>
+      <circle cx="1225.9" cy="474.55" r="17.38" fill="#28C840"/>
+      <rect x="1202.2" y="628" width="1295.6" height="475.2" rx="71.1" fill="#000"/>
+      <circle cx="1739.4" cy="687.4000000000001" r="12.64" fill="#34C759"/>
+      <text x="1763.1" y="699.28" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="41.08" font-weight="800" fill="#fff">Paired with Pixel 9a</text>
+      <text x="1850" y="816.1" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="66.36" font-weight="900" fill="#fff">25 files selected</text>
+      
+      <rect x="1644.6" y="875.5" width="410.8" height="158.4" rx="31.6" fill="#111" stroke="#2A2A2A" stroke-width="4"/>
+      <text x="1692" y="934.9000000000001" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="47.4" font-weight="900" fill="#fff">ZIP</text>
+      <text x="1692" y="989.3499999999999" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="37.92" font-weight="750" fill="#aaa">Project files</text>
+      <rect x="1597.2" y="1083.4" width="505.6" height="13.86" rx="6.93" fill="#333"/>
+      <rect x="1597.2" y="1083.4" width="347.6" height="13.86" rx="6.93" fill="#fff"/>
+    </g>
+  
+</svg>
