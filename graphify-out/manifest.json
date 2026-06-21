@@ -140,8 +140,8 @@
     "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
   },
   "website/next-env.d.ts": {
-    "mtime": 1781952610.879375,
-    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
+    "mtime": 1782064611.9917443,
+    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
   "website/next.config.ts": {
@@ -175,8 +175,8 @@
     "semantic_hash": ""
   },
   "website/src/components/DownloadButtons.tsx": {
-    "mtime": 1781944696.6132123,
-    "ast_hash": "b30c8846fea47be670372598b0fbdba1",
+    "mtime": 1782064563.9021542,
+    "ast_hash": "eaef11de1efddc599b321b1556fa12ed",
     "semantic_hash": ""
   },
   "website/src/components/FadeIn.tsx": {
@@ -205,8 +205,8 @@
     "semantic_hash": ""
   },
   "website/src/components/Navbar.tsx": {
-    "mtime": 1781952242.219628,
-    "ast_hash": "fa3b5b3321ef0d3d756f9c78ca6745f3",
+    "mtime": 1782064569.81911,
+    "ast_hash": "bc4f2348a38be49a118c6bc3506861d3",
     "semantic_hash": ""
   },
   "website/src/components/Security.tsx": {
@@ -645,8 +645,8 @@
     "semantic_hash": ""
   },
   "website/src/app/privacy/page.tsx": {
-    "mtime": 1781952283.7099183,
-    "ast_hash": "c7a3bbd2ca0ba8d5e43c862e7ede2123",
+    "mtime": 1782064597.013817,
+    "ast_hash": "aed96879effbad019198cf6c5e74a80d",
     "semantic_hash": ""
   },
   "Store-Screenshots/generate-store-screenshots.js": {

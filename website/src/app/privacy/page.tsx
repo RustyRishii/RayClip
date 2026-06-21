@@ -183,7 +183,7 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-[28px] font-semibold leading-9">Security</h2>
             <p className="mt-4 text-[16px] leading-8 text-muted">
               Rayclip uses encrypted transport and encrypted payloads for synced
-              content. Local credentials are stored in the operating system's
+              content. Local credentials are stored in the operating system&apos;s
               local app storage mechanisms. No system can be guaranteed
               perfectly secure, but Rayclip is designed to keep content readable
               only by the paired devices.

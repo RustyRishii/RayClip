@@ -1,7 +1,8 @@
 import { Download } from "lucide-react";
 
 export const DOWNLOAD_URL =
-  "https://wetransfer.com/previews/158b086e3b01b313ca840cafa7fb732f20260620055126/8e79f2";
+  "/downloads/RayClip.dmg";
+export const DOWNLOAD_FILENAME = "RayClip.dmg";
 
 interface DownloadButtonsProps {
   size?: "default" | "large";
@@ -27,8 +28,7 @@ export function DownloadButtons({
     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
       <a
         href={DOWNLOAD_URL}
-        target="_blank"
-        rel="noopener noreferrer"
+        download={DOWNLOAD_FILENAME}
         className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${buttonTone} ${base}`}
         style={{ color: "#fff" }}
       >

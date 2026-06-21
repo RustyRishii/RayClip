@@ -5260,7 +5260,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "identifiable",
-      "community": 82,
+      "community": 84,
       "norm_label": "identifiable"
     },
     {
@@ -6830,7 +6830,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "sources_notchcontroller_batteryalertpresentation",
-      "community": 82,
+      "community": 84,
       "norm_label": "batteryalertpresentation"
     },
     {
@@ -6840,7 +6840,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "caseiterable",
-      "community": 82,
+      "community": 84,
       "norm_label": "caseiterable"
     },
     {
@@ -6850,7 +6850,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "sources_notchcontroller_batteryalertpresentation_pill",
-      "community": 82,
+      "community": 84,
       "norm_label": "pill"
     },
     {
@@ -6860,7 +6860,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "sources_notchcontroller_batteryalertpresentation_notch",
-      "community": 82,
+      "community": 84,
       "norm_label": "notch"
     },
     {
@@ -6990,7 +6990,7 @@
       "source_location": "L108",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_cgsize",
-      "community": 80,
+      "community": 2,
       "norm_label": "cgsize"
     },
     {
@@ -7080,7 +7080,7 @@
       "source_location": "L195",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setbatteryalertsenabled",
-      "community": 2,
+      "community": 84,
       "norm_label": ".setbatteryalertsenabled()"
     },
     {
@@ -7090,7 +7090,7 @@
       "source_location": "L206",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setbatteryalertpresentation",
-      "community": 2,
+      "community": 84,
       "norm_label": ".setbatteryalertpresentation()"
     },
     {
@@ -7190,7 +7190,7 @@
       "source_location": "L313",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_clearphonebattery",
-      "community": 2,
+      "community": 84,
       "norm_label": ".clearphonebattery()"
     },
     {
@@ -7210,7 +7210,7 @@
       "source_location": "L336",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setpaired",
-      "community": 2,
+      "community": 84,
       "norm_label": ".setpaired()"
     },
     {
@@ -7320,7 +7320,7 @@
       "source_location": "L419",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_hidebatterypill",
-      "community": 2,
+      "community": 84,
       "norm_label": ".hidebatterypill()"
     },
     {
@@ -7480,7 +7480,7 @@
       "source_location": "L619",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_measurenotch",
-      "community": 80,
+      "community": 2,
       "norm_label": ".measurenotch()"
     },
     {
@@ -7520,7 +7520,7 @@
       "source_location": "L661",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_loadbatteryalertpresentation",
-      "community": 82,
+      "community": 84,
       "norm_label": ".loadbatteryalertpresentation()"
     },
     {
@@ -11685,7 +11685,7 @@
       "label": "DownloadButtonsProps",
       "file_type": "code",
       "source_file": "website/src/components/DownloadButtons.tsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "_origin": "ast",
       "id": "components_downloadbuttons_downloadbuttonsprops",
       "community": 5,
@@ -11695,7 +11695,7 @@
       "label": "DownloadButtons()",
       "file_type": "code",
       "source_file": "website/src/components/DownloadButtons.tsx",
-      "source_location": "L11",
+      "source_location": "L12",
       "_origin": "ast",
       "id": "components_downloadbuttons_downloadbuttons",
       "community": 5,
@@ -13792,9 +13792,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L374",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_apple",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_apple"
     },
     {
       "relation": "contains",
@@ -13802,9 +13802,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L293",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_appleslide",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_appleslide"
     },
     {
       "relation": "contains",
@@ -13812,9 +13812,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L41",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_attrs",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_attrs"
     },
     {
       "relation": "contains",
@@ -13822,9 +13822,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L96",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_bg",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_bg"
     },
     {
       "relation": "contains",
@@ -13832,9 +13832,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_colors",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_colors"
     },
     {
       "relation": "contains",
@@ -13842,9 +13842,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L33",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_esc",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_esc"
     },
     {
       "relation": "contains",
@@ -13852,9 +13852,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_execfilesync",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_execfilesync"
     },
     {
       "relation": "contains",
@@ -13862,9 +13862,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L325",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_featuregraphic",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_featuregraphic"
     },
     {
       "relation": "contains",
@@ -13872,9 +13872,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L167",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_filelist",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_filelist"
     },
     {
       "relation": "contains",
@@ -13882,9 +13882,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_fs",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_fs"
     },
     {
       "relation": "contains",
@@ -13892,9 +13892,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L409",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_google",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_google"
     },
     {
       "relation": "contains",
@@ -13902,9 +13902,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L309",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_googleslide",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_googleslide"
     },
     {
       "relation": "contains",
@@ -13912,9 +13912,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L229",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_historyrows",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_historyrows"
     },
     {
       "relation": "contains",
@@ -13922,9 +13922,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L155",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_homecards",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_homecards"
     },
     {
       "relation": "contains",
@@ -13932,9 +13932,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L81",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_icon",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_icon"
     },
     {
       "relation": "contains",
@@ -13942,9 +13942,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L265",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_macbody",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_macbody"
     },
     {
       "relation": "contains",
@@ -13952,9 +13952,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L242",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_macwindow",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_macwindow"
     },
     {
       "relation": "contains",
@@ -13962,9 +13962,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_out",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_out"
     },
     {
       "relation": "contains",
@@ -13972,9 +13972,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L75",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_paperclippath",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_paperclippath"
     },
     {
       "relation": "contains",
@@ -13982,9 +13982,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_path",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_path"
     },
     {
       "relation": "contains",
@@ -13992,9 +13992,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L120",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_phonecontent",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_phonecontent"
     },
     {
       "relation": "contains",
@@ -14002,9 +14002,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L107",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_phonemock",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_phonemock"
     },
     {
       "relation": "contains",
@@ -14012,9 +14012,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L192",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_qrcard",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_qrcard"
     },
     {
       "relation": "contains",
@@ -14022,9 +14022,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L180",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_screenshotgrid",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_screenshotgrid"
     },
     {
       "relation": "contains",
@@ -14032,9 +14032,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L357",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_slug",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_slug"
     },
     {
       "relation": "contains",
@@ -14042,9 +14042,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_textlines",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_textlines"
     },
     {
       "relation": "contains",
@@ -14052,9 +14052,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L340",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_wrap",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_wrap"
     },
     {
       "relation": "contains",
@@ -14062,9 +14062,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L365",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots",
-      "target": "store_screenshots_generate_store_screenshots_writesvgandpng",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_writesvgandpng"
     },
     {
       "relation": "calls",
@@ -14073,9 +14073,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L260",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_macwindow",
-      "target": "store_screenshots_generate_store_screenshots_esc",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_esc"
     },
     {
       "relation": "calls",
@@ -14084,9 +14084,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L144",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_phonecontent",
-      "target": "store_screenshots_generate_store_screenshots_esc",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_esc"
     },
     {
       "relation": "calls",
@@ -14095,9 +14095,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L301",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_appleslide",
-      "target": "store_screenshots_generate_store_screenshots_textlines",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_textlines"
     },
     {
       "relation": "calls",
@@ -14106,9 +14106,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L331",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_featuregraphic",
-      "target": "store_screenshots_generate_store_screenshots_textlines",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_textlines"
     },
     {
       "relation": "calls",
@@ -14117,9 +14117,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L316",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_googleslide",
-      "target": "store_screenshots_generate_store_screenshots_textlines",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_textlines"
     },
     {
       "relation": "calls",
@@ -14128,9 +14128,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L300",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_appleslide",
-      "target": "store_screenshots_generate_store_screenshots_icon",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_icon"
     },
     {
       "relation": "calls",
@@ -14139,9 +14139,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L330",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_featuregraphic",
-      "target": "store_screenshots_generate_store_screenshots_icon",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_icon"
     },
     {
       "relation": "calls",
@@ -14150,9 +14150,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L319",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_googleslide",
-      "target": "store_screenshots_generate_store_screenshots_icon",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_icon"
     },
     {
       "relation": "calls",
@@ -14161,9 +14161,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L299",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_appleslide",
-      "target": "store_screenshots_generate_store_screenshots_bg",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_bg"
     },
     {
       "relation": "calls",
@@ -14172,9 +14172,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L329",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_featuregraphic",
-      "target": "store_screenshots_generate_store_screenshots_bg",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_bg"
     },
     {
       "relation": "calls",
@@ -14183,9 +14183,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L315",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_googleslide",
-      "target": "store_screenshots_generate_store_screenshots_bg",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_bg"
     },
     {
       "relation": "calls",
@@ -14194,9 +14194,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L333",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_featuregraphic",
-      "target": "store_screenshots_generate_store_screenshots_phonemock",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_phonemock"
     },
     {
       "relation": "calls",
@@ -14205,9 +14205,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L318",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_googleslide",
-      "target": "store_screenshots_generate_store_screenshots_phonemock",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_phonemock"
     },
     {
       "relation": "calls",
@@ -14216,9 +14216,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L116",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_phonemock",
-      "target": "store_screenshots_generate_store_screenshots_phonecontent",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_phonecontent"
     },
     {
       "relation": "calls",
@@ -14227,9 +14227,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L135",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_phonecontent",
-      "target": "store_screenshots_generate_store_screenshots_filelist",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_filelist"
     },
     {
       "relation": "calls",
@@ -14238,9 +14238,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L141",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_phonecontent",
-      "target": "store_screenshots_generate_store_screenshots_historyrows",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_historyrows"
     },
     {
       "relation": "calls",
@@ -14249,9 +14249,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L142",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_phonecontent",
-      "target": "store_screenshots_generate_store_screenshots_homecards",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_homecards"
     },
     {
       "relation": "calls",
@@ -14260,9 +14260,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L139",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_phonecontent",
-      "target": "store_screenshots_generate_store_screenshots_qrcard",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_qrcard"
     },
     {
       "relation": "calls",
@@ -14271,9 +14271,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L137",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_phonecontent",
-      "target": "store_screenshots_generate_store_screenshots_screenshotgrid",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_screenshotgrid"
     },
     {
       "relation": "calls",
@@ -14282,9 +14282,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L268",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_macbody",
-      "target": "store_screenshots_generate_store_screenshots_qrcard",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_qrcard"
     },
     {
       "relation": "calls",
@@ -14293,9 +14293,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L304",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_appleslide",
-      "target": "store_screenshots_generate_store_screenshots_macwindow",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_macwindow"
     },
     {
       "relation": "calls",
@@ -14304,9 +14304,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L261",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_macwindow",
-      "target": "store_screenshots_generate_store_screenshots_macbody",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_macbody"
     },
     {
       "relation": "calls",
@@ -14315,9 +14315,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L306",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_appleslide",
-      "target": "store_screenshots_generate_store_screenshots_slug",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_slug"
     },
     {
       "relation": "calls",
@@ -14326,9 +14326,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L298",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_appleslide",
-      "target": "store_screenshots_generate_store_screenshots_wrap",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_wrap"
     },
     {
       "relation": "calls",
@@ -14337,9 +14337,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L306",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_appleslide",
-      "target": "store_screenshots_generate_store_screenshots_writesvgandpng",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_writesvgandpng"
     },
     {
       "relation": "calls",
@@ -14348,9 +14348,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L322",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_googleslide",
-      "target": "store_screenshots_generate_store_screenshots_slug",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_slug"
     },
     {
       "relation": "calls",
@@ -14359,9 +14359,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L314",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_googleslide",
-      "target": "store_screenshots_generate_store_screenshots_wrap",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_wrap"
     },
     {
       "relation": "calls",
@@ -14370,9 +14370,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L322",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_googleslide",
-      "target": "store_screenshots_generate_store_screenshots_writesvgandpng",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_writesvgandpng"
     },
     {
       "relation": "calls",
@@ -14381,9 +14381,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L328",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_featuregraphic",
-      "target": "store_screenshots_generate_store_screenshots_wrap",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_wrap"
     },
     {
       "relation": "calls",
@@ -14392,9 +14392,9 @@
       "source_file": "Store-Screenshots/generate-store-screenshots.js",
       "source_location": "L337",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_generate_store_screenshots_featuregraphic",
-      "target": "store_screenshots_generate_store_screenshots_writesvgandpng",
-      "confidence_score": 1.0
+      "target": "store_screenshots_generate_store_screenshots_writesvgandpng"
     },
     {
       "relation": "contains",
@@ -46303,9 +46303,9 @@
       "source_file": "Store-Screenshots/README.md",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_readme",
-      "target": "store_screenshots_readme_rayclip_store_screenshots",
-      "confidence_score": 1.0
+      "target": "store_screenshots_readme_rayclip_store_screenshots"
     },
     {
       "relation": "contains",
@@ -46313,9 +46313,9 @@
       "source_file": "Store-Screenshots/README.md",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_readme_rayclip_store_screenshots",
-      "target": "store_screenshots_readme_folders",
-      "confidence_score": 1.0
+      "target": "store_screenshots_readme_folders"
     },
     {
       "relation": "contains",
@@ -46323,9 +46323,9 @@
       "source_file": "Store-Screenshots/README.md",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "store_screenshots_readme_rayclip_store_screenshots",
-      "target": "store_screenshots_readme_regenerate",
-      "confidence_score": 1.0
+      "target": "store_screenshots_readme_regenerate"
     },
     {
       "relation": "contains",
@@ -46579,5 +46579,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "201c76cef671784a6dca00129c955df927063cfa"
+  "built_at_commit": "cdbb732285dfed678b2f6bd574394a785e4722e1"
 }
