@@ -120,17 +120,27 @@ struct NotchView: View {
         return "\(Int((ratio * 100).rounded()))%"
     }
 
+    private var transferSubtitle: String {
+        fileTransfer.transferDirection == .receiving
+            ? "Receiving over local Wi-Fi"
+            : "Sending over local Wi-Fi"
+    }
+
+    private var transferSymbol: String {
+        fileTransfer.transferDirection == .receiving ? "arrow.down.doc.fill" : "paperplane.fill"
+    }
+
     @ViewBuilder
     private func transferProgress(_ width: CGFloat) -> some View {
-        if let progress = fileTransfer.progress {
-            VStack(spacing: 1) {
+        if fileTransfer.busy, let progress = fileTransfer.progress {
+            VStack(spacing: 4) {
                 NotchProgressBar(progress: max(0, min(1, progress)))
                     .frame(width: width, height: 8)
                 Text(transferProgressPercentText)
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(Color.notchTextSecondary)
             }
-            .frame(width: width, alignment: .center)
+            .frame(width: width, height: 28, alignment: .center)
         }
     }
 
@@ -678,7 +688,9 @@ struct NotchView: View {
                                     fileTransfer.clearPending()
                                 }
                                 if fileTransfer.busy {
-                                    notchButton("Sending", "paperplane.fill", prominent: true) {}
+                                    notchButton("Cancel", "xmark", prominent: true) {
+                                        fileTransfer.cancelActiveTransfer()
+                                    }
                                 } else {
                                     LaunchingNotchButton(title: "Send", symbol: "paperplane.fill", prominent: true) {
                                         fileTransfer.sendPending()
@@ -709,10 +721,6 @@ struct NotchView: View {
                                 radius: filesStatusPulse ? 8 : 0)
                         fileShelf(fileTransfer.lastReceivedFiles, prominent: true)
                             .frame(height: 84)
-                        if fileTransfer.progress != nil {
-                            transferProgress(280)
-                                .padding(.top, 2)
-                        }
                     }
                     .frame(width: fileContentWidth)
                     .padding(.horizontal, 8)
@@ -721,16 +729,18 @@ struct NotchView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
                     VStack(spacing: 0) {
-                        VStack(spacing: 10) {
-                            Image(systemName: fileTransfer.busy ? "arrow.down.doc.fill" : "folder.fill")
+                        VStack(spacing: fileTransfer.busy ? 8 : 10) {
+                            Image(systemName: fileTransfer.busy ? transferSymbol : "folder.fill")
                                 .font(.system(size: 26, weight: .semibold))
                                 .foregroundStyle(Color.notchTextPrimary)
                             Text(fileTransfer.busy ? fileTransfer.statusText : "Shared files")
                                 .font(.system(size: 15, weight: .semibold, design: .rounded))
                                 .foregroundStyle(Color.notchTextPrimary)
-                                .lineLimit(1)
+                                .lineLimit(fileTransfer.busy ? 2 : 1)
+                                .minimumScaleFactor(0.78)
+                                .multilineTextAlignment(.center)
                             if fileTransfer.busy {
-                                Text("Sending over local Wi-Fi")
+                                Text(transferSubtitle)
                                     .font(.system(size: 12, weight: .medium, design: .rounded))
                                     .foregroundStyle(Color.notchTextSecondary)
                                     .multilineTextAlignment(.center)
@@ -738,6 +748,13 @@ struct NotchView: View {
                             }
                             transferProgress(220)
                             queuedNextHint
+                            if fileTransfer.busy, fileTransfer.transferDirection == .receiving {
+                                notchButton("Cancel", "xmark", prominent: false) {
+                                    fileTransfer.cancelActiveTransfer()
+                                }
+                                .frame(width: 160)
+                                .padding(.top, 2)
+                            }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 

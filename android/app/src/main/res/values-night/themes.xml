@@ -18,6 +18,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/rayclip_surface</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowSplashScreenBackground">@color/rayclip_surface</item>
+        <item name="android:windowSplashScreenBackground">@color/rayclip_scrim</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
     </style>
 </resources>

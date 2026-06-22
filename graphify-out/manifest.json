@@ -45,8 +45,8 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/LocalFileTransferManager.swift": {
-    "mtime": 1781851680.0376747,
-    "ast_hash": "5f5e409eef4db3a8445d4796005971b3",
+    "mtime": 1782106846.0091746,
+    "ast_hash": "77982aa67f21c735750d2619407a9b51",
     "semantic_hash": ""
   },
   "mac-app/Sources/MenuBarPanelView.swift": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/NotchController.swift": {
-    "mtime": 1781856660.7278612,
-    "ast_hash": "b2413e4ae969ff84246fc0c840c81a5d",
+    "mtime": 1782108892.470124,
+    "ast_hash": "1f53ee0f94bb94c8409bb3f5848de69a",
     "semantic_hash": ""
   },
   "mac-app/Sources/NotchShape.swift": {
@@ -65,8 +65,8 @@
     "semantic_hash": "f0612602b38edd9961b1964c02cff67e"
   },
   "mac-app/Sources/NotchView.swift": {
-    "mtime": 1781934366.458632,
-    "ast_hash": "b88749d458f77a7f03ea71d5d831dc4c",
+    "mtime": 1782108835.236517,
+    "ast_hash": "440d3cf9da468cda4ecdf1392e37b224",
     "semantic_hash": ""
   },
   "mac-app/Sources/PairStore.swift": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/RayClipCrypto.swift": {
-    "mtime": 1780686676.6364458,
-    "ast_hash": "c2bad7cd3aeef213337edb42dd878a53",
-    "semantic_hash": "c2bad7cd3aeef213337edb42dd878a53"
+    "mtime": 1782105502.6999195,
+    "ast_hash": "7e9c9336b51b2c75b4e971bbbfc57f14",
+    "semantic_hash": ""
   },
   "mac-app/Sources/RayClipMacApp.swift": {
     "mtime": 1781934269.124903,
@@ -140,8 +140,8 @@
     "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
   },
   "website/next-env.d.ts": {
-    "mtime": 1782065141.0965316,
-    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
+    "mtime": 1782104498.8892176,
+    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
     "semantic_hash": ""
   },
   "website/next.config.ts": {
@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "PROTOCOL.md": {
-    "mtime": 1781415472.2026057,
-    "ast_hash": "8c44e8f0ee77d4acd0fa0e226adf158c",
+    "mtime": 1782109052.280759,
+    "ast_hash": "45b9a7a62a3738e1a3d178195873f322",
     "semantic_hash": ""
   },
   "README.md": {
@@ -350,52 +350,52 @@
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128.png": {
-    "mtime": 1781934475.7483163,
+    "mtime": 1782109161.8385959,
     "ast_hash": "dac499623097c5a8e1e334670b4bdee7",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128@2x.png": {
-    "mtime": 1781934475.7515674,
+    "mtime": 1782109161.8416972,
     "ast_hash": "2a19014855a25feb484c30b604000969",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16.png": {
-    "mtime": 1781934475.7439923,
+    "mtime": 1782109161.8340178,
     "ast_hash": "160a80a775c49bf34f617f5c2eb465df",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16@2x.png": {
-    "mtime": 1781934475.7449417,
+    "mtime": 1782109161.8352983,
     "ast_hash": "130811284ee1e0bca616fd1c72736696",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256.png": {
-    "mtime": 1781934475.754544,
+    "mtime": 1782109161.8443964,
     "ast_hash": "2a19014855a25feb484c30b604000969",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256@2x.png": {
-    "mtime": 1781934475.7647216,
+    "mtime": 1782109161.8542624,
     "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32.png": {
-    "mtime": 1781934475.7455442,
+    "mtime": 1782109161.8360236,
     "ast_hash": "130811284ee1e0bca616fd1c72736696",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32@2x.png": {
-    "mtime": 1781934475.746452,
+    "mtime": 1782109161.837006,
     "ast_hash": "cd49d114472cb4dee04b08296bea6093",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512.png": {
-    "mtime": 1781934475.7745185,
+    "mtime": 1782109161.862931,
     "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512@2x.png": {
-    "mtime": 1781934475.8146517,
+    "mtime": 1782109161.9015727,
     "ast_hash": "382933078bc9e3961220fb8ddbba6c03",
     "semantic_hash": ""
   },
@@ -430,7 +430,7 @@
     "semantic_hash": ""
   },
   "mac-app/Rayclip.app/Contents/Resources/dragon-studio-notification-click-sound-455421.mp3": {
-    "mtime": 1781934475.8799598,
+    "mtime": 1782109161.9797833,
     "ast_hash": "01eb6e1f258ea48927fd5d16642052b3",
     "semantic_hash": ""
   },
@@ -465,78 +465,78 @@
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
-    "mtime": 1781945485.002126,
-    "ast_hash": "8ff83f67788e548aa6bf547b96274566",
+    "mtime": 1782108939.396958,
+    "ast_hash": "12b7b11da469dac0728bc4dc7b54d934",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
-    "mtime": 1781945485.2528734,
-    "ast_hash": "33a9e5c4ae10c1ac7091ff736feec6fa",
+    "mtime": 1782108939.40014,
+    "ast_hash": "12b7b11da469dac0728bc4dc7b54d934",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
-    "mtime": 1781945484.9531422,
-    "ast_hash": "2f5ada94af0612f2df29dde7e02bfb01",
+    "mtime": 1782108939.3573706,
+    "ast_hash": "90582485d36b35d68734b34b567b54f8",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
-    "mtime": 1781945485.1966357,
-    "ast_hash": "9723a449c4c8ffec207a8db9752219bc",
+    "mtime": 1782108939.3621423,
+    "ast_hash": "90582485d36b35d68734b34b567b54f8",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
-    "mtime": 1781945485.05158,
-    "ast_hash": "881a6b6e32f5c57adfde80bd64c55e89",
+    "mtime": 1782108939.4206371,
+    "ast_hash": "15ebfeb372164e132ccb487116410fc2",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
-    "mtime": 1781945485.3079393,
-    "ast_hash": "881a6b6e32f5c57adfde80bd64c55e89",
+    "mtime": 1782108939.4232233,
+    "ast_hash": "15ebfeb372164e132ccb487116410fc2",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
-    "mtime": 1781945485.099069,
-    "ast_hash": "2d63309ea44766ce9d4c26185a59c1c7",
+    "mtime": 1782108939.4422717,
+    "ast_hash": "73e08d327de61911b369489f126034fa",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
-    "mtime": 1781945485.3615618,
-    "ast_hash": "2d63309ea44766ce9d4c26185a59c1c7",
+    "mtime": 1782108939.4448159,
+    "ast_hash": "73e08d327de61911b369489f126034fa",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
-    "mtime": 1781945485.1440885,
-    "ast_hash": "1afd8606d3ad846c2ea57fd4c25c295d",
+    "mtime": 1782108939.4652977,
+    "ast_hash": "9697e2ca73b7045f9575e66758c10c06",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
-    "mtime": 1781945485.4070463,
-    "ast_hash": "1afd8606d3ad846c2ea57fd4c25c295d",
+    "mtime": 1782108939.4677615,
+    "ast_hash": "9697e2ca73b7045f9575e66758c10c06",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
-    "mtime": 1781945522.3513887,
-    "ast_hash": "b22b4c96a1065f004d16b14f98cbdded",
+    "mtime": 1782108939.4021966,
+    "ast_hash": "12b7b11da469dac0728bc4dc7b54d934",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
-    "mtime": 1781945522.3000877,
-    "ast_hash": "dae43dda312fe5defd662f966da2e873",
+    "mtime": 1782108939.3639753,
+    "ast_hash": "90582485d36b35d68734b34b567b54f8",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
-    "mtime": 1781945522.3988783,
-    "ast_hash": "e4900e5f0da09b0af80f40e9c4a4fcda",
+    "mtime": 1782108939.4247541,
+    "ast_hash": "15ebfeb372164e132ccb487116410fc2",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
-    "mtime": 1781945522.4509463,
-    "ast_hash": "3d0a6072d0ffe0767c24d41751156572",
+    "mtime": 1782108939.4464483,
+    "ast_hash": "73e08d327de61911b369489f126034fa",
     "semantic_hash": ""
   },
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
-    "mtime": 1781945522.512875,
-    "ast_hash": "d880ace773c43659f04eb5d28c1d3e63",
+    "mtime": 1782108939.4692576,
+    "ast_hash": "9697e2ca73b7045f9575e66758c10c06",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/BootReceiver.kt": {
@@ -555,13 +555,13 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/ClipboardSyncService.kt": {
-    "mtime": 1781947157.9440398,
-    "ast_hash": "cb1d342fd2aaacb662a728f77d1312fe",
+    "mtime": 1782108863.2916083,
+    "ast_hash": "60bfb73e1c7d4b8f8acf46c0a4c2881a",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/LocalFileTransfer.kt": {
-    "mtime": 1781947157.941181,
-    "ast_hash": "7de13aaae73e470daf7b37a7031ef3e8",
+    "mtime": 1782109124.1171558,
+    "ast_hash": "ef3f0fb9071ed95f6cb08891094afcc4",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/MainActivity.kt": {
@@ -580,8 +580,8 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt": {
-    "mtime": 1781947157.9435544,
-    "ast_hash": "987bff4239944b6eda7166d16a7216e7",
+    "mtime": 1782108863.7801032,
+    "ast_hash": "2ef27c52d4a4ea10bc1670b654758688",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/RayClipConfig.kt": {
@@ -590,23 +590,23 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/ScreenshotNotifier.kt": {
-    "mtime": 1781947157.9485092,
-    "ast_hash": "fc912c5235baf90e6aba078e7e615803",
+    "mtime": 1782108863.4095025,
+    "ast_hash": "986aa0600846d31645dc94c1a4b87821",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/ScreenshotWatcher.kt": {
-    "mtime": 1781947157.944646,
-    "ast_hash": "5cd70217bc4be2b09fab1d7280a7631b",
+    "mtime": 1782108863.5615764,
+    "ast_hash": "f276f689e5d4560f019fd8c9c683fd67",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt": {
-    "mtime": 1781947157.9469454,
-    "ast_hash": "ed5fa38c963b127630f5b9b7fd63cf05",
+    "mtime": 1782108863.6706614,
+    "ast_hash": "1f6a129342a3d887c3973fe90dddbe44",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt": {
-    "mtime": 1781947157.949157,
-    "ast_hash": "1a63d7126ca730b63d18773bd2a7b771",
+    "mtime": 1782108863.8917346,
+    "ast_hash": "9e63f252860fe3a7c3b82284700bd0fc",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/api/RayClipApi.kt": {
@@ -630,8 +630,8 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/util/RayClipCrypto.kt": {
-    "mtime": 1781947157.9420972,
-    "ast_hash": "e440891d37283d41b6eadf4ac879bccb",
+    "mtime": 1782105542.5226831,
+    "ast_hash": "80107b7e9eb522ce31b29fb547a02e1b",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/util/RayClipHash.kt": {

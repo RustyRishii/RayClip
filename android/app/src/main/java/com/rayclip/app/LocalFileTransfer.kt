@@ -67,6 +67,28 @@ class LocalFileTransfer(private val context: Context) {
     private var transferWakeLock: PowerManager.WakeLock? = null
     private val transferLockHolders = AtomicInteger(0)
     private var announceRunnable: Runnable? = null
+    private val activeSendCanceled = AtomicBoolean(false)
+    @Volatile private var activeSendSocket: Socket? = null
+
+    data class FileSendProgress(
+        val currentName: String,
+        val fileIndex: Int,
+        val fileCount: Int,
+        val sentBytes: Long,
+        val totalBytes: Long,
+    )
+
+    enum class FileSendResult {
+        SUCCESS,
+        CANCELED,
+        UNREACHABLE,
+        FAILED,
+    }
+
+    interface FileSendObserver {
+        fun onProgress(progress: FileSendProgress)
+        fun onFinished(result: FileSendResult)
+    }
 
     fun start() {
         val pairing = PairStore.load(app) ?: return
@@ -90,38 +112,54 @@ class LocalFileTransfer(private val context: Context) {
         announceRunnable = null
         releaseMulticastLock()
         forceReleaseTransferLocks()
+        cancelActiveSend()
     }
 
-    fun sendFromIntent(intent: Intent?) {
+    fun cancelActiveSend() {
+        activeSendCanceled.set(true)
+        runCatching { activeSendSocket?.close() }
+        activeSendSocket = null
+    }
+
+    fun sendFromIntent(intent: Intent?, observer: FileSendObserver? = null) {
         val pairing = PairStore.load(app)
         if (pairing == null) {
             toast(app.getString(R.string.toast_not_paired))
+            observer?.onFinished(FileSendResult.FAILED)
             return
         }
         val uris = extractUris(intent).take(MAX_FILES)
         if (uris.isEmpty()) {
             toast(app.getString(R.string.files_toast_none))
+            observer?.onFinished(FileSendResult.FAILED)
             return
         }
         toast(app.resources.getQuantityString(R.plurals.files_toast_sending, uris.size, uris.size))
+        activeSendCanceled.set(false)
         io.execute {
             acquireTransferLocks()
             val sources = prepareSources(uris)
             if (sources.isEmpty()) {
                 releaseTransferLocks()
                 toast(app.getString(R.string.files_toast_failed))
+                observer?.onFinished(FileSendResult.FAILED)
                 return@execute
             }
-            sendSourcesWithRetry(pairing, sources, attempt = 0) { ok ->
+            sendFileSourcesWithRetry(pairing, sources, attempt = 0, observer = observer) { result ->
                 try {
                     sources.forEach { it.cleanup?.invoke() }
-                    if (ok) {
-                        toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
-                        RayClipSoundPlayer.play(app)
-                    } else {
-                        toast(app.getString(R.string.files_toast_same_wifi))
+                    when (result) {
+                        FileSendResult.SUCCESS -> {
+                            toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
+                            RayClipSoundPlayer.play(app)
+                        }
+                        FileSendResult.CANCELED -> toast(app.getString(R.string.files_toast_canceled))
+                        FileSendResult.UNREACHABLE -> toast(app.getString(R.string.files_toast_same_wifi))
+                        FileSendResult.FAILED -> toast(app.getString(R.string.files_toast_failed))
                     }
+                    observer?.onFinished(result)
                 } finally {
+                    activeSendSocket = null
                     releaseTransferLocks()
                 }
             }
@@ -506,6 +544,176 @@ class LocalFileTransfer(private val context: Context) {
         }
     }
 
+    private fun sendFileSourcesWithRetry(
+        pairing: Pairing,
+        sources: List<FileSource>,
+        attempt: Int,
+        observer: FileSendObserver?,
+        callback: (FileSendResult) -> Unit,
+    ) {
+        if (activeSendCanceled.get()) {
+            callback(FileSendResult.CANCELED)
+            return
+        }
+        val cachedPeer = loadCachedPeer(pairing)
+        if (attempt == 0 && cachedPeer != null) {
+            io.execute {
+                val fromCache = sendFileSources(
+                    peer = cachedPeer,
+                    sources = sources,
+                    connectTimeoutMs = CONNECT_TIMEOUT_MS,
+                    observer = observer,
+                )
+                if (fromCache == FileSendResult.SUCCESS || fromCache == FileSendResult.CANCELED) {
+                    callback(fromCache)
+                    return@execute
+                }
+                clearCachedPeer(pairing.roomId)
+                sendFileSourcesWithRetry(pairing, sources, attempt = 1, observer = observer, callback = callback)
+            }
+            return
+        }
+
+        discoverPeer(pairing, scanDelayMs = DISCOVERY_TIMEOUT_MS) { peer ->
+            if (activeSendCanceled.get()) {
+                callback(FileSendResult.CANCELED)
+                return@discoverPeer
+            }
+            if (peer == null) {
+                if (attempt < MAX_SEND_RETRIES) {
+                    sendFileSourcesWithRetry(pairing, sources, attempt + 1, observer, callback)
+                } else {
+                    callback(FileSendResult.UNREACHABLE)
+                }
+                return@discoverPeer
+            }
+
+            io.execute {
+                val result = sendFileSources(
+                    peer = peer,
+                    sources = sources,
+                    connectTimeoutMs = CONNECT_TIMEOUT_MS,
+                    observer = observer,
+                )
+                if (result == FileSendResult.SUCCESS || result == FileSendResult.CANCELED) {
+                    callback(result)
+                } else if (attempt < MAX_SEND_RETRIES) {
+                    sendFileSourcesWithRetry(pairing, sources, attempt + 1, observer, callback)
+                } else {
+                    callback(FileSendResult.UNREACHABLE)
+                }
+            }
+        }
+    }
+
+    private fun sendFileSources(
+        peer: Peer,
+        sources: List<FileSource>,
+        connectTimeoutMs: Int,
+        observer: FileSendObserver?,
+    ): FileSendResult {
+        val pairing = PairStore.load(app) ?: return FileSendResult.FAILED
+        val totalBytes = sources.sumOf { it.size }
+        var sentBytes = 0L
+        return try {
+            Socket().use { socket ->
+                activeSendSocket = socket
+                configureTransferSocket(socket)
+                socket.connect(InetSocketAddress(peer.host, peer.port), connectTimeoutMs)
+                val input = DataInputStream(socket.getInputStream())
+                val out = DataOutputStream(socket.getOutputStream())
+                // Keep Android -> Mac sends v1-compatible for tester builds where
+                // the Mac app may not yet understand raw binary chunk frames.
+                val useBinaryChunks = false
+                val header = JSONObject()
+                    .put("protocolVersion", if (useBinaryChunks) 2 else 1)
+                    .put("roomId", pairing.roomId)
+                    .put("sourceDeviceId", RayClipSettings.getDeviceId(app))
+                    .put("sourceDeviceName", RayClipSettings.getDeviceName(app))
+                    .put("fileCount", sources.size)
+                    .put("totalBytes", totalBytes)
+                    .put("fileResume", true)
+                    .put("binaryChunks", useBinaryChunks)
+                    .put(
+                        "auth",
+                        RayClipCrypto.fileTransferAuth(
+                            roomId = pairing.roomId,
+                            sourceDeviceId = RayClipSettings.getDeviceId(app),
+                            sourceDeviceName = RayClipSettings.getDeviceName(app),
+                            fileCount = sources.size,
+                            totalBytes = totalBytes,
+                            keyBase64url = pairing.roomKey,
+                        ) ?: throw IllegalStateException("auth failed")
+                    )
+                writeFrame(out, header.toString().toByteArray(Charsets.UTF_8))
+
+                val buffer = ByteArray(COMPAT_FILE_SEND_CHUNK_SIZE)
+                sources.forEachIndexed { index, source ->
+                    if (activeSendCanceled.get()) throw TransferCanceledException()
+                    val metadata = JSONObject()
+                        .put("name", source.name)
+                        .put("size", source.size)
+                        .put("mimeType", source.mimeType)
+                        .put("kind", source.kind)
+                        .put("transferId", source.transferId)
+                    if (!source.relativePath.isNullOrBlank()) {
+                        metadata.put("relativePath", source.relativePath)
+                    }
+                    val encryptedMeta = RayClipCrypto.encryptBytes(
+                        metadata.toString().toByteArray(Charsets.UTF_8),
+                        pairing.roomKey
+                    ) ?: throw IllegalStateException("metadata encrypt failed")
+                    writeFrame(out, encryptedMeta.toByteArray(Charsets.UTF_8))
+
+                    val resume = JSONObject(String(readFrame(input), Charsets.UTF_8))
+                    val resumeOffset = resume.optLong("resumeOffset", -1L)
+                    if (resumeOffset < 0 || resumeOffset > source.size) {
+                        throw IllegalStateException("invalid resume offset")
+                    }
+
+                    app.contentResolver.openInputStream(source.uri)?.use { fileInput ->
+                        if (resumeOffset > 0 && !skipFully(fileInput, resumeOffset)) {
+                            throw IllegalStateException("cannot seek to resume offset")
+                        }
+                        sentBytes += resumeOffset
+                        var remaining = source.size - resumeOffset
+                        observer?.onProgress(FileSendProgress(source.name, index + 1, sources.size, sentBytes, totalBytes))
+                        while (remaining > 0) {
+                            if (activeSendCanceled.get()) throw TransferCanceledException()
+                            val read = fileInput.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                            if (read <= 0) break
+                            val frame = if (useBinaryChunks) {
+                                RayClipCrypto.encryptCombinedBytes(buffer, 0, read, pairing.roomKey)
+                            } else {
+                                RayClipCrypto.encryptBytes(buffer.copyOf(read), pairing.roomKey)
+                                    ?.toByteArray(Charsets.UTF_8)
+                            } ?: throw IllegalStateException("chunk encrypt failed")
+                            writeFrame(out, frame)
+                            remaining -= read.toLong()
+                            sentBytes += read.toLong()
+                            observer?.onProgress(FileSendProgress(source.name, index + 1, sources.size, sentBytes, totalBytes))
+                        }
+                    } ?: throw IllegalStateException("cannot open ${source.uri}")
+
+                    val fileAck = JSONObject(String(readFrame(input), Charsets.UTF_8))
+                    if (!fileAck.optBoolean("ok", false)) {
+                        throw IllegalStateException("receiver did not ack file")
+                    }
+                }
+                out.flush()
+            }
+            PairStore.load(app)?.let { cachePeer(it, peer) }
+            FileSendResult.SUCCESS
+        } catch (_: TransferCanceledException) {
+            FileSendResult.CANCELED
+        } catch (e: Exception) {
+            Log.w(TAG, "File send failed: ${e.message}")
+            if (activeSendCanceled.get()) FileSendResult.CANCELED else FileSendResult.FAILED
+        } finally {
+            activeSendSocket = null
+        }
+    }
+
     private fun sendSources(
         peer: Peer,
         sources: List<FileSource>,
@@ -625,6 +833,7 @@ class LocalFileTransfer(private val context: Context) {
                 if (header.optString("sourceDeviceId") == RayClipSettings.getDeviceId(app)) return
                 val count = header.optInt("fileCount", 0)
                 val fileResume = header.optBoolean("fileResume", false)
+                val binaryChunks = header.optBoolean("binaryChunks", false)
                 if (count <= 0 || count > MAX_FILES) return
                 val expectedAuth = RayClipCrypto.fileTransferAuth(
                     roomId = header.optString("roomId"),
@@ -657,7 +866,7 @@ class LocalFileTransfer(private val context: Context) {
                         shouldAck = true
                     } else if (fileResume && kind == KIND_FILE) {
                         if (size >= LARGE_FILE_DIRECT_WRITE_BYTES) {
-                            saved.add(receiveLargeFileDirectly(input, output, meta, size, pairing))
+                            saved.add(receiveLargeFileDirectly(input, output, meta, size, pairing, binaryChunks))
                             return@repeat
                         }
 
@@ -680,9 +889,7 @@ class LocalFileTransfer(private val context: Context) {
                             raf.seek(resumeOffset)
                             var remaining = size - resumeOffset
                             while (remaining > 0) {
-                                val chunkBlob = String(readFrame(input), Charsets.UTF_8)
-                                val chunk = RayClipCrypto.decryptBytes(chunkBlob, pairing.roomKey)
-                                    ?: throw IllegalStateException("chunk decrypt failed")
+                                val chunk = decryptIncomingChunk(readFrame(input), pairing.roomKey, binaryChunks)
                                 if (chunk.size > remaining) throw IllegalStateException("chunk overflow")
                                 raf.write(chunk)
                                 remaining -= chunk.size.toLong()
@@ -709,9 +916,7 @@ class LocalFileTransfer(private val context: Context) {
                         try {
                             target.output.use { out ->
                                 while (remaining > 0) {
-                                    val chunkBlob = String(readFrame(input), Charsets.UTF_8)
-                                    val chunk = RayClipCrypto.decryptBytes(chunkBlob, pairing.roomKey)
-                                        ?: throw IllegalStateException("chunk decrypt failed")
+                                    val chunk = decryptIncomingChunk(readFrame(input), pairing.roomKey, binaryChunks)
                                     out.write(chunk)
                                     remaining -= chunk.size.toLong()
                                 }
@@ -733,7 +938,7 @@ class LocalFileTransfer(private val context: Context) {
                     postReceivedNotification(saved)
                     toast(app.resources.getQuantityString(R.plurals.files_toast_received, saved.size, saved.size))
                 }
-                if (receivedClipboard || saved.isNotEmpty()) {
+                if (saved.isNotEmpty()) {
                     RayClipSoundPlayer.play(app)
                 }
             }
@@ -874,12 +1079,21 @@ class LocalFileTransfer(private val context: Context) {
         return out.toByteArray()
     }
 
+    private fun decryptIncomingChunk(frame: ByteArray, keyBase64url: String, binaryChunks: Boolean): ByteArray {
+        return if (binaryChunks) {
+            RayClipCrypto.decryptCombinedBytes(frame, keyBase64url)
+        } else {
+            RayClipCrypto.decryptBytes(String(frame, Charsets.UTF_8), keyBase64url)
+        } ?: throw IllegalStateException("chunk decrypt failed")
+    }
+
     private fun receiveLargeFileDirectly(
         input: DataInputStream,
         output: DataOutputStream,
         meta: JSONObject,
         size: Long,
         pairing: Pairing,
+        binaryChunks: Boolean,
     ): ReceivedFile {
         writeFrame(output, JSONObject().put("resumeOffset", 0L).toString().toByteArray(Charsets.UTF_8))
         output.flush()
@@ -893,9 +1107,7 @@ class LocalFileTransfer(private val context: Context) {
         try {
             target.output.use { out ->
                 while (remaining > 0) {
-                    val chunkBlob = String(readFrame(input), Charsets.UTF_8)
-                    val chunk = RayClipCrypto.decryptBytes(chunkBlob, pairing.roomKey)
-                        ?: throw IllegalStateException("chunk decrypt failed")
+                    val chunk = decryptIncomingChunk(readFrame(input), pairing.roomKey, binaryChunks)
                     if (chunk.size > remaining) throw IllegalStateException("chunk overflow")
                     out.write(chunk)
                     remaining -= chunk.size.toLong()
@@ -1069,7 +1281,7 @@ class LocalFileTransfer(private val context: Context) {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val notification = Notification.Builder(app, EVENTS_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_save)
+            .setSmallIcon(R.drawable.ic_stat_rayclip)
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(tap)
@@ -1266,6 +1478,7 @@ class LocalFileTransfer(private val context: Context) {
         val abort: () -> Unit,
     )
     private data class ReceivedFile(val name: String, val uri: Uri, val mimeType: String)
+    private class TransferCanceledException : Exception()
 
     companion object {
         private const val TAG = "RayclipFiles"
@@ -1276,10 +1489,11 @@ class LocalFileTransfer(private val context: Context) {
         private const val KIND_FILE = "file"
         private const val KIND_CLIPBOARD = "clipboard"
         private const val KIND_SCREENSHOT = "screenshot"
-        private const val CHUNK_SIZE = 1024 * 1024
+        private const val CHUNK_SIZE = 4 * 1024 * 1024
+        private const val COMPAT_FILE_SEND_CHUNK_SIZE = 2 * 1024 * 1024
         private const val COPY_BUFFER_SIZE = 1024 * 1024
-        private const val MAX_FRAME_SIZE = 4 * 1024 * 1024
-        private const val SOCKET_BUFFER_SIZE = 2 * 1024 * 1024
+        private const val MAX_FRAME_SIZE = 8 * 1024 * 1024
+        private const val SOCKET_BUFFER_SIZE = 4 * 1024 * 1024
         private const val LARGE_FILE_DIRECT_WRITE_BYTES = 128L * 1024L * 1024L
         private const val DISCOVERY_TIMEOUT_MS = 900L
         private const val FAST_DISCOVERY_TIMEOUT_MS = 250L
@@ -1297,7 +1511,7 @@ class LocalFileTransfer(private val context: Context) {
         private const val SOCKET_TIMEOUT_MS = 30 * 60 * 1000
         private const val TRANSFER_LOCK_TIMEOUT_MS = 2 * 60 * 60 * 1000L
         private const val MIN_TRANSFER_FREE_BYTES = 32L * 1024L * 1024L
-        private const val EVENTS_CHANNEL_ID = "rayclip_events_v2"
+        private const val EVENTS_CHANNEL_ID = "rayclip_file_transfers_v1"
         private const val NOTIF_RECEIVED_ID = 4244
         private const val LOCAL_PEER_PREFS = "rayclip_local_peer_cache"
         private const val KEY_PEER_ROOM_ID = "room_id"

@@ -82,24 +82,40 @@ receiver with Bonjour/NSD:
 - **Fallback:** both apps also listen on TCP port `47857`; if Bonjour/NSD is
   blocked, the sender scans its local `/24` subnet for that port and then uses
   the same encrypted framed stream.
-- Max batch size in v1: **5 files**.
+- Max batch size: **25 files**.
 - Clipboard sends are a single `"clipboard"` payload (UTF-8 plaintext bytes
   before encryption, max 256 KiB).
 - Screenshots are a single `"screenshot"` payload.
 
-The TCP stream is length-prefixed frames:
+The TCP stream is length-prefixed frames. New builds send file payloads with
+**protocol v2**; receivers must continue to accept the old v1 framing so users
+can transfer between mixed app versions.
 
 1. Plain JSON header frame:
-   `{ protocolVersion:1, roomId, sourceDeviceId, sourceDeviceName, fileCount, totalBytes, auth, fileResume? }`
+   `{ protocolVersion, roomId, sourceDeviceId, sourceDeviceName, fileCount, totalBytes, auth, fileResume?, binaryChunks? }`
 2. For each payload:
    - encrypted metadata frame: AES-GCM blob of
      `{ name, size, mimeType, kind, transferId?, sentAtMs? }`
    - encrypted chunk frames until `size` plaintext bytes have been received.
 
-Each encrypted metadata/chunk frame is UTF-8 bytes of the same base64
+Metadata frames remain UTF-8 bytes of the base64
 `nonce(12) ‖ ciphertext ‖ tag(16)` AES-GCM blob described below, using the
-existing `roomKey`. File chunks are currently 256 KiB plaintext before
-encryption. `kind` is `"file"` by default. Clipboard payloads use
+existing `roomKey`.
+
+Chunk frames are versioned:
+
+- **v1 / `binaryChunks=false` or missing:** chunk frames are UTF-8 bytes of the
+  same base64 AES-GCM blob as metadata. This is kept for compatibility with
+  older builds.
+- **v2 / `binaryChunks=true`:** file chunk frames are raw binary
+  `nonce(12) ‖ ciphertext ‖ tag(16)` bytes. This removes the base64 copy/size
+  overhead for large files while keeping AES-GCM encryption unchanged.
+
+Receivers accept frames up to **8 MiB**. Mac-to-Android file sends use v2 raw
+binary chunks. Android-to-Mac file sends currently use v1-compatible base64
+chunk frames with **2 MiB plaintext chunks** so they continue to work with
+testers who have not updated the Mac app yet. `kind` is `"file"` by default.
+Clipboard payloads use
 `"clipboard"`; screenshot payloads use `"screenshot"` so a paired Mac can
 surface them in the screenshot notch UI instead of saving them as downloads.
 Clipboard/screenshot receivers finish with a small plain ack frame
@@ -110,6 +126,14 @@ When `fileResume=true` (file sharing path), each file metadata frame is followed
 by a plain resume frame `{ "resumeOffset": N }` from the receiver. The sender
 continues from byte `N` and, after each file completes, the receiver sends
 `{ "ok": true }`. `transferId` identifies the resumable partial on the receiver.
+
+Cancel behavior:
+
+- User-canceled transfers close the active TCP connection immediately.
+- The canceling receiver deletes the currently-active partial file.
+- A sender cancel stops retries immediately and surfaces `Send canceled`.
+- Network interruptions preserve resumable partials so a later retry can resume
+  from the receiver's `resumeOffset`.
 
 `auth` is `base64(HMAC-SHA256(roomKey, "rayclip-file-v1\0roomId\0sourceDeviceId\0sourceDeviceName\0fileCount\0totalBytes"))`.
 Receivers verify it before surfacing any receive UI, so local file sharing uses

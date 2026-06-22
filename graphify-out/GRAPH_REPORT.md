@@ -1,16 +1,16 @@
-# Graph Report - RayClip  (2026-06-21)
+# Graph Report - RayClip  (2026-06-22)
 
 ## Corpus Check
-- 93 files · ~230,712 words
+- 93 files · ~232,291 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1375 nodes · 3077 edges · 85 communities (70 shown, 15 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.8)
+- 1404 nodes · 3207 edges · 84 communities (69 shown, 15 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cdbb7322`
+- Built from commit: `33aa09b8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -94,19 +94,18 @@
 - [[_COMMUNITY_Community 81|Community 81]]
 - [[_COMMUNITY_Community 82|Community 82]]
 - [[_COMMUNITY_Community 83|Community 83]]
-- [[_COMMUNITY_Community 84|Community 84]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `LocalFileTransferManager` - 96 edges
+1. `LocalFileTransferManager` - 106 edges
 2. `NotchController` - 67 edges
-3. `LocalFileTransfer` - 57 edges
+3. `LocalFileTransfer` - 62 edges
 4. `SyncManager` - 57 edges
 5. `MainActivity` - 53 edges
-6. `ClipboardSyncService` - 42 edges
-7. `String` - 34 edges
-8. `Bool` - 28 edges
-9. `NotchView` - 26 edges
-10. `NWConnection` - 24 edges
+6. `ClipboardSyncService` - 45 edges
+7. `String` - 35 edges
+8. `Bool` - 31 edges
+9. `NWConnection` - 27 edges
+10. `NotchView` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `RayClip — Agent Handoff` --references--> `RayClip Android (standalone)`  [EXTRACTED]
@@ -123,19 +122,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (85 total, 15 thin omitted)
+## Communities (84 total, 15 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.08
-Nodes (29): Codable, DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int (+21 more)
+Cohesion: 0.07
+Nodes (33): Codable, DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int (+25 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.08
-Nodes (30): Boolean, ByteArray, Int, Intent, JSONObject, List, Long, Pairing (+22 more)
+Cohesion: 0.07
+Nodes (35): Boolean, ByteArray, Int, Intent, JSONObject, List, Long, Pairing (+27 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.13
-Nodes (6): CGSize, DownloadItem, NSImage, NotchPanel, NSSound, NotchController
+Cohesion: 0.12
+Nodes (5): DownloadItem, NSImage, NotchPanel, NSSound, NotchController
 
 ### Community 3 - "Community 3"
 Cohesion: 0.08
@@ -230,7 +229,7 @@ Cohesion: 0.15
 Nodes (10): AnimatablePair, CGFloat, CGRect, Path, CGRect, Path, Shape, Animation (+2 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.34
+Cohesion: 0.36
 Nodes (6): Data, Int, Int64, String, RayClipCrypto, SymmetricKey
 
 ### Community 27 - "Community 27"
@@ -238,7 +237,7 @@ Cohesion: 0.32
 Nodes (6): Boolean, Context, SharedPreferences, String, Pairing, PairStore
 
 ### Community 28 - "Community 28"
-Cohesion: 0.35
+Cohesion: 0.37
 Nodes (5): ByteArray, Int, Long, String, RayClipCrypto
 
 ### Community 29 - "Community 29"
@@ -366,44 +365,40 @@ Cohesion: 0.27
 Nodes (5): Bool, CGFloat, NSEvent, NSPanel, NotchPanel
 
 ### Community 80 - "Community 80"
-Cohesion: 0.16
-Nodes (8): NSRect, NotchView, NSCoder, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard, NotchDropHostingView
+Cohesion: 0.15
+Nodes (9): CGSize, NSRect, NotchView, NSCoder, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard (+1 more)
 
 ### Community 81 - "Community 81"
 Cohesion: 0.32
 Nodes (5): Equatable, DispatchWorkItem, TimeInterval, Banner, BatteryPill
 
 ### Community 82 - "Community 82"
-Cohesion: 0.18
-Nodes (10): HomeContent, screenshot, String, Tab, downloads, files, home, Tone (+2 more)
+Cohesion: 0.12
+Nodes (15): CaseIterable, Identifiable, BatteryAlertPresentation, notch, pill, HomeContent, screenshot, String (+7 more)
 
 ### Community 83 - "Community 83"
 Cohesion: 0.50
 Nodes (3): Folders, Rayclip Store Screenshots, Regenerate
 
-### Community 84 - "Community 84"
-Cohesion: 0.18
-Nodes (5): CaseIterable, Identifiable, BatteryAlertPresentation, notch, pill
-
 ## Knowledge Gaps
-- **326 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+321 more)
+- **328 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+323 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NotchController` connect `Community 2` to `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 82`, `Community 20`, `Community 84`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `NotchController` connect `Community 2` to `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 82`, `Community 20`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
-- **Why does `NotchView` connect `Community 19` to `Community 42`, `Community 80`, `Community 22`, `Community 24`, `Community 30`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **Why does `Task` connect `Community 3` to `Community 0`, `Community 16`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `{ execFileSync }` to the rest of the system?**
-  _326 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _328 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.08100686498855836 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07224096987876516 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.07993827160493827 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0740563784042045 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.12681159420289856 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1168091168091168 - nodes in this community are weakly interconnected._

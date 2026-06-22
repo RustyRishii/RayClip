@@ -87,6 +87,7 @@
     <string name="files_toast_none">No files to send</string>
     <string name="files_toast_same_wifi">Keep both devices on Wi-Fi</string>
     <string name="files_toast_failed">File send failed</string>
+    <string name="files_toast_canceled">Send canceled</string>
     <plurals name="files_toast_sending">
         <item quantity="one">Sending file to Mac…</item>
         <item quantity="other">Sending %1$d files to Mac…</item>
@@ -107,6 +108,13 @@
     <string name="notif_unpaired_title">Rayclip unpaired</string>
     <string name="notif_unpaired_body">%1$s unpaired this device. Tap to pair again.</string>
     <string name="notif_events_channel">Pairing &amp; alerts</string>
+    <string name="notif_file_sending_title">Sending to Mac</string>
+    <string name="notif_file_sending_body_one">Sending file</string>
+    <string name="notif_file_sending_body_many">Sending %1$d files</string>
+    <string name="notif_file_cancel">Cancel</string>
+    <string name="notif_file_canceled">Send canceled</string>
+    <string name="notif_file_unreachable">Couldn\'t reach your Mac</string>
+    <string name="notif_file_failed">Send failed</string>
 
     <!-- Screenshot sync -->
     <string name="title_screenshots">Screenshot sync</string>

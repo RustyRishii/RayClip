@@ -15,6 +15,12 @@ struct LocalTransferFile: Identifiable, Equatable {
     let badge: String
 }
 
+enum LocalTransferDirection {
+    case idle
+    case sending
+    case receiving
+}
+
 /// Direct LAN file transfer. Bonjour discovers the paired Android device and a
 /// small framed TCP protocol carries encrypted file metadata + chunks.
 final class LocalFileTransferManager: ObservableObject {
@@ -23,8 +29,8 @@ final class LocalFileTransferManager: ObservableObject {
     static let maxFiles = 25
     private static let serviceType = "_rayclip._tcp"
     private static let fixedPort: UInt16 = 47857
-    private static let chunkSize = 1024 * 1024
-    private static let maxFrameSize = 4 * 1024 * 1024
+    private static let chunkSize = 4 * 1024 * 1024
+    private static let maxFrameSize = 8 * 1024 * 1024
     private static let maxScreenshotBytes: Int64 = 8 * 1024 * 1024
     private static let maxClipboardBytes: Int64 = 256 * 1024
     private static let maxFileSendRetries = 5
@@ -52,6 +58,7 @@ final class LocalFileTransferManager: ObservableObject {
     @Published private(set) var dropTargeted = false
     @Published private(set) var pendingFiles: [LocalTransferFile] = []
     @Published private(set) var busy = false
+    @Published private(set) var transferDirection: LocalTransferDirection = .idle
     @Published private(set) var progress: Double?
     @Published private(set) var statusText = "Drop files here"
     @Published private(set) var lastReceivedFiles: [LocalTransferFile] = []
@@ -69,8 +76,12 @@ final class LocalFileTransferManager: ObservableObject {
     private var announceTimer: DispatchSourceTimer?
     private var activeRoomId = ""
     private let outboundLock = NSLock()
+    private let incomingLock = NSLock()
     private var outboundTransferID = UUID()
     private var activeOutboundConnection: NWConnection?
+    private var activeIncomingConnection: NWConnection?
+    private var activeIncomingPartialURL: URL?
+    private var incomingCancelRequested = false
     private var activeOutgoingFileIDs = Set<String>()
     private var reachabilityResumeTimer: DispatchSourceTimer?
     private var resumePendingWhenReachable = false
@@ -93,6 +104,7 @@ final class LocalFileTransferManager: ObservableObject {
     func stop() {
         stopReachabilityResume()
         cancelOutgoingTransfer()
+        cancelIncomingTransfer(removePartial: false)
         listener?.cancel()
         listener = nil
         browser?.cancel()
@@ -104,6 +116,7 @@ final class LocalFileTransferManager: ObservableObject {
         activeRoomId = ""
         DispatchQueue.main.async {
             self.busy = false
+            self.transferDirection = .idle
             self.progress = nil
             self.dropTargeted = false
         }
@@ -268,8 +281,9 @@ final class LocalFileTransferManager: ObservableObject {
         let canceled = busy
         stopReachabilityResume()
         if canceled {
-            cancelOutgoingTransfer()
+            cancelActiveTransfer()
             busy = false
+            transferDirection = .idle
             statusText = "Transfer canceled"
         }
         pendingFiles = []
@@ -285,14 +299,16 @@ final class LocalFileTransferManager: ObservableObject {
 
     func removePendingFile(id: String) {
         if busy {
-            guard pendingFiles.contains(where: { $0.id == id }) ||
-                    activeOutgoingFileIDs.contains(id) else {
+            guard transferDirection == .sending &&
+                    (pendingFiles.contains(where: { $0.id == id }) ||
+                     activeOutgoingFileIDs.contains(id)) else {
                 statusText = "Wait for this transfer to finish"
                 return
             }
             stopReachabilityResume()
             cancelOutgoingTransfer()
             busy = false
+            transferDirection = .idle
             progress = nil
             pendingFiles.removeAll { $0.id == id }
             mergeQueuedIntoPending()
@@ -628,6 +644,83 @@ final class LocalFileTransferManager: ObservableObject {
         connection?.cancel()
     }
 
+    func cancelActiveTransfer() {
+        stopReachabilityResume()
+        switch transferDirection {
+        case .receiving:
+            cancelIncomingTransfer(removePartial: true)
+        case .sending:
+            cancelOutgoingTransfer()
+        case .idle:
+            cancelOutgoingTransfer()
+            cancelIncomingTransfer(removePartial: false)
+        }
+        DispatchQueue.main.async {
+            self.busy = false
+            self.transferDirection = .idle
+            self.progress = nil
+            self.activeOutgoingFileIDs = []
+            self.statusText = "Transfer canceled"
+            NotchController.shared.revealFiles(seconds: 3)
+        }
+    }
+
+    private func setActiveIncomingConnection(_ connection: NWConnection?) {
+        incomingLock.lock()
+        activeIncomingConnection = connection
+        incomingCancelRequested = false
+        incomingLock.unlock()
+    }
+
+    private func setActiveIncomingPartialURL(_ url: URL?) {
+        incomingLock.lock()
+        activeIncomingPartialURL = url
+        incomingLock.unlock()
+    }
+
+    private func clearActiveIncomingConnection(_ connection: NWConnection? = nil) {
+        incomingLock.lock()
+        if connection == nil || activeIncomingConnection === connection {
+            activeIncomingConnection = nil
+            activeIncomingPartialURL = nil
+            incomingCancelRequested = false
+        }
+        incomingLock.unlock()
+    }
+
+    private func isIncomingCancelRequested() -> Bool {
+        incomingLock.lock()
+        defer { incomingLock.unlock() }
+        return incomingCancelRequested
+    }
+
+    private func cancelIncomingTransfer(removePartial: Bool) {
+        incomingLock.lock()
+        incomingCancelRequested = true
+        let connection = activeIncomingConnection
+        let partialURL = activeIncomingPartialURL
+        activeIncomingConnection = nil
+        activeIncomingPartialURL = nil
+        incomingLock.unlock()
+        connection?.cancel()
+        if removePartial, let partialURL {
+            try? FileManager.default.removeItem(at: partialURL)
+        }
+    }
+
+    private func finishIncomingFailure(_ message: String, connection: NWConnection) {
+        let canceled = isIncomingCancelRequested()
+        connection.cancel()
+        clearActiveIncomingConnection(connection)
+        DispatchQueue.main.async {
+            self.busy = false
+            self.transferDirection = .idle
+            self.progress = nil
+            self.statusText = canceled ? "Transfer canceled" : message
+            NotchController.shared.revealFiles(seconds: canceled ? 3 : 4)
+        }
+    }
+
     private func startReachabilityResume() {
         guard reachabilityResumeTimer == nil else { return }
         resumePendingWhenReachable = true
@@ -701,6 +794,7 @@ final class LocalFileTransferManager: ObservableObject {
         start()
         NotchController.shared.revealFiles(seconds: 6)
         busy = true
+        transferDirection = .sending
         progress = 0
         activeOutgoingFileIDs = Set(files.map(\.id))
         lastReceivedFiles = []
@@ -876,7 +970,8 @@ final class LocalFileTransferManager: ObservableObject {
             fileCount: 1,
             totalBytes: totalBytes,
             auth: auth,
-            fileResume: nil
+            fileResume: nil,
+            binaryChunks: nil
         )
         let metadata = TransferFileMetadata(
             name: payload.name,
@@ -960,14 +1055,15 @@ final class LocalFileTransferManager: ObservableObject {
             return
         }
         let header = TransferHeader(
-            protocolVersion: 1,
+            protocolVersion: 2,
             roomId: pairing.roomId,
             sourceDeviceId: PairStore.deviceId,
             sourceDeviceName: PairStore.deviceName,
             fileCount: files.count,
             totalBytes: totalBytes,
             auth: auth,
-            fileResume: true
+            fileResume: true,
+            binaryChunks: true
         )
         guard let headerData = try? JSONEncoder().encode(header) else {
             retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
@@ -1119,8 +1215,7 @@ final class LocalFileTransferManager: ObservableObject {
 
         let remaining = Int(min(Int64(Self.chunkSize), file.size - fileOffset))
         guard let chunk = try? handle.read(upToCount: remaining), !chunk.isEmpty,
-              let encrypted = RayClipCrypto.encryptData(chunk, keyBase64url: pairing.roomKey),
-              let encryptedData = encrypted.data(using: .utf8) else {
+              let encryptedData = RayClipCrypto.encryptCombinedData(chunk, keyBase64url: pairing.roomKey) else {
             try? handle.close()
             connection.cancel()
             retryOrFail(files: files, transferIDs: transferIDs, pairing: pairing,
@@ -1195,6 +1290,7 @@ final class LocalFileTransferManager: ObservableObject {
         clearActiveOutboundConnection()
         DispatchQueue.main.async {
             self.busy = false
+            self.transferDirection = .idle
             self.activeOutgoingFileIDs = []
             self.progress = nil
             let savedForRetry = (!success && !clearWhenDone)
@@ -1621,6 +1717,7 @@ final class LocalFileTransferManager: ObservableObject {
     }
 
     private func receive(connection: NWConnection) {
+        setActiveIncomingConnection(connection)
         connection.stateUpdateHandler = { [weak self] state in
             guard let self else { return }
             switch state {
@@ -1628,6 +1725,7 @@ final class LocalFileTransferManager: ObservableObject {
                 self.receiveHeader(on: connection)
             case .failed:
                 connection.cancel()
+                self.clearActiveIncomingConnection(connection)
             default:
                 break
             }
@@ -1653,10 +1751,12 @@ final class LocalFileTransferManager: ObservableObject {
                     keyBase64url: pairing.roomKey
                   ) else {
                 connection.cancel()
+                self.clearActiveIncomingConnection(connection)
                 return
             }
             DispatchQueue.main.async {
                 self.busy = true
+                self.transferDirection = .receiving
                 self.progress = 0
                 self.statusText = "Receiving from \(header.sourceDeviceName)"
                 self.pendingFiles = []
@@ -1674,8 +1774,10 @@ final class LocalFileTransferManager: ObservableObject {
                              resumeCapable: Bool) {
         guard index < header.fileCount else {
             connection.cancel()
+            clearActiveIncomingConnection(connection)
             DispatchQueue.main.async {
                 self.busy = false
+                self.transferDirection = .idle
                 self.progress = nil
                 self.lastReceivedFiles = self.preparedFiles(from: saved)
                 self.lastReceivedDeviceName = header.sourceDeviceName
@@ -1695,21 +1797,13 @@ final class LocalFileTransferManager: ObservableObject {
                   let encrypted = String(data: data, encoding: .utf8),
                   let metadataData = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey),
                   let metadata = try? JSONDecoder().decode(TransferFileMetadata.self, from: metadataData) else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not receive file"
-                }
+                self.finishIncomingFailure("Could not receive file", connection: connection)
                 return
             }
 
             if metadata.kind == "screenshot" {
                 guard header.fileCount == 1, metadata.size <= Self.maxScreenshotBytes else {
-                    connection.cancel()
-                    DispatchQueue.main.async {
-                        self.busy = false
-                        self.statusText = "Could not receive screenshot"
-                    }
+                    self.finishIncomingFailure("Could not receive screenshot", connection: connection)
                     return
                 }
                 self.receiveScreenshotChunks(for: metadata, buffer: Data(), fileOffset: 0,
@@ -1719,11 +1813,7 @@ final class LocalFileTransferManager: ObservableObject {
 
             if metadata.kind == "clipboard" {
                 guard header.fileCount == 1, metadata.size <= Self.maxClipboardBytes else {
-                    connection.cancel()
-                    DispatchQueue.main.async {
-                        self.busy = false
-                        self.statusText = "Could not receive clipboard"
-                    }
+                    self.finishIncomingFailure("Could not receive clipboard", connection: connection)
                     return
                 }
                 self.receiveClipboardChunks(for: metadata, buffer: Data(), fileOffset: 0,
@@ -1735,58 +1825,46 @@ final class LocalFileTransferManager: ObservableObject {
                 self.receiveResumableFile(metadata: metadata, transferId: transferId,
                                           index: index, header: header, receivedBytes: receivedBytes,
                                           pairing: pairing, on: connection, saved: saved,
-                                          resumeCapable: resumeCapable)
+                                          resumeCapable: resumeCapable,
+                                          binaryChunks: header.binaryChunks == true)
                 return
             }
 
             guard let output = self.outputURL(for: metadata.name, relativePath: metadata.relativePath),
                   FileManager.default.createFile(atPath: output.path, contents: nil),
                   let handle = try? FileHandle(forWritingTo: output) else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not receive file"
-                }
+                self.finishIncomingFailure("Could not receive file", connection: connection)
                 return
             }
             DispatchQueue.main.async { NotchController.shared.revealFiles(seconds: 6) }
             self.receiveChunks(for: metadata, output: output, handle: handle, fileOffset: 0,
                                index: index, header: header, receivedBytes: receivedBytes,
                                pairing: pairing, on: connection, saved: saved,
-                               resumeCapable: resumeCapable)
+                               resumeCapable: resumeCapable,
+                               binaryChunks: header.binaryChunks == true)
         }
     }
 
     private func receiveResumableFile(metadata: TransferFileMetadata, transferId: String, index: Int,
                                       header: TransferHeader, receivedBytes: Int64, pairing: Pairing,
-                                      on connection: NWConnection, saved: [URL], resumeCapable: Bool) {
+                                      on connection: NWConnection, saved: [URL], resumeCapable: Bool,
+                                      binaryChunks: Bool) {
         guard let partURL = partialFileURL(for: transferId),
               let resumeOffset = preparePartialFile(at: partURL, expectedSize: metadata.size) else {
-            connection.cancel()
-            DispatchQueue.main.async {
-                self.busy = false
-                self.statusText = "Could not prepare transfer"
-            }
+            finishIncomingFailure("Could not prepare transfer", connection: connection)
             return
         }
+        setActiveIncomingPartialURL(partURL)
 
         let resumeData = try? JSONSerialization.data(withJSONObject: ["resumeOffset": resumeOffset])
         guard let resumeData else {
-            connection.cancel()
-            DispatchQueue.main.async {
-                self.busy = false
-                self.statusText = "Could not resume transfer"
-            }
+            finishIncomingFailure("Could not resume transfer", connection: connection)
             return
         }
 
         sendFrame(resumeData, on: connection) { ok in
             guard ok, let handle = try? FileHandle(forWritingTo: partURL) else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not resume transfer"
-                }
+                self.finishIncomingFailure("Could not resume transfer", connection: connection)
                 return
             }
             if resumeOffset > 0 {
@@ -1796,40 +1874,34 @@ final class LocalFileTransferManager: ObservableObject {
             }
             self.receiveResumableChunks(for: metadata, partURL: partURL, handle: handle,
                                         fileOffset: resumeOffset, index: index, header: header,
-                                        receivedBytes: receivedBytes, pairing: pairing,
-                                        on: connection, saved: saved, resumeCapable: resumeCapable)
+                                        receivedBytes: receivedBytes + resumeOffset, pairing: pairing,
+                                        on: connection, saved: saved, resumeCapable: resumeCapable,
+                                        binaryChunks: binaryChunks)
         }
     }
 
     private func receiveResumableChunks(for metadata: TransferFileMetadata, partURL: URL, handle: FileHandle,
                                         fileOffset: Int64, index: Int, header: TransferHeader,
                                         receivedBytes: Int64, pairing: Pairing, on connection: NWConnection,
-                                        saved: [URL], resumeCapable: Bool) {
+                                        saved: [URL], resumeCapable: Bool, binaryChunks: Bool) {
         if fileOffset >= metadata.size {
             try? handle.close()
             guard let output = outputURL(for: metadata.name, relativePath: metadata.relativePath) else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not save file"
-                }
+                finishIncomingFailure("Could not save file", connection: connection)
                 return
             }
             do {
                 try FileManager.default.moveItem(at: partURL, to: output)
+                self.setActiveIncomingPartialURL(nil)
             } catch {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not save \(metadata.name)"
-                }
+                finishIncomingFailure("Could not save \(metadata.name)", connection: connection)
                 return
             }
 
             let ack = #"{"ok":true}"#.data(using: .utf8) ?? Data()
             sendFrame(ack, on: connection) { _ in
                 DispatchQueue.main.async { NotchController.shared.revealFiles(seconds: 6) }
-                self.receiveFile(index: index + 1, header: header, receivedBytes: receivedBytes + metadata.size,
+                self.receiveFile(index: index + 1, header: header, receivedBytes: receivedBytes,
                                  pairing: pairing, on: connection, saved: saved + [output],
                                  resumeCapable: resumeCapable)
             }
@@ -1838,24 +1910,15 @@ final class LocalFileTransferManager: ObservableObject {
 
         receiveFrame(on: connection) { data in
             guard let data,
-                  let encrypted = String(data: data, encoding: .utf8),
-                  let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
+                  let chunk = self.decryptTransferChunk(data, binaryChunks: binaryChunks, pairing: pairing) else {
                 try? handle.close()
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not decrypt file"
-                }
+                self.finishIncomingFailure("Could not decrypt file", connection: connection)
                 return
             }
             let nextOffset = fileOffset + Int64(chunk.count)
             guard nextOffset <= metadata.size else {
                 try? handle.close()
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not receive \(metadata.name)"
-                }
+                self.finishIncomingFailure("Could not receive \(metadata.name)", connection: connection)
                 return
             }
             handle.write(chunk)
@@ -1867,7 +1930,8 @@ final class LocalFileTransferManager: ObservableObject {
             }
             self.receiveResumableChunks(for: metadata, partURL: partURL, handle: handle, fileOffset: nextOffset,
                                         index: index, header: header, receivedBytes: nextReceived, pairing: pairing,
-                                        on: connection, saved: saved, resumeCapable: resumeCapable)
+                                        on: connection, saved: saved, resumeCapable: resumeCapable,
+                                        binaryChunks: binaryChunks)
         }
     }
 
@@ -1877,8 +1941,10 @@ final class LocalFileTransferManager: ObservableObject {
         if fileOffset >= metadata.size {
             let ack = #"{"ok":true}"#.data(using: .utf8) ?? Data()
             sendFrame(ack, on: connection) { _ in connection.cancel() }
+            clearActiveIncomingConnection(connection)
             DispatchQueue.main.async {
                 self.busy = false
+                self.transferDirection = .idle
                 self.progress = nil
                 self.statusText = "Screenshot received from \(header.sourceDeviceName)"
                 self.pendingFiles = []
@@ -1899,20 +1965,12 @@ final class LocalFileTransferManager: ObservableObject {
             guard let data,
                   let encrypted = String(data: data, encoding: .utf8),
                   let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not decrypt screenshot"
-                }
+                self.finishIncomingFailure("Could not decrypt screenshot", connection: connection)
                 return
             }
             let nextOffset = fileOffset + Int64(chunk.count)
             guard nextOffset <= metadata.size, nextOffset <= Self.maxScreenshotBytes else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not receive screenshot"
-                }
+                self.finishIncomingFailure("Could not receive screenshot", connection: connection)
                 return
             }
             var nextBuffer = buffer
@@ -1932,17 +1990,15 @@ final class LocalFileTransferManager: ObservableObject {
                                         pairing: Pairing, on connection: NWConnection) {
         if fileOffset >= metadata.size {
             guard let text = String(data: buffer, encoding: .utf8), !text.isEmpty else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not decode clipboard"
-                }
+                finishIncomingFailure("Could not decode clipboard", connection: connection)
                 return
             }
             let ack = #"{"ok":true}"#.data(using: .utf8) ?? Data()
             sendFrame(ack, on: connection) { _ in connection.cancel() }
+            clearActiveIncomingConnection(connection)
             DispatchQueue.main.async {
                 self.busy = false
+                self.transferDirection = .idle
                 self.progress = nil
                 self.statusText = "Clipboard received from \(header.sourceDeviceName)"
                 self.pendingFiles = []
@@ -1964,20 +2020,12 @@ final class LocalFileTransferManager: ObservableObject {
             guard let data,
                   let encrypted = String(data: data, encoding: .utf8),
                   let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not decrypt clipboard"
-                }
+                self.finishIncomingFailure("Could not decrypt clipboard", connection: connection)
                 return
             }
             let nextOffset = fileOffset + Int64(chunk.count)
             guard nextOffset <= metadata.size, nextOffset <= Self.maxClipboardBytes else {
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not receive clipboard"
-                }
+                self.finishIncomingFailure("Could not receive clipboard", connection: connection)
                 return
             }
             var nextBuffer = buffer
@@ -1995,7 +2043,7 @@ final class LocalFileTransferManager: ObservableObject {
     private func receiveChunks(for metadata: TransferFileMetadata, output: URL, handle: FileHandle,
                                fileOffset: Int64, index: Int, header: TransferHeader,
                                receivedBytes: Int64, pairing: Pairing, on connection: NWConnection,
-                               saved: [URL], resumeCapable: Bool) {
+                               saved: [URL], resumeCapable: Bool, binaryChunks: Bool) {
         if fileOffset >= metadata.size {
             try? handle.close()
             receiveFile(index: index + 1, header: header, receivedBytes: receivedBytes,
@@ -2006,19 +2054,20 @@ final class LocalFileTransferManager: ObservableObject {
 
         receiveFrame(on: connection) { data in
             guard let data,
-                  let encrypted = String(data: data, encoding: .utf8),
-                  let chunk = RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey) else {
+                  let chunk = self.decryptTransferChunk(data, binaryChunks: binaryChunks, pairing: pairing) else {
                 try? handle.close()
                 try? FileManager.default.removeItem(at: output)
-                connection.cancel()
-                DispatchQueue.main.async {
-                    self.busy = false
-                    self.statusText = "Could not decrypt file"
-                }
+                self.finishIncomingFailure("Could not decrypt file", connection: connection)
+                return
+            }
+            let nextOffset = fileOffset + Int64(chunk.count)
+            guard nextOffset <= metadata.size else {
+                try? handle.close()
+                try? FileManager.default.removeItem(at: output)
+                self.finishIncomingFailure("Could not receive \(metadata.name)", connection: connection)
                 return
             }
             handle.write(chunk)
-            let nextOffset = fileOffset + Int64(chunk.count)
             let nextReceived = receivedBytes + Int64(chunk.count)
             DispatchQueue.main.async {
                 self.statusText = "Receiving \(metadata.name)"
@@ -2028,8 +2077,16 @@ final class LocalFileTransferManager: ObservableObject {
             self.receiveChunks(for: metadata, output: output, handle: handle,
                                fileOffset: nextOffset, index: index, header: header,
                                receivedBytes: nextReceived, pairing: pairing, on: connection,
-                               saved: saved, resumeCapable: resumeCapable)
+                               saved: saved, resumeCapable: resumeCapable, binaryChunks: binaryChunks)
         }
+    }
+
+    private func decryptTransferChunk(_ data: Data, binaryChunks: Bool, pairing: Pairing) -> Data? {
+        if binaryChunks {
+            return RayClipCrypto.decryptCombinedData(data, keyBase64url: pairing.roomKey)
+        }
+        guard let encrypted = String(data: data, encoding: .utf8) else { return nil }
+        return RayClipCrypto.decryptToData(encrypted, keyBase64url: pairing.roomKey)
     }
 
     private func sendFrame(_ payload: Data, on connection: NWConnection, completion: @escaping (Bool) -> Void) {
@@ -2285,6 +2342,7 @@ private struct TransferHeader: Codable {
     let totalBytes: Int64
     let auth: String
     let fileResume: Bool?
+    let binaryChunks: Bool?
 }
 
 private struct TransferFileMetadata: Codable {

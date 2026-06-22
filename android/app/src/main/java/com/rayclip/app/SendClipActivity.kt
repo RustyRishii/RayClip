@@ -11,7 +11,6 @@ import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
-import com.rayclip.app.util.RayClipSoundPlayer
 
 /**
  * Invisible trampoline launched by a tap on the floating bubble.
@@ -48,7 +47,6 @@ class SendClipActivity : Activity() {
                         if (deliveredLocally) {
                             Handler(Looper.getMainLooper()).post {
                                 toast(app, getString(R.string.toast_sent))
-                                RayClipSoundPlayer.play(app)
                                 ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
                             }
                             return@sendClipboard
@@ -80,7 +78,6 @@ class SendClipActivity : Activity() {
                     onSuccess = { delivered ->
                         if (delivered > 0) {
                             toast(app, getString(R.string.toast_sent))
-                            RayClipSoundPlayer.play(app)
                             ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
                         } else {
                             toast(app, getString(R.string.toast_sent_offline))

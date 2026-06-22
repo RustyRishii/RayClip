@@ -23,7 +23,6 @@ import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
-import com.rayclip.app.util.RayClipSoundPlayer
 import java.security.MessageDigest
 
 /**
@@ -52,11 +51,18 @@ class ClipboardSyncService : Service() {
     private var screenshotWatcher: ScreenshotWatcher? = null
     private var localFiles: LocalFileTransfer? = null
     private val unsnoozeRunnable = Runnable { onSnoozeElapsed() }
+    private val clearFileSendMessageRunnable = Runnable {
+        fileSendFinishedMessage = null
+        refreshNotification()
+    }
 
     private var pairing: Pairing? = null
     private var lastAppliedRemoteId = ""
     private var lastAppliedRemoteHash = ""
     private var lastAppliedRemoteAtMs = 0L
+    private var fileSendActive = false
+    private var fileSendProgress: LocalFileTransfer.FileSendProgress? = null
+    private var fileSendFinishedMessage: String? = null
 
     // Battery reporting (so the Mac notch can show the phone's charge).
     private var lastBatteryPct = -1
@@ -87,7 +93,8 @@ class ClipboardSyncService : Service() {
             ACTION_HIDE_BUBBLE -> hideBubble()
             ACTION_SNOOZE_BUBBLE -> snoozeBubble()
             ACTION_BUBBLE_RESULT -> showBubbleResult(intent.getStringExtra(EXTRA_RESULT))
-            ACTION_SEND_FILES -> localFiles?.sendFromIntent(intent)
+            ACTION_SEND_FILES -> sendFilesWithProgress(intent)
+            ACTION_CANCEL_FILE_TRANSFER -> cancelFileTransfer()
             ACTION_SEND_SCREENSHOT -> intent.data?.let { uri ->
                 ensureScreenshotWatcher().sendScreenshot(uri)
             }
@@ -111,6 +118,7 @@ class ClipboardSyncService : Service() {
         localFiles = null
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         main.removeCallbacks(unsnoozeRunnable)
+        main.removeCallbacks(clearFileSendMessageRunnable)
         hideBubble()
         Log.d(TAG, "Service stopped.")
     }
@@ -193,7 +201,6 @@ class ClipboardSyncService : Service() {
             lastAppliedRemoteId = clip.id
             lastAppliedRemoteHash = hash
             lastAppliedRemoteAtMs = now
-            RayClipSoundPlayer.play(this)
             Log.d(TAG, "Applied remote clip from ${clip.sourceDeviceName} (${text.length} chars)")
         } catch (e: Exception) {
             Log.w(TAG, "Clipboard write failed: ${e.message}")
@@ -237,11 +244,10 @@ class ClipboardSyncService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = Notification.Builder(this, EVENTS_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_send)
+            .setSmallIcon(R.drawable.ic_stat_rayclip)
             .setContentTitle(getString(R.string.notif_unpaired_title))
             .setContentText(getString(R.string.notif_unpaired_body, peer))
             .setContentIntent(tap)
-            .setSound(RayClipSoundPlayer.notificationUri(this))
             .setAutoCancel(true)
             .build()
         getSystemService(NotificationManager::class.java).notify(NOTIF_UNPAIRED_ID, n)
@@ -257,10 +263,6 @@ class ClipboardSyncService : Service() {
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
                     description = "Pairing & connection alerts"
-                    setSound(
-                        RayClipSoundPlayer.notificationUri(this@ClipboardSyncService),
-                        RayClipSoundPlayer.notificationAttributes()
-                    )
                 }
             )
         }
@@ -314,6 +316,56 @@ class ClipboardSyncService : Service() {
             screenshotWatcher?.stop()
             screenshotWatcher = null
         }
+    }
+
+    private fun sendFilesWithProgress(intent: Intent?) {
+        fileSendActive = true
+        fileSendProgress = null
+        fileSendFinishedMessage = null
+        main.removeCallbacks(clearFileSendMessageRunnable)
+        refreshNotification()
+        localFiles?.sendFromIntent(intent, object : LocalFileTransfer.FileSendObserver {
+            override fun onProgress(progress: LocalFileTransfer.FileSendProgress) {
+                main.post {
+                    fileSendActive = true
+                    fileSendProgress = progress
+                    fileSendFinishedMessage = null
+                    refreshNotification()
+                }
+            }
+
+            override fun onFinished(result: LocalFileTransfer.FileSendResult) {
+                main.post {
+                    fileSendActive = false
+                    fileSendProgress = null
+                    fileSendFinishedMessage = when (result) {
+                        LocalFileTransfer.FileSendResult.SUCCESS -> null
+                        LocalFileTransfer.FileSendResult.CANCELED -> getString(R.string.notif_file_canceled)
+                        LocalFileTransfer.FileSendResult.UNREACHABLE -> getString(R.string.notif_file_unreachable)
+                        LocalFileTransfer.FileSendResult.FAILED -> getString(R.string.notif_file_failed)
+                    }
+                    if (fileSendFinishedMessage != null) {
+                        main.removeCallbacks(clearFileSendMessageRunnable)
+                        main.postDelayed(clearFileSendMessageRunnable, FILE_SEND_MESSAGE_MS)
+                    }
+                    refreshNotification()
+                }
+            }
+        }) ?: run {
+            fileSendActive = false
+            fileSendFinishedMessage = getString(R.string.notif_file_failed)
+            refreshNotification()
+        }
+    }
+
+    private fun cancelFileTransfer() {
+        localFiles?.cancelActiveSend()
+        fileSendActive = false
+        fileSendProgress = null
+        fileSendFinishedMessage = getString(R.string.notif_file_canceled)
+        main.removeCallbacks(clearFileSendMessageRunnable)
+        main.postDelayed(clearFileSendMessageRunnable, FILE_SEND_MESSAGE_MS)
+        refreshNotification()
     }
 
     private fun hasImagePermission(): Boolean {
@@ -411,16 +463,35 @@ class ClipboardSyncService : Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val progress = fileSendProgress
+        val title = if (fileSendActive) getString(R.string.notif_file_sending_title)
+            else getString(R.string.notif_title)
         val body = when {
+            fileSendActive && progress != null && progress.fileCount > 1 ->
+                getString(R.string.notif_file_sending_body_many, progress.fileCount)
+            fileSendActive && progress != null -> progress.currentName
+            fileSendActive -> getString(R.string.notif_file_sending_body_one)
+            fileSendFinishedMessage != null -> fileSendFinishedMessage.orEmpty()
             snoozed -> getString(R.string.notif_body_snoozed)
             else -> getString(R.string.notif_body)
         }
         val builder = Notification.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_send)
-            .setContentTitle(getString(R.string.notif_title))
+            .setSmallIcon(R.drawable.ic_stat_rayclip)
+            .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(tap)
             .setOngoing(true)
+
+        if (fileSendActive) {
+            val percent = if (progress != null && progress.totalBytes > 0L) {
+                ((progress.sentBytes * 100L) / progress.totalBytes).toInt().coerceIn(0, 100)
+            } else {
+                0
+            }
+            builder.setProgress(100, percent, false)
+            builder.addAction(action(R.string.notif_file_cancel, ACTION_CANCEL_FILE_TRANSFER))
+            return builder.build()
+        }
 
         // Offer a snooze/show toggle only while the bubble feature is on.
         if (RayClipSettings.isBubbleEnabled(this)) {
@@ -440,7 +511,7 @@ class ClipboardSyncService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return Notification.Action.Builder(
-            Icon.createWithResource(this, android.R.drawable.ic_menu_recent_history),
+            Icon.createWithResource(this, R.drawable.ic_stat_rayclip),
             getString(labelRes),
             pi
         ).build()
@@ -468,7 +539,8 @@ class ClipboardSyncService : Service() {
         private const val NOTIF_ID = 4242
         private const val NOTIF_UNPAIRED_ID = 4243
         private const val NOTIF_CHANNEL_ID = "rayclip_sync"
-        private const val EVENTS_CHANNEL_ID = "rayclip_events_v2"
+        private const val EVENTS_CHANNEL_ID = "rayclip_events_default_v1"
+        private const val FILE_SEND_MESSAGE_MS = 6_000L
         const val ACTION_UNPAIRED = "com.rayclip.app.UNPAIRED"
         const val ACTION_PAIRING_UPDATED = "com.rayclip.app.PAIRING_UPDATED"
         private const val SNOOZE_DURATION_MS = 10 * 60 * 1000L
@@ -479,6 +551,7 @@ class ClipboardSyncService : Service() {
         const val ACTION_BUBBLE_RESULT = "com.rayclip.app.BUBBLE_RESULT"
         const val ACTION_SEND_SCREENSHOT = "com.rayclip.app.SEND_SCREENSHOT"
         const val ACTION_SEND_FILES = "com.rayclip.app.SEND_FILES"
+        const val ACTION_CANCEL_FILE_TRANSFER = "com.rayclip.app.CANCEL_FILE_TRANSFER"
         const val EXTRA_RESULT = "result"
         const val RESULT_OK = "ok"
         const val RESULT_WARN = "warn"

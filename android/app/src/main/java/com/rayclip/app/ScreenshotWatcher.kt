@@ -12,7 +12,6 @@ import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
-import com.rayclip.app.util.RayClipSoundPlayer
 
 /**
  * Watches MediaStore for new screenshots and (per the user's chosen mode) syncs
@@ -104,7 +103,6 @@ class ScreenshotWatcher(
             localTransfer.sendScreenshot(bytes, name, contentType) { deliveredLocally ->
                 if (deliveredLocally) {
                     ScreenshotNotifier.result(context, R.string.shot_result_sent)
-                    RayClipSoundPlayer.play(context)
                 } else {
                     postScreenshotViaServer(bytes, contentType, pairing)
                 }
@@ -131,7 +129,6 @@ class ScreenshotWatcher(
             val msg = result.fold(
                 onSuccess = { delivered ->
                     if (delivered > 0) {
-                        RayClipSoundPlayer.play(context)
                         R.string.shot_result_sent
                     } else {
                         R.string.shot_result_offline

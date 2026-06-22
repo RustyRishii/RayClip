@@ -11,7 +11,6 @@ import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
-import com.rayclip.app.util.RayClipSoundPlayer
 
 /**
  * Handles ACTION_PROCESS_TEXT: select text anywhere → "Rayclip" appears in the
@@ -39,7 +38,6 @@ class ProcessTextActivity : Activity() {
                     if (deliveredLocally) {
                         Handler(Looper.getMainLooper()).post {
                             toast(app, getString(R.string.toast_sent))
-                            RayClipSoundPlayer.play(app)
                         }
                         return@sendClipboard
                     }
@@ -69,9 +67,6 @@ class ProcessTextActivity : Activity() {
                     onFailure = { R.string.toast_send_failed },
                 )
                 toast(app, getString(msg))
-                if (msg == R.string.toast_sent) {
-                    RayClipSoundPlayer.play(app)
-                }
             }
         }
     }

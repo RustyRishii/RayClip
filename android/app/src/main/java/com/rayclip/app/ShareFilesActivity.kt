@@ -14,7 +14,6 @@ import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
-import com.rayclip.app.util.RayClipSoundPlayer
 
 /** Share-sheet target for Android -> Mac file, link, and text transfer. */
 class ShareFilesActivity : Activity() {
@@ -125,7 +124,6 @@ class ShareFilesActivity : Activity() {
             if (deliveredLocally) {
                 Handler(Looper.getMainLooper()).post {
                     Toast.makeText(app, app.getString(R.string.toast_sent), Toast.LENGTH_SHORT).show()
-                    RayClipSoundPlayer.play(app)
                 }
                 return@sendClipboard
             }
@@ -156,9 +154,6 @@ class ShareFilesActivity : Activity() {
                     onFailure = { R.string.toast_send_failed },
                 )
                 Toast.makeText(app, app.getString(message), Toast.LENGTH_SHORT).show()
-                if (message == R.string.toast_sent) {
-                    RayClipSoundPlayer.play(app)
-                }
             }
         }
     }

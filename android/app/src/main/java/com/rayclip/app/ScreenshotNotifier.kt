@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import com.rayclip.app.util.RayClipSoundPlayer
 
 /**
  * Notifications for the screenshot-sync flow:
@@ -17,7 +16,7 @@ import com.rayclip.app.util.RayClipSoundPlayer
  */
 object ScreenshotNotifier {
 
-    private const val CHANNEL_ID = "rayclip_screenshots_v2"
+    private const val CHANNEL_ID = "rayclip_screenshots_default_v1"
     private const val PROMPT_ID = 4243
     private const val RESULT_ID = 4244
 
@@ -57,8 +56,7 @@ object ScreenshotNotifier {
 
     private fun baseBuilder(context: Context): Notification.Builder =
         Notification.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setSound(RayClipSoundPlayer.notificationUri(context))
+            .setSmallIcon(R.drawable.ic_stat_rayclip)
 
     private fun nm(context: Context) =
         context.getSystemService(NotificationManager::class.java)
@@ -73,10 +71,6 @@ object ScreenshotNotifier {
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ).apply {
                     description = "Screenshot sync prompts"
-                    setSound(
-                        RayClipSoundPlayer.notificationUri(context),
-                        RayClipSoundPlayer.notificationAttributes()
-                    )
                 }
             )
         }

@@ -11,11 +11,15 @@ enum RayClipCrypto {
     }
 
     static func encryptData(_ data: Data, keyBase64url: String) -> String? {
+        encryptCombinedData(data, keyBase64url: keyBase64url)?.base64EncodedString()
+    }
+
+    static func encryptCombinedData(_ data: Data, keyBase64url: String) -> Data? {
         guard let keyData = base64urlDecode(keyBase64url), keyData.count == 32 else { return nil }
         let key = SymmetricKey(data: keyData)
         guard let sealed = try? AES.GCM.seal(data, using: key),
               let combined = sealed.combined else { return nil }
-        return combined.base64EncodedString()
+        return combined
     }
 
     static func decrypt(_ blobBase64: String, keyBase64url: String) -> String? {
@@ -25,8 +29,12 @@ enum RayClipCrypto {
 
     /// Decrypt to raw bytes (e.g. a received image).
     static func decryptToData(_ blobBase64: String, keyBase64url: String) -> Data? {
+        guard let combined = Data(base64Encoded: blobBase64) else { return nil }
+        return decryptCombinedData(combined, keyBase64url: keyBase64url)
+    }
+
+    static func decryptCombinedData(_ combined: Data, keyBase64url: String) -> Data? {
         guard let keyData = base64urlDecode(keyBase64url), keyData.count == 32,
-              let combined = Data(base64Encoded: blobBase64),
               let box = try? AES.GCM.SealedBox(combined: combined),
               let plain = try? AES.GCM.open(box, using: key(keyData)) else { return nil }
         return plain

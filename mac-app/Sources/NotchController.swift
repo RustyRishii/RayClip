@@ -153,7 +153,6 @@ final class NotchController: ObservableObject {
         select(tab: .home)
         pin(seconds: Self.incomingScreenshotPinSeconds)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            self.playIncomingFeedback()
             NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
         }
     }
@@ -166,7 +165,6 @@ final class NotchController: ObservableObject {
         select(tab: .home)
         pin(seconds: Self.incomingClipboardPinSeconds)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            self.playIncomingFeedback()
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         }
     }
@@ -424,7 +422,6 @@ final class NotchController: ObservableObject {
 
     private func playBatteryAlertFeedback() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            self.playIncomingFeedback()
             NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
         }
     }
