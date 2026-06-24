@@ -140,8 +140,8 @@
     "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
   },
   "website/next-env.d.ts": {
-    "mtime": 1782104498.8892176,
-    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
+    "mtime": 1782322278.986027,
+    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
   "website/next.config.ts": {
@@ -160,8 +160,8 @@
     "semantic_hash": "239f3ebf717465dc636818a1a619398d"
   },
   "website/src/app/layout.tsx": {
-    "mtime": 1781715457.6063435,
-    "ast_hash": "6ebeca742a9b799ddfe0af6d62cb3398",
+    "mtime": 1782322183.778255,
+    "ast_hash": "6da803c92518dfe5f55099a975353009",
     "semantic_hash": ""
   },
   "website/src/app/page.tsx": {
@@ -170,13 +170,13 @@
     "semantic_hash": ""
   },
   "website/src/components/CTAFooter.tsx": {
-    "mtime": 1781952276.404807,
-    "ast_hash": "a3e556f4952c1fc704e7b4c592d3a069",
+    "mtime": 1782322183.895178,
+    "ast_hash": "08fac3e777315b270def3ae233764f6e",
     "semantic_hash": ""
   },
   "website/src/components/DownloadButtons.tsx": {
-    "mtime": 1782064563.9021542,
-    "ast_hash": "eaef11de1efddc599b321b1556fa12ed",
+    "mtime": 1782322219.0326622,
+    "ast_hash": "575e548ec71373a4a4d15624ceee8092",
     "semantic_hash": ""
   },
   "website/src/components/FadeIn.tsx": {
@@ -184,14 +184,9 @@
     "ast_hash": "d16601418a226931ae030546af2f8d32",
     "semantic_hash": ""
   },
-  "website/src/components/GitHubIcon.tsx": {
-    "mtime": 1781434262.4004207,
-    "ast_hash": "da92b58467c9b22cb40546b4f821f880",
-    "semantic_hash": "da92b58467c9b22cb40546b4f821f880"
-  },
   "website/src/components/Hero.tsx": {
-    "mtime": 1781801214.8831673,
-    "ast_hash": "f454e8eb61ad238853b246d93a754184",
+    "mtime": 1782322184.0117326,
+    "ast_hash": "a6db13670f226c8b5384a3aead6942c7",
     "semantic_hash": ""
   },
   "website/src/components/HowItWorks.tsx": {
@@ -200,8 +195,8 @@
     "semantic_hash": ""
   },
   "website/src/components/Logo.tsx": {
-    "mtime": 1781800813.1607285,
-    "ast_hash": "44838f086c7a6a6260771283796dc144",
+    "mtime": 1782322184.1248298,
+    "ast_hash": "1617666aa782edbd018b04c69ef9d20f",
     "semantic_hash": ""
   },
   "website/src/components/Navbar.tsx": {
@@ -345,8 +340,8 @@
     "semantic_hash": ""
   },
   "website/README.md": {
-    "mtime": 1781698414.0581315,
-    "ast_hash": "e91886e88105aa74b2fe53991be327a4",
+    "mtime": 1782322184.4874616,
+    "ast_hash": "689b920c07202519bf04c458d20874c0",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128.png": {
@@ -445,8 +440,8 @@
     "semantic_hash": ""
   },
   "website/src/components/visuals/DeviceVisual.tsx": {
-    "mtime": 1781801209.7170866,
-    "ast_hash": "2466181d92c8a4a99820e523793af53d",
+    "mtime": 1782322184.238984,
+    "ast_hash": "ab24444c11b79db49c5a9ba4ca4e289e",
     "semantic_hash": ""
   },
   "website/src/components/visuals/QRMatrix.tsx": {
@@ -645,8 +640,8 @@
     "semantic_hash": ""
   },
   "website/src/app/privacy/page.tsx": {
-    "mtime": 1782064597.013817,
-    "ast_hash": "aed96879effbad019198cf6c5e74a80d",
+    "mtime": 1782322184.3538656,
+    "ast_hash": "96d12afe4de08edd3d2274a7c6b7c2a0",
     "semantic_hash": ""
   },
   "Store-Screenshots/generate-store-screenshots.js": {

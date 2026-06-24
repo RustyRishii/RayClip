@@ -1,16 +1,16 @@
-# Graph Report - RayClip  (2026-06-22)
+# Graph Report - RayClip  (2026-06-24)
 
 ## Corpus Check
-- 93 files · ~232,291 words
+- 92 files · ~232,160 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1404 nodes · 3207 edges · 84 communities (69 shown, 15 thin omitted)
+- 1401 nodes · 3203 edges · 84 communities (69 shown, 15 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `33aa09b8`
+- Built from commit: `47b8de20`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -146,7 +146,7 @@ Nodes (21): Boolean, Context, Int, Intent, Notification, Pairing, RayClipApi, St
 
 ### Community 5 - "Community 5"
 Cohesion: 0.06
-Nodes (32): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, GitHubIcon(), GitHubIconProps (+24 more)
+Nodes (30): CTAFooter(), DownloadButtons(), DownloadButtonsProps, FadeIn(), FadeInProps, fadeUp, facts, Hero() (+22 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.09
@@ -294,7 +294,7 @@ Nodes (6): LocalTransferFile, Bool, Content, HoverPointerModifier, LocalFileCard
 
 ### Community 58 - "Community 58"
 Cohesion: 0.40
-Nodes (4): Design, Development, RayClip Website, Stack
+Nodes (4): Design, Development, Rayclip Website, Stack
 
 ### Community 59 - "Community 59"
 Cohesion: 0.21
@@ -381,7 +381,7 @@ Cohesion: 0.50
 Nodes (3): Folders, Rayclip Store Screenshots, Regenerate
 
 ## Knowledge Gaps
-- **328 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+323 more)
+- **327 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+322 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -389,13 +389,13 @@ Nodes (3): Folders, Rayclip Store Screenshots, Regenerate
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `NotchController` connect `Community 2` to `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 82`, `Community 20`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Why does `Task` connect `Community 3` to `Community 0`, `Community 16`?**
   _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `{ execFileSync }` to the rest of the system?**
-  _328 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _327 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.07224096987876516 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**

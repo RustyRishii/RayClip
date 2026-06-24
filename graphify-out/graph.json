@@ -11955,7 +11955,7 @@
       "label": "CTAFooter()",
       "file_type": "code",
       "source_file": "website/src/components/CTAFooter.tsx",
-      "source_location": "L7",
+      "source_location": "L6",
       "_origin": "ast",
       "id": "components_ctafooter_ctafooter",
       "community": 5,
@@ -12030,36 +12030,6 @@
       "id": "components_fadein_fadein",
       "community": 5,
       "norm_label": "fadein()"
-    },
-    {
-      "label": "GitHubIcon.tsx",
-      "file_type": "code",
-      "source_file": "website/src/components/GitHubIcon.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "components_githubicon",
-      "community": 5,
-      "norm_label": "githubicon.tsx"
-    },
-    {
-      "label": "GitHubIconProps",
-      "file_type": "code",
-      "source_file": "website/src/components/GitHubIcon.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "components_githubicon_githubiconprops",
-      "community": 5,
-      "norm_label": "githubiconprops"
-    },
-    {
-      "label": "GitHubIcon()",
-      "file_type": "code",
-      "source_file": "website/src/components/GitHubIcon.tsx",
-      "source_location": "L6",
-      "_origin": "ast",
-      "id": "components_githubicon_githubicon",
-      "community": 5,
-      "norm_label": "githubicon()"
     },
     {
       "label": "Hero.tsx",
@@ -14022,7 +13992,7 @@
       "norm_label": "readme.md"
     },
     {
-      "label": "RayClip Website",
+      "label": "Rayclip Website",
       "file_type": "document",
       "source_file": "website/README.md",
       "source_location": "L1",
@@ -46180,28 +46150,6 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "website/src/components/CTAFooter.tsx",
-      "source_location": "L3",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "components_ctafooter",
-      "target": "components_githubicon"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "website/src/components/CTAFooter.tsx",
-      "source_location": "L3",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "components_ctafooter",
-      "target": "components_githubicon_githubicon"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "website/src/components/CTAFooter.tsx",
       "source_location": "L4",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -46411,26 +46359,6 @@
       "confidence_score": 1.0,
       "source": "components_whatmoves",
       "target": "components_fadein_fadein"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "website/src/components/GitHubIcon.tsx",
-      "source_location": "L6",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "components_githubicon",
-      "target": "components_githubicon_githubicon"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "website/src/components/GitHubIcon.tsx",
-      "source_location": "L1",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "components_githubicon",
-      "target": "components_githubicon_githubiconprops"
     },
     {
       "relation": "contains",
@@ -48270,5 +48198,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "33aa09b8afebb922ca12e476df2d50aaa2e5c04d"
+  "built_at_commit": "47b8de205a5c77c12fb27f1321df58c14b33a8be"
 }
