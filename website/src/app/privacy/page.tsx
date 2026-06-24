@@ -69,16 +69,7 @@ export default function PrivacyPolicyPage() {
             <p className="mt-4 text-[16px] leading-8 text-muted">
               This policy applies to the Rayclip macOS app, Android app, relay
               server, and website at rayclip.app. For privacy questions, contact
-              the developer through the public GitHub repository at{" "}
-              <a
-                href="https://github.com/RustyRishii/RayClip/issues"
-                className="link-underline text-foreground"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                github.com/RustyRishii/RayClip/issues
-              </a>
-              .
+              the developer through the app support channel listed with Rayclip.
             </p>
           </section>
 

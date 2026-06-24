@@ -75,7 +75,7 @@ function AndroidPhone() {
               height={16}
               className="rounded-[4px]"
             />
-            RayClip
+            Rayclip
           </div>
           <div className="rounded-[6px] border border-divider bg-panel p-3">
             <div className="flex items-center gap-2">

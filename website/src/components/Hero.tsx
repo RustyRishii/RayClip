@@ -32,7 +32,7 @@ export function Hero() {
 
         <FadeIn delay={1}>
           <h1 className="mt-7 max-w-[12ch] text-[56px] font-semibold leading-[1] text-foreground sm:text-[72px]">
-            RayClip
+            Rayclip
           </h1>
         </FadeIn>
 

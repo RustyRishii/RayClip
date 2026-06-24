@@ -1,6 +1,6 @@
-# RayClip Website
+# Rayclip Website
 
-Minimal monochrome landing page for RayClip.
+Minimal monochrome landing page for Rayclip.
 
 ## Development
 

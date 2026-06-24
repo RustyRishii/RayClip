@@ -27,7 +27,7 @@ export function Logo({ size = "md", tone = "light" }: LogoProps) {
           className="h-full w-full"
         />
       </span>
-      RayClip
+      Rayclip
     </span>
   );
 }

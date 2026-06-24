@@ -14,11 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RayClip — Mac and Android. Finally in sync.",
+  title: "Rayclip — Mac and Android. Finally in sync.",
   description:
     "Move clipboard text, screenshots, and files between your Mac and Android. No accounts, no cloud detours, end-to-end encrypted.",
   openGraph: {
-    title: "RayClip — Mac and Android. Finally in sync.",
+    title: "Rayclip — Mac and Android. Finally in sync.",
     description:
       "Move clipboard text, screenshots, and files between your Mac and Android. No accounts, no cloud detours, end-to-end encrypted.",
     type: "website",

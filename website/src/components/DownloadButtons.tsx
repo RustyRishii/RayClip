@@ -1,8 +1,8 @@
 import { Download } from "lucide-react";
 
 export const DOWNLOAD_URL =
-  "/downloads/RayClip.dmg";
-export const DOWNLOAD_FILENAME = "RayClip.dmg";
+  "/downloads/Rayclip.dmg";
+export const DOWNLOAD_FILENAME = "Rayclip.dmg";
 
 interface DownloadButtonsProps {
   size?: "default" | "large";
