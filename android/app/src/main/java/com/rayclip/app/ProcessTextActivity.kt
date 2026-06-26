@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import com.rayclip.app.api.RayClipApi
+import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
@@ -28,6 +29,9 @@ class ProcessTextActivity : Activity() {
             ?.toString()
             .orEmpty()
         val pairing = PairStore.load(this)
+        if (selected.isNotEmpty()) {
+            ClipboardHistory.add(app, selected, ClipboardHistory.SOURCE_ANDROID)
+        }
 
         when {
             pairing == null -> toast(app, getString(R.string.toast_not_paired))

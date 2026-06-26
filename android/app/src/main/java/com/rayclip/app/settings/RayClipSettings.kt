@@ -11,7 +11,6 @@ object RayClipSettings {
     private const val KEY_DEVICE_NAME = "device_name"
     private const val KEY_SYNC_ENABLED = "sync_enabled"
     private const val KEY_BUBBLE_ENABLED = "bubble_enabled"
-    private const val KEY_SOUND_ENABLED = "sound_enabled"
     private const val KEY_BUBBLE_SNOOZE_UNTIL = "bubble_snooze_until"
     private const val KEY_SCREENSHOT_MODE = "screenshot_mode"
     private const val KEY_LAST_SCREENSHOT_ID = "last_screenshot_id"
@@ -58,13 +57,6 @@ object RayClipSettings {
 
     fun setBubbleEnabled(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(KEY_BUBBLE_ENABLED, value).apply()
-    }
-
-    fun isSoundEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_SOUND_ENABLED, true)
-
-    fun setSoundEnabled(context: Context, value: Boolean) {
-        prefs(context).edit().putBoolean(KEY_SOUND_ENABLED, value).apply()
     }
 
     /** Epoch millis until which the floating bubble is snoozed (0 = not snoozed). */

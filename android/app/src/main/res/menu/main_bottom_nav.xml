@@ -2,11 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_home"
-        android:icon="@android:drawable/ic_menu_upload"
+        android:icon="@drawable/ic_home_24"
         android:title="@string/nav_home" />
     <item
         android:id="@+id/nav_folders"
-        android:icon="@android:drawable/ic_menu_gallery"
+        android:icon="@drawable/ic_files_24"
         android:title="@string/nav_folders" />
     <item
         android:id="@+id/nav_settings"

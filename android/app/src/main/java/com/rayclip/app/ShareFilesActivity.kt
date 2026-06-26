@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import com.rayclip.app.api.RayClipApi
+import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.RayClipSettings
@@ -20,20 +21,24 @@ class ShareFilesActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val uris = extractUris(intent)
+        val sharedText = if (uris.isEmpty()) extractSharedText(intent) else null
+        if (!sharedText.isNullOrEmpty()) {
+            ClipboardHistory.add(applicationContext, sharedText, ClipboardHistory.SOURCE_ANDROID)
+        }
+
         if (!PairStore.isPaired(this)) {
             Toast.makeText(this, getString(R.string.toast_not_paired), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        val uris = extractUris(intent)
         if (uris.isNotEmpty()) {
             sendFiles(uris)
             finish()
             return
         }
 
-        val sharedText = extractSharedText(intent)
         if (sharedText.isNullOrEmpty()) {
             Toast.makeText(this, getString(R.string.toast_nothing_selected), Toast.LENGTH_SHORT).show()
             finish()

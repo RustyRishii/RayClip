@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import com.rayclip.app.api.RayClipApi
+import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
@@ -35,24 +36,24 @@ class SendClipActivity : Activity() {
     private fun sendClipboardAndFinish() {
         val app = applicationContext
         val pairing = PairStore.load(this)
+        val text = readClipboard()
+        if (!text.isNullOrEmpty()) {
+            ClipboardHistory.add(app, text, ClipboardHistory.SOURCE_ANDROID)
+        }
         when {
             pairing == null -> toast(app, getString(R.string.toast_not_paired))
+            text.isNullOrEmpty() -> toast(app, getString(R.string.toast_clipboard_empty))
             else -> {
-                val text = readClipboard()
-                if (text.isNullOrEmpty()) {
-                    toast(app, getString(R.string.toast_clipboard_empty))
-                } else {
-                    toast(app, getString(R.string.toast_sending))
-                    LocalFileTransfer(app).sendClipboard(text) { deliveredLocally ->
-                        if (deliveredLocally) {
-                            Handler(Looper.getMainLooper()).post {
-                                toast(app, getString(R.string.toast_sent))
-                                ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
-                            }
-                            return@sendClipboard
+                toast(app, getString(R.string.toast_sending))
+                LocalFileTransfer(app).sendClipboard(text) { deliveredLocally ->
+                    if (deliveredLocally) {
+                        Handler(Looper.getMainLooper()).post {
+                            toast(app, getString(R.string.toast_sent))
+                            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
                         }
-                        sendViaServer(app, text, pairing)
+                        return@sendClipboard
                     }
+                    sendViaServer(app, text, pairing)
                 }
             }
         }

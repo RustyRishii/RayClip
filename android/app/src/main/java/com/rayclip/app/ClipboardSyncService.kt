@@ -19,6 +19,7 @@ import android.util.Log
 import android.widget.Toast
 import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.api.RayClipSseClient
+import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.RayClipSettings
@@ -198,6 +199,7 @@ class ClipboardSyncService : Service() {
         }
         try {
             clipboard.setPrimaryClip(ClipData.newPlainText("Rayclip", text))
+            ClipboardHistory.add(this, text, ClipboardHistory.SOURCE_MAC)
             lastAppliedRemoteId = clip.id
             lastAppliedRemoteHash = hash
             lastAppliedRemoteAtMs = now

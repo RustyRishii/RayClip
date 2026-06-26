@@ -16,7 +16,7 @@ import android.os.Build
  */
 object ScreenshotNotifier {
 
-    private const val CHANNEL_ID = "rayclip_screenshots_default_v1"
+    private const val CHANNEL_ID = "rayclip_screenshots_heads_up_v1"
     private const val PROMPT_ID = 4243
     private const val RESULT_ID = 4244
 
@@ -32,6 +32,9 @@ object ScreenshotNotifier {
         val n = baseBuilder(context)
             .setContentTitle(context.getString(R.string.shot_prompt_title))
             .setContentText(context.getString(R.string.shot_prompt_body))
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .setDefaults(Notification.DEFAULT_ALL)
             .setAutoCancel(true)
             .addAction(
                 Notification.Action.Builder(
@@ -48,6 +51,9 @@ object ScreenshotNotifier {
         val n = baseBuilder(context)
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(context.getString(messageRes))
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .setDefaults(Notification.DEFAULT_ALL)
             .setAutoCancel(true)
             .setTimeoutAfter(4000)
             .build()
@@ -68,9 +74,10 @@ object ScreenshotNotifier {
                 NotificationChannel(
                     CHANNEL_ID,
                     context.getString(R.string.shot_channel),
-                    NotificationManager.IMPORTANCE_DEFAULT,
+                    NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = "Screenshot sync prompts"
+                    enableVibration(true)
                 }
             )
         }

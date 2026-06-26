@@ -23,11 +23,12 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.rayclip.app.api.RayClipApi
+import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.RayClipSettings
+import com.rayclip.app.settings.ReceivedFileHistory
 import com.rayclip.app.util.RayClipCrypto
-import com.rayclip.app.util.RayClipSoundPlayer
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -151,7 +152,6 @@ class LocalFileTransfer(private val context: Context) {
                     when (result) {
                         FileSendResult.SUCCESS -> {
                             toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
-                            RayClipSoundPlayer.play(app)
                         }
                         FileSendResult.CANCELED -> toast(app.getString(R.string.files_toast_canceled))
                         FileSendResult.UNREACHABLE -> toast(app.getString(R.string.files_toast_same_wifi))
@@ -900,7 +900,8 @@ class LocalFileTransfer(private val context: Context) {
                             partial = partial,
                             name = meta.optString("name", "Rayclip File"),
                             mime = meta.optString("mimeType", "application/octet-stream"),
-                            relativePath = meta.optString("relativePath", "")
+                            relativePath = meta.optString("relativePath", ""),
+                            sizeBytes = size,
                         ) ?: throw IllegalStateException("could not finalize file")
                         saved.add(received)
 
@@ -922,7 +923,7 @@ class LocalFileTransfer(private val context: Context) {
                                 }
                             }
                             target.finish()
-                            saved.add(ReceivedFile(target.name, target.uri, target.mimeType))
+                            saved.add(ReceivedFile(target.name, target.uri, target.mimeType, size))
                         } catch (e: Exception) {
                             target.abort()
                             throw e
@@ -935,11 +936,9 @@ class LocalFileTransfer(private val context: Context) {
                     output.flush()
                 }
                 if (saved.isNotEmpty()) {
+                    recordReceivedHistory(saved)
                     postReceivedNotification(saved)
                     toast(app.resources.getQuantityString(R.plurals.files_toast_received, saved.size, saved.size))
-                }
-                if (saved.isNotEmpty()) {
-                    RayClipSoundPlayer.play(app)
                 }
             }
         } catch (e: Exception) {
@@ -1117,7 +1116,7 @@ class LocalFileTransfer(private val context: Context) {
             target.finish()
             writeFrame(output, JSONObject().put("ok", true).toString().toByteArray(Charsets.UTF_8))
             output.flush()
-            return ReceivedFile(target.name, target.uri, target.mimeType)
+            return ReceivedFile(target.name, target.uri, target.mimeType, size)
         } catch (e: Exception) {
             target.abort()
             throw e
@@ -1142,6 +1141,7 @@ class LocalFileTransfer(private val context: Context) {
     private fun applyIncomingClipboard(text: String) {
         val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("Rayclip", text))
+        ClipboardHistory.add(app, text, ClipboardHistory.SOURCE_MAC)
     }
 
     private fun extractUris(intent: Intent?): List<Uri> {
@@ -1240,6 +1240,7 @@ class LocalFileTransfer(private val context: Context) {
         name: String,
         mime: String,
         relativePath: String? = null,
+        sizeBytes: Long,
     ): ReceivedFile? {
         return try {
             val target = createOutputTarget(name, mime, relativePath)
@@ -1248,10 +1249,23 @@ class LocalFileTransfer(private val context: Context) {
             }
             target.finish()
             partial.delete()
-            ReceivedFile(target.name, target.uri, target.mimeType)
+            ReceivedFile(target.name, target.uri, target.mimeType, sizeBytes)
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun recordReceivedHistory(files: List<ReceivedFile>) {
+        val now = System.currentTimeMillis()
+        ReceivedFileHistory.addAll(app, files.map { file ->
+            ReceivedFileHistory.Entry(
+                name = file.name,
+                uri = file.uri.toString(),
+                mimeType = file.mimeType,
+                sizeBytes = file.sizeBytes,
+                receivedAtMillis = now,
+            )
+        })
     }
 
     private fun postReceivedNotification(files: List<ReceivedFile>) {
@@ -1261,12 +1275,7 @@ class LocalFileTransfer(private val context: Context) {
                 EVENTS_CHANNEL_ID,
                 app.getString(R.string.notif_events_channel),
                 NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                setSound(
-                    RayClipSoundPlayer.notificationUri(app),
-                    RayClipSoundPlayer.notificationAttributes()
-                )
-            })
+            ))
         }
         val title = app.resources.getQuantityString(R.plurals.files_notif_received_title, files.size, files.size)
         val body = files.take(2).joinToString(", ") { it.name } + if (files.size > 2) "..." else ""
@@ -1285,7 +1294,6 @@ class LocalFileTransfer(private val context: Context) {
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(tap)
-            .setSound(RayClipSoundPlayer.notificationUri(app))
             .setAutoCancel(true)
             .build()
         nm.notify(NOTIF_RECEIVED_ID, notification)
@@ -1477,7 +1485,12 @@ class LocalFileTransfer(private val context: Context) {
         val finish: () -> Unit,
         val abort: () -> Unit,
     )
-    private data class ReceivedFile(val name: String, val uri: Uri, val mimeType: String)
+    private data class ReceivedFile(
+        val name: String,
+        val uri: Uri,
+        val mimeType: String,
+        val sizeBytes: Long,
+    )
     private class TransferCanceledException : Exception()
 
     companion object {
@@ -1511,7 +1524,7 @@ class LocalFileTransfer(private val context: Context) {
         private const val SOCKET_TIMEOUT_MS = 30 * 60 * 1000
         private const val TRANSFER_LOCK_TIMEOUT_MS = 2 * 60 * 60 * 1000L
         private const val MIN_TRANSFER_FREE_BYTES = 32L * 1024L * 1024L
-        private const val EVENTS_CHANNEL_ID = "rayclip_file_transfers_v1"
+        private const val EVENTS_CHANNEL_ID = "rayclip_file_transfers_default_v1"
         private const val NOTIF_RECEIVED_ID = 4244
         private const val LOCAL_PEER_PREFS = "rayclip_local_peer_cache"
         private const val KEY_PEER_ROOM_ID = "room_id"

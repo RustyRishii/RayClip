@@ -2,27 +2,40 @@ package com.rayclip.app
 
 import android.animation.ValueAnimator
 import android.Manifest
+import android.app.DownloadManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.text.Editable
+import android.text.TextUtils
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextWatcher
+import android.text.format.Formatter
 import android.text.style.ForegroundColorSpan
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -30,6 +43,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
@@ -37,15 +52,20 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.databinding.ActivityMainBinding
+import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.RayClipSettings
-import com.rayclip.app.util.RayClipSoundPlayer
+import com.rayclip.app.settings.ReceivedFileHistory
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var api: RayClipApi
+    private lateinit var clipboardManager: ClipboardManager
 
     private enum class UiState { CHOOSE, SHOWING, ENTERING }
     private var uiState = UiState.CHOOSE
@@ -59,6 +79,9 @@ class MainActivity : AppCompatActivity() {
     private var bubbleWarningAnimator: ValueAnimator? = null
     private var waitingForOverlayPermission = false
     private var overlayPermissionWatchStartedAt = 0L
+    private val localClipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
+        captureCurrentClipboard()
+    }
     private val barcodeScanner by lazy {
         val opts = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
@@ -78,6 +101,8 @@ class MainActivity : AppCompatActivity() {
                     refreshUi()
                 }
                 ClipboardSyncService.ACTION_PAIRING_UPDATED -> refreshUi()
+                ReceivedFileHistory.ACTION_CHANGED -> renderReceivedFileHistory()
+                ClipboardHistory.ACTION_CHANGED -> renderClipboardHistory()
             }
         }
     }
@@ -132,6 +157,7 @@ class MainActivity : AppCompatActivity() {
             window.decorView.systemUiVisibility = flags
         }
         api = RayClipApi(this)
+        clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(0, bars.top, 0, bars.bottom)
@@ -165,9 +191,11 @@ class MainActivity : AppCompatActivity() {
 
         binding.sendClipboardButton.setOnClickListener { onSendClipboardNow() }
         binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
+        binding.showBubbleNowButton.setOnClickListener { showBubbleNow() }
         binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
         binding.toggleSyncButton.setOnClickListener { onToggleSync() }
-        binding.soundSwitch.setOnClickListener { onSoundSwitchClicked() }
+        binding.openDownloadsButton.setOnClickListener { openDownloadsFolder() }
+        binding.deleteHistoryButton.setOnClickListener { deleteReceivedFileHistory() }
 
         binding.screenshotOff.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_OFF) }
         binding.screenshotOneTap.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_ONE_TAP) }
@@ -186,6 +214,8 @@ class MainActivity : AppCompatActivity() {
         val filter = IntentFilter().apply {
             addAction(ClipboardSyncService.ACTION_UNPAIRED)
             addAction(ClipboardSyncService.ACTION_PAIRING_UPDATED)
+            addAction(ReceivedFileHistory.ACTION_CHANGED)
+            addAction(ClipboardHistory.ACTION_CHANGED)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(unpairReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -193,7 +223,14 @@ class MainActivity : AppCompatActivity() {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(unpairReceiver, filter)
         }
+        clipboardManager.addPrimaryClipChangedListener(localClipboardListener)
+        captureCurrentClipboard()
         refreshUi()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) captureCurrentClipboard()
     }
 
     /** Show the first-launch intro once, before the user has paired. */
@@ -206,6 +243,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         if (!editingDeviceName) persistDeviceName()
+        runCatching { clipboardManager.removePrimaryClipChangedListener(localClipboardListener) }
         try { unregisterReceiver(unpairReceiver) } catch (_: Exception) {}
     }
 
@@ -367,7 +405,7 @@ class MainActivity : AppCompatActivity() {
      * Send whatever is on the clipboard right now. Delegates to SendClipActivity,
      * the focus-trampoline that's allowed to read the clipboard (Android 10+ only
      * lets a focused window read it), so the in-app button and the floating bubble
-     * share one code path (local Wi-Fi → server fallback, toasts, sound).
+     * share one code path (local Wi-Fi → server fallback, toasts).
      */
     private fun onSendClipboardNow() {
         if (!PairStore.isPaired(this)) {
@@ -404,12 +442,10 @@ class MainActivity : AppCompatActivity() {
         refreshUi()
     }
 
-    private fun onSoundSwitchClicked() {
-        val enabled = binding.soundSwitch.isChecked
-        RayClipSettings.setSoundEnabled(this, enabled)
-        if (enabled) {
-            RayClipSoundPlayer.play(this, force = true)
-        }
+    private fun showBubbleNow() {
+        RayClipSettings.setBubbleSnoozeUntil(this, 0L)
+        ClipboardSyncService.setBubble(this, true)
+        refreshUi()
     }
 
     private fun onOverlayPermissionResult() {
@@ -502,7 +538,7 @@ class MainActivity : AppCompatActivity() {
         binding.chooseContainer.visibility = gone(!paired && uiState == UiState.CHOOSE)
         binding.showCodeContainer.visibility = gone(!paired && uiState == UiState.SHOWING)
         binding.enterCodeContainer.visibility = gone(!paired && uiState == UiState.ENTERING)
-        binding.pairedContainer.visibility = gone(paired)
+        binding.pairedContainer.visibility = gone(paired || uiState == UiState.CHOOSE)
         binding.bottomNav.visibility = gone(paired)
         binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
         updateDeviceNameUi()
@@ -517,7 +553,6 @@ class MainActivity : AppCompatActivity() {
             binding.toggleSyncButton.visibility = View.GONE
             binding.bubbleSwitch.isChecked =
                 RayClipSettings.isBubbleEnabled(this) && BubbleOverlay.canDrawOverlays(this)
-            binding.soundSwitch.isChecked = RayClipSettings.isSoundEnabled(this)
             // Reflect the saved screenshot mode (treat as Off if permission was revoked).
             val mode = RayClipSettings.getScreenshotMode(this)
             val effective = if (mode != RayClipSettings.SCREENSHOT_OFF && !hasImagePermission())
@@ -537,19 +572,27 @@ class MainActivity : AppCompatActivity() {
             // Keep the receive service alive whenever paired + sync enabled.
             if (syncOn) ClipboardSyncService.start(this)
         } else {
+            pairedTab = R.id.nav_home
             binding.statusText.text = getString(R.string.status_not_paired)
             binding.statusText.setTextColor(ContextCompat.getColor(this, R.color.rayclip_header_subtle))
+            refreshPairedTab()
         }
     }
 
     private fun refreshPairedTab() {
         val paired = PairStore.isPaired(this)
-        binding.homeTabContainer.visibility = gone(paired && pairedTab == R.id.nav_home)
+        val showHome = pairedTab == R.id.nav_home && (paired || uiState == UiState.CHOOSE)
+        binding.homeTabContainer.visibility = gone(showHome)
         binding.foldersTabContainer.visibility = gone(paired && pairedTab == R.id.nav_folders)
         binding.settingsTabContainer.visibility = gone(paired && pairedTab == R.id.nav_settings)
         binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
+        binding.bubbleCard.visibility = gone(paired)
+        binding.bubbleSettingsCard.visibility = gone(paired)
         updateDeviceNameUi()
         updateBubblePrompt()
+        updateBubbleSnoozedCard()
+        if (showHome) renderClipboardHistory()
+        if (pairedTab == R.id.nav_folders) renderReceivedFileHistory()
     }
 
     private fun gone(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
@@ -632,18 +675,272 @@ class MainActivity : AppCompatActivity() {
         if (showPrompt) startBubbleWarningAnimation() else stopBubbleWarningAnimation()
     }
 
+    private fun updateBubbleSnoozedCard() {
+        val snoozed = PairStore.isPaired(this) &&
+            pairedTab == R.id.nav_home &&
+            RayClipSettings.isBubbleEnabled(this) &&
+            System.currentTimeMillis() < RayClipSettings.getBubbleSnoozeUntil(this)
+        binding.bubbleSnoozedCard.visibility = gone(snoozed)
+    }
+
+    private fun renderClipboardHistory() {
+        val entries = ClipboardHistory.list(this)
+        binding.clipboardHistoryList.removeAllViews()
+        binding.clipboardHistoryEmpty.visibility = gone(entries.isEmpty())
+        if (entries.isEmpty()) return
+
+        entries.groupBy { clipboardDayKey(it.createdAtMillis) }.forEach { (_, dayEntries) ->
+            val first = dayEntries.first()
+            binding.clipboardHistoryList.addView(TextView(this).apply {
+                text = clipboardDayTitle(first.createdAtMillis)
+                textSize = 28f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
+                setPadding(0, dp(14), 0, dp(10))
+            })
+            binding.clipboardHistoryList.addView(clipboardDayCard(dayEntries))
+        }
+    }
+
+    private fun clipboardDayCard(entries: List<ClipboardHistory.Entry>): View {
+        val card = MaterialCardView(this).apply {
+            radius = dp(18).toFloat()
+            cardElevation = 0f
+            setCardBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_card))
+            strokeWidth = dp(1)
+            strokeColor = ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator)
+        }
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        card.addView(column, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ))
+        entries.forEachIndexed { index, entry ->
+            column.addView(clipboardHistoryRow(entry))
+            if (index != entries.lastIndex) {
+                column.addView(View(this).apply {
+                    setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator))
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+            }
+        }
+        return card
+    }
+
+    private fun clipboardHistoryRow(entry: ClipboardHistory.Entry): View {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+        }
+        column.addView(TextView(this).apply {
+            text = entry.text
+            maxLines = 5
+            ellipsize = TextUtils.TruncateAt.END
+            textSize = 20f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
+        })
+        column.addView(TextView(this).apply {
+            text = clipboardTime(entry.createdAtMillis)
+            setPadding(0, dp(8), 0, 0)
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_subtle))
+        })
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(12), 0, 0)
+        }
+        actions.addView(historyActionButton(getString(R.string.clipboard_history_copy)).apply {
+            setOnClickListener { copyClipboardEntry(entry) }
+        })
+        actions.addView(historyActionButton(getString(R.string.clipboard_history_delete)).apply {
+            setOnClickListener { ClipboardHistory.delete(this@MainActivity, entry.id) }
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { marginStart = dp(10) })
+        column.addView(actions)
+        return column
+    }
+
+    private fun historyActionButton(label: String): MaterialButton =
+        MaterialButton(this).apply {
+            text = label
+            isAllCaps = false
+            minHeight = dp(42)
+            cornerRadius = dp(21)
+            setPadding(dp(16), 0, dp(16), 0)
+            strokeWidth = dp(1)
+            strokeColor = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator))
+            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rayclip_card))
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
+        }
+
+    private fun copyClipboardEntry(entry: ClipboardHistory.Entry) {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Rayclip", entry.text))
+        toast(getString(R.string.clipboard_history_copied))
+    }
+
+    private fun captureCurrentClipboard() {
+        val text = readCurrentClipboardText() ?: return
+        ClipboardHistory.add(this, text, ClipboardHistory.SOURCE_ANDROID)
+    }
+
+    private fun readCurrentClipboardText(): String? = runCatching {
+        if (!clipboardManager.hasPrimaryClip()) return@runCatching null
+        clipboardManager.primaryClip
+            ?.getItemAt(0)
+            ?.coerceToText(this)
+            ?.toString()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+    }.getOrNull()
+
+    private fun clipboardDayKey(timeMillis: Long): String =
+        SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date(timeMillis))
+
+    private fun clipboardDayTitle(timeMillis: Long): String =
+        SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).format(Date(timeMillis))
+
+    private fun clipboardTime(timeMillis: Long): String =
+        SimpleDateFormat("MMMM d, h:mm a", Locale.getDefault()).format(Date(timeMillis))
+
+    private fun renderReceivedFileHistory() {
+        val entries = ReceivedFileHistory.list(this)
+        binding.historyList.removeAllViews()
+        binding.emptyHistoryText.visibility = gone(entries.isEmpty())
+        binding.deleteHistoryButton.isEnabled = entries.isNotEmpty()
+        entries.forEach { entry ->
+            binding.historyList.addView(historyRow(entry))
+        }
+    }
+
+    private fun historyRow(entry: ReceivedFileHistory.Entry): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(84)
+            setPadding(0, dp(8), 0, dp(8))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openHistoryEntry(entry) }
+        }
+
+        val badge = TextView(this).apply {
+            gravity = Gravity.CENTER
+            text = fileBadge(entry.name, entry.mimeType)
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_on_brand))
+            background = roundedRect(
+                fill = ContextCompat.getColor(this@MainActivity, R.color.rayclip_brand),
+                radiusDp = 14,
+            )
+        }
+        row.addView(badge, LinearLayout.LayoutParams(dp(58), dp(58)))
+
+        val textColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), 0, dp(10), 0)
+        }
+        row.addView(textColumn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        textColumn.addView(TextView(this).apply {
+            text = entry.name
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            textSize = 18f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
+        })
+        textColumn.addView(TextView(this).apply {
+            text = historySubtitle(entry)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_subtle))
+        })
+
+        row.addView(TextView(this).apply {
+            text = "\u22EE"
+            gravity = Gravity.CENTER
+            textSize = 26f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_text_dark))
+        }, LinearLayout.LayoutParams(dp(32), ViewGroup.LayoutParams.MATCH_PARENT))
+
+        return row
+    }
+
+    private fun historySubtitle(entry: ReceivedFileHistory.Entry): String {
+        val receivedAt = Date(entry.receivedAtMillis)
+        val date = SimpleDateFormat("dd/MM/yy", Locale.getDefault()).format(receivedAt)
+        val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(receivedAt)
+        val size = if (entry.sizeBytes > 0) {
+            Formatter.formatShortFileSize(this, entry.sizeBytes)
+        } else {
+            getString(R.string.files_history_unknown_size)
+        }
+        return "$date   $time   $size"
+    }
+
+    private fun fileBadge(name: String, mimeType: String): String {
+        val ext = name.substringAfterLast('.', "").take(4)
+        if (ext.isNotBlank()) return ext.uppercase()
+        return when {
+            mimeType.startsWith("image/") -> "IMG"
+            mimeType.startsWith("video/") -> "VID"
+            mimeType.startsWith("audio/") -> "AUD"
+            mimeType.contains("pdf") -> "PDF"
+            else -> "FILE"
+        }
+    }
+
+    private fun openHistoryEntry(entry: ReceivedFileHistory.Entry) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(ReceivedFileHistory.uriOf(entry), entry.mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching { startActivity(intent) }
+            .onFailure { toast(getString(R.string.files_open_failed)) }
+    }
+
+    private fun openDownloadsFolder() {
+        val downloadsUri = DocumentsContract.buildDocumentUri(
+            "com.android.externalstorage.documents",
+            "primary:Download"
+        )
+        val folderIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(downloadsUri, DocumentsContract.Document.MIME_TYPE_DIR)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching { startActivity(folderIntent) }
+            .recoverCatching { startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) }
+            .onFailure { toast(getString(R.string.files_open_failed)) }
+    }
+
+    private fun deleteReceivedFileHistory() {
+        ReceivedFileHistory.clear(this)
+        renderReceivedFileHistory()
+        toast(getString(R.string.files_history_cleared))
+    }
+
+    private fun roundedRect(fill: Int, radiusDp: Int): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(radiusDp).toFloat()
+        }
+
     private fun startBubbleWarningAnimation() {
         if (bubbleWarningAnimator?.isRunning == true) return
         val normal = ContextCompat.getColor(this, R.color.rayclip_separator)
         val warning = ContextCompat.getColor(this, R.color.rayclip_error)
-        binding.bubbleCard.strokeWidth = dp(2)
-        binding.bubbleCard.setStrokeColor(warning)
+        binding.bubbleSettingsCard.strokeWidth = dp(2)
+        binding.bubbleSettingsCard.setStrokeColor(warning)
         bubbleWarningAnimator = ValueAnimator.ofArgb(warning, normal).apply {
             duration = 780L
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
             addUpdateListener { animator ->
-                binding.bubbleCard.setStrokeColor(animator.animatedValue as Int)
+                binding.bubbleSettingsCard.setStrokeColor(animator.animatedValue as Int)
             }
             start()
         }
@@ -652,8 +949,8 @@ class MainActivity : AppCompatActivity() {
     private fun stopBubbleWarningAnimation() {
         bubbleWarningAnimator?.cancel()
         bubbleWarningAnimator = null
-        binding.bubbleCard.strokeWidth = dp(1)
-        binding.bubbleCard.setStrokeColor(ContextCompat.getColor(this, R.color.rayclip_separator))
+        binding.bubbleSettingsCard.strokeWidth = dp(1)
+        binding.bubbleSettingsCard.setStrokeColor(ContextCompat.getColor(this, R.color.rayclip_separator))
     }
 
     private fun onDeviceNameEditSave() {
