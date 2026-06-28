@@ -4,14 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.widget.Toast
-import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
-import com.rayclip.app.settings.RayClipSettings
-import com.rayclip.app.util.RayClipCrypto
 
 /**
  * Handles ACTION_PROCESS_TEXT: select text anywhere → "Rayclip" appears in the
@@ -38,41 +33,17 @@ class ProcessTextActivity : Activity() {
             selected.isEmpty() -> toast(app, getString(R.string.toast_nothing_selected))
             else -> {
                 toast(app, getString(R.string.toast_sending))
-                LocalFileTransfer(app).sendClipboard(selected) { deliveredLocally ->
-                    if (deliveredLocally) {
-                        Handler(Looper.getMainLooper()).post {
-                            toast(app, getString(R.string.toast_sent))
-                        }
-                        return@sendClipboard
+                ClipboardTextSender.send(app, selected, pairing) { result ->
+                    val message = when (result) {
+                        ClipboardTextSender.Result.DELIVERED -> R.string.toast_sent
+                        ClipboardTextSender.Result.SAVED_OFFLINE -> R.string.toast_sent_offline
+                        ClipboardTextSender.Result.FAILED -> R.string.toast_send_failed
                     }
-                    sendViaServer(app, selected, pairing)
+                    toast(app, getString(message))
                 }
             }
         }
         finish()
-    }
-
-    private fun sendViaServer(app: Context, selected: String, pairing: com.rayclip.app.settings.Pairing) {
-        val ciphertext = RayClipCrypto.encrypt(selected, pairing.roomKey)
-        if (ciphertext == null) {
-            toast(app, getString(R.string.toast_send_failed))
-            return
-        }
-        RayClipApi(app).postClip(
-            roomId = pairing.roomId,
-            roomToken = pairing.roomToken,
-            ciphertext = ciphertext,
-            sourceDeviceId = RayClipSettings.getDeviceId(app),
-            sourceDeviceName = RayClipSettings.getDeviceName(app),
-        ) { result ->
-            Handler(Looper.getMainLooper()).post {
-                val msg = result.fold(
-                    onSuccess = { if (it > 0) R.string.toast_sent else R.string.toast_sent_offline },
-                    onFailure = { R.string.toast_send_failed },
-                )
-                toast(app, getString(msg))
-            }
-        }
     }
 
     private fun toast(ctx: Context, msg: String) {

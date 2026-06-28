@@ -6,15 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.widget.Toast
-import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
-import com.rayclip.app.settings.Pairing
-import com.rayclip.app.settings.RayClipSettings
-import com.rayclip.app.util.RayClipCrypto
 
 /** Share-sheet target for Android -> Mac file, link, and text transfer. */
 class ShareFilesActivity : Activity() {
@@ -125,41 +119,13 @@ class ShareFilesActivity : Activity() {
             return
         }
         Toast.makeText(this, getString(R.string.toast_sending), Toast.LENGTH_SHORT).show()
-        LocalFileTransfer(app).sendClipboard(text) { deliveredLocally ->
-            if (deliveredLocally) {
-                Handler(Looper.getMainLooper()).post {
-                    Toast.makeText(app, app.getString(R.string.toast_sent), Toast.LENGTH_SHORT).show()
-                }
-                return@sendClipboard
+        ClipboardTextSender.send(app, text, pairing) { result ->
+            val message = when (result) {
+                ClipboardTextSender.Result.DELIVERED -> R.string.toast_sent
+                ClipboardTextSender.Result.SAVED_OFFLINE -> R.string.toast_sent_offline
+                ClipboardTextSender.Result.FAILED -> R.string.toast_send_failed
             }
-            sendTextViaServer(app, text, pairing)
-        }
-    }
-
-    private fun sendTextViaServer(app: Context, text: String, pairing: Pairing) {
-        val ciphertext = RayClipCrypto.encrypt(text, pairing.roomKey)
-        if (ciphertext == null) {
-            Handler(Looper.getMainLooper()).post {
-                Toast.makeText(app, app.getString(R.string.toast_send_failed), Toast.LENGTH_SHORT).show()
-            }
-            return
-        }
-        RayClipApi(app).postClip(
-            roomId = pairing.roomId,
-            roomToken = pairing.roomToken,
-            ciphertext = ciphertext,
-            sourceDeviceId = RayClipSettings.getDeviceId(app),
-            sourceDeviceName = RayClipSettings.getDeviceName(app),
-        ) { result ->
-            Handler(Looper.getMainLooper()).post {
-                val message = result.fold(
-                    onSuccess = { delivered ->
-                        if (delivered > 0) R.string.toast_sent else R.string.toast_sent_offline
-                    },
-                    onFailure = { R.string.toast_send_failed },
-                )
-                Toast.makeText(app, app.getString(message), Toast.LENGTH_SHORT).show()
-            }
+            Toast.makeText(app, app.getString(message), Toast.LENGTH_SHORT).show()
         }
     }
 

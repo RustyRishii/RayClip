@@ -4,14 +4,9 @@ import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.widget.Toast
-import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
-import com.rayclip.app.settings.RayClipSettings
-import com.rayclip.app.util.RayClipCrypto
 
 /**
  * Invisible trampoline launched by a tap on the floating bubble.
@@ -45,53 +40,25 @@ class SendClipActivity : Activity() {
             text.isNullOrEmpty() -> toast(app, getString(R.string.toast_clipboard_empty))
             else -> {
                 toast(app, getString(R.string.toast_sending))
-                LocalFileTransfer(app).sendClipboard(text) { deliveredLocally ->
-                    if (deliveredLocally) {
-                        Handler(Looper.getMainLooper()).post {
+                ClipboardTextSender.send(app, text, pairing) { result ->
+                    when (result) {
+                        ClipboardTextSender.Result.DELIVERED -> {
                             toast(app, getString(R.string.toast_sent))
                             ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
                         }
-                        return@sendClipboard
+                        ClipboardTextSender.Result.SAVED_OFFLINE -> {
+                            toast(app, getString(R.string.toast_sent_offline))
+                            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_WARN)
+                        }
+                        ClipboardTextSender.Result.FAILED -> {
+                            toast(app, getString(R.string.toast_send_failed))
+                            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_FAIL)
+                        }
                     }
-                    sendViaServer(app, text, pairing)
                 }
             }
         }
         finish()
-    }
-
-    private fun sendViaServer(app: Context, text: String, pairing: com.rayclip.app.settings.Pairing) {
-        val ciphertext = RayClipCrypto.encrypt(text, pairing.roomKey)
-        if (ciphertext == null) {
-            toast(app, getString(R.string.toast_send_failed))
-            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_FAIL)
-            return
-        }
-        RayClipApi(app).postClip(
-            roomId = pairing.roomId,
-            roomToken = pairing.roomToken,
-            ciphertext = ciphertext,
-            sourceDeviceId = RayClipSettings.getDeviceId(app),
-            sourceDeviceName = RayClipSettings.getDeviceName(app),
-        ) { result ->
-            Handler(Looper.getMainLooper()).post {
-                result.fold(
-                    onSuccess = { delivered ->
-                        if (delivered > 0) {
-                            toast(app, getString(R.string.toast_sent))
-                            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
-                        } else {
-                            toast(app, getString(R.string.toast_sent_offline))
-                            ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_WARN)
-                        }
-                    },
-                    onFailure = {
-                        toast(app, getString(R.string.toast_send_failed))
-                        ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_FAIL)
-                    },
-                )
-            }
-        }
     }
 
     private fun readClipboard(): String? = try {

@@ -1,16 +1,16 @@
-# Graph Report - RayClip  (2026-06-27)
+# Graph Report - RayClip  (2026-06-28)
 
 ## Corpus Check
-- 93 files · ~234,139 words
+- 94 files · ~234,164 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1457 nodes · 3381 edges · 85 communities (70 shown, 15 thin omitted)
+- 1458 nodes · 3376 edges · 85 communities (70 shown, 15 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f5bd286a`
+- Built from commit: `dde1dcf5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -134,8 +134,8 @@ Cohesion: 0.07
 Nodes (35): Boolean, ByteArray, Int, Intent, JSONObject, List, Long, Pairing (+27 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.13
-Nodes (6): CGSize, DownloadItem, NSImage, NotchPanel, NSSound, NotchController
+Cohesion: 0.12
+Nodes (5): DownloadItem, NSImage, NotchPanel, NSSound, NotchController
 
 ### Community 3 - "Community 3"
 Cohesion: 0.07
@@ -155,7 +155,7 @@ Nodes (49): authorizeRoom(), base64url(), bearerEquals(), bearerToken(), broadca
 
 ### Community 7 - "Community 7"
 Cohesion: 0.06
-Nodes (20): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, List, Long, RayClipApi (+12 more)
+Nodes (19): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, List, Long, RayClipApi (+11 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.13
@@ -166,12 +166,12 @@ Cohesion: 0.18
 Nodes (15): Boolean, Int, JSONObject, List, String, T, Callback, Clip (+7 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.09
-Nodes (19): Activity, Bundle, com, Context, String, Boolean, com, Context (+11 more)
+Cohesion: 0.10
+Nodes (15): Activity, Bundle, Context, String, Boolean, Context, String, Bundle (+7 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.11
-Nodes (15): ActivityOnboardingBinding, Bundle, Int, Bundle, Int, OnboardingActivity, Page, PageAdapter (+7 more)
+Cohesion: 0.10
+Nodes (16): ActivityOnboardingBinding, Bundle, Int, Bundle, Int, OnboardingActivity, Page, PageAdapter (+8 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.25
@@ -366,12 +366,12 @@ Cohesion: 0.27
 Nodes (5): Bool, CGFloat, NSEvent, NSPanel, NotchPanel
 
 ### Community 80 - "Community 80"
-Cohesion: 0.16
-Nodes (8): NSRect, NotchView, NSCoder, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard, NotchDropHostingView
+Cohesion: 0.15
+Nodes (9): CGSize, NSRect, NotchView, NSCoder, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard (+1 more)
 
 ### Community 81 - "Community 81"
-Cohesion: 0.18
-Nodes (10): HomeContent, screenshot, String, Tab, downloads, files, home, Tone (+2 more)
+Cohesion: 0.12
+Nodes (15): CaseIterable, Identifiable, BatteryAlertPresentation, notch, pill, HomeContent, screenshot, String (+7 more)
 
 ### Community 82 - "Community 82"
 Cohesion: 0.19
@@ -382,28 +382,28 @@ Cohesion: 0.50
 Nodes (3): Folders, Rayclip Store Screenshots, Regenerate
 
 ### Community 84 - "Community 84"
-Cohesion: 0.18
-Nodes (5): CaseIterable, Identifiable, BatteryAlertPresentation, notch, pill
+Cohesion: 0.29
+Nodes (5): Context, Pairing, String, ClipboardTextSender, Result
 
 ## Knowledge Gaps
-- **328 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+323 more)
+- **331 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+326 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NotchController` connect `Community 2` to `Community 32`, `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 20`, `Community 84`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Why does `NotchController` connect `Community 2` to `Community 32`, `Community 38`, `Community 79`, `Community 80`, `Community 81`, `Community 20`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
-- **Why does `SettingsView` connect `Community 16` to `Community 42`, `Community 3`, `Community 21`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `Task` connect `Community 3` to `Community 0`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `{ execFileSync }` to the rest of the system?**
-  _328 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _331 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.07224096987876516 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.07363253856942496 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.12681159420289856 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1168091168091168 - nodes in this community are weakly interconnected._

@@ -5,6 +5,7 @@ import android.content.Intent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.concurrent.Executors
 
 object ClipboardHistory {
     const val ACTION_CHANGED = "com.rayclip.app.CLIPBOARD_HISTORY_CHANGED"
@@ -15,6 +16,7 @@ object ClipboardHistory {
     private const val KEY_ITEMS = "items"
     private const val MAX_AGE_MS = 15L * 24L * 60L * 60L * 1000L
     private const val MAX_ITEMS = 300
+    private val io = Executors.newSingleThreadExecutor()
 
     data class Entry(
         val id: String,
@@ -33,6 +35,11 @@ object ClipboardHistory {
     fun add(context: Context, text: String, source: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
+        val app = context.applicationContext
+        io.execute { addNow(app, clean, source) }
+    }
+
+    private fun addNow(context: Context, clean: String, source: String) {
         val existing = list(context)
         if (existing.any { it.text == clean }) return
         val now = System.currentTimeMillis()

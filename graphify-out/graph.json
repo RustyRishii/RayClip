@@ -1434,6 +1434,76 @@
       "norm_label": "launch()"
     },
     {
+      "label": "ClipboardTextSender.kt",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "app_clipboardtextsender",
+      "community": 84,
+      "norm_label": "clipboardtextsender.kt"
+    },
+    {
+      "label": "ClipboardTextSender",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "app_clipboardtextsender_clipboardtextsender",
+      "community": 84,
+      "norm_label": "clipboardtextsender"
+    },
+    {
+      "label": "Result",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "app_clipboardtextsender_result",
+      "community": 84,
+      "norm_label": "result"
+    },
+    {
+      "label": ".send()",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "app_clipboardtextsender_clipboardtextsender_send",
+      "community": 84,
+      "norm_label": ".send()"
+    },
+    {
+      "label": "Context",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "android_app_src_main_java_com_rayclip_app_clipboardtextsender_kt_context",
+      "community": 84,
+      "norm_label": "context"
+    },
+    {
+      "label": "String",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "android_app_src_main_java_com_rayclip_app_clipboardtextsender_kt_string",
+      "community": 84,
+      "norm_label": "string"
+    },
+    {
+      "label": "Pairing",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "android_app_src_main_java_com_rayclip_app_clipboardtextsender_kt_pairing",
+      "community": 84,
+      "norm_label": "pairing"
+    },
+    {
       "label": "LocalFileTransfer.kt",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/LocalFileTransfer.kt",
@@ -3400,7 +3470,7 @@
       "source_location": "L106",
       "_origin": "ast",
       "id": "textview",
-      "community": 7,
+      "community": 11,
       "norm_label": "textview"
     },
     {
@@ -3527,7 +3597,7 @@
       "label": "ProcessTextActivity",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L21",
+      "source_location": "L16",
       "_origin": "ast",
       "id": "app_processtextactivity_processtextactivity",
       "community": 10,
@@ -3547,7 +3617,7 @@
       "label": ".onCreate()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L23",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "app_processtextactivity_processtextactivity_oncreate",
       "community": 10,
@@ -3557,27 +3627,27 @@
       "label": "Bundle",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L23",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_processtextactivity_kt_bundle",
       "community": 10,
       "norm_label": "bundle"
     },
     {
-      "label": ".sendViaServer()",
+      "label": ".toast()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L55",
+      "source_location": "L49",
       "_origin": "ast",
-      "id": "app_processtextactivity_processtextactivity_sendviaserver",
+      "id": "app_processtextactivity_processtextactivity_toast",
       "community": 10,
-      "norm_label": ".sendviaserver()"
+      "norm_label": ".toast()"
     },
     {
       "label": "Context",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L55",
+      "source_location": "L49",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_processtextactivity_kt_context",
       "community": 10,
@@ -3587,31 +3657,11 @@
       "label": "String",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L55",
+      "source_location": "L49",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_processtextactivity_kt_string",
       "community": 10,
       "norm_label": "string"
-    },
-    {
-      "label": "com",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L55",
-      "_origin": "ast",
-      "id": "android_app_src_main_java_com_rayclip_app_processtextactivity_kt_com",
-      "community": 10,
-      "norm_label": "com"
-    },
-    {
-      "label": ".toast()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L78",
-      "_origin": "ast",
-      "id": "app_processtextactivity_processtextactivity_toast",
-      "community": 10,
-      "norm_label": ".toast()"
     },
     {
       "label": "RayClipConfig.kt",
@@ -3967,7 +4017,7 @@
       "label": "SendClipActivity",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L24",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "app_sendclipactivity_sendclipactivity",
       "community": 10,
@@ -3977,7 +4027,7 @@
       "label": ".onWindowFocusChanged()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L28",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "app_sendclipactivity_sendclipactivity_onwindowfocuschanged",
       "community": 10,
@@ -3987,7 +4037,7 @@
       "label": "Boolean",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L28",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_boolean",
       "community": 10,
@@ -3997,71 +4047,51 @@
       "label": ".sendClipboardAndFinish()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L36",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "app_sendclipactivity_sendclipactivity_sendclipboardandfinish",
       "community": 10,
       "norm_label": ".sendclipboardandfinish()"
     },
     {
-      "label": ".sendViaServer()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L63",
-      "_origin": "ast",
-      "id": "app_sendclipactivity_sendclipactivity_sendviaserver",
-      "community": 10,
-      "norm_label": ".sendviaserver()"
-    },
-    {
-      "label": "Context",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L63",
-      "_origin": "ast",
-      "id": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_context",
-      "community": 10,
-      "norm_label": "context"
-    },
-    {
-      "label": "String",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L63",
-      "_origin": "ast",
-      "id": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_string",
-      "community": 10,
-      "norm_label": "string"
-    },
-    {
-      "label": "com",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L63",
-      "_origin": "ast",
-      "id": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_com",
-      "community": 10,
-      "norm_label": "com"
-    },
-    {
       "label": ".readClipboard()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L97",
+      "source_location": "L64",
       "_origin": "ast",
       "id": "app_sendclipactivity_sendclipactivity_readclipboard",
       "community": 10,
       "norm_label": ".readclipboard()"
     },
     {
+      "label": "String",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
+      "source_location": "L64",
+      "_origin": "ast",
+      "id": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_string",
+      "community": 10,
+      "norm_label": "string"
+    },
+    {
       "label": ".toast()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L105",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "app_sendclipactivity_sendclipactivity_toast",
       "community": 10,
       "norm_label": ".toast()"
+    },
+    {
+      "label": "Context",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
+      "source_location": "L72",
+      "_origin": "ast",
+      "id": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_context",
+      "community": 10,
+      "norm_label": "context"
     },
     {
       "label": "ShareFilesActivity.kt",
@@ -4077,7 +4107,7 @@
       "label": "ShareFilesActivity",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L20",
+      "source_location": "L14",
       "_origin": "ast",
       "id": "app_sharefilesactivity_sharefilesactivity",
       "community": 10,
@@ -4087,7 +4117,7 @@
       "label": ".onCreate()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L21",
+      "source_location": "L15",
       "_origin": "ast",
       "id": "app_sharefilesactivity_sharefilesactivity_oncreate",
       "community": 10,
@@ -4097,7 +4127,7 @@
       "label": "Bundle",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L21",
+      "source_location": "L15",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_bundle",
       "community": 10,
@@ -4107,7 +4137,7 @@
       "label": ".sendFiles()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L52",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "app_sharefilesactivity_sharefilesactivity_sendfiles",
       "community": 10,
@@ -4117,7 +4147,7 @@
       "label": "List",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L52",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_list",
       "community": 10,
@@ -4127,7 +4157,7 @@
       "label": "Uri",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L52",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_uri",
       "community": 10,
@@ -4137,7 +4167,7 @@
       "label": ".extractUris()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L78",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "app_sharefilesactivity_sharefilesactivity_extracturis",
       "community": 10,
@@ -4147,7 +4177,7 @@
       "label": "Intent",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L78",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_intent",
       "community": 10,
@@ -4157,7 +4187,7 @@
       "label": ".extractSharedText()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L93",
+      "source_location": "L87",
       "_origin": "ast",
       "id": "app_sharefilesactivity_sharefilesactivity_extractsharedtext",
       "community": 10,
@@ -4167,7 +4197,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L93",
+      "source_location": "L87",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_string",
       "community": 10,
@@ -4177,41 +4207,11 @@
       "label": ".sendSharedText()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L121",
+      "source_location": "L115",
       "_origin": "ast",
       "id": "app_sharefilesactivity_sharefilesactivity_sendsharedtext",
       "community": 10,
       "norm_label": ".sendsharedtext()"
-    },
-    {
-      "label": ".sendTextViaServer()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L139",
-      "_origin": "ast",
-      "id": "app_sharefilesactivity_sharefilesactivity_sendtextviaserver",
-      "community": 10,
-      "norm_label": ".sendtextviaserver()"
-    },
-    {
-      "label": "Context",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L139",
-      "_origin": "ast",
-      "id": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_context",
-      "community": 10,
-      "norm_label": "context"
-    },
-    {
-      "label": "Pairing",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L139",
-      "_origin": "ast",
-      "id": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_pairing",
-      "community": 10,
-      "norm_label": "pairing"
     },
     {
       "label": "RayClipApi.kt",
@@ -4687,7 +4687,7 @@
       "label": "ClipboardHistory",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L9",
+      "source_location": "L10",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory",
       "community": 82,
@@ -4697,7 +4697,7 @@
       "label": "Entry",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L19",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "settings_clipboardhistory_entry",
       "community": 82,
@@ -4707,7 +4707,7 @@
       "label": ".list()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L26",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory_list",
       "community": 82,
@@ -4717,7 +4717,7 @@
       "label": "Context",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L26",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_settings_clipboardhistory_kt_context",
       "community": 82,
@@ -4727,7 +4727,7 @@
       "label": "List",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L26",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_settings_clipboardhistory_kt_list",
       "community": 82,
@@ -4737,7 +4737,7 @@
       "label": ".add()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L33",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory_add",
       "community": 82,
@@ -4747,17 +4747,27 @@
       "label": "String",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L33",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_settings_clipboardhistory_kt_string",
       "community": 82,
       "norm_label": "string"
     },
     {
+      "label": ".addNow()",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
+      "source_location": "L42",
+      "_origin": "ast",
+      "id": "settings_clipboardhistory_clipboardhistory_addnow",
+      "community": 82,
+      "norm_label": ".addnow()"
+    },
+    {
       "label": ".delete()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L51",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory_delete",
       "community": 82,
@@ -4767,7 +4777,7 @@
       "label": ".prune()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L56",
+      "source_location": "L63",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory_prune",
       "community": 82,
@@ -4777,7 +4787,7 @@
       "label": ".read()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L64",
+      "source_location": "L71",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory_read",
       "community": 82,
@@ -4787,7 +4797,7 @@
       "label": ".write()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L84",
+      "source_location": "L91",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory_write",
       "community": 82,
@@ -4797,7 +4807,7 @@
       "label": "Boolean",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L84",
+      "source_location": "L91",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_settings_clipboardhistory_kt_boolean",
       "community": 82,
@@ -4807,7 +4817,7 @@
       "label": ".prefs()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
-      "source_location": "L100",
+      "source_location": "L107",
       "_origin": "ast",
       "id": "settings_clipboardhistory_clipboardhistory_prefs",
       "community": 82,
@@ -5970,7 +5980,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "identifiable",
-      "community": 84,
+      "community": 81,
       "norm_label": "identifiable"
     },
     {
@@ -7660,7 +7670,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "sources_notchcontroller_batteryalertpresentation",
-      "community": 84,
+      "community": 81,
       "norm_label": "batteryalertpresentation"
     },
     {
@@ -7670,7 +7680,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "caseiterable",
-      "community": 84,
+      "community": 81,
       "norm_label": "caseiterable"
     },
     {
@@ -7680,7 +7690,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "sources_notchcontroller_batteryalertpresentation_pill",
-      "community": 84,
+      "community": 81,
       "norm_label": "pill"
     },
     {
@@ -7690,7 +7700,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "sources_notchcontroller_batteryalertpresentation_notch",
-      "community": 84,
+      "community": 81,
       "norm_label": "notch"
     },
     {
@@ -7820,7 +7830,7 @@
       "source_location": "L108",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_cgsize",
-      "community": 2,
+      "community": 80,
       "norm_label": "cgsize"
     },
     {
@@ -7910,7 +7920,7 @@
       "source_location": "L193",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setbatteryalertsenabled",
-      "community": 84,
+      "community": 2,
       "norm_label": ".setbatteryalertsenabled()"
     },
     {
@@ -7920,7 +7930,7 @@
       "source_location": "L204",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setbatteryalertpresentation",
-      "community": 84,
+      "community": 2,
       "norm_label": ".setbatteryalertpresentation()"
     },
     {
@@ -8020,7 +8030,7 @@
       "source_location": "L311",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_clearphonebattery",
-      "community": 84,
+      "community": 2,
       "norm_label": ".clearphonebattery()"
     },
     {
@@ -8040,7 +8050,7 @@
       "source_location": "L334",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setpaired",
-      "community": 84,
+      "community": 2,
       "norm_label": ".setpaired()"
     },
     {
@@ -8150,7 +8160,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_hidebatterypill",
-      "community": 84,
+      "community": 2,
       "norm_label": ".hidebatterypill()"
     },
     {
@@ -8310,7 +8320,7 @@
       "source_location": "L616",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_measurenotch",
-      "community": 2,
+      "community": 80,
       "norm_label": ".measurenotch()"
     },
     {
@@ -8350,7 +8360,7 @@
       "source_location": "L658",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_loadbatteryalertpresentation",
-      "community": 84,
+      "community": 81,
       "norm_label": ".loadbatteryalertpresentation()"
     },
     {
@@ -16752,9 +16762,9 @@
       "source_location": "L47",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "app_clipboardsyncservice_clipboardsyncservice",
-      "target": "android_app_src_main_java_com_rayclip_app_clipboardsyncservice_kt_clipboardmanager",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_com_rayclip_app_clipboardsyncservice_kt_clipboardmanager"
     },
     {
       "relation": "references",
@@ -18128,6 +18138,69 @@
       "confidence_score": 1.0,
       "source": "app_clipboardsyncservice_setbubble",
       "target": "app_clipboardsyncservice_launch"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "app_clipboardtextsender",
+      "target": "app_clipboardtextsender_clipboardtextsender",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "app_clipboardtextsender",
+      "target": "app_clipboardtextsender_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "app_clipboardtextsender_clipboardtextsender",
+      "target": "app_clipboardtextsender_clipboardtextsender_send",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "app_clipboardtextsender_clipboardtextsender_send",
+      "target": "android_app_src_main_java_com_rayclip_app_clipboardtextsender_kt_context",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "app_clipboardtextsender_clipboardtextsender_send",
+      "target": "android_app_src_main_java_com_rayclip_app_clipboardtextsender_kt_pairing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt",
+      "source_location": "L22",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "app_clipboardtextsender_clipboardtextsender_send",
+      "target": "android_app_src_main_java_com_rayclip_app_clipboardtextsender_kt_string",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -21642,9 +21715,9 @@
       "source_location": "L68",
       "weight": 1.0,
       "context": "field",
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
-      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_clipboardmanager",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_clipboardmanager"
     },
     {
       "relation": "references",
@@ -21696,9 +21769,9 @@
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L784",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_capturecurrentclipboard",
-      "confidence_score": 1.0
+      "target": "app_mainactivity_mainactivity_capturecurrentclipboard"
     },
     {
       "relation": "method",
@@ -22056,9 +22129,9 @@
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L231",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_onwindowfocuschanged",
-      "confidence_score": 1.0
+      "target": "app_mainactivity_mainactivity_onwindowfocuschanged"
     },
     {
       "relation": "method",
@@ -22126,9 +22199,9 @@
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L789",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_readcurrentclipboardtext",
-      "confidence_score": 1.0
+      "target": "app_mainactivity_mainactivity_readcurrentclipboardtext"
     },
     {
       "relation": "method",
@@ -22552,9 +22625,9 @@
       "source_location": "L789",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_readcurrentclipboardtext",
-      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string"
     },
     {
       "relation": "references",
@@ -22816,9 +22889,9 @@
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L227",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_onresume",
-      "target": "app_mainactivity_mainactivity_capturecurrentclipboard",
-      "confidence_score": 1.0
+      "target": "app_mainactivity_mainactivity_capturecurrentclipboard"
     },
     {
       "relation": "calls",
@@ -22838,9 +22911,9 @@
       "source_location": "L231",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_onwindowfocuschanged",
-      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_boolean",
-      "confidence_score": 1.0
+      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_boolean"
     },
     {
       "relation": "calls",
@@ -22849,9 +22922,9 @@
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L233",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_onwindowfocuschanged",
-      "target": "app_mainactivity_mainactivity_capturecurrentclipboard",
-      "confidence_score": 1.0
+      "target": "app_mainactivity_mainactivity_capturecurrentclipboard"
     },
     {
       "relation": "references",
@@ -23883,9 +23956,9 @@
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L785",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_capturecurrentclipboard",
-      "target": "app_mainactivity_mainactivity_readcurrentclipboardtext",
-      "confidence_score": 1.0
+      "target": "app_mainactivity_mainactivity_readcurrentclipboardtext"
     },
     {
       "relation": "calls",
@@ -24585,16 +24658,6 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L53",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_processtextactivity_processtextactivity",
-      "target": "app_processtextactivity_processtextactivity_sendviaserver"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
       "source_location": "L79",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -24637,65 +24700,10 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L46",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_processtextactivity_processtextactivity_oncreate",
-      "target": "app_processtextactivity_processtextactivity_sendviaserver"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
       "source_location": "L34",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "app_processtextactivity_processtextactivity_oncreate",
-      "target": "app_processtextactivity_processtextactivity_toast"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L53",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_processtextactivity_processtextactivity_sendviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_processtextactivity_kt_com"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L53",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_processtextactivity_processtextactivity_sendviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_processtextactivity_kt_context"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L53",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_processtextactivity_processtextactivity_sendviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_processtextactivity_kt_string"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ProcessTextActivity.kt",
-      "source_location": "L56",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_processtextactivity_processtextactivity_sendviaserver",
       "target": "app_processtextactivity_processtextactivity_toast"
     },
     {
@@ -25361,16 +25369,6 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L64",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_sendclipactivity_sendclipactivity",
-      "target": "app_sendclipactivity_sendclipactivity_sendviaserver"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
       "source_location": "L107",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -25415,77 +25413,11 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L56",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_sendclipactivity_sendclipactivity_sendclipboardandfinish",
-      "target": "app_sendclipactivity_sendclipactivity_sendviaserver"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
       "source_location": "L40",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "app_sendclipactivity_sendclipactivity_sendclipboardandfinish",
       "target": "app_sendclipactivity_sendclipactivity_toast"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L64",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_sendclipactivity_sendclipactivity_sendviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_com"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L64",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_sendclipactivity_sendclipactivity_sendviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_context"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L64",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_sendclipactivity_sendclipactivity_sendviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_string"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L67",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_sendclipactivity_sendclipactivity_sendviaserver",
-      "target": "app_sendclipactivity_sendclipactivity_toast"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
-      "source_location": "L107",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_sendclipactivity_sendclipactivity_toast",
-      "target": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_context"
     },
     {
       "relation": "references",
@@ -25508,6 +25440,17 @@
       "confidence_score": 1.0,
       "source": "app_sendclipactivity_sendclipactivity_toast",
       "target": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/SendClipActivity.kt",
+      "source_location": "L107",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "app_sendclipactivity_sendclipactivity_toast",
+      "target": "android_app_src_main_java_com_rayclip_app_sendclipactivity_kt_context"
     },
     {
       "relation": "contains",
@@ -25568,16 +25511,6 @@
       "confidence_score": 1.0,
       "source": "app_sharefilesactivity_sharefilesactivity",
       "target": "app_sharefilesactivity_sharefilesactivity_sendsharedtext"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L136",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_sharefilesactivity_sharefilesactivity",
-      "target": "app_sharefilesactivity_sharefilesactivity_sendtextviaserver"
     },
     {
       "relation": "references",
@@ -25732,50 +25665,6 @@
       "confidence_score": 1.0,
       "source": "app_sharefilesactivity_sharefilesactivity_sendsharedtext",
       "target": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_string"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L136",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_sharefilesactivity_sharefilesactivity_sendtextviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_string"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L132",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_sharefilesactivity_sharefilesactivity_sendsharedtext",
-      "target": "app_sharefilesactivity_sharefilesactivity_sendtextviaserver"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L136",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_sharefilesactivity_sharefilesactivity_sendtextviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_context"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/ShareFilesActivity.kt",
-      "source_location": "L136",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_sharefilesactivity_sharefilesactivity_sendtextviaserver",
-      "target": "android_app_src_main_java_com_rayclip_app_sharefilesactivity_kt_pairing"
     },
     {
       "relation": "contains",
@@ -26976,6 +26865,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "settings_clipboardhistory_clipboardhistory",
+      "target": "settings_clipboardhistory_clipboardhistory_addnow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
       "source_location": "L49",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -27042,6 +26941,17 @@
       "confidence_score": 1.0,
       "source": "settings_clipboardhistory_clipboardhistory_add",
       "target": "settings_clipboardhistory_entry"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "settings_clipboardhistory_clipboardhistory_addnow",
+      "target": "settings_clipboardhistory_entry",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -27157,6 +27067,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
+      "source_location": "L42",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "settings_clipboardhistory_clipboardhistory_addnow",
+      "target": "android_app_src_main_java_com_rayclip_app_settings_clipboardhistory_kt_context",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
       "source_location": "L49",
       "weight": 1.0,
       "context": "parameter_type",
@@ -27246,6 +27167,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "settings_clipboardhistory_clipboardhistory_add",
+      "target": "settings_clipboardhistory_clipboardhistory_addnow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
       "source_location": "L46",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -27278,12 +27210,34 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
+      "source_location": "L42",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "settings_clipboardhistory_clipboardhistory_addnow",
+      "target": "android_app_src_main_java_com_rayclip_app_settings_clipboardhistory_kt_string",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
       "source_location": "L49",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "settings_clipboardhistory_clipboardhistory_delete",
       "target": "android_app_src_main_java_com_rayclip_app_settings_clipboardhistory_kt_string"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "settings_clipboardhistory_clipboardhistory_addnow",
+      "target": "settings_clipboardhistory_clipboardhistory_write",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -50673,5 +50627,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "f5bd286a55b04ece5bd0033b440ea44ec9d52e35"
+  "built_at_commit": "dde1dcf5d60938516f5783bb74feab837393bd61"
 }
