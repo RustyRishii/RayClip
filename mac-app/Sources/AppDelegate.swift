@@ -159,12 +159,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let hosting = NSHostingController(rootView: rootView)
             let window = NSWindow(contentViewController: hosting)
             window.title = "Rayclip Settings"
-            window.styleMask = [.titled, .closable]
+            window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+            window.isMovableByWindowBackground = true
+            window.contentMinSize = SettingsView.preferredWindowSize
             window.isReleasedWhenClosed = false
+            window.setContentSize(SettingsView.preferredWindowSize)
             window.center()
             settingsWindow = window
         } else {
             settingsWindow?.contentViewController = NSHostingController(rootView: rootView)
+            settingsWindow?.setContentSize(SettingsView.preferredWindowSize)
         }
 
         // An accessory (menu-bar) app needs this exact sequence to pull a window

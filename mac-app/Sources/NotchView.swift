@@ -5,7 +5,8 @@ import AppKit
 /// frame animates between compact and expanded with the bouncy notch spring.
 /// Expanded, it shows a persistent top bar (Home/Downloads tabs · device ·
 /// battery+settings) over a Home or Downloads screen that slides in/out. Only
-/// the shape is hit-testable — the surrounding area passes clicks through.
+/// the notch and its small pointer activation halo are hit-testable; the rest
+/// of the hosting window passes clicks through.
 struct NotchView: View {
     @ObservedObject var controller: NotchController
     @ObservedObject private var downloads = DownloadsManager.shared
@@ -24,6 +25,11 @@ struct NotchView: View {
 
     private var shapeSize: CGSize {
         controller.expanded ? controller.expandedSize : controller.compactSize
+    }
+
+    private var notchHitSize: CGSize {
+        let horizontalSlop = controller.expanded ? 0 : NotchController.compactPointerHorizontalSlop
+        return CGSize(width: shapeSize.width + horizontalSlop * 2, height: shapeSize.height)
     }
 
     private let fileContentWidth: CGFloat = 392
@@ -203,7 +209,12 @@ struct NotchView: View {
                             .transition(.opacity)
                     }
                 }
+                .frame(width: notchHitSize.width, height: notchHitSize.height, alignment: .top)
+                .contentShape(Rectangle())
                 .onHover { controller.setHovering($0) }
+                .onTapGesture {
+                    controller.openFromUserClick()
+                }
 
                 if let batteryPill = controller.batteryPill {
                     BatteryAlertPill(alert: batteryPill)
@@ -821,7 +832,9 @@ struct NotchView: View {
 
     private var downloadsScreen: some View {
         VStack(spacing: 9) {
-            if !downloads.hasAccess {
+            if !downloads.showLatestInNotch {
+                downloadsDisabledPrompt
+            } else if !downloads.hasAccess {
                 downloadsAccessPrompt
             } else if downloads.items.isEmpty {
                 centeredHint("tray", "No downloads yet", .notchTextTertiary)
@@ -836,24 +849,55 @@ struct NotchView: View {
                     }
                 }
             }
-            Text("Latest 5 from Downloads")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color.notchTextSecondary)
-                .padding(.horizontal, 14).padding(.vertical, 6)
-                .background(Capsule().fill(Color.rayClipSecondary.opacity(0.2)))
-            HStack(spacing: 6) {
-                Circle().fill(Color.green).frame(width: 7, height: 7)
-                Text("Files are shared directly over local Wi-Fi")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.notchTextTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+            if downloads.showLatestInNotch {
+                Text("Latest 5 from Downloads")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.notchTextSecondary)
+                    .padding(.horizontal, 14).padding(.vertical, 6)
+                    .background(Capsule().fill(Color.rayClipSecondary.opacity(0.2)))
+                HStack(spacing: 6) {
+                    Circle().fill(Color.green).frame(width: 7, height: 7)
+                    Text("Files are shared directly over local Wi-Fi")
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color.notchTextTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
         }
         // Top-align so the list hugs the top and the labels sit right beneath it
         // (any spare height falls below the labels, not as a gap above them).
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.top, 14)
+    }
+
+    private var downloadsDisabledPrompt: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(Color.notchTextPrimary)
+            Text("Downloads previews are off")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.notchTextPrimary)
+                .multilineTextAlignment(.center)
+            Text("Turn them on in Settings to send recent Downloads from the notch.")
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .foregroundStyle(Color.notchTextSecondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { controller.openSettings() } label: {
+                Text("Open Settings")
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .padding(.horizontal, 22).padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.rayClipMuted))
+                    .foregroundStyle(Color.rayClipDeep)
+            }
+            .buttonStyle(PressableButtonStyle())
+            .pointingHand()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 30)
     }
 
     private var downloadsAccessPrompt: some View {

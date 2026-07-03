@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RayClip — UI/UX Redesign Concepts</title>
+<style>
+  :root{
+    --ink:#0a0a0a;
+    --paper:#ffffff;
+    --g1:#f5f5f5;
+    --g2:#ececec;
+    --g3:#d9d9d9;
+    --g4:#a8a8a8;
+    --g5:#6f6f6f;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.01em;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- page header ---------- */
+  header.page{
+    border-bottom:1px solid var(--g2);
+    padding:56px 0 40px;
+  }
+  .kicker{
+    font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--g4);
+  }
+  h1{font-size:40px;font-weight:700;letter-spacing:-0.03em;margin-top:10px;}
+  .lede{margin-top:14px;max-width:620px;font-size:15.5px;line-height:1.6;color:var(--g5);}
+  .principles{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;}
+  .chip{
+    font-size:12px;font-weight:600;border:1px solid var(--g3);border-radius:999px;
+    padding:6px 14px;background:var(--paper);
+    transition:all .2s ease;cursor:default;
+  }
+  .chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-1px);}
+
+  /* ---------- section scaffolding ---------- */
+  section{padding:64px 0;border-bottom:1px solid var(--g2);}
+  .sec-head{margin-bottom:36px;}
+  .sec-head h2{font-size:26px;font-weight:700;letter-spacing:-0.02em;}
+  .sec-head p{margin-top:8px;color:var(--g5);font-size:14.5px;max-width:640px;line-height:1.6;}
+  .duo{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:start;}
+  @media(max-width:900px){.duo{grid-template-columns:1fr;}}
+
+  /* annotation list */
+  .notes{display:flex;flex-direction:column;gap:0;}
+  .note{
+    display:flex;gap:14px;padding:16px 4px;border-top:1px solid var(--g2);
+    transition:background .15s ease;
+  }
+  .note:hover{background:var(--g1);}
+  .note .dot{
+    flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .note h4{font-size:14px;font-weight:650;}
+  .note p{margin-top:3px;font-size:13px;line-height:1.55;color:var(--g5);}
+
+  /* numbered marker on mockups */
+  .mark{
+    position:absolute;z-index:9;width:20px;height:20px;border-radius:50%;
+    background:var(--ink);color:var(--paper);font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 3px var(--paper);cursor:default;
+    transition:transform .18s ease;
+  }
+  .mark:hover{transform:scale(1.3);}
+
+  /* ---------- shared mockup atoms ---------- */
+  .row{display:flex;align-items:center;}
+  .grow{flex:1;min-width:0;}
+  .dot-live{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:pulse 2.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .icon{flex:none;display:inline-flex;align-items:center;justify-content:center;}
+  svg{display:block;}
+
+  /* toggle */
+  .tgl{position:relative;width:40px;height:23px;border-radius:999px;background:var(--ink);cursor:pointer;flex:none;transition:background .2s ease;}
+  .tgl::after{
+    content:"";position:absolute;top:2.5px;left:19.5px;width:18px;height:18px;border-radius:50%;
+    background:var(--paper);transition:left .2s cubic-bezier(.22,1,.36,1);
+    box-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .tgl.off{background:var(--g3);}
+  .tgl.off::after{left:2.5px;}
+
+  /* ================= MAC POPOVER ================= */
+  .mac-stage{position:relative;width:340px;}
+  .menubar{
+    display:flex;align-items:center;justify-content:flex-end;gap:14px;
+    background:var(--ink);border-radius:10px 10px 0 0;padding:7px 14px;
+    color:var(--paper);font-size:11px;
+  }
+  .menubar .mb-ic{opacity:.85}
+  .popover{
+    background:var(--paper);border:1px solid var(--g3);border-top:none;
+    border-radius:0 0 18px 18px;
+    box-shadow:0 30px 70px -25px rgba(0,0,0,.35);
+    overflow:hidden;
+  }
+  .pop-head{
+    display:flex;align-items:center;gap:11px;padding:15px 16px;
+    border-bottom:1px solid var(--g2);
+  }
+  .pop-head .device-ic{
+    width:36px;height:36px;border-radius:10px;background:var(--ink);color:var(--paper);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pop-head .t{font-size:13.5px;font-weight:650;}
+  .pop-head .s{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--g5);margin-top:2px;}
+  .batt{
+    display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    border:1px solid var(--g3);border-radius:999px;padding:4px 9px;
+  }
+  .batt .cell{position:relative;width:19px;height:10px;border:1.4px solid var(--ink);border-radius:2.5px;}
+  .batt .cell::after{content:"";position:absolute;right:-3.4px;top:2.2px;width:2px;height:3.8px;background:var(--ink);border-radius:0 1px 1px 0;}
+  .batt .cell i{position:absolute;inset:1.4px;width:72%;background:var(--ink);border-radius:1px;}
+
+  .dropzone{
+    margin:12px 14px 0;border:1.5px dashed var(--g3);border-radius:12px;
+    padding:14px;text-align:center;font-size:12px;color:var(--g5);
+    transition:all .2s ease;cursor:pointer;
+  }
+  .dropzone:hover{border-color:var(--ink);color:var(--ink);background:var(--g1);}
+  .dropzone b{display:block;font-size:12.5px;color:var(--ink);font-weight:650;margin-bottom:2px;}
+
+  .search{
+    display:flex;align-items:center;gap:8px;margin:12px 14px 8px;
+    border:1px solid var(--g2);background:var(--g1);border-radius:9px;padding:7px 10px;
+    font-size:12px;color:var(--g4);
+  }
+
+  .clips{padding:0 8px 4px;}
+  .clip{
+    display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:9px;
+    transition:background .15s ease;cursor:default;position:relative;
+  }
+  .clip:hover{background:var(--g1);}
+  .clip .ci{
+    width:28px;height:28px;border-radius:7px;border:1px solid var(--g2);background:var(--paper);
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .clip .txt{font-size:12px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .clip .meta{font-size:10.5px;color:var(--g4);margin-top:1px;}
+  .clip .act{
+    opacity:0;display:flex;gap:4px;transition:opacity .15s ease;
+  }
+  .clip:hover .act{opacity:1;}
+  .clip .act button{
+    border:1px solid var(--g3);background:var(--paper);border-radius:7px;
+    font-size:10.5px;font-weight:600;padding:4px 9px;cursor:pointer;font-family:inherit;
+    transition:all .15s ease;
+  }
+  .clip .act button:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .thumb{
+    width:28px;height:28px;border-radius:7px;flex:none;
+    background:
+      linear-gradient(135deg,var(--g2) 25%,transparent 25%) -4px 0/8px 8px,
+      linear-gradient(225deg,var(--g2) 25%,transparent 25%) -4px 0/8px 8px,
+      var(--g1);
+    border:1px solid var(--g2);
+  }
+  .pop-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    border-top:1px solid var(--g2);padding:10px 14px;background:var(--g1);
+    font-size:11px;color:var(--g5);
+  }
+  .pop-foot .links{display:flex;gap:10px;}
+  .pop-foot a{color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer;transition:opacity .15s;}
+  .pop-foot a:hover{opacity:.55;}
+
+  /* ================= MAC SETTINGS ================= */
+  .set-stage{position:relative;width:360px;}
+  .macwin{
+    border:1px solid var(--g3);border-radius:14px;overflow:hidden;background:var(--paper);
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.3);
+  }
+  .titlebar{
+    display:flex;align-items:center;gap:6px;background:var(--g1);
+    border-bottom:1px solid var(--g2);padding:11px 14px;
+  }
+  .traffic{width:11px;height:11px;border-radius:50%;border:1px solid var(--g3);background:var(--paper);}
+  .traffic:first-child{background:var(--ink);border-color:var(--ink);}
+  .titlebar .tt{flex:1;text-align:center;font-size:12px;font-weight:650;color:var(--g5);margin-right:40px;}
+  .tabs{
+    display:flex;gap:4px;padding:10px 14px 0;
+  }
+  .tab{
+    font-size:12px;font-weight:600;padding:7px 14px;border-radius:8px 8px 0 0;color:var(--g4);
+    cursor:pointer;transition:color .15s ease;border:1px solid transparent;border-bottom:none;
+  }
+  .tab.on{color:var(--ink);border-color:var(--g2);background:var(--paper);position:relative;}
+  .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--paper);}
+  .tab:hover{color:var(--ink);}
+  .set-body{border-top:1px solid var(--g2);padding:6px 0 0;}
+  .set-group{padding:6px 16px 14px;}
+  .set-group + .set-group{border-top:1px solid var(--g2);}
+  .set-group .gl{font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--g4);padding:10px 0 4px;}
+  .set-row{display:flex;align-items:center;gap:12px;padding:9px 0;}
+  .set-row .rl{font-size:13px;font-weight:550;}
+  .set-row .rs{font-size:11px;color:var(--g5);margin-top:2px;line-height:1.45;}
+  .seg{
+    display:flex;background:var(--g1);border:1px solid var(--g2);border-radius:999px;padding:2.5px;flex:none;
+  }
+  .seg span{font-size:11px;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--g5);cursor:pointer;transition:all .18s ease;}
+  .seg span.on{background:var(--ink);color:var(--paper);}
+  .inline-name{display:flex;align-items:center;gap:8px;}
+  .inline-name .nm{font-size:13px;font-weight:600;}
+  .pencil{
+    width:24px;height:24px;border-radius:6px;border:1px solid var(--g3);background:var(--paper);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s ease;
+  }
+  .pencil:hover{background:var(--ink);border-color:var(--ink);}
+  .pencil:hover svg{stroke:var(--paper);}
+  .danger-line{font-size:12px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+
+  /* ================= ANDROID ================= */
+  .droid-stage{position:relative;width:300px;}
+  .phone{
+    border:7px solid var(--ink);border-radius:34px;overflow:hidden;background:var(--paper);
+    box-shadow:0 36px 80px -32px rgba(0,0,0,.45);
+  }
+  .p-status{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 18px 4px;font-size:10px;font-weight:600;color:var(--g5);
+  }
+  .p-head{padding:10px 16px 4px;}
+  .p-head .row1{display:flex;align-items:center;justify-content:space-between;}
+  .p-head h3{font-size:19px;font-weight:700;letter-spacing:-0.02em;}
+  .conn{
+    display:flex;align-items:center;gap:6px;border:1px solid var(--g2);border-radius:999px;
+    padding:5px 10px;font-size:10.5px;font-weight:600;background:var(--g1);
+  }
+  .p-search{
+    display:flex;align-items:center;gap:8px;margin:12px 16px 4px;
+    background:var(--g1);border:1px solid var(--g2);border-radius:12px;padding:9px 12px;
+    font-size:12px;color:var(--g4);
+  }
+  .filters{display:flex;gap:6px;padding:10px 16px 4px;overflow:hidden;}
+  .fchip{
+    font-size:11px;font-weight:600;border:1px solid var(--g3);border-radius:999px;padding:5px 12px;
+    color:var(--g5);cursor:pointer;transition:all .15s ease;white-space:nowrap;
+  }
+  .fchip.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .fchip:hover{border-color:var(--ink);color:var(--ink);}
+  .fchip.on:hover{color:var(--paper);}
+
+  .h-label{
+    font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--g4);
+    padding:12px 18px 4px;
+  }
+  .h-item{
+    position:relative;display:flex;align-items:center;gap:10px;
+    margin:4px 12px;padding:9px 10px;border:1px solid var(--g2);border-radius:12px;
+    background:var(--paper);overflow:hidden;transition:border-color .15s ease;
+  }
+  .h-item:hover{border-color:var(--g4);}
+  .h-item .hi{
+    width:30px;height:30px;border-radius:8px;background:var(--g1);border:1px solid var(--g2);
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .h-item .ht{font-size:12px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .h-item .hm{font-size:10px;color:var(--g4);margin-top:1px;}
+  .h-item .tap{font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--g4);flex:none;}
+  /* swipe reveal demo */
+  .h-item.swiped{transform:translateX(-64px);transition:transform .3s cubic-bezier(.22,1,.36,1);}
+  .swipe-under{
+    position:absolute;right:12px;margin-top:0;height:52px;width:60px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--ink);border-radius:0 12px 12px 0;color:var(--paper);
+    font-size:10px;font-weight:700;
+  }
+  .swipe-wrap{position:relative;}
+  .swipe-wrap .h-item{margin-right:12px;}
+
+  .p-bottom{
+    position:relative;border-top:1px solid var(--g2);background:var(--paper);
+    display:flex;align-items:flex-end;justify-content:space-around;
+    padding:8px 10px 12px;margin-top:10px;
+  }
+  .nav-it{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--g4);width:64px;cursor:pointer;transition:color .15s;}
+  .nav-it:hover{color:var(--ink);}
+  .nav-it.on{color:var(--ink);}
+  .fab{
+    position:relative;top:-20px;width:58px;height:58px;border-radius:50%;
+    background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 14px 30px -8px rgba(0,0,0,.5);cursor:pointer;
+    transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease;
+  }
+  .fab:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 20px 40px -10px rgba(0,0,0,.55);}
+  .fab:active{transform:translateY(0) scale(.97);}
+  .fab-label{font-size:9.5px;font-weight:700;letter-spacing:.6px;color:var(--ink);margin-top:-14px;text-align:center;}
+
+  /* undo snackbar */
+  .snack{
+    margin:6px 14px 0;background:var(--ink);color:var(--paper);border-radius:11px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 12px;font-size:11px;font-weight:550;
+  }
+  .snack u{cursor:pointer;font-weight:700;text-underline-offset:2px;}
+
+  /* footer */
+  footer{padding:44px 0 64px;color:var(--g4);font-size:12.5px;}
+  footer b{color:var(--ink);}
+
+  .stages{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start;}
+</style>
+</head>
+<body>
+
+<header class="page">
+  <div class="wrap">
+    <p class="kicker">RayClip · Design Concepts</p>
+    <h1>Making RayClip feel effortless.</h1>
+    <p class="lede">
+      Redesign proposals for the Mac and Android apps. The core idea: the daily surface should be about
+      <em>your content</em> — clips, screenshots, files — not settings. Everything below is monochrome,
+      matching RayClip's identity.
+    </p>
+    <div class="principles">
+      <span class="chip">Content first, settings second</span>
+      <span class="chip">One-hand reachability</span>
+      <span class="chip">Status always visible</span>
+      <span class="chip">Fewer taps per action</span>
+      <span class="chip">Progressive disclosure</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAC: MENU BAR POPOVER ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>1 · Mac — a real menu-bar surface</h2>
+      <p>
+        Today the Mac app opens straight into Settings. Proposal: clicking the menu-bar icon opens a
+        compact popover that answers "what just synced?" and "how do I send something?" in one glance.
+        Settings move behind a gear.
+      </p>
+    </div>
+
+    <div class="duo">
+      <div class="mac-stage">
+        <div class="menubar">
+          <span class="mb-ic">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10.5 7v9a3.5 3.5 0 0 1-7 0V5a2.5 2.5 0 0 1 5 0v10"/></svg>
+          </span>
+          <span>Wed 9:41 AM</span>
+        </div>
+
+        <div class="popover">
+          <span class="mark" style="top:52px;left:-10px;">1</span>
+          <div class="pop-head">
+            <div class="device-ic">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+            </div>
+            <div class="grow">
+              <div class="t">Pixel 9a</div>
+              <div class="s"><span class="dot-live"></span> Synced · just now</div>
+            </div>
+            <div class="batt"><span class="cell"><i></i></span> 72%</div>
+          </div>
+
+          <span class="mark" style="top:118px;left:-10px;">2</span>
+          <div class="dropzone">
+            <b>Drop files to send to Pixel</b>
+            or paste anything — ⌘V works here
+          </div>
+
+          <span class="mark" style="top:178px;left:-10px;">3</span>
+          <div class="search">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Search clips…
+          </div>
+
+          <div class="clips">
+            <span class="mark" style="margin-top:14px;left:-10px;position:absolute;">4</span>
+            <div class="clip">
+              <div class="ci">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              </div>
+              <div class="grow">
+                <div class="txt">ssh deploy@rayclip.io</div>
+                <div class="meta">Text · from Pixel · 2 min ago</div>
+              </div>
+              <div class="act"><button>Copy</button></div>
+            </div>
+
+            <div class="clip">
+              <div class="thumb"></div>
+              <div class="grow">
+                <div class="txt">Screenshot_0702.png</div>
+                <div class="meta">Image · 1.8 MB · 14 min ago</div>
+              </div>
+              <div class="act"><button>Copy</button><button>Open</button></div>
+            </div>
+
+            <div class="clip">
+              <div class="ci">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>
+              </div>
+              <div class="grow">
+                <div class="txt">invoice-june.pdf</div>
+                <div class="meta">File · 240 KB · yesterday</div>
+              </div>
+              <div class="act"><button>Open</button></div>
+            </div>
+
+            <div class="clip">
+              <div class="ci">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              </div>
+              <div class="grow">
+                <div class="txt">Flight PNR: XK492B — Terminal 2, Gate 14</div>
+                <div class="meta">Text · yesterday</div>
+              </div>
+              <div class="act"><button>Copy</button></div>
+            </div>
+          </div>
+
+          <span class="mark" style="bottom:14px;left:-10px;">5</span>
+          <div class="pop-foot">
+            <span class="row" style="gap:6px;"><span class="dot-live"></span> Sync active</span>
+            <span class="links"><a>Files</a><a>Settings</a></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><span class="dot">1</span><div>
+          <h4>Status header: device + freshness + battery</h4>
+          <p>Paired device, live sync state, "last synced" recency, and phone battery all live in one glanceable strip — no more digging into a settings window or reading tiny footer text.</p>
+        </div></div>
+        <div class="note"><span class="dot">2</span><div>
+          <h4>Drop zone as the send action</h4>
+          <p>Drag a file anywhere onto the popover to send it. Paste (⌘V) works too. Sending from Mac becomes zero-navigation — today there is no obvious "send" affordance on the Mac at all.</p>
+        </div></div>
+        <div class="note"><span class="dot">3</span><div>
+          <h4>Searchable clip history</h4>
+          <p>The most common regret is "I copied over it." A searchable history on the Mac mirrors the Android side and makes RayClip a safety net, not just a pipe.</p>
+        </div></div>
+        <div class="note"><span class="dot">4</span><div>
+          <h4>Hover-revealed actions, image thumbnails</h4>
+          <p>Rows stay quiet until hover, then show Copy / Open. Screenshots get a real thumbnail so you can recognize them without opening.</p>
+        </div></div>
+        <div class="note"><span class="dot">5</span><div>
+          <h4>Settings demoted to the footer</h4>
+          <p>Preferences are visited once a month; clips are visited ten times a day. The gear and Files view live in a slim footer instead of being the whole app.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAC: SETTINGS ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>2 · Mac — settings, reorganized</h2>
+      <p>
+        The current settings list is flat: pairing, naming, launch, battery, sound all compete equally.
+        Proposal: tabbed groups, inline name editing, and clearer battery-alert controls.
+      </p>
+    </div>
+
+    <div class="duo">
+      <div class="set-stage">
+        <div class="macwin">
+          <div class="titlebar">
+            <span class="traffic"></span><span class="traffic"></span><span class="traffic"></span>
+            <span class="tt">RayClip Settings</span>
+          </div>
+
+          <span class="mark" style="top:52px;left:-10px;">1</span>
+          <div class="tabs">
+            <span class="tab on">General</span>
+            <span class="tab">Notifications</span>
+            <span class="tab">Devices</span>
+            <span class="tab">Advanced</span>
+          </div>
+
+          <div class="set-body">
+            <div class="set-group">
+              <div class="gl">This Mac</div>
+              <span class="mark" style="margin-left:-26px;margin-top:10px;position:absolute;">2</span>
+              <div class="set-row">
+                <div class="grow">
+                  <div class="inline-name">
+                    <span class="nm">Rishi’s MacBook Air</span>
+                    <span class="pencil">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    </span>
+                  </div>
+                  <div class="rs">Shown on your phone when a clip arrives.</div>
+                </div>
+              </div>
+              <div class="set-row">
+                <div class="grow">
+                  <div class="rl">Launch at login</div>
+                </div>
+                <span class="tgl"></span>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="gl">Phone battery alerts</div>
+              <span class="mark" style="margin-left:-26px;margin-top:8px;position:absolute;">3</span>
+              <div class="set-row">
+                <div class="grow">
+                  <div class="rl">Alert me</div>
+                  <div class="rs">Low: 20 · 10 · 5% &nbsp;·&nbsp; Charging: start · 80 · 100%</div>
+                </div>
+                <span class="tgl"></span>
+              </div>
+              <div class="set-row">
+                <div class="grow"><div class="rl">Style</div></div>
+                <div class="seg"><span class="on">Pill</span><span>Notch</span></div>
+              </div>
+              <div class="set-row">
+                <div class="grow"><div class="rl">Sound</div></div>
+                <span class="tgl off"></span>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="gl">Paired device</div>
+              <span class="mark" style="margin-left:-26px;margin-top:8px;position:absolute;">4</span>
+              <div class="set-row">
+                <div class="grow">
+                  <div class="rl">Pixel 9a</div>
+                  <div class="rs">Paired Jun 12 · clipboard, screenshots &amp; files</div>
+                </div>
+                <span class="danger-line">Unpair…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><span class="dot">1</span><div>
+          <h4>Tabs create breathing room</h4>
+          <p>General / Notifications / Devices / Advanced. Each screen stays short, and future options (relay URL, LAN preferences) have an obvious home in Advanced instead of bloating one list.</p>
+        </div></div>
+        <div class="note"><span class="dot">2</span><div>
+          <h4>Inline name edit</h4>
+          <p>The Mac-name row currently shows a full-width empty text field plus an Edit button. A value with a small pencil is calmer and communicates the current name at a glance.</p>
+        </div></div>
+        <div class="note"><span class="dot">3</span><div>
+          <h4>Battery alerts grouped as one concept</h4>
+          <p>Toggle, thresholds, style, and sound belong together under one heading — today the style picker and sound toggle float as separate rows disconnected from the alerts toggle.</p>
+        </div></div>
+        <div class="note"><span class="dot">4</span><div>
+          <h4>Pairing shows facts + an exit</h4>
+          <p>When paired, show <em>when</em> and <em>what syncs</em>, with Unpair right there (confirmed with a dialog). Today unpairing is not discoverable from this card.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANDROID ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>3 · Android — thumb-first home</h2>
+      <p>
+        The send action moves to a floating button at the bottom center — where the thumb already rests.
+        History becomes compact, searchable, and swipe-driven. Settings toggles leave the home screen.
+      </p>
+    </div>
+
+    <div class="duo">
+      <div class="droid-stage">
+        <div class="phone">
+          <div class="p-status">
+            <span>9:41</span>
+            <span class="row" style="gap:5px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a11 11 0 0 1 14 0"/><path d="M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
+              78%
+            </span>
+          </div>
+
+          <span class="mark" style="top:56px;left:-10px;">1</span>
+          <div class="p-head">
+            <div class="row1">
+              <h3>RayClip</h3>
+              <span class="conn"><span class="dot-live"></span> Rishi’s MacBook</span>
+            </div>
+          </div>
+
+          <span class="mark" style="top:112px;left:-10px;">2</span>
+          <div class="p-search">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Search history…
+          </div>
+          <div class="filters">
+            <span class="fchip on">All</span>
+            <span class="fchip">Text</span>
+            <span class="fchip">Images</span>
+            <span class="fchip">Files</span>
+          </div>
+
+          <div class="h-label">Today</div>
+
+          <span class="mark" style="margin-top:2px;left:-10px;position:absolute;">3</span>
+          <div class="h-item">
+            <div class="hi">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            </div>
+            <div class="grow">
+              <div class="ht">🙏 Thanks, sending it over now</div>
+              <div class="hm">12:22 AM · sent to Mac</div>
+            </div>
+            <span class="tap">Tap = copy</span>
+          </div>
+
+          <span class="mark" style="margin-top:16px;left:-10px;position:absolute;">4</span>
+          <div class="swipe-wrap">
+            <div class="swipe-under">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </div>
+            <div class="h-item swiped">
+              <div class="hi">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.8-3.8a2 2 0 0 0-2.8 0L6 20"/></svg>
+              </div>
+              <div class="grow">
+                <div class="ht">Screenshot_0701.png</div>
+                <div class="hm">Yesterday · 2.1 MB</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-item">
+            <div class="hi">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            </div>
+            <div class="grow">
+              <div class="ht">meet.google.com/abc-defg-hij</div>
+              <div class="hm">Yesterday · received from Mac</div>
+            </div>
+            <span class="tap">Tap = copy</span>
+          </div>
+
+          <span class="mark" style="margin-top:8px;left:-10px;position:absolute;">5</span>
+          <div class="snack">
+            <span>Clip deleted</span>
+            <u>Undo</u>
+          </div>
+
+          <div class="p-bottom">
+            <span class="nav-it on">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+              Home
+            </span>
+            <span style="display:flex;flex-direction:column;align-items:center;">
+              <span class="mark" style="margin-top:-34px;margin-left:56px;position:absolute;">6</span>
+              <span class="fab">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </span>
+              <span class="fab-label">Send to Mac</span>
+            </span>
+            <span class="nav-it">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.2 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+              Files
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><span class="dot">1</span><div>
+          <h4>Connection becomes a status pill</h4>
+          <p>"Connected with Rishi's MacBook Air" is currently faint caption text. A pill with a live dot next to the title makes the #1 question — "are we connected?" — answerable instantly.</p>
+        </div></div>
+        <div class="note"><span class="dot">2</span><div>
+          <h4>Search + type filters for history</h4>
+          <p>History is where clipboards go to be found again. Search plus All / Text / Images / Files chips beats scrolling through date headers.</p>
+        </div></div>
+        <div class="note"><span class="dot">3</span><div>
+          <h4>Compact rows, tap-to-copy</h4>
+          <p>Today each clip is a card with permanent Copy and Delete buttons and giant date headings — roughly 3 clips per screen. Slim rows with tap-to-copy fit 3× more, and the timestamp moves into the row's metadata.</p>
+        </div></div>
+        <div class="note"><span class="dot">4</span><div>
+          <h4>Swipe left to delete</h4>
+          <p>Destructive actions move off-screen behind a swipe (shown mid-swipe here). No accidental taps, less visual noise per row.</p>
+        </div></div>
+        <div class="note"><span class="dot">5</span><div>
+          <h4>Undo instead of confirm</h4>
+          <p>Deleting shows a snackbar with Undo rather than a blocking "Are you sure?" dialog — faster and forgiving.</p>
+        </div></div>
+        <div class="note"><span class="dot">6</span><div>
+          <h4>Send lives under the thumb</h4>
+          <p>The single most-used action — send clipboard to Mac — becomes a center FAB in the bottom bar, reachable one-handed. Long-press it for options (send file / send screenshot). The floating-bubble toggle moves to Settings where it belongs.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>Open this file in a browser to explore.</b> Hover the clip rows, buttons, chips, and the send FAB to feel the intended micro-interactions.
+    All mockups are pure black &amp; white HTML/CSS — no images, no dependencies.
+  </div>
+</footer>
+
+</body>
+</html>

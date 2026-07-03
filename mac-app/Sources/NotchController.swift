@@ -2,13 +2,15 @@ import SwiftUI
 import AppKit
 
 /// Drives the Dynamic-Island-style notch. Persistent while paired: a compact
-/// notch sits at the top center and **expands on hover** (or when an event
+/// notch sits at the top center and **expands on click** (or when an event
 /// arrives) into a two-screen panel (Home / Files) with a persistent top bar.
 ///
 /// The hosting window stays a FIXED size; the notch *shape* animates its frame
-/// inside it — smooth grow/shrink, and the empty area passes clicks through.
+/// inside it — smooth grow/shrink, and empty space outside the activation halo
+/// passes clicks through.
 final class NotchController: ObservableObject {
     static let shared = NotchController()
+    static let compactPointerHorizontalSlop: CGFloat = 38
     static let hasCompletedFirstRunWelcomeKey = "hasCompletedFirstRunWelcome"
     private static let soundEnabledDefaultsKey = "rayclip.notch.sound.enabled"
     private static let batteryAlertsEnabledDefaultsKey = "rayclip.notch.battery80Alert.enabled"
@@ -88,6 +90,7 @@ final class NotchController: ObservableObject {
     @Published private(set) var compactSize = CGSize(width: 200, height: 32)
 
     private var pinned = false
+    private var userOpened = false
     private var pinnedWork: DispatchWorkItem?
     private var bannerWork: DispatchWorkItem?
     private var batteryPillWork: DispatchWorkItem?
@@ -103,8 +106,8 @@ final class NotchController: ObservableObject {
     private static let incomingClipboardPinSeconds: TimeInterval = 2.4 * incomingAutoCloseScale
     private let incomingSound: NSSound? = NotchController.makeIncomingSound()
 
-    /// The expanded notch grows *taller* on the Downloads screen to fit the
-    /// list — but keeps the same width as Home so the top bar doesn't shift.
+    /// The expanded notch grows *taller* on the Downloads screen only when the
+    /// recent-Downloads preview is enabled; otherwise it matches Home/Files.
     var expandedSize: CGSize {
         switch tab {
         // Home grows for the screenshot sub-view (thumbnail + buttons); the text
@@ -115,7 +118,10 @@ final class NotchController: ObservableObject {
             if isOffline { return CGSize(width: 480, height: 190) }
             return CGSize(width: 480, height: 230)
         case .files: return CGSize(width: 480, height: 230)
-        case .downloads: return CGSize(width: 480, height: 408)
+        case .downloads:
+            return DownloadsManager.shared.showLatestInNotch
+                ? CGSize(width: 480, height: 408)
+                : CGSize(width: 480, height: 230)
         }
     }
 
@@ -138,6 +144,7 @@ final class NotchController: ObservableObject {
         bannerWork?.cancel(); banner = nil
         batteryPillWork?.cancel(); batteryPill = nil
         thumbnail = nil; hasScreenshot = false
+        userOpened = false
         hovering = false; expanded = false
         showFirstRunWelcome = false
         window?.orderOut(nil)
@@ -324,7 +331,7 @@ final class NotchController: ObservableObject {
         withAnimation(.notch) { isOffline = offline }
         if offline {
             activate()
-            pin(seconds: 5) // announce, then it stays available on hover
+            pin(seconds: 5)
         } else {
             recompute()
         }
@@ -371,9 +378,19 @@ final class NotchController: ObservableObject {
     func setHovering(_ value: Bool) {
         guard hovering != value else { return }
         hovering = value
-        if value {
+        if !value {
+            userOpened = false
+            recompute()
+        } else {
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         }
+    }
+
+    func openFromUserClick() {
+        activate()
+        userOpened = true
+        hovering = true
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         recompute()
     }
 
@@ -571,7 +588,7 @@ final class NotchController: ObservableObject {
     }
 
     private func recompute() {
-        let nowExpanded = hovering || pinned
+        let nowExpanded = userOpened || pinned
         if nowExpanded && !expanded && tab == .downloads {
             DownloadsManager.shared.refresh()
         }
@@ -729,6 +746,16 @@ final class NotchPanel: NSPanel {
         triggerSwipe(forward: event.deltaX > 0, timestamp: event.timestamp)
     }
 
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown,
+           isEventInsidePointerActivationZone(event),
+           controller?.expanded == false {
+            controller?.openFromUserClick()
+            return
+        }
+        super.sendEvent(event)
+    }
+
     private func resetSwipe() {
         swipeDeltaX = 0
         didHandleCurrentSwipe = false
@@ -745,6 +772,10 @@ final class NotchPanel: NSPanel {
         notchRect().contains(event.locationInWindow)
     }
 
+    private func isEventInsidePointerActivationZone(_ event: NSEvent) -> Bool {
+        pointerActivationRect().contains(event.locationInWindow)
+    }
+
     private func notchRect() -> NSRect {
         guard let controller else { return .zero }
         let size = controller.expanded ? controller.expandedSize : controller.compactSize
@@ -752,6 +783,18 @@ final class NotchPanel: NSPanel {
             x: (frame.width - size.width) / 2,
             y: frame.height - size.height,
             width: size.width,
+            height: size.height
+        )
+    }
+
+    private func pointerActivationRect() -> NSRect {
+        guard let controller else { return .zero }
+        let size = controller.expanded ? controller.expandedSize : controller.compactSize
+        let horizontalSlop = controller.expanded ? 0 : NotchController.compactPointerHorizontalSlop
+        return NSRect(
+            x: (frame.width - size.width) / 2 - horizontalSlop,
+            y: frame.height - size.height,
+            width: size.width + horizontalSlop * 2,
             height: size.height
         )
     }

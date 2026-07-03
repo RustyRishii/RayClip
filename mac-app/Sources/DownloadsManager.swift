@@ -23,8 +23,10 @@ final class DownloadsManager: ObservableObject {
 
     @Published private(set) var hasAccess = false
     @Published private(set) var items: [DownloadItem] = []
+    @Published private(set) var showLatestInNotch = DownloadsManager.loadShowLatestInNotch()
 
     private let bookmarkKey = "downloadsFolderBookmark"
+    private let showLatestInNotchKey = "rayclip.downloads.show-latest-in-notch"
     private var scopedURL: URL?
 
     init() {
@@ -36,6 +38,7 @@ final class DownloadsManager: ObservableObject {
 
     /// Prompt the user to grant access to their Downloads folder.
     func requestAccess() {
+        guard showLatestInNotch else { return }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -48,6 +51,17 @@ final class DownloadsManager: ObservableObject {
         saveBookmark(for: url)
         scopedURL = url
         refresh()
+    }
+
+    func setShowLatestInNotch(_ enabled: Bool) {
+        guard showLatestInNotch != enabled else { return }
+        showLatestInNotch = enabled
+        UserDefaults.standard.set(enabled, forKey: showLatestInNotchKey)
+        if enabled {
+            refresh()
+        } else {
+            items = []
+        }
     }
 
     private var defaultDownloadsURL: URL? {
@@ -74,6 +88,11 @@ final class DownloadsManager: ObservableObject {
 
     /// Re-read the latest 5 files. Cheap enough to run on the main thread.
     func refresh() {
+        guard showLatestInNotch else {
+            items = []
+            hasAccess = scopedURL != nil
+            return
+        }
         guard let dir = scopedURL else { hasAccess = false; items = []; return }
 
         let didScope = dir.startAccessingSecurityScopedResource()
@@ -146,5 +165,11 @@ final class DownloadsManager: ObservableObject {
         case "": return "FILE"
         default: return String(ext.uppercased().prefix(3))
         }
+    }
+
+    private static func loadShowLatestInNotch() -> Bool {
+        let key = "rayclip.downloads.show-latest-in-notch"
+        guard UserDefaults.standard.object(forKey: key) != nil else { return false }
+        return UserDefaults.standard.bool(forKey: key)
     }
 }

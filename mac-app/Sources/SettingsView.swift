@@ -5,9 +5,12 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 
 struct SettingsView: View {
+    static let preferredWindowSize = CGSize(width: 1040, height: 640)
+
     @ObservedObject var syncManager: SyncManager
     @ObservedObject private var notch = NotchController.shared
     @ObservedObject private var fileTransfer = LocalFileTransferManager.shared
+    @ObservedObject private var downloads = DownloadsManager.shared
     let forcePairPrompt: Bool
 
     @State private var launchAtLogin = false
@@ -26,21 +29,29 @@ struct SettingsView: View {
 
     enum Mode { case choose, entering }
 
+    private enum Layout {
+        static let horizontalPadding: CGFloat = 64
+        static let topPadding: CGFloat = 78
+        static let bottomPadding: CGFloat = 40
+        static let leftColumnWidth: CGFloat = 440
+        static let columnSpacing: CGFloat = 58
+    }
+
     init(syncManager: SyncManager, forcePairPrompt: Bool = false) {
         self.syncManager = syncManager
         self.forcePairPrompt = forcePairPrompt
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider()
-            ScrollView { content.padding(20) }
-            Divider()
-            footer
+        ZStack {
+            settingsBackdrop
+            content
+                .padding(.horizontal, Layout.horizontalPadding)
+                .padding(.top, Layout.topPadding)
+                .padding(.bottom, Layout.bottomPadding)
         }
-        .frame(width: 520, height: 620)
-        .tint(.rayClipDeep)
+        .frame(width: Self.preferredWindowSize.width, height: Self.preferredWindowSize.height)
+        .tint(.black)
         .sheet(isPresented: $showPrivacy) { PrivacyView(isPresented: $showPrivacy) }
         .alert("Unpair this device?", isPresented: $showUnpairConfirmation) {
             Button("Cancel", role: .cancel) {}
@@ -90,40 +101,273 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: Horizontal shell
+
+    private var settingsBackdrop: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color.white,
+                    Color(red: 0.965, green: 0.965, blue: 0.97),
+                    Color(red: 0.89, green: 0.895, blue: 0.91)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            RadialGradient(
+                colors: [
+                    Color.white.opacity(0.86),
+                    Color.white.opacity(0.18),
+                    Color.black.opacity(0.08)
+                ],
+                center: .topLeading,
+                startRadius: 80,
+                endRadius: 820
+            )
+            LinearGradient(
+                colors: [
+                    Color.white.opacity(0.58),
+                    Color.clear,
+                    Color.black.opacity(0.06)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+    }
+
+    private func horizontalSurface<Left: View, Right: View>(
+        @ViewBuilder left: () -> Left,
+        @ViewBuilder right: () -> Right
+    ) -> some View {
+        HStack(alignment: .center, spacing: Layout.columnSpacing) {
+            left()
+                .frame(width: Layout.leftColumnWidth, alignment: .leading)
+                .frame(maxHeight: .infinity, alignment: .topLeading)
+            right()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        }
+    }
+
+    private func heroCopy(eyebrow: String, title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Text(eyebrow)
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .tracking(4)
+                .foregroundStyle(Color.black.opacity(0.58))
+                .padding(.horizontal, 18)
+                .padding(.vertical, 9)
+                .background(
+                    Capsule()
+                        .fill(Color.white.opacity(0.78))
+                        .shadow(color: Color.black.opacity(0.06), radius: 12, y: 5)
+                )
+
+            VStack(alignment: .leading, spacing: 16) {
+                Text(title)
+                    .font(.system(size: 42, weight: .bold, design: .default))
+                    .foregroundStyle(Color.black.opacity(0.96))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.82)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(subtitle)
+                    .font(.system(size: 18, weight: .regular, design: .default))
+                    .lineSpacing(5)
+                    .foregroundStyle(Color.black.opacity(0.58))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func actionPillLabel(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: systemImage)
+                .font(.system(size: 20, weight: .bold))
+                .frame(width: 28)
+            Text(title)
+                .font(.system(size: 18, weight: .semibold, design: .default))
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(Color.black.opacity(0.94))
+        .padding(.horizontal, 26)
+        .frame(height: 56)
+        .frame(maxWidth: .infinity)
+        .background(Capsule().fill(Color.white.opacity(0.92)))
+        .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.10), radius: 14, y: 7)
+    }
+
+    private func primaryPillLabel(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .font(.system(size: 17, weight: .semibold, design: .default))
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .bold))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 28)
+        .frame(height: 54)
+        .frame(maxWidth: .infinity)
+        .background(Capsule().fill(Color.black))
+        .shadow(color: Color.black.opacity(0.16), radius: 14, y: 7)
+    }
+
+    private func secondaryPillLabel(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .bold))
+            Text(title)
+                .font(.system(size: 15, weight: .semibold, design: .default))
+        }
+        .foregroundStyle(Color.black.opacity(0.72))
+        .padding(.horizontal, 18)
+        .frame(height: 42)
+        .frame(maxWidth: .infinity)
+        .background(Capsule().fill(Color.white.opacity(0.62)))
+        .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1))
+    }
+
+    private func logoShowcase(title: String, subtitle: String) -> some View {
+        VStack(spacing: 22) {
+            Spacer(minLength: 0)
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.44),
+                                Color.white.opacity(0.12),
+                                Color.black.opacity(0.08)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(Color.white.opacity(0.45), lineWidth: 1)
+                    )
+                    .shadow(color: Color.black.opacity(0.12), radius: 42, y: 26)
+
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 220, height: 220)
+                    .shadow(color: Color.black.opacity(0.28), radius: 30, y: 18)
+            }
+            .frame(width: 350, height: 310)
+
+            VStack(spacing: 8) {
+                Text(title)
+                    .font(.system(size: 20, weight: .semibold, design: .default))
+                    .foregroundStyle(Color.black.opacity(0.86))
+                Text(subtitle)
+                    .font(.system(size: 14, weight: .medium, design: .default))
+                    .foregroundStyle(Color.black.opacity(0.48))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .frame(maxWidth: 360)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func qrShowcase(code: String, qrValue: String) -> some View {
+        VStack(spacing: 18) {
+            Spacer(minLength: 0)
+            if let qrImage = makeBrandedQRCode(from: qrValue, moduleScale: 8) {
+                Image(nsImage: qrImage)
+                    .interpolation(.none)
+                    .resizable()
+                    .frame(width: 242, height: 242)
+                    .padding(18)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(.white)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(Color.black.opacity(0.10), lineWidth: 1)
+                    )
+                    .shadow(color: Color.black.opacity(0.12), radius: 24, y: 14)
+            }
+
+            VStack(spacing: 8) {
+                Text("If the QR code did not work, enter this code on your Android device.")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Color.black.opacity(0.52))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 330)
+                Text(spaced(code))
+                    .font(.system(size: 32, weight: .bold, design: .monospaced))
+                    .tracking(5)
+                    .foregroundStyle(Color.black.opacity(0.96))
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 30)
+                    .frame(height: 62)
+                    .background(Capsule().fill(Color.white.opacity(0.82)))
+                    .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 1))
+                    .shadow(color: Color.black.opacity(0.08), radius: 12, y: 6)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var settingsFooter: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(syncManager.isPaired ? Color.green : Color.black.opacity(0.28))
+                .frame(width: 8, height: 8)
+            Text(syncManager.isPaired ? "Sync active" : "Not paired")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Color.black.opacity(0.48))
+            Text("·")
+                .foregroundStyle(Color.black.opacity(0.28))
+            if let url = URL(string: RayClipConfig.appURL) {
+                Link("Open source", destination: url)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color.black.opacity(0.62))
+            }
+        }
+    }
+
     // MARK: Welcome (first run)
 
     private var welcomeView: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: "paperclip.circle.fill")
-                    .font(.system(size: 44))
-                    .foregroundStyle(.tint)
-                Text("Your clipboard, on every device.")
-                    .font(.title2).fontWeight(.semibold)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Copy on your phone, paste on your Mac — and the other way around. No iCloud, no account.")
-                    .font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        horizontalSurface {
+            VStack(alignment: .leading, spacing: 22) {
+                heroCopy(
+                    eyebrow: "NO ACCOUNT NEEDED",
+                    title: "Welcome to Rayclip",
+                    subtitle: "Pair your Android once and your clipboard, screenshots, and files move on their own."
+                )
 
-            VStack(alignment: .leading, spacing: 14) {
-                welcomeRow("lock.shield.fill", "End-to-end encrypted",
-                           "Only your paired devices can read your clips.")
-                welcomeRow("number.circle.fill", "Pair with a 6-digit code",
-                           "Like setting up a TV. No email, no password.")
-                welcomeRow("photo.on.rectangle.angled", "Text and screenshots",
-                           "Send a screenshot from your phone, copy it here.")
-            }
+                VStack(alignment: .leading, spacing: 14) {
+                    welcomeRow("lock.shield.fill", "End-to-end encrypted",
+                               "Only your paired devices can read your clips.")
+                    welcomeRow("number.circle.fill", "Pair with QR or code",
+                               "Scan the QR first. The 6-digit code stays as fallback.")
+                    welcomeRow("photo.on.rectangle.angled", "Text, screenshots, files",
+                               "Send everyday items without opening a chat app.")
+                }
 
-            Button {
-                hasSeenWelcome = true
-            } label: {
-                Text("Get started").frame(maxWidth: .infinity)
-            }
-            .controlSize(.large)
-            .buttonStyle(.borderedProminent)
+                Button {
+                    hasSeenWelcome = true
+                } label: {
+                    primaryPillLabel("Get started", systemImage: "arrow.right")
+                }
+                .buttonStyle(.plain)
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
+                settingsFooter
+            }
+        } right: {
+            logoShowcase(
+                title: "One private bridge",
+                subtitle: "Rayclip stays local-first, with the server only there when your devices need help finding each other."
+            )
         }
     }
 
@@ -144,33 +388,42 @@ struct SettingsView: View {
     // MARK: Not paired — choose how
 
     private var chooseView: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Pair with your phone")
-                    .font(.title3).fontWeight(.semibold)
-                Text("Link this Mac and your Android phone to start syncing your clipboard. Scan a QR in one step, or use the 6-digit code shown with it.")
-                    .font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        horizontalSurface {
+            VStack(alignment: .leading, spacing: 20) {
+                heroCopy(
+                    eyebrow: "NO ACCOUNT NEEDED",
+                    title: "Welcome to Rayclip",
+                    subtitle: "Pair your Android once and your clipboard, screenshots, and files move on their own."
+                )
 
-            deviceNameField
-
-            VStack(spacing: 10) {
                 Button {
                     Task { working = true; await syncManager.generateCode(); working = false }
                 } label: {
-                    Label("Show pairing QR", systemImage: "qrcode.viewfinder")
-                        .frame(maxWidth: .infinity)
+                    actionPillLabel("Scan QR code with your phone", systemImage: "qrcode")
                 }
-                .controlSize(.large)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.plain)
                 .disabled(working)
-            }
 
-            proTipBanner
-            if working { ProgressView().controlSize(.small) }
-            errorText
-            Spacer(minLength: 0)
+                deviceNameField
+
+                if working {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Creating pairing QR…")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                proTipBanner
+                errorText
+                Spacer(minLength: 0)
+                settingsFooter
+            }
+        } right: {
+            logoShowcase(
+                title: "Ready for your phone",
+                subtitle: "Use the Android app to scan the pairing QR and start syncing."
+            )
         }
     }
 
@@ -178,90 +431,93 @@ struct SettingsView: View {
 
     private func showingCodeView(_ code: String) -> some View {
         let qrValue = syncManager.displayedPairQRValue ?? "rayclip://pair?code=\(code)&v=1"
-        return VStack(spacing: 16) {
-            Text("On your phone, open Rayclip and tap “Scan QR to pair”.")
-                .font(.callout).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+        return horizontalSurface {
+            VStack(alignment: .leading, spacing: 20) {
+                heroCopy(
+                    eyebrow: "PAIRING MODE",
+                    title: "Scan QR code with your phone",
+                    subtitle: "Open Rayclip on Android, tap Scan QR to pair, and point it at the code on this screen."
+                )
 
-            if let qrImage = makeBrandedQRCode(from: qrValue, moduleScale: 8) {
-                Image(nsImage: qrImage)
-                    .interpolation(.none)
-                    .resizable()
-                    .frame(width: 216, height: 216)
-                    .padding(12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(.white)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(Color.black.opacity(0.18), lineWidth: 1)
-                    )
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Waiting for your phone…")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+                Text("This code expires in 2 minutes.")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                proTipBanner
+                Button {
+                    syncManager.cancelPairing()
+                } label: {
+                    secondaryPillLabel("Cancel pairing", systemImage: "xmark")
+                }
+                .buttonStyle(.plain)
+                errorText
+                Spacer(minLength: 0)
+                settingsFooter
             }
-
-            Text("If the QR code did not work, Enter this code on your android device.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(spaced(code))
-                .font(.system(size: 44, weight: .bold, design: .monospaced))
-                .tracking(4)
-                .textSelection(.enabled)
-                .padding(.top, -2)
-                .padding(.bottom, 2)
-
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Waiting for your phone…").foregroundStyle(.secondary)
-            }
-            Text("This code expires in 2 minutes.")
-                .font(.caption).foregroundStyle(.tertiary)
-            proTipBanner
-
-            Button("Cancel") { syncManager.cancelPairing() }
-                .controlSize(.large)
-            errorText
-            Spacer(minLength: 0)
+        } right: {
+            qrShowcase(code: code, qrValue: qrValue)
         }
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: Not paired — entering a code
 
     private var enteringView: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Enter the 6-digit code")
-                .font(.title3).fontWeight(.semibold)
-            Text("Open Rayclip on your other device, choose \"Show a pairing code\", and type the code here.")
-                .font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        horizontalSurface {
+            VStack(alignment: .leading, spacing: 18) {
+                heroCopy(
+                    eyebrow: "CODE FALLBACK",
+                    title: "Enter the 6-digit code",
+                    subtitle: "Open Rayclip on your other device, choose Show a pairing code, and type the code here."
+                )
 
-            TextField("123456", text: $enteredCode)
-                .textFieldStyle(.roundedBorder)
-                .font(.system(size: 28, weight: .semibold, design: .monospaced))
-                .multilineTextAlignment(.center)
-                .onChange(of: enteredCode) { new in
-                    enteredCode = String(new.filter(\.isNumber).prefix(6))
-                }
-                .onSubmit { submit() }
+                TextField("123456", text: $enteredCode)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 32, weight: .semibold, design: .monospaced))
+                    .multilineTextAlignment(.center)
+                    .onChange(of: enteredCode) { new in
+                        enteredCode = String(new.filter(\.isNumber).prefix(6))
+                    }
+                    .onSubmit { submit() }
 
-            HStack {
-                Button("Back") { mode = .choose; enteredCode = ""; syncManager.pairError = nil }
-                Spacer()
-                Button {
-                    submit()
-                } label: {
-                    if working { ProgressView().controlSize(.small) } else { Text("Pair") }
+                HStack(spacing: 12) {
+                    Button {
+                        mode = .choose
+                        enteredCode = ""
+                        syncManager.pairError = nil
+                    } label: {
+                        secondaryPillLabel("Back", systemImage: "chevron.left")
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        submit()
+                    } label: {
+                        if working {
+                            HStack { ProgressView().controlSize(.small); Text("Pairing") }
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            primaryPillLabel("Pair", systemImage: "checkmark")
+                        }
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.plain)
+                    .disabled(enteredCode.count != 6 || working)
                 }
-                .keyboardShortcut(.defaultAction)
-                .buttonStyle(.borderedProminent)
-                .disabled(enteredCode.count != 6 || working)
+                proTipBanner
+                errorText
+                Spacer(minLength: 0)
+                settingsFooter
             }
-            proTipBanner
-            errorText
-            Spacer(minLength: 0)
+        } right: {
+            logoShowcase(
+                title: "Code fallback",
+                subtitle: "QR is faster, but the code path stays here for devices that need it."
+            )
         }
     }
 
@@ -273,14 +529,31 @@ struct SettingsView: View {
     // MARK: Paired
 
     private var pairedView: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            pairedSummarySection
-            pairedDeviceNameSection
-            generalSection
-            fileSharingSection
-            privacySection
-            accountSection
-            Spacer(minLength: 0)
+        HStack(alignment: .top, spacing: Layout.columnSpacing) {
+            VStack(alignment: .leading, spacing: 18) {
+                heroCopy(
+                    eyebrow: "SYNC ACTIVE",
+                    title: "Rayclip is ready",
+                    subtitle: "Your Mac is paired with \(syncManager.peerDeviceName.isEmpty ? "your Android phone" : syncManager.peerDeviceName)."
+                )
+                pairedSummarySection
+                pairedDeviceNameSection
+                Spacer(minLength: 0)
+                settingsFooter
+            }
+            .frame(width: Layout.leftColumnWidth, alignment: .leading)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 12) {
+                    generalSection
+                    fileSharingSection
+                    privacySection
+                    accountSection
+                }
+                .padding(.vertical, 2)
+                .padding(.trailing, 8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -368,7 +641,7 @@ struct SettingsView: View {
                 Spacer(minLength: 0)
                 Label("Active", systemImage: "checkmark.circle.fill")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.rayClipPrimary)
+                    .foregroundStyle(Color.green)
                     .labelStyle(.titleAndIcon)
             }
         }
@@ -473,6 +746,15 @@ struct SettingsView: View {
 
             Divider()
 
+            settingToggle("Show latest Downloads in notch",
+                          note: "When enabled, Rayclip can show recent Downloads so you can send them quickly.",
+                          isOn: Binding(
+                get: { downloads.showLatestInNotch },
+                set: { downloads.setShowLatestInNotch($0) }
+            ))
+
+            Divider()
+
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "tray.and.arrow.down.fill")
                     .font(.system(size: 13, weight: .semibold))
@@ -559,12 +841,13 @@ struct SettingsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color(NSColor.controlBackgroundColor))
+                .fill(Color.white.opacity(0.66))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.primary.opacity(0.08), lineWidth: 1)
         )
+        .shadow(color: Color.black.opacity(0.045), radius: 12, y: 6)
     }
 
     @ViewBuilder
@@ -578,10 +861,10 @@ struct SettingsView: View {
         HStack(alignment: .center, spacing: 9) {
             Image(systemName: "wifi")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.rayClipDeep)
+                .foregroundStyle(Color.black.opacity(0.72))
             Text("Pro tip: Keep both devices on same Wi-Fi for faster sync")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color.primary.opacity(0.86))
+                .foregroundStyle(Color.black.opacity(0.70))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 12)
@@ -589,11 +872,11 @@ struct SettingsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.rayClipBrand.opacity(0.08))
+                .fill(Color.white.opacity(0.56))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.rayClipBrand.opacity(0.26), lineWidth: 1)
+                .stroke(Color.black.opacity(0.08), lineWidth: 1)
         )
     }
 
@@ -614,42 +897,6 @@ struct SettingsView: View {
 
         guard let cg = ciContext.createCGImage(scaled, from: scaled.extent) else { return nil }
         return NSImage(cgImage: cg, size: NSSize(width: scaled.extent.width, height: scaled.extent.height))
-    }
-
-    // MARK: Header / footer
-
-    private var header: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "paperclip.circle.fill")
-                .resizable().frame(width: 38, height: 38)
-                .foregroundStyle(.tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Rayclip").font(.title3).fontWeight(.semibold)
-                Text("Cross-device clipboard sync").font(.subheadline).foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
-        .padding(16)
-        .background(Color(NSColor.windowBackgroundColor))
-    }
-
-    private var footer: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(syncManager.isPaired ? Color.rayClipPrimary : Color.rayClipSecondary)
-                .frame(width: 8, height: 8)
-            Text(syncManager.isPaired ? "Sync active" : "Not paired")
-                .font(.subheadline).foregroundStyle(.secondary)
-            Spacer()
-            if let url = URL(string: RayClipConfig.appURL) {
-                Link(destination: url) {
-                    Label("rayclip", systemImage: "link")
-                        .font(.subheadline)
-                }
-            }
-        }
-        .padding(16)
-        .background(Color(NSColor.windowBackgroundColor))
     }
 
     private func spaced(_ code: String) -> String {

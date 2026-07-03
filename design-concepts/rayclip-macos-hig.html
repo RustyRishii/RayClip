@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RayClip for Mac — HIG-compliant redesign</title>
+<style>
+  :root{
+    --ink:#1d1d1f;
+    --paper:#ffffff;
+    --g05:#fafafa;
+    --g1:#f5f5f7;
+    --g2:#e8e8ed;
+    --g3:#d2d2d7;
+    --g4:#98989d;
+    --g5:#6e6e73;
+    --hairline:rgba(0,0,0,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    background:var(--paper);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+
+  header.page{border-bottom:1px solid var(--g2);padding:56px 0 40px;}
+  .kicker{font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--g4);}
+  h1{font-size:38px;font-weight:700;letter-spacing:-0.02em;margin-top:10px;}
+  .lede{margin-top:14px;max-width:640px;font-size:15.5px;line-height:1.6;color:var(--g5);}
+
+  section{padding:64px 0;border-bottom:1px solid var(--g2);}
+  .sec-head{margin-bottom:40px;}
+  .sec-head h2{font-size:25px;font-weight:700;letter-spacing:-0.015em;}
+  .sec-head p{margin-top:8px;color:var(--g5);font-size:14.5px;max-width:660px;line-height:1.6;}
+  .duo{display:grid;grid-template-columns:auto 1fr;gap:52px;align-items:start;}
+  @media(max-width:940px){.duo{grid-template-columns:1fr;}}
+
+  .notes{display:flex;flex-direction:column;}
+  .note{display:flex;gap:14px;padding:15px 4px;border-top:1px solid var(--g2);transition:background .15s ease;}
+  .note:hover{background:var(--g05);}
+  .note .dot{
+    flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .note h4{font-size:14px;font-weight:650;}
+  .note p{margin-top:3px;font-size:13px;line-height:1.55;color:var(--g5);}
+  .note .hig{
+    display:inline-block;margin-top:7px;font-size:10.5px;font-weight:650;letter-spacing:.4px;
+    border:1px solid var(--g3);border-radius:5px;padding:2.5px 7px;color:var(--g5);
+  }
+
+  .mark{
+    position:absolute;z-index:9;width:20px;height:20px;border-radius:50%;
+    background:var(--ink);color:#fff;font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 3px #fff;cursor:default;transition:transform .18s ease;
+  }
+  .mark:hover{transform:scale(1.3);}
+
+  .row{display:flex;align-items:center;}
+  .grow{flex:1;min-width:0;}
+  svg{display:block;}
+
+  /* ============ DESKTOP STAGE ============ */
+  .desktop{
+    position:relative;width:380px;border-radius:14px;overflow:visible;
+    background:
+      radial-gradient(120% 90% at 20% 0%,#fdfdfd 0%,#ededf0 45%,#dcdce1 100%);
+    border:1px solid var(--g2);
+    padding-bottom:34px;
+  }
+  .sysbar{
+    display:flex;align-items:center;justify-content:flex-end;gap:15px;
+    padding:6px 16px;font-size:11.5px;font-weight:500;color:var(--ink);
+    background:rgba(255,255,255,.55);backdrop-filter:blur(10px);
+    border-radius:13px 13px 0 0;border-bottom:1px solid var(--hairline);
+  }
+  .sysbar .active-ic{
+    background:var(--ink);color:#fff;border-radius:4px;padding:2px 4px;display:flex;
+  }
+
+  /* ============ POPOVER (NSPopover) ============ */
+  .pop-anchor{position:relative;display:flex;justify-content:flex-end;padding:0 12px;}
+  .popover{
+    position:relative;width:316px;margin-top:9px;
+    background:rgba(250,250,250,.92);
+    backdrop-filter:blur(24px) saturate(1.1);
+    border:1px solid rgba(0,0,0,.12);
+    border-radius:14px;
+    box-shadow:0 18px 50px -12px rgba(0,0,0,.35), 0 0 0 .5px rgba(255,255,255,.6) inset;
+    padding:6px;
+  }
+  .popover::before{
+    content:"";position:absolute;top:-7px;right:54px;width:14px;height:14px;
+    background:rgba(250,250,250,.96);border-left:1px solid rgba(0,0,0,.12);border-top:1px solid rgba(0,0,0,.12);
+    transform:rotate(45deg);border-radius:3px 0 0 0;
+  }
+
+  .pv-device{
+    display:flex;align-items:center;gap:10px;padding:9px 10px 10px;
+  }
+  .pv-device .dic{
+    width:34px;height:34px;border-radius:9px;background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .pv-device .t{font-size:13px;font-weight:600;}
+  .pv-device .s{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g5);margin-top:1.5px;}
+  .live{width:6.5px;height:6.5px;border-radius:50%;background:var(--ink);animation:pulse 2.2s ease-in-out infinite;flex:none;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .pv-batt{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--ink);}
+  .cell{position:relative;width:20px;height:10.5px;border:1.4px solid rgba(0,0,0,.55);border-radius:3px;}
+  .cell::after{content:"";position:absolute;right:-3.6px;top:2.4px;width:2px;height:4px;background:rgba(0,0,0,.55);border-radius:0 1px 1px 0;}
+  .cell i{position:absolute;inset:1.6px;width:70%;background:var(--ink);border-radius:1px;}
+
+  .pv-sep{height:1px;background:var(--hairline);margin:4px 10px;}
+
+  .mrow{
+    display:flex;align-items:center;gap:9px;
+    padding:5.5px 10px;margin:0 2px;border-radius:7px;
+    font-size:13px;cursor:default;
+    transition:background .1s ease;
+  }
+  .mrow:hover{background:var(--ink);color:#fff;}
+  .mrow:hover .kbd, .mrow:hover .sub{color:rgba(255,255,255,.7);}
+  .mrow:hover svg{stroke:#fff;}
+  .mrow .mi{width:17px;display:flex;justify-content:center;flex:none;}
+  .mrow .kbd{margin-left:auto;font-size:12px;color:var(--g4);letter-spacing:1px;flex:none;}
+  .mrow .sub{font-size:11px;color:var(--g5);margin-top:1px;}
+
+  .pv-label{
+    font-size:11px;font-weight:600;color:var(--g4);
+    padding:8px 12px 3px;
+  }
+  .clip-row{
+    display:flex;align-items:center;gap:9px;
+    padding:6px 10px;margin:0 2px;border-radius:7px;cursor:default;
+    transition:background .1s ease;
+  }
+  .clip-row:hover{background:rgba(0,0,0,.06);}
+  .clip-row .ci{
+    width:26px;height:26px;border-radius:6px;background:#fff;border:1px solid var(--g2);
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .thumb{
+    width:26px;height:26px;border-radius:6px;flex:none;border:1px solid var(--g2);
+    background:
+      linear-gradient(135deg,var(--g2) 25%,transparent 25%) -4px 0/8px 8px,
+      linear-gradient(225deg,var(--g2) 25%,transparent 25%) -4px 0/8px 8px,#fff;
+  }
+  .clip-row .ct{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .clip-row .cm{font-size:10.5px;color:var(--g4);margin-top:.5px;}
+  .clip-row .copy-hint{
+    opacity:0;font-size:10.5px;font-weight:600;color:var(--g5);flex:none;
+    transition:opacity .12s ease;
+  }
+  .clip-row:hover .copy-hint{opacity:1;}
+
+  /* ============ SETTINGS WINDOW ============ */
+  .set-stage{position:relative;width:400px;}
+  .macwin{
+    background:var(--g1);
+    border:1px solid rgba(0,0,0,.14);border-radius:11px;overflow:hidden;
+    box-shadow:0 26px 70px -24px rgba(0,0,0,.4);
+  }
+  .titlebar{
+    position:relative;display:flex;align-items:center;
+    padding:11px 12px 9px;
+  }
+  .lights{display:flex;gap:7px;}
+  .light{width:12px;height:12px;border-radius:50%;border:.5px solid rgba(0,0,0,.15);background:#fff;}
+  .light:nth-child(1){background:var(--ink);border-color:var(--ink);}
+  .light:nth-child(2){background:var(--g3);}
+  .light:nth-child(3){background:var(--g3);}
+  .titlebar .wt{
+    position:absolute;left:0;right:0;text-align:center;
+    font-size:13px;font-weight:600;pointer-events:none;
+  }
+
+  .toolbar{
+    display:flex;justify-content:center;gap:6px;
+    padding:2px 10px 10px;border-bottom:1px solid var(--hairline);
+  }
+  .tb-item{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:11px;color:var(--g5);padding:6px 13px;border-radius:8px;
+    cursor:default;transition:background .12s ease,color .12s ease;
+  }
+  .tb-item:hover{background:rgba(0,0,0,.05);}
+  .tb-item.on{background:rgba(0,0,0,.08);color:var(--ink);font-weight:600;}
+  .tb-item svg{stroke:currentColor;}
+
+  .set-content{padding:18px 16px 16px;}
+  .group{
+    background:#fff;border:1px solid var(--hairline);border-radius:9px;
+    overflow:hidden;
+  }
+  .group + .group, .group + .gcap, .gcap + .group{margin-top:14px;}
+  .gcap{font-size:11.5px;color:var(--g5);padding:0 12px;line-height:1.5;margin-top:7px;}
+  .srow{
+    display:flex;align-items:center;gap:12px;
+    padding:10px 12px;min-height:42px;
+  }
+  .srow + .srow{border-top:1px solid var(--hairline);margin-left:12px;padding-left:0;}
+  .srow .lt{font-size:13px;}
+  .srow .ls{font-size:11.5px;color:var(--g5);margin-top:2px;line-height:1.45;}
+
+  /* macOS-style small switch */
+  .msw{
+    position:relative;width:36px;height:21px;border-radius:999px;background:var(--ink);
+    cursor:pointer;flex:none;transition:background .18s ease;
+  }
+  .msw::after{
+    content:"";position:absolute;top:1.5px;left:16.5px;width:18px;height:18px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2.5px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.06);
+    transition:left .18s cubic-bezier(.3,.9,.4,1);
+  }
+  .msw.off{background:var(--g3);}
+  .msw.off::after{left:1.5px;}
+
+  /* pop-up button (NSPopUpButton) */
+  .popup{
+    display:flex;align-items:center;gap:7px;flex:none;
+    background:#fff;border:1px solid var(--g3);border-radius:6px;
+    font-size:12.5px;padding:3.5px 6px 3.5px 10px;
+    box-shadow:0 .5px 1.5px rgba(0,0,0,.08);cursor:default;
+    transition:border-color .12s ease;
+  }
+  .popup:hover{border-color:var(--g4);}
+  .popup .chev{
+    width:15px;height:15px;border-radius:4px;background:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* push button */
+  .pbtn{
+    font-family:inherit;font-size:12.5px;font-weight:500;
+    background:#fff;border:1px solid var(--g3);border-radius:6px;
+    padding:4px 12px;box-shadow:0 .5px 1.5px rgba(0,0,0,.08);
+    cursor:pointer;color:var(--ink);
+    transition:background .12s ease;
+  }
+  .pbtn:hover{background:var(--g05);}
+  .pbtn:active{background:var(--g2);}
+
+  .set-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px 16px;
+  }
+  .set-foot .ver{font-size:11px;color:var(--g4);}
+  .helpb{
+    width:21px;height:21px;border-radius:50%;background:#fff;border:1px solid var(--g3);
+    box-shadow:0 .5px 1.5px rgba(0,0,0,.08);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:600;color:var(--g5);cursor:default;
+  }
+
+  footer{padding:44px 0 64px;color:var(--g4);font-size:12.5px;line-height:1.6;}
+  footer b{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<header class="page">
+  <div class="wrap">
+    <p class="kicker">RayClip for Mac · HIG Edition</p>
+    <h1>Designed like macOS designed it.</h1>
+    <p class="lede">
+      A redesign of the Mac app that follows Apple's Human Interface Guidelines for menu bar extras,
+      popovers, and settings windows — system font, system metrics, system control styles.
+      Rendered monochrome (the equivalent of running with the Graphite accent).
+    </p>
+  </div>
+</header>
+
+<!-- ============ MENU BAR EXTRA ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>1 · The menu bar extra</h2>
+      <p>
+        RayClip lives in the menu bar, so its main surface should behave like a system popover:
+        translucent material, an arrow anchored to the status item, menu-style rows with keyboard
+        shortcuts, and — per HIG — an always-present way to open Settings and Quit.
+      </p>
+    </div>
+
+    <div class="duo">
+      <div class="desktop">
+        <div class="sysbar">
+          <span class="active-ic">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10.5 7v9a3.5 3.5 0 0 1-7 0V5a2.5 2.5 0 0 1 5 0v10"/></svg>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12.5a14 14 0 0 1 20 0"/><path d="M6 16a9 9 0 0 1 12 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>
+          <span>Wed Jul 2&nbsp; 9:41 AM</span>
+        </div>
+
+        <div class="pop-anchor">
+          <div class="popover">
+            <span class="mark" style="top:14px;left:-10px;">1</span>
+            <div class="pv-device">
+              <div class="dic">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+              </div>
+              <div class="grow">
+                <div class="t">Pixel 9a</div>
+                <div class="s"><span class="live"></span> Synced just now</div>
+              </div>
+              <div class="pv-batt"><span class="cell"><i></i></span> 72%</div>
+            </div>
+
+            <div class="pv-sep"></div>
+
+            <span class="mark" style="top:86px;left:-10px;">2</span>
+            <div class="mrow">
+              <span class="mi">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </span>
+              <span class="grow">Send clipboard to Pixel</span>
+              <span class="kbd">⇧⌘V</span>
+            </div>
+            <div class="mrow">
+              <span class="mi">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>
+              </span>
+              <span class="grow">Send files…</span>
+              <span class="kbd">⌘O</span>
+            </div>
+
+            <div class="pv-sep"></div>
+
+            <span class="mark" style="top:172px;left:-10px;">3</span>
+            <div class="pv-label">Recent from Pixel</div>
+
+            <div class="clip-row">
+              <div class="ci">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              </div>
+              <div class="grow">
+                <div class="ct">ssh deploy@rayclip.io</div>
+                <div class="cm">2 minutes ago</div>
+              </div>
+              <span class="copy-hint">Copy</span>
+            </div>
+
+            <div class="clip-row">
+              <div class="thumb"></div>
+              <div class="grow">
+                <div class="ct">Screenshot_0702.png</div>
+                <div class="cm">14 minutes ago · 1.8 MB</div>
+              </div>
+              <span class="copy-hint">Copy · Open</span>
+            </div>
+
+            <div class="clip-row">
+              <div class="ci">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              </div>
+              <div class="grow">
+                <div class="ct">Flight PNR: XK492B — Gate 14</div>
+                <div class="cm">Yesterday</div>
+              </div>
+              <span class="copy-hint">Copy</span>
+            </div>
+
+            <div class="mrow" style="margin-top:2px;">
+              <span class="mi"></span>
+              <span class="grow" style="font-size:12.5px;">Show all clips…</span>
+            </div>
+
+            <div class="pv-sep"></div>
+
+            <span class="mark" style="bottom:44px;left:-10px;">4</span>
+            <div class="mrow">
+              <span class="mi">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+              </span>
+              <span class="grow">Settings…</span>
+              <span class="kbd">⌘,</span>
+            </div>
+            <div class="mrow">
+              <span class="mi">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+              </span>
+              <span class="grow">Quit RayClip</span>
+              <span class="kbd">⌘Q</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><span class="dot">1</span><div>
+          <h4>Status at the top, like Wi-Fi or Battery</h4>
+          <p>System menu bar extras lead with current state. Device, live sync recency, and phone battery form the header — read in under a second, no window to open.</p>
+          <span class="hig">HIG · Menu bar extras: “show current status”</span>
+        </div></div>
+        <div class="note"><span class="dot">2</span><div>
+          <h4>Commands as menu rows with shortcuts</h4>
+          <p>The two send actions look and behave like menu items: full-row highlight on hover, trailing keyboard shortcuts, and an ellipsis on “Send files…” because it opens a file picker.</p>
+          <span class="hig">HIG · Menus: shortcuts, ellipsis for follow-on input</span>
+        </div></div>
+        <div class="note"><span class="dot">3</span><div>
+          <h4>Recent clips as a titled section</h4>
+          <p>A small gray section label (“Recent from Pixel”) mirrors how Control Center titles groups. Rows reveal Copy/Open on hover; “Show all clips…” escapes to a full history window instead of cramming everything into the popover.</p>
+          <span class="hig">HIG · Popovers: keep content lightweight</span>
+        </div></div>
+        <div class="note"><span class="dot">4</span><div>
+          <h4>Settings… and Quit are always reachable</h4>
+          <p>Menu-bar-only apps must let people open Settings (⌘,) and quit (⌘Q) from the extra itself, since there's no Dock icon or menu bar menu. These live at the bottom, exactly where users of Raycast, 1Password, or Rectangle expect them.</p>
+          <span class="hig">HIG · Menu bar extras: provide Quit</span>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS WINDOW ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>2 · The Settings window</h2>
+      <p>
+        A fixed-size window with a toolbar pane switcher — the canonical macOS settings pattern.
+        The window title matches the selected pane, controls sit at the trailing edge, and grouped
+        boxes with inset separators replace the flat list.
+      </p>
+    </div>
+
+    <div class="duo">
+      <div class="set-stage">
+        <div class="macwin">
+          <span class="mark" style="top:44px;left:-10px;">1</span>
+          <div class="titlebar">
+            <div class="lights"><span class="light"></span><span class="light"></span><span class="light"></span></div>
+            <span class="wt">General</span>
+          </div>
+
+          <div class="toolbar">
+            <div class="tb-item on">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+              General
+            </div>
+            <div class="tb-item">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+              Alerts
+            </div>
+            <div class="tb-item">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+              Devices
+            </div>
+            <div class="tb-item">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              Advanced
+            </div>
+          </div>
+
+          <div class="set-content">
+            <span class="mark" style="margin-left:-26px;margin-top:10px;position:absolute;">2</span>
+            <div class="group">
+              <div class="srow">
+                <span class="grow lt">Mac name</span>
+                <div class="popup">
+                  Rishi’s MacBook Air
+                  <span class="chev">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
+                  </span>
+                </div>
+              </div>
+              <div class="srow">
+                <span class="grow lt">Launch RayClip at login</span>
+                <span class="msw"></span>
+              </div>
+            </div>
+            <p class="gcap">Your Mac's name is shown on your phone when a clip arrives.</p>
+
+            <span class="mark" style="margin-left:-26px;margin-top:10px;position:absolute;">3</span>
+            <div class="group">
+              <div class="srow">
+                <div class="grow">
+                  <div class="lt">Phone battery alerts</div>
+                  <div class="ls">Low: 20, 10, 5% · Charging: start, 80, 100%</div>
+                </div>
+                <span class="msw"></span>
+              </div>
+              <div class="srow">
+                <span class="grow lt">Alert style</span>
+                <div class="popup">
+                  Pill
+                  <span class="chev">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
+                  </span>
+                </div>
+              </div>
+              <div class="srow">
+                <span class="grow lt">Play sound for alerts</span>
+                <span class="msw off"></span>
+              </div>
+            </div>
+
+            <span class="mark" style="margin-left:-26px;margin-top:10px;position:absolute;">4</span>
+            <div class="group">
+              <div class="srow">
+                <div class="grow">
+                  <div class="lt">Pixel 9a</div>
+                  <div class="ls">Paired Jun 12 · clipboard, screenshots &amp; files</div>
+                </div>
+                <button class="pbtn">Unpair…</button>
+              </div>
+            </div>
+          </div>
+
+          <span class="mark" style="margin-left:-10px;margin-top:-6px;position:absolute;">5</span>
+          <div class="set-foot">
+            <span class="ver">RayClip 1.4 (212) · <u style="text-underline-offset:2px;cursor:pointer;">Check for Updates…</u></span>
+            <span class="helpb">?</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><span class="dot">1</span><div>
+          <h4>Toolbar pane switcher, title = pane name</h4>
+          <p>Icons-over-labels in the toolbar, selected pane highlighted, and the window title reads “General” — not “RayClip Settings.” The window is fixed-size and non-resizable, opened with ⌘, from the popover.</p>
+          <span class="hig">HIG · Settings windows: toolbar panes, fixed size</span>
+        </div></div>
+        <div class="note"><span class="dot">2</span><div>
+          <h4>Grouped boxes, trailing controls</h4>
+          <p>Related rows sit in white grouped boxes on the settings-gray background, separators inset from the left, controls right-aligned. The Mac name is a pop-up button showing the current value — replacing the empty text field + Edit button.</p>
+          <span class="hig">HIG · Layout: trailing-edge controls, grouped forms</span>
+        </div></div>
+        <div class="note"><span class="dot">3</span><div>
+          <h4>One concept, one group</h4>
+          <p>The alerts master switch, style pop-up, and sound switch live in one box, so disabling alerts visually governs its dependents (they'd dim when off). Sentence case everywhere: “Play sound for alerts,” not “Notification Sound.”</p>
+          <span class="hig">HIG · Toggles &amp; writing: sentence case labels</span>
+        </div></div>
+        <div class="note"><span class="dot">4</span><div>
+          <h4>Unpair is a push button with an ellipsis</h4>
+          <p>“Unpair…” signals a confirmation dialog follows (an NSAlert with the destructive action styled appropriately). It's discoverable but not alarming — no red needed in a monochrome app.</p>
+          <span class="hig">HIG · Buttons: ellipsis; Alerts: confirm destructive acts</span>
+        </div></div>
+        <div class="note"><span class="dot">5</span><div>
+          <h4>Version, updates, and Help where Mac users look</h4>
+          <p>Version string bottom-left with “Check for Updates…” (Sparkle-style), and the standard round Help button bottom-right linking to docs.</p>
+          <span class="hig">HIG · Help buttons: bottom trailing corner</span>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>Why this feels native:</b> SF Pro at 13 pt for body and 11 pt for captions, popover material with an anchor arrow,
+    menu-row hover highlights, pop-up buttons and small switches at trailing edges, sentence-case labels, ellipses on
+    actions that ask for more input, ⌘, and ⌘Q reachable from the menu bar extra. Hover everything to feel the states.
+  </div>
+</footer>
+
+</body>
+</html>

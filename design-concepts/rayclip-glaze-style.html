@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RayClip — Frosted Silver Concept</title>
+<style>
+  :root{
+    --ink:#0e0e10;
+    --sub:#6e6e73;
+    --faint:#98989d;
+    --hairline:rgba(0,0,0,.08);
+    --card:#ffffff;
+    --pill-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 26px -8px rgba(0,0,0,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1220px;margin:0 auto;padding:0 28px;}
+  header.page{border-bottom:1px solid #ececee;padding:52px 0 38px;}
+  .kicker{font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--faint);}
+  h1{font-size:36px;font-weight:700;letter-spacing:-0.02em;margin-top:10px;}
+  .lede{margin-top:12px;max-width:640px;font-size:15px;line-height:1.6;color:var(--sub);}
+  section{padding:60px 0;border-bottom:1px solid #ececee;}
+  .sec-head{margin-bottom:32px;}
+  .sec-head h2{font-size:24px;font-weight:700;letter-spacing:-0.015em;}
+  .sec-head p{margin-top:7px;color:var(--sub);font-size:14px;max-width:640px;line-height:1.6;}
+  .bullets{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;}
+  .bullet{
+    font-size:12px;font-weight:600;background:#f5f5f7;border:1px solid #ececee;
+    border-radius:999px;padding:6px 13px;color:var(--sub);
+  }
+  svg{display:block;}
+  .row{display:flex;align-items:center;}
+  .grow{flex:1;min-width:0;}
+
+  /* ============ THE FROSTED SILVER SURFACE ============ */
+  .frost{
+    position:relative;
+    background:
+      radial-gradient(130% 110% at 18% -8%, #fbfbfc 0%, rgba(251,251,252,0) 55%),
+      radial-gradient(120% 130% at 88% 8%, #f1f1f3 0%, rgba(241,241,243,0) 60%),
+      radial-gradient(150% 140% at 50% 115%, #d7d7db 0%, rgba(215,215,219,0) 62%),
+      linear-gradient(168deg, #f4f4f6 0%, #e9e9ec 48%, #dedee2 100%);
+    overflow:hidden;
+  }
+  .frost::after{ /* fine grain, like frosted glass */
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .frost > *{position:relative;z-index:2;}
+
+  /* liquid chrome blob (monochrome) */
+  .blob{
+    position:relative;width:250px;height:250px;flex:none;
+    border-radius:54% 46% 58% 42% / 48% 56% 44% 52%;
+    background:
+      radial-gradient(58% 55% at 30% 24%, rgba(255,255,255,.98) 0%, rgba(255,255,255,0) 55%),
+      radial-gradient(45% 45% at 72% 74%, rgba(20,20,22,.85) 0%, rgba(20,20,22,0) 62%),
+      radial-gradient(30% 30% at 62% 30%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 70%),
+      conic-gradient(from 215deg at 48% 52%, #17171a 0%, #8d8d93 14%, #f2f2f4 27%, #3c3c41 42%, #d8d8dc 56%, #232327 70%, #bfbfc4 84%, #17171a 100%);
+    box-shadow:
+      inset 0 2px 10px rgba(255,255,255,.55),
+      inset 0 -14px 30px rgba(0,0,0,.38),
+      0 34px 60px -22px rgba(0,0,0,.45);
+    animation:morph 14s ease-in-out infinite;
+  }
+  .blob::before{ /* swirl highlight */
+    content:"";position:absolute;left:14%;top:12%;width:46%;height:34%;
+    border-radius:60% 40% 65% 35% / 60% 55% 45% 40%;
+    background:linear-gradient(140deg, rgba(255,255,255,.9), rgba(255,255,255,0) 70%);
+    filter:blur(5px);
+  }
+  .blob::after{ /* dark vein */
+    content:"";position:absolute;right:12%;bottom:16%;width:52%;height:40%;
+    border-radius:45% 55% 50% 50% / 55% 45% 60% 40%;
+    background:radial-gradient(60% 60% at 60% 60%, rgba(0,0,0,.5), rgba(0,0,0,0) 70%);
+    filter:blur(7px);
+  }
+  @keyframes morph{
+    0%,100%{border-radius:54% 46% 58% 42% / 48% 56% 44% 52%;transform:rotate(0deg);}
+    33%{border-radius:46% 54% 44% 56% / 58% 44% 56% 42%;transform:rotate(3deg);}
+    66%{border-radius:58% 42% 52% 48% / 44% 58% 42% 58%;transform:rotate(-3deg);}
+  }
+  .blob-sm{width:150px;height:150px;animation-duration:18s;}
+
+  /* white pill button */
+  .pill{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    background:var(--card);border:1px solid rgba(0,0,0,.05);border-radius:999px;
+    padding:13px 20px;font-size:13.5px;font-weight:600;color:var(--ink);
+    box-shadow:var(--pill-shadow);cursor:pointer;
+    transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;
+  }
+  .pill:hover{transform:translateY(-2px);box-shadow:0 2px 3px rgba(0,0,0,.06),0 16px 34px -10px rgba(0,0,0,.16);}
+  .pill:active{transform:translateY(0);}
+  .pill.dark{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* white card */
+  .fcard{
+    background:var(--card);border:1px solid rgba(0,0,0,.05);border-radius:16px;
+    box-shadow:var(--pill-shadow);
+  }
+
+  .live{width:6.5px;height:6.5px;border-radius:50%;background:var(--ink);animation:pulse 2.2s ease-in-out infinite;flex:none;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* ============ MAC WELCOME WINDOW ============ */
+  .stage{display:flex;justify-content:center;}
+  .macwin{
+    width:100%;max-width:860px;border-radius:16px;overflow:hidden;
+    border:1px solid rgba(0,0,0,.12);
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.45);
+  }
+  .lights{position:absolute;top:16px;left:16px;display:flex;gap:7px;z-index:5;}
+  .light{width:12px;height:12px;border-radius:50%;border:.5px solid rgba(0,0,0,.15);background:#fff;}
+  .light:nth-child(1){background:#0e0e10;border-color:#0e0e10;}
+  .light:nth-child(2){background:#c9c9ce;}
+  .light:nth-child(3){background:#c9c9ce;}
+
+  .welcome{
+    display:grid;grid-template-columns:1.05fr .95fr;gap:20px;
+    padding:74px 56px 64px;align-items:center;min-height:480px;
+  }
+  @media(max-width:760px){.welcome{grid-template-columns:1fr;}}
+  .w-left{max-width:360px;}
+  .w-chip{
+    display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+    background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.06);
+    border-radius:999px;padding:5px 12px;color:var(--sub);
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .w-left h3{font-size:34px;font-weight:700;letter-spacing:-0.025em;margin-top:16px;color:var(--ink);}
+  .w-left .sub{margin-top:10px;font-size:14.5px;color:var(--sub);line-height:1.55;}
+  .w-actions{display:flex;flex-direction:column;gap:10px;margin-top:26px;}
+  .or{
+    display:flex;align-items:center;gap:12px;margin:6px 0;
+    font-size:11px;color:var(--faint);
+  }
+  .or::before,.or::after{content:"";height:1px;flex:1;background:var(--hairline);}
+  .w-foot{margin-top:22px;font-size:11.5px;color:var(--faint);line-height:1.6;}
+  .w-foot u{text-underline-offset:3px;cursor:pointer;color:var(--sub);}
+  .w-right{display:flex;justify-content:center;}
+
+  /* mini QR inside pill */
+  .mini-qr{
+    display:grid;grid-template-columns:repeat(5,3px);grid-auto-rows:3px;gap:1px;flex:none;
+  }
+  .mini-qr i{background:var(--ink);border-radius:.5px;}
+  .mini-qr i.o{background:transparent;}
+
+  /* ============ MAC MAIN (popover) ============ */
+  .pop-stage{display:flex;justify-content:center;}
+  .popwin{
+    width:330px;border-radius:18px;overflow:hidden;position:relative;
+    border:1px solid rgba(0,0,0,.12);
+    box-shadow:0 30px 70px -24px rgba(0,0,0,.4);
+    padding:16px 14px 14px;
+  }
+  .pop-head{display:flex;align-items:center;gap:10px;padding:0 4px 12px;}
+  .pop-head .t{font-size:14px;font-weight:700;letter-spacing:-0.01em;}
+  .pop-head .s{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);margin-top:1px;}
+  .batt{
+    display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.05);
+    border-radius:999px;padding:4.5px 10px;box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .cell{position:relative;width:19px;height:10px;border:1.4px solid rgba(0,0,0,.55);border-radius:2.5px;}
+  .cell::after{content:"";position:absolute;right:-3.4px;top:2.2px;width:2px;height:3.6px;background:rgba(0,0,0,.55);border-radius:0 1px 1px 0;}
+  .cell i{position:absolute;inset:1.5px;width:70%;background:var(--ink);border-radius:1px;}
+
+  .send-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .send-row .pill{padding:11px 10px;font-size:12.5px;border-radius:13px;}
+
+  .clip-card{
+    display:flex;align-items:center;gap:10px;padding:11px 12px;
+    margin-top:8px;cursor:default;
+    transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
+  }
+  .clip-card:hover{transform:translateY(-2px);box-shadow:0 2px 3px rgba(0,0,0,.05),0 14px 30px -10px rgba(0,0,0,.14);}
+  .clip-card .ct{font-size:12.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .clip-card .cm{font-size:10.5px;color:var(--faint);margin-top:1px;}
+  .clip-card .hint{opacity:0;font-size:10.5px;font-weight:650;color:var(--sub);transition:opacity .15s;}
+  .clip-card:hover .hint{opacity:1;}
+  .ci{
+    width:28px;height:28px;border-radius:8px;background:#f5f5f7;border:1px solid rgba(0,0,0,.05);
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .thumb{
+    width:28px;height:28px;border-radius:8px;flex:none;border:1px solid rgba(0,0,0,.06);
+    background:
+      linear-gradient(135deg,#e4e4e8 25%,transparent 25%) -4px 0/8px 8px,
+      linear-gradient(225deg,#e4e4e8 25%,transparent 25%) -4px 0/8px 8px,#f2f2f4;
+  }
+  .pop-label{font-size:11px;font-weight:650;color:var(--faint);padding:14px 4px 2px;letter-spacing:.2px;}
+  .pop-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:14px;padding:0 4px;font-size:11.5px;color:var(--sub);
+  }
+  .pop-foot .lnk{font-weight:650;color:var(--ink);cursor:pointer;transition:opacity .15s;}
+  .pop-foot .lnk:hover{opacity:.55;}
+  .pop-blob{position:absolute;right:-58px;top:-58px;opacity:.5;filter:blur(1px);pointer-events:none;}
+
+  /* ============ ANDROID ============ */
+  .droid-stage{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;}
+  .phone{
+    width:290px;border:7px solid #0e0e10;border-radius:36px;overflow:hidden;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.5);position:relative;
+  }
+  .p-inner{padding-bottom:86px;}
+  .p-status{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 20px 2px;font-size:10px;font-weight:600;color:var(--sub);
+  }
+  .p-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0;}
+  .p-head h3{font-size:21px;font-weight:700;letter-spacing:-0.02em;}
+  .conn{
+    display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;
+    background:rgba(255,255,255,.78);border:1px solid rgba(0,0,0,.05);
+    border-radius:999px;padding:5px 10px;box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .p-hero{margin:14px 14px 0;padding:16px;border-radius:18px;}
+  .p-hero .ht{font-size:14.5px;font-weight:700;letter-spacing:-0.01em;}
+  .p-hero .hs{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.5;}
+  .p-hero .pill{margin-top:13px;padding:11px;border-radius:12px;font-size:12.5px;}
+  .p-label{font-size:10.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--faint);padding:16px 20px 2px;}
+  .p-clip{margin:8px 14px 0;padding:10px 12px;border-radius:14px;display:flex;align-items:center;gap:10px;}
+  .p-clip .ct{font-size:12px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .p-clip .cm{font-size:10px;color:var(--faint);margin-top:1px;}
+  .p-clip .tap{font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--faint);flex:none;}
+  .p-nav{
+    position:absolute;left:14px;right:14px;bottom:12px;
+    display:flex;align-items:center;justify-content:space-around;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(14px);
+    border:1px solid rgba(0,0,0,.05);border-radius:999px;padding:7px 10px;
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.22);
+  }
+  .nv{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;font-weight:600;color:var(--faint);width:56px;cursor:pointer;transition:color .15s;}
+  .nv:hover{color:var(--ink);}
+  .nv.on{color:var(--ink);}
+  .p-fab{
+    width:50px;height:50px;border-radius:50%;background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+    box-shadow:0 12px 26px -8px rgba(0,0,0,.5);cursor:pointer;
+    transition:transform .2s cubic-bezier(.22,1,.36,1);
+    margin-top:-26px;
+  }
+  .p-fab:hover{transform:translateY(-4px) scale(1.06);}
+  .p-fab:active{transform:scale(.96);}
+  .p-blob{position:absolute;right:-46px;top:96px;opacity:.45;filter:blur(1px);pointer-events:none;z-index:1;}
+
+  footer{padding:40px 0 60px;color:var(--faint);font-size:12.5px;line-height:1.6;}
+  footer b{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<header class="page">
+  <div class="wrap">
+    <p class="kicker">RayClip · Frosted Silver Concept</p>
+    <h1>Soft metal, black type.</h1>
+    <p class="lede">
+      RayClip restyled after your reference: a frosted silver-gradient background with fine grain,
+      pure black text, floating white pill surfaces, and a monochrome liquid-chrome accent
+      (their colorful blob, kept in RayClip's black &amp; white).
+    </p>
+    <div class="bullets">
+      <span class="bullet">Silver gradient + grain background</span>
+      <span class="bullet">Black text only</span>
+      <span class="bullet">White pills &amp; cards that float</span>
+      <span class="bullet">Chrome blob accent, grayscale</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAC WELCOME ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>1 · Mac — welcome &amp; pairing</h2>
+      <p>The direct analog of your reference: RayClip's first-run window. Instead of sign-in options, RayClip's two pairing paths — no account, ever.</p>
+    </div>
+
+    <div class="stage">
+      <div class="macwin frost" style="position:relative;">
+        <div class="lights"><span class="light"></span><span class="light"></span><span class="light"></span></div>
+
+        <div class="welcome">
+          <div class="w-left">
+            <span class="w-chip">No account needed</span>
+            <h3>Welcome to RayClip</h3>
+            <p class="sub">Pair your Android once and your clipboard, screenshots, and files move on their own.</p>
+
+            <div class="w-actions">
+              <div class="pill">
+                <span class="mini-qr" aria-hidden="true">
+                  <i></i><i></i><i class="o"></i><i></i><i></i>
+                  <i></i><i class="o"></i><i></i><i class="o"></i><i></i>
+                  <i class="o"></i><i></i><i></i><i></i><i class="o"></i>
+                  <i></i><i class="o"></i><i></i><i class="o"></i><i></i>
+                  <i></i><i></i><i class="o"></i><i></i><i></i>
+                </span>
+                Scan QR code with your phone
+              </div>
+              <div class="pill">
+                <span style="font-family:ui-monospace,'SF Mono',monospace;font-size:12px;font-weight:700;letter-spacing:2px;">482·901</span>
+                Enter 6-digit code instead
+              </div>
+
+              <div class="or">or</div>
+
+              <div class="pill" style="background:rgba(255,255,255,.6);box-shadow:none;border:1px dashed rgba(0,0,0,.14);color:var(--sub);font-weight:550;">
+                Explore the app first — pair later
+              </div>
+            </div>
+
+            <p class="w-foot">
+              End-to-end encrypted · <u>How pairing works</u> · <u>Open source</u>
+            </p>
+          </div>
+
+          <div class="w-right">
+            <div class="blob" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAC MAIN SURFACE ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>2 · Mac — everyday surface</h2>
+      <p>The menu-bar popover wearing the same skin: frosted silver base, white floating cards, black text. The blob peeks in from the corner as a quiet brand mark.</p>
+    </div>
+
+    <div class="pop-stage">
+      <div class="popwin frost">
+        <div class="blob blob-sm pop-blob" aria-hidden="true"></div>
+
+        <div class="pop-head">
+          <div class="grow">
+            <div class="t">Pixel 9a</div>
+            <div class="s"><span class="live"></span> Synced just now</div>
+          </div>
+          <div class="batt"><span class="cell"><i></i></span> 72%</div>
+        </div>
+
+        <div class="send-row">
+          <div class="pill dark">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            Send clipboard
+          </div>
+          <div class="pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>
+            Send files…
+          </div>
+        </div>
+
+        <div class="pop-label">Recent from Pixel</div>
+
+        <div class="fcard clip-card">
+          <div class="ci">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0e0e10" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          </div>
+          <div class="grow">
+            <div class="ct">ssh deploy@rayclip.io</div>
+            <div class="cm">2 minutes ago</div>
+          </div>
+          <span class="hint">Copy</span>
+        </div>
+
+        <div class="fcard clip-card">
+          <div class="thumb"></div>
+          <div class="grow">
+            <div class="ct">Screenshot_0702.png</div>
+            <div class="cm">14 minutes ago · 1.8 MB</div>
+          </div>
+          <span class="hint">Copy · Open</span>
+        </div>
+
+        <div class="fcard clip-card">
+          <div class="ci">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0e0e10" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          </div>
+          <div class="grow">
+            <div class="ct">Flight PNR: XK492B — Gate 14</div>
+            <div class="cm">Yesterday</div>
+          </div>
+          <span class="hint">Copy</span>
+        </div>
+
+        <div class="pop-foot">
+          <span class="lnk">Show all clips…</span>
+          <span class="row" style="gap:10px;">
+            <span class="lnk">Settings</span>
+            <span class="lnk">Quit</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANDROID ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>3 · Android — same skin</h2>
+      <p>The phone gets the identical treatment: silver gradient with grain, black type, floating white cards, a frosted pill nav, and the chrome blob drifting behind the content.</p>
+    </div>
+
+    <div class="droid-stage">
+      <div class="phone frost">
+        <div class="blob blob-sm p-blob" aria-hidden="true"></div>
+        <div class="p-inner">
+          <div class="p-status">
+            <span>9:41</span><span>78%</span>
+          </div>
+
+          <div class="p-head">
+            <h3>RayClip</h3>
+            <span class="conn"><span class="live"></span> Rishi’s MacBook</span>
+          </div>
+
+          <div class="fcard p-hero">
+            <div class="ht">Send a clip</div>
+            <div class="hs">Anything you copy is one tap away from your Mac.</div>
+            <div class="pill dark">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              Send clipboard to Mac
+            </div>
+          </div>
+
+          <div class="p-label">Today</div>
+
+          <div class="fcard p-clip">
+            <div class="ci">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0e0e10" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            </div>
+            <div class="grow">
+              <div class="ct">🙏 Thanks, sending it over now</div>
+              <div class="cm">12:22 AM · sent to Mac</div>
+            </div>
+            <span class="tap">Tap = copy</span>
+          </div>
+
+          <div class="fcard p-clip">
+            <div class="thumb" style="width:26px;height:26px;"></div>
+            <div class="grow">
+              <div class="ct">Screenshot_0701.png</div>
+              <div class="cm">Yesterday · 2.1 MB</div>
+            </div>
+            <span class="tap">Tap = copy</span>
+          </div>
+
+          <div class="fcard p-clip">
+            <div class="ci">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0e0e10" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            </div>
+            <div class="grow">
+              <div class="ct">meet.google.com/abc-defg-hij</div>
+              <div class="cm">Yesterday · received</div>
+            </div>
+            <span class="tap">Tap = copy</span>
+          </div>
+        </div>
+
+        <div class="p-nav">
+          <span class="nv on">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+            Home
+          </span>
+          <span class="p-fab">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </span>
+          <span class="nv">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.2 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+            Files
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>The recipe:</b> layered silver radial gradients + an SVG-noise grain for the frosted texture, black text on
+    white floating pills (soft double shadows), and a CSS-only liquid-chrome blob that slowly morphs.
+    All monochrome. Hover the pills, cards, and the send button to feel the lift.
+  </div>
+</footer>
+
+</body>
+</html>

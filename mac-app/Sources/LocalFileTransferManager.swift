@@ -1591,9 +1591,7 @@ final class LocalFileTransferManager: ObservableObject {
                 queue.async { completion(nil) }
                 return
             }
-            queue.async {
-                self.probeHosts(candidates, port: port, timeout: Self.serverPeerProbeTimeout, completion: completion)
-            }
+            self.probeHosts(candidates, port: port, timeout: Self.serverPeerProbeTimeout, completion: completion)
         }
     }
 
