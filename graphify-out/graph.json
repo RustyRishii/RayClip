@@ -9290,7 +9290,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "notchcontroller",
-      "community": 24,
+      "community": 19,
       "norm_label": "notchcontroller"
     },
     {
@@ -9370,7 +9370,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_bool",
-      "community": 24,
+      "community": 19,
       "norm_label": "bool"
     },
     {
@@ -9490,7 +9490,7 @@
       "source_location": "L428",
       "_origin": "ast",
       "id": "sources_notchview_notchview_tabbutton",
-      "community": 24,
+      "community": 19,
       "norm_label": ".tabbutton()"
     },
     {
@@ -9520,7 +9520,7 @@
       "source_location": "L927",
       "_origin": "ast",
       "id": "sources_notchview_notchview_screenshotcard",
-      "community": 24,
+      "community": 19,
       "norm_label": ".screenshotcard()"
     },
     {
@@ -9560,7 +9560,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "sources_notchview_notchview_notchbutton",
-      "community": 24,
+      "community": 19,
       "norm_label": ".notchbutton()"
     },
     {
@@ -9570,7 +9570,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_void",
-      "community": 24,
+      "community": 19,
       "norm_label": "void"
     },
     {
@@ -9580,7 +9580,7 @@
       "source_location": "L1001",
       "_origin": "ast",
       "id": "sources_notchview_launchingnotchbutton",
-      "community": 24,
+      "community": 19,
       "norm_label": "launchingnotchbutton"
     },
     {
@@ -9720,7 +9720,7 @@
       "source_location": "L1367",
       "_origin": "ast",
       "id": "sources_notchview_downloadrowview",
-      "community": 24,
+      "community": 19,
       "norm_label": "downloadrowview"
     },
     {
@@ -9730,7 +9730,7 @@
       "source_location": "L1368",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_downloaditem",
-      "community": 24,
+      "community": 19,
       "norm_label": "downloaditem"
     },
     {
@@ -9740,7 +9740,7 @@
       "source_location": "L1434",
       "_origin": "ast",
       "id": "sources_notchview_hoverpointermodifier",
-      "community": 24,
+      "community": 19,
       "norm_label": "hoverpointermodifier"
     },
     {
@@ -9750,7 +9750,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "viewmodifier",
-      "community": 24,
+      "community": 19,
       "norm_label": "viewmodifier"
     },
     {
@@ -9790,7 +9790,7 @@
       "source_location": "L1466",
       "_origin": "ast",
       "id": "sources_notchview_view_pointinghand",
-      "community": 24,
+      "community": 19,
       "norm_label": ".pointinghand()"
     },
     {
@@ -9800,7 +9800,7 @@
       "source_location": "L1470",
       "_origin": "ast",
       "id": "sources_notchview_view_interactivehoverfeedback",
-      "community": 24,
+      "community": 19,
       "norm_label": ".interactivehoverfeedback()"
     },
     {
@@ -9810,7 +9810,7 @@
       "source_location": "L1477",
       "_origin": "ast",
       "id": "sources_notchview_pressablebuttonstyle",
-      "community": 24,
+      "community": 19,
       "norm_label": "pressablebuttonstyle"
     },
     {
@@ -9820,7 +9820,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "buttonstyle",
-      "community": 24,
+      "community": 19,
       "norm_label": "buttonstyle"
     },
     {
@@ -11004,10 +11004,20 @@
       "norm_label": "settings"
     },
     {
-      "label": "files",
+      "label": "updates",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
       "source_location": "L37",
+      "_origin": "ast",
+      "id": "sources_settingsview_settingstab_updates",
+      "community": 85,
+      "norm_label": "updates"
+    },
+    {
+      "label": "files",
+      "file_type": "code",
+      "source_file": "mac-app/Sources/SettingsView.swift",
+      "source_location": "L38",
       "_origin": "ast",
       "id": "sources_settingsview_settingstab_files",
       "community": 85,
@@ -11017,7 +11027,7 @@
       "label": "privacy",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L38",
+      "source_location": "L39",
       "_origin": "ast",
       "id": "sources_settingsview_settingstab_privacy",
       "community": 85,
@@ -11027,7 +11037,7 @@
       "label": "Self",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L40",
+      "source_location": "L41",
       "_origin": "ast",
       "id": "self",
       "community": 85,
@@ -11037,7 +11047,7 @@
       "label": "Layout",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L70",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "sources_settingsview_layout",
       "community": 85,
@@ -11047,7 +11057,7 @@
       "label": "CGFloat",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L71",
+      "source_location": "L75",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_cgfloat",
       "community": 85,
@@ -11057,7 +11067,7 @@
       "label": ".init()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L79",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_init",
       "community": 16,
@@ -11067,7 +11077,7 @@
       "label": ".paddedContent()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L140",
+      "source_location": "L144",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_paddedcontent",
       "community": 16,
@@ -11077,7 +11087,7 @@
       "label": "Content",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L140",
+      "source_location": "L144",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_content",
       "community": 16,
@@ -11087,7 +11097,7 @@
       "label": ".horizontalSurface()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L154",
+      "source_location": "L158",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_horizontalsurface",
       "community": 16,
@@ -11097,7 +11107,7 @@
       "label": "Left",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L154",
+      "source_location": "L158",
       "_origin": "ast",
       "id": "left",
       "community": 16,
@@ -11107,7 +11117,7 @@
       "label": "Right",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L154",
+      "source_location": "L158",
       "_origin": "ast",
       "id": "right",
       "community": 16,
@@ -11117,7 +11127,7 @@
       "label": ".heroCopy()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L167",
+      "source_location": "L171",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_herocopy",
       "community": 16,
@@ -11127,7 +11137,7 @@
       "label": ".actionPillLabel()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L197",
+      "source_location": "L201",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_actionpilllabel",
       "community": 16,
@@ -11137,7 +11147,7 @@
       "label": ".primaryPillLabel()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L215",
+      "source_location": "L219",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_primarypilllabel",
       "community": 16,
@@ -11147,7 +11157,7 @@
       "label": ".secondaryPillLabel()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L230",
+      "source_location": "L234",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_secondarypilllabel",
       "community": 16,
@@ -11157,7 +11167,7 @@
       "label": ".logoShowcase()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L245",
+      "source_location": "L249",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_logoshowcase",
       "community": 16,
@@ -11167,7 +11177,7 @@
       "label": ".qrShowcase()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L290",
+      "source_location": "L294",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_qrshowcase",
       "community": 16,
@@ -11177,7 +11187,7 @@
       "label": ".welcomeRow()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L382",
+      "source_location": "L386",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_welcomerow",
       "community": 16,
@@ -11187,7 +11197,7 @@
       "label": ".showingCodeView()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L440",
+      "source_location": "L444",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_showingcodeview",
       "community": 16,
@@ -11197,7 +11207,7 @@
       "label": ".submit()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L532",
+      "source_location": "L536",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_submit",
       "community": 16,
@@ -11207,7 +11217,7 @@
       "label": ".saveDeviceName()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L687",
+      "source_location": "L692",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_savedevicename",
       "community": 16,
@@ -11217,7 +11227,7 @@
       "label": ".startPairingQRCodeIfNeeded()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L699",
+      "source_location": "L704",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_startpairingqrcodeifneeded",
       "community": 16,
@@ -11227,7 +11237,7 @@
       "label": "AttributedString",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L917",
+      "source_location": "L922",
       "_origin": "ast",
       "id": "attributedstring",
       "community": 16,
@@ -11237,7 +11247,7 @@
       "label": ".settingToggle()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L925",
+      "source_location": "L930",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_settingtoggle",
       "community": 16,
@@ -11247,7 +11257,7 @@
       "label": "Binding",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L925",
+      "source_location": "L930",
       "_origin": "ast",
       "id": "binding",
       "community": 21,
@@ -11257,7 +11267,7 @@
       "label": ".settingsSection()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L946",
+      "source_location": "L951",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_settingssection",
       "community": 16,
@@ -11267,7 +11277,7 @@
       "label": ".makeBrandedQRCode()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L1000",
+      "source_location": "L1005",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_makebrandedqrcode",
       "community": 16,
@@ -11277,7 +11287,7 @@
       "label": "NSImage",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L1000",
+      "source_location": "L1005",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_nsimage",
       "community": 16,
@@ -11287,7 +11297,7 @@
       "label": ".spaced()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L1019",
+      "source_location": "L1024",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_spaced",
       "community": 16,
@@ -11297,7 +11307,7 @@
       "label": ".updateLaunchAtLogin()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L1025",
+      "source_location": "L1030",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_updatelaunchatlogin",
       "community": 16,
@@ -11307,7 +11317,7 @@
       "label": "SidebarTabButton",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L1035",
+      "source_location": "L1040",
       "_origin": "ast",
       "id": "sources_settingsview_sidebartabbutton",
       "community": 16,
@@ -11317,7 +11327,7 @@
       "label": "Void",
       "file_type": "code",
       "source_file": "mac-app/Sources/SettingsView.swift",
-      "source_location": "L1039",
+      "source_location": "L1044",
       "_origin": "ast",
       "id": "mac_app_sources_settingsview_swift_void",
       "community": 16,
@@ -30336,9 +30346,9 @@
       "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
       "source_location": "L43",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller",
-      "target": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "confidence_score": 1.0
+      "target": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject"
     },
     {
       "relation": "references",
@@ -30347,9 +30357,9 @@
       "source_location": "L43",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "target": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export",
-      "confidence_score": 1.0
+      "target": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export"
     },
     {
       "relation": "contains",
@@ -46880,6 +46890,16 @@
       "target": "sources_settingsview_settingstab_settings"
     },
     {
+      "relation": "case_of",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/SettingsView.swift",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "sources_settingsview_settingstab",
+      "target": "sources_settingsview_settingstab_updates",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/SettingsView.swift",
@@ -49394,9 +49414,9 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
       "source_location": "L43",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller",
-      "target": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "confidence_score": 1.0
+      "target": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject"
     },
     {
       "relation": "references",
@@ -49405,9 +49425,9 @@
       "source_location": "L43",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "target": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export",
-      "confidence_score": 1.0
+      "target": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export"
     },
     {
       "relation": "defines",
@@ -49476,9 +49496,9 @@
       "source_file": "mac-app/publish-update.sh",
       "source_location": "L34",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "mac_app_publish_update",
-      "target": "mac_app_publish_update_rayclip_sparkle_public_ed_key",
-      "confidence_score": 1.0
+      "target": "mac_app_publish_update_rayclip_sparkle_public_ed_key"
     },
     {
       "relation": "contains",
@@ -49486,9 +49506,9 @@
       "source_file": "mac-app/publish-update.sh",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "mac_app_publish_update",
-      "target": "users_rishikeshbidkar_projects_rayclip_mac_app_publish_update_sh__entry",
-      "confidence_score": 1.0
+      "target": "users_rishikeshbidkar_projects_rayclip_mac_app_publish_update_sh__entry"
     },
     {
       "relation": "contains",
@@ -53425,5 +53445,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "4efe7a95c015c011b355396052795427db841446"
+  "built_at_commit": "c867b76e2341034047a468485e9159216912affd"
 }

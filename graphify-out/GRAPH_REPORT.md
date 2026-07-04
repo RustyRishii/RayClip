@@ -1,16 +1,16 @@
 # Graph Report - RayClip  (2026-07-04)
 
 ## Corpus Check
-- 156 files · ~283,337 words
+- 156 files · ~283,361 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1576 nodes · 3527 edges · 147 communities (129 shown, 18 thin omitted)
+- 1577 nodes · 3528 edges · 147 communities (129 shown, 18 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4efe7a95`
+- Built from commit: `c867b76e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -206,8 +206,8 @@ Cohesion: 0.18
 Nodes (8): Canvas, Float, Int, ValueAnimator, BubbleView, Result, State, Drawable
 
 ### Community 19 - "Community 19"
-Cohesion: 0.26
-Nodes (5): AnyTransition, DispatchWorkItem, String, NSHapticFeedbackManager, NotchView
+Cohesion: 0.14
+Nodes (15): AnyTransition, ButtonStyle, Bool, DispatchWorkItem, DownloadItem, String, Void, NotchController (+7 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.13
@@ -226,8 +226,8 @@ Cohesion: 0.21
 Nodes (5): RayClipApi, String, Listener, RayClipSseClient, HttpURLConnection
 
 ### Community 24 - "Community 24"
-Cohesion: 0.13
-Nodes (23): ButtonStyle, Configuration, Bool, Color, DownloadItem, Int, NSImage, TimeInterval (+15 more)
+Cohesion: 0.22
+Nodes (13): Configuration, Color, Int, NSImage, TimeInterval, AndroidPhoneGlyph, BatteryAlertPill, BatteryPillRing (+5 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.15
@@ -390,11 +390,11 @@ Cohesion: 0.29
 Nodes (5): Context, Pairing, String, ClipboardTextSender, Result
 
 ### Community 85 - "Community 85"
-Cohesion: 0.15
-Nodes (12): CaseIterable, CGFloat, Self, Layout, Mode, choose, entering, SettingsTab (+4 more)
+Cohesion: 0.14
+Nodes (13): CaseIterable, CGFloat, Self, Layout, Mode, choose, entering, SettingsTab (+5 more)
 
 ## Knowledge Gaps
-- **337 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+332 more)
+- **338 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+333 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -406,9 +406,9 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
   _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Why does `SyncManager` connect `Community 3` to `Community 20`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `{ execFileSync }` to the rest of the system?**
-  _337 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _338 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.07314285714285715 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**

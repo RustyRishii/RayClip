@@ -34,6 +34,7 @@ struct SettingsView: View {
     private enum SettingsTab: String, CaseIterable, Identifiable {
         case overview
         case settings
+        case updates
         case files
         case privacy
 
@@ -43,6 +44,7 @@ struct SettingsView: View {
             switch self {
             case .overview: return "Overview"
             case .settings: return "Settings"
+            case .updates: return "Updates"
             case .files: return "Files"
             case .privacy: return "Privacy"
             }
@@ -52,6 +54,7 @@ struct SettingsView: View {
             switch self {
             case .overview: return "Your paired phone and this Mac."
             case .settings: return "Launch, battery alerts, and notification sound."
+            case .updates: return "Automatic updates for the Mac app."
             case .files: return "Drop behavior and received files."
             case .privacy: return "Permissions and pairing controls."
             }
@@ -61,6 +64,7 @@ struct SettingsView: View {
             switch self {
             case .overview: return "checkmark.circle"
             case .settings: return "gearshape"
+            case .updates: return "arrow.down.circle"
             case .files: return "folder"
             case .privacy: return "lock.shield"
             }
@@ -613,6 +617,7 @@ struct SettingsView: View {
                     pairedDeviceNameSection
                 case .settings:
                     generalSection
+                case .updates:
                     updatesSection
                 case .files:
                     fileSharingSection

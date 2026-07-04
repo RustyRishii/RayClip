@@ -1,11 +1,11 @@
 # Graph Report - RayClip  (2026-07-04)
 
 ## Corpus Check
-- 95 files · ~244,463 words
+- 156 files · ~283,337 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1509 nodes · 3521 edges · 86 communities (71 shown, 15 thin omitted)
+- 1576 nodes · 3527 edges · 147 communities (129 shown, 18 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -96,6 +96,9 @@
 - [[_COMMUNITY_Community 83|Community 83]]
 - [[_COMMUNITY_Community 84|Community 84]]
 - [[_COMMUNITY_Community 85|Community 85]]
+- [[_COMMUNITY_Community 86|Community 86]]
+- [[_COMMUNITY_Community 87|Community 87]]
+- [[_COMMUNITY_Community 88|Community 88]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `LocalFileTransferManager` - 106 edges
@@ -124,7 +127,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (86 total, 15 thin omitted)
+## Communities (147 total, 18 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
@@ -156,7 +159,7 @@ Nodes (49): authorizeRoom(), base64url(), bearerEquals(), bearerToken(), broadca
 
 ### Community 7 - "Community 7"
 Cohesion: 0.06
-Nodes (18): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, Long, RayClipApi, Runnable (+10 more)
+Nodes (19): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, Long, RayClipApi, Runnable (+11 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.13
@@ -171,8 +174,8 @@ Cohesion: 0.10
 Nodes (15): Activity, Bundle, Context, String, Boolean, Context, String, Bundle (+7 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.10
-Nodes (16): ActivityOnboardingBinding, Bundle, Int, Bundle, Int, OnboardingActivity, Page, PageAdapter (+8 more)
+Cohesion: 0.11
+Nodes (15): ActivityOnboardingBinding, Bundle, Int, Bundle, Int, OnboardingActivity, Page, PageAdapter (+7 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.25
@@ -391,21 +394,21 @@ Cohesion: 0.15
 Nodes (12): CaseIterable, CGFloat, Self, Layout, Mode, choose, entering, SettingsTab (+4 more)
 
 ## Knowledge Gaps
-- **333 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+328 more)
+- **337 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+332 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Why does `NotchController` connect `Community 2` to `Community 32`, `Community 79`, `Community 80`, `Community 81`, `Community 20`, `Community 22`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Why does `SyncManager` connect `Community 3` to `Community 20`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `{ execFileSync }` to the rest of the system?**
-  _333 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _337 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.07314285714285715 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
