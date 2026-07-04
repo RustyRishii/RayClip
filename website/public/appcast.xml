@@ -6,6 +6,15 @@
         <language>en</language>
         <link>https://rayclip.app</link>
         <item>
+            <title>1.0.3</title>
+            <pubDate>Sat, 04 Jul 2026 23:36:13 +0530</pubDate>
+            <link>https://rayclip.app</link>
+            <sparkle:version>4</sparkle:version>
+            <sparkle:shortVersionString>1.0.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://rayclip.app/downloads/Rayclip.dmg" length="5062485" type="application/octet-stream" sparkle:edSignature="/gq0jpqCTuCgJT8AOb2M6sQyHQOcuopIfk47fr6VaUq7egIx36hVqfD1sATIQImS0KhHK+FokwJ/GYClWJeBCA=="/>
+        </item>
+        <item>
             <title>1.0.2</title>
             <pubDate>Sat, 04 Jul 2026 23:01:14 +0530</pubDate>
             <link>https://rayclip.app</link>
@@ -22,15 +31,6 @@
             <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
             <enclosure url="https://rayclip.app/downloads/Rayclip.dmg" length="5054909" type="application/octet-stream" sparkle:edSignature="GV2jKaGAB1HttSzFwNK0wIGyJ6pcqCGJvXfq0aY7xYVLUx+K07rM0Inx/StLlqvnJE56wDOlBbOYqzTZ9pgXDw=="/>
-        </item>
-        <item>
-            <title>1.0</title>
-            <pubDate>Sat, 04 Jul 2026 22:45:47 +0530</pubDate>
-            <link>https://rayclip.app</link>
-            <sparkle:version>1</sparkle:version>
-            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://rayclip.app/downloads/Rayclip.dmg" length="5054551" type="application/octet-stream" sparkle:edSignature="bbi37EduHWroCbtYNwnfOhD6rA2Z/nmTWsuDkbmK/Nr0bCfq0QmuHtlzNY6KgfWXPpYVEz/rllKmUXm0UVwxDw=="/>
         </item>
     </channel>
 </rss>

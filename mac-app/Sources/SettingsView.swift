@@ -168,19 +168,21 @@ struct SettingsView: View {
         }
     }
 
-    private func heroCopy(eyebrow: String, title: String, subtitle: String) -> some View {
+    private func heroCopy(eyebrow: String? = nil, title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 22) {
-            Text(eyebrow)
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .tracking(4)
-                .foregroundStyle(Color.black.opacity(0.58))
-                .padding(.horizontal, 18)
-                .padding(.vertical, 9)
-                .background(
-                    Capsule()
-                        .fill(Color.white.opacity(0.78))
-                        .shadow(color: Color.black.opacity(0.06), radius: 12, y: 5)
-                )
+            if let eyebrow, !eyebrow.isEmpty {
+                Text(eyebrow)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .tracking(4)
+                    .foregroundStyle(Color.black.opacity(0.58))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 9)
+                    .background(
+                        Capsule()
+                            .fill(Color.white.opacity(0.78))
+                            .shadow(color: Color.black.opacity(0.06), radius: 12, y: 5)
+                    )
+            }
 
             VStack(alignment: .leading, spacing: 16) {
                 Text(title)
@@ -205,6 +207,9 @@ struct SettingsView: View {
                 .frame(width: 28)
             Text(title)
                 .font(.system(size: 18, weight: .semibold, design: .default))
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+                .allowsTightening(true)
             Spacer(minLength: 0)
         }
         .foregroundStyle(Color.black.opacity(0.94))
@@ -351,9 +356,8 @@ struct SettingsView: View {
         horizontalSurface {
             VStack(alignment: .leading, spacing: 22) {
                 heroCopy(
-                    eyebrow: "NO ACCOUNT NEEDED",
                     title: "Welcome to Rayclip",
-                    subtitle: "Pair your Android once and your clipboard, screenshots, and files move on their own."
+                    subtitle: "Pair your Android once and sync clipboard, screenshots & share files seamlessly"
                 )
 
                 VStack(alignment: .leading, spacing: 14) {
@@ -403,15 +407,14 @@ struct SettingsView: View {
         horizontalSurface {
             VStack(alignment: .leading, spacing: 20) {
                 heroCopy(
-                    eyebrow: "NO ACCOUNT NEEDED",
                     title: "Welcome to Rayclip",
-                    subtitle: "Pair your Android once and your clipboard, screenshots, and files move on their own."
+                    subtitle: "Pair your Android once and sync clipboard, screenshots & share files seamlessly"
                 )
 
                 Button {
                     Task { working = true; await syncManager.generateCode(); working = false }
                 } label: {
-                    actionPillLabel("Scan QR code with your phone", systemImage: "qrcode")
+                    actionPillLabel("Scan QR code with the Android app", systemImage: "qrcode")
                 }
                 .buttonStyle(.plain)
                 .disabled(working)
@@ -447,7 +450,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 heroCopy(
                     eyebrow: "PAIRING MODE",
-                    title: "Scan QR code with your phone",
+                    title: "Scan QR code with the Android app",
                     subtitle: "Open Rayclip on Android, tap Scan QR to pair, and point it at the code on this screen."
                 )
 

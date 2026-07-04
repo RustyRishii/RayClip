@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>RayClip — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 1577 nodes, 3528 edges, 147 communities. Commit: c867b76</p>
+<p class="subtitle">Generated from graphify knowledge graph: 1577 nodes, 3528 edges, 146 communities. Commit: d47d5e1</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -112,18 +112,18 @@ flowchart LR
     class COMMUNITY_8_9FC4FAC0 module;
     COMMUNITY_16_BD3EE841("Community 16<br/><small>35 nodes</small>")
     class COMMUNITY_16_BD3EE841 module;
-    COMMUNITY_19_9462A0B9("Community 19<br/><small>30 nodes</small>")
+    COMMUNITY_19_9462A0B9("Community 19<br/><small>32 nodes</small>")
     class COMMUNITY_19_9462A0B9 module;
     COMMUNITY_2_8C8DF7B9("Community 2<br/><small>30 nodes</small>")
     class COMMUNITY_2_8C8DF7B9 module;
-    OTHER_D0941E68("Other<br/><small>435 nodes</small>")
+    OTHER_D0941E68("Other<br/><small>433 nodes</small>")
     class OTHER_D0941E68 module;
     COMMUNITY_2_8C8DF7B9 -->|method x49| OTHER_D0941E68
     OTHER_D0941E68 -->|references x19| COMMUNITY_2_8C8DF7B9
-    COMMUNITY_16_BD3EE841 -->|references x15| OTHER_D0941E68
-    COMMUNITY_19_9462A0B9 -->|references x14| OTHER_D0941E68
+    COMMUNITY_16_BD3EE841 -->|references x14| OTHER_D0941E68
+    COMMUNITY_19_9462A0B9 -->|references x13| OTHER_D0941E68
+    COMMUNITY_16_BD3EE841 -->|references x8| COMMUNITY_19_9462A0B9
     OTHER_D0941E68 -->|contains x8| COMMUNITY_19_9462A0B9
-    COMMUNITY_16_BD3EE841 -->|references x7| COMMUNITY_19_9462A0B9
     OTHER_D0941E68 -->|contains x4| COMMUNITY_16_BD3EE841
     OTHER_D0941E68 -->|implements x3| COMMUNITY_0_B056AD3D
     OTHER_D0941E68 -->|implements x3| INGEST_CACHE_UPDATE_FF457338
@@ -146,7 +146,7 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Extraction Pipeline</td><td>488</td><td><code>1, 7, 4, 17, 10, 11, 82, 12, 14, 18, 23, 28, 27, 29, 84, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>76</td><td><code>13, 15, 31, 62, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>47</td><td><code>65, 25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>93</td><td><code>3, 69, 72, 75, 86</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>52</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>126</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 16</td><td>35</td><td><code>16</code></td></tr><tr><td>Community 19</td><td>30</td><td><code>19</code></td></tr><tr><td>Community 2</td><td>30</td><td><code>2</code></td></tr><tr><td>Other</td><td>435</td><td><code>20, 21, 79, 80, 59, 30, 81, 26, 22, 24, 33, 85, 32, 37, 60, 61, 38, 63, 35, 78, 39, 40, 58, 66, 45, 47, 67, 68, 83, 51, 73, 87, 88, 42, 46, 48, 49, 50, 55, 56, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 53, 57, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99</code></td></tr>
+      <tr><td>Extraction Pipeline</td><td>488</td><td><code>1, 7, 4, 17, 10, 11, 82, 12, 14, 18, 23, 28, 27, 29, 84, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>76</td><td><code>13, 15, 31, 62, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>47</td><td><code>65, 25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>93</td><td><code>3, 69, 72, 75, 86</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>52</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>126</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 16</td><td>35</td><td><code>16</code></td></tr><tr><td>Community 19</td><td>32</td><td><code>19</code></td></tr><tr><td>Community 2</td><td>30</td><td><code>2</code></td></tr><tr><td>Other</td><td>433</td><td><code>20, 21, 79, 80, 59, 30, 81, 26, 22, 24, 33, 85, 32, 37, 60, 61, 38, 63, 35, 78, 39, 40, 58, 66, 45, 47, 67, 68, 83, 51, 73, 87, 88, 46, 48, 49, 50, 55, 56, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 53, 57, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99</code></td></tr>
     </table>
   </div>
   <div class="card">
@@ -158,7 +158,7 @@ flowchart LR
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>1577 nodes · 3528 edges · 147 communities (129 shown, 18 thin omitted)</li>
+      <li>1577 nodes · 3528 edges · 146 communities (129 shown, 17 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `LocalFileTransferManager` - 106 edges</li>
@@ -4166,17 +4166,17 @@ flowchart LR
 
 <!-- ====== 14. Community 19 ====== -->
 <h2 id="community-19">14. Community 19</h2>
-<p>Community 19 groups implementation around mac, app, sources, notchviewswift, mostly in mac-app/Sources/NotchView.swift. This section covers 30 nodes and 63 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Community 19 groups implementation around mac, app, sources, notchviewswift, mostly in mac-app/Sources/NotchView.swift. This section covers 32 nodes and 65 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Community 19 (30 nodes, 63 edges)
+    %% Section: Community 19 (32 nodes, 65 edges)
     sources_notchview_notchview_38aa0e44("NotchView<br/><small>mac-app/Sources/NotchView.swift</small>")
     sources_notchview_notchview_screenshotcard_2ce18466("screenshotCard()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_hoverpointermodifier_258ec60e("HoverPointerModifier<br/><small>mac-app/Sources/NotchView.swift</small>")
     sources_notchview_notchview_iswifiwarning_ddb239b9("isWifiWarning()<br/><small>mac-app/Sources/NotchView.swift</small>")
     mac_app_sources_notchview_swift_dispatchworkitem_6475b911("DispatchWorkItem<br/><small>mac-app/Sources/NotchView.swift</small>")
-    sources_notchview_hoverpointermodifier_258ec60e("HoverPointerModifier<br/><small>mac-app/Sources/NotchView.swift</small>")
     sources_notchview_notchview_tabbutton_90d1328f("tabButton()<br/><small>mac-app/Sources/NotchView.swift</small>")
     sources_notchview_notchview_centeredhint_bf360e24("centeredHint()<br/><small>mac-app/Sources/NotchView.swift</small>")
     sources_notchview_notchview_notchbutton_128a6333("notchButton()<br/><small>mac-app/Sources/NotchView.swift</small>")
@@ -4214,12 +4214,12 @@ flowchart LR
     sources_notchview_notchview_tabbutton_90d1328f -->|calls| sources_notchview_view_pointinghand_de0e9d54
     sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_notchview_notchbutton_128a6333
     sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_pressablebuttonstyle_7035cf86
-    %% Omitted for readability: 12 nodes, 4 edges
+    %% Omitted for readability: 14 nodes, 4 edges
     class sources_notchview_notchview_38aa0e44 klass;
     class sources_notchview_notchview_screenshotcard_2ce18466 function;
+    class sources_notchview_hoverpointermodifier_258ec60e klass;
     class sources_notchview_notchview_iswifiwarning_ddb239b9 function;
     class mac_app_sources_notchview_swift_dispatchworkitem_6475b911 klass;
-    class sources_notchview_hoverpointermodifier_258ec60e klass;
     class sources_notchview_notchview_tabbutton_90d1328f function;
     class sources_notchview_notchview_centeredhint_bf360e24 function;
     class sources_notchview_notchview_notchbutton_128a6333 function;
@@ -4451,7 +4451,7 @@ flowchart LR
   <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><code>body()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
   <td>HoverPointerModifier node in mac-app/Sources/NotchView.swift.</td>
 </tr>
 <tr>
@@ -4464,6 +4464,22 @@ flowchart LR
 </tr>
 <tr>
   <td>27</td>
+  <td><code>.body()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.body() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>Content</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Content node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>29</td>
   <td><code>.pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br>+1 more</td>
@@ -4471,28 +4487,12 @@ flowchart LR
   <td>.pointingHand() node in mac-app/Sources/NotchView.swift.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>30</td>
   <td><code>.interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
   <td>No direct outbound edge</td>
   <td>.interactiveHoverFeedback() node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>tabButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>PressableButtonStyle node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>ButtonStyle</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>ButtonStyle node in project.</td>
 </tr>
 </table>
 
@@ -4501,12 +4501,12 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>28 nodes</td></tr>
+      <tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>30 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x30, calls x18, method x13, implements x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: references x31, calls x18, method x14, implements x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -4860,12 +4860,12 @@ flowchart LR
 
 <!-- ====== 16. Other ====== -->
 <h2 id="other">16. Other</h2>
-<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 435 nodes and 636 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 433 nodes and 635 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Other (435 nodes, 636 edges)
+    %% Section: Other (433 nodes, 635 edges)
     subgraph other_mac_app_Scripts_GeneratePackagingAssets_sw_ec3206a4["mac-app/Scripts/GeneratePackagingAssets.swift"]
         scripts_generatepackagingassets_bitmap_fed9ddd5("bitmap()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
         mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7("CGFloat<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
@@ -4904,7 +4904,7 @@ flowchart LR
     scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_cf9beb2b
     scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_apply_3a2fce0e
     sources_appdelegate_appdelegate_a21c1b0c -->|method| sources_appdelegate_appdelegate_applicationdidfi_089a5ad4
-    %% Omitted for readability: 417 nodes, 0 edges
+    %% Omitted for readability: 415 nodes, 0 edges
     class scripts_generatepackagingassets_bitmap_fed9ddd5 function;
     class mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7 klass;
     class scripts_generatepackagingassets_renderbackground_dd683a9c function;
@@ -5192,7 +5192,7 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>mac-app/Sources/NotchController.swift</code></td><td>88 nodes</td></tr>
-<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>33 nodes</td></tr>
+<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>31 nodes</td></tr>
 <tr><td><code>HANDOFF.md</code></td><td>28 nodes</td></tr>
 <tr><td><code>mac-app/Sources/AppDelegate.swift</code></td><td>22 nodes</td></tr>
 <tr><td><code>mac-app/Scripts/GeneratePackagingAssets.swift</code></td><td>21 nodes</td></tr>
@@ -5203,7 +5203,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x222, calls x162, contains x129, method x78. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: references x221, calls x162, contains x129, method x78. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -5217,7 +5217,7 @@ flowchart LR
       <tr><td>Nodes</td><td>1577</td></tr>
       <tr><td>Edges</td><td>3528</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
-      <tr><td>Communities</td><td>147</td></tr>
+      <tr><td>Communities</td><td>146</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
     </table>
   </div>
@@ -5233,7 +5233,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>RayClip — Architecture Documentation</p>
-  <p>Generated: 2026-07-04 17:29 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-07-04 17:58 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

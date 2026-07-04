@@ -1,16 +1,16 @@
 # Graph Report - RayClip  (2026-07-04)
 
 ## Corpus Check
-- 156 files · ~283,361 words
+- 156 files · ~283,362 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1577 nodes · 3528 edges · 147 communities (129 shown, 18 thin omitted)
+- 1577 nodes · 3528 edges · 146 communities (129 shown, 17 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c867b76e`
+- Built from commit: `d47d5e18`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -57,7 +57,6 @@
 - [[_COMMUNITY_Community 39|Community 39]]
 - [[_COMMUNITY_Community 40|Community 40]]
 - [[_COMMUNITY_Community 41|Community 41]]
-- [[_COMMUNITY_Community 42|Community 42]]
 - [[_COMMUNITY_Community 43|Community 43]]
 - [[_COMMUNITY_Community 44|Community 44]]
 - [[_COMMUNITY_Community 45|Community 45]]
@@ -127,7 +126,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (147 total, 18 thin omitted)
+## Communities (146 total, 17 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
@@ -206,8 +205,8 @@ Cohesion: 0.18
 Nodes (8): Canvas, Float, Int, ValueAnimator, BubbleView, Result, State, Drawable
 
 ### Community 19 - "Community 19"
-Cohesion: 0.14
-Nodes (15): AnyTransition, ButtonStyle, Bool, DispatchWorkItem, DownloadItem, String, Void, NotchController (+7 more)
+Cohesion: 0.13
+Nodes (16): AnyTransition, ButtonStyle, Bool, Content, DispatchWorkItem, DownloadItem, String, Void (+8 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.13
@@ -396,7 +395,7 @@ Nodes (13): CaseIterable, CGFloat, Self, Layout, Mode, choose, entering, Setting
 ## Knowledge Gaps
 - **338 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+333 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
