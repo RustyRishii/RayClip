@@ -5,7 +5,10 @@ import { Logo } from "./Logo";
 
 export function CTAFooter() {
   return (
-    <footer id="download" className="border-t border-divider bg-foreground px-5 text-background sm:px-6 xl:px-8">
+    <footer
+      id="download"
+      className="border-t border-divider bg-foreground px-5 text-background sm:px-6 xl:px-8"
+    >
       <div className="mx-auto max-w-[1200px]">
         <FadeIn>
           <div className="grid gap-8 py-16 text-center md:grid-cols-[1fr_auto] md:items-center md:text-left">
@@ -36,7 +39,9 @@ export function CTAFooter() {
               Privacy Policy
             </Link>
           </div>
-          <p className="text-[13px] leading-5 text-white/50">End-to-end encrypted</p>
+          <p className="text-[13px] leading-5 text-white/50">
+            End-to-end Encrypted
+          </p>
         </div>
       </div>
     </footer>
