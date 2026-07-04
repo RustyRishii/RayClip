@@ -14,7 +14,7 @@ object ClipboardHistory {
 
     private const val PREFS_NAME = "rayclip_clipboard_history"
     private const val KEY_ITEMS = "items"
-    private const val MAX_AGE_MS = 15L * 24L * 60L * 60L * 1000L
+    private const val MAX_AGE_MS = 10L * 24L * 60L * 60L * 1000L
     private const val MAX_ITEMS = 300
     private val io = Executors.newSingleThreadExecutor()
 
@@ -58,6 +58,11 @@ object ClipboardHistory {
     fun delete(context: Context, id: String) {
         val updated = list(context).filterNot { it.id == id }
         write(context, updated, notify = true)
+    }
+
+    fun clear(context: Context) {
+        val app = context.applicationContext
+        io.execute { write(app, emptyList(), notify = true) }
     }
 
     private fun prune(entries: List<Entry>): List<Entry> {

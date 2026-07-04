@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/rayclip_surface"
-    android:fitsSystemWindows="true"
+    android:fitsSystemWindows="false"
     android:orientation="vertical">
 
     <LinearLayout
@@ -39,6 +39,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:scrollbars="none"
         android:fillViewport="true"
         android:paddingHorizontal="20dp"
         android:paddingBottom="20dp">
@@ -381,13 +382,38 @@
                                 android:textAppearance="?attr/textAppearanceBodyMedium"
                                 android:textColor="@color/rayclip_header_subtle" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/sendClipboardButton"
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="18dp"
-                                android:icon="@android:drawable/ic_menu_upload"
-                                android:text="@string/btn_send_clipboard_now" />
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/sendClipboardButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="8dp"
+                                    android:layout_weight="1"
+                                    android:minHeight="52dp"
+                                    android:icon="@android:drawable/ic_menu_upload"
+                                    android:text="@string/btn_send_clipboard_now"
+                                    android:textAllCaps="false" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/clearClipboardButton"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_weight="1"
+                                    android:minHeight="52dp"
+                                    android:text="@string/btn_clear_clipboard"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/rayclip_error"
+                                    app:icon="@drawable/ic_trash_24"
+                                    app:iconTint="@color/rayclip_error"
+                                    app:strokeColor="@color/rayclip_separator" />
+                            </LinearLayout>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -493,6 +519,25 @@
                         android:text="@string/clipboard_history_title"
                         android:textAppearance="?attr/textAppearanceHeadlineSmall"
                         android:textColor="@color/rayclip_header_text" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/clipboardSearchLayout"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:hintEnabled="false"
+                        app:startIconDrawable="@android:drawable/ic_menu_search">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/clipboardSearchInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/clipboard_search_hint"
+                            android:imeOptions="actionSearch"
+                            android:inputType="text"
+                            android:singleLine="true" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView
                         android:id="@+id/clipboardHistoryEmpty"
@@ -633,31 +678,35 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="14dp"
+                                android:orientation="vertical"
                                 app:selectionRequired="true"
                                 app:singleSelection="true">
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotOff"
                                     style="@style/Widget.Material3.Button.OutlinedButton"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="56dp"
+                                    android:gravity="center"
+                                    android:textAllCaps="false"
                                     android:text="@string/screenshot_mode_off" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotOneTap"
                                     style="@style/Widget.Material3.Button.OutlinedButton"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="56dp"
+                                    android:gravity="center"
+                                    android:textAllCaps="false"
                                     android:text="@string/screenshot_mode_one_tap" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotAuto"
                                     style="@style/Widget.Material3.Button.OutlinedButton"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="56dp"
+                                    android:gravity="center"
+                                    android:textAllCaps="false"
                                     android:text="@string/screenshot_mode_auto" />
                             </com.google.android.material.button.MaterialButtonToggleGroup>
                         </LinearLayout>
@@ -735,16 +784,130 @@
         </LinearLayout>
     </ScrollView>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/rayclip_surface"
+        android:baselineAligned="false"
+        android:gravity="center"
+        android:minHeight="72dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="28dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="6dp"
         android:visibility="gone"
-        app:itemHorizontalTranslationEnabled="false"
-        app:itemIconTint="@color/bottom_nav_item_color"
-        app:itemRippleColor="@color/rayclip_brand_12"
-        app:itemTextColor="@color/bottom_nav_text_color"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/main_bottom_nav" />
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/navHomeItem"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/navHomePill"
+                android:layout_width="62dp"
+                android:layout_height="30dp">
+
+                <ImageView
+                    android:id="@+id/navHomeIcon"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_home"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/sf_house_fill" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navHomeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:text="@string/nav_home"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="@color/rayclip_text_dark" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navFilesItem"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/navFilesPill"
+                android:layout_width="62dp"
+                android:layout_height="30dp">
+
+                <ImageView
+                    android:id="@+id/navFilesIcon"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_folders"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/sf_folder_fill" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navFilesLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:text="@string/nav_folders"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="@color/rayclip_text_dark" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navSettingsItem"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/navSettingsPill"
+                android:layout_width="62dp"
+                android:layout_height="30dp">
+
+                <ImageView
+                    android:id="@+id/navSettingsIcon"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_settings"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/sf_gearshape_fill" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navSettingsLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:text="@string/nav_settings"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="@color/rayclip_text_dark" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

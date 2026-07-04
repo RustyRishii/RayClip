@@ -3,6 +3,20 @@ import AppKit
 import CryptoKit
 import Network
 
+/// One text clip shown in the menu bar clipboard history.
+struct ClipboardHistoryItem: Identifiable, Codable, Equatable {
+    enum Source: String, Codable {
+        case mac
+        case android
+    }
+
+    let id: UUID
+    let text: String
+    let deviceName: String
+    let source: Source
+    let createdAt: Date
+}
+
 /// Orchestrates pairing + encrypted clipboard sync for the Mac.
 ///
 /// - Pairing: 6-digit code (show or enter), brokered by the server.
@@ -25,6 +39,7 @@ final class SyncManager: ObservableObject {
     @Published var syncPathLabel: String?
     @Published var syncPathIsLocal = true
     @Published var syncPathLatencyMs: Int?
+    @Published private(set) var clipboardHistory: [ClipboardHistoryItem] = []
 
     // Pending on-demand image (Android → Mac screenshot). nil when none waiting.
     @Published var pendingImageDeviceName: String?
@@ -54,8 +69,17 @@ final class SyncManager: ObservableObject {
     private var lastPasteboardChangeCount = NSPasteboard.general.changeCount
 
     private static let clipboardPollInterval: TimeInterval = 0.12
+    private static let clipboardHistoryKey = "clipboardHistory.v1"
+    private static let clipboardHistoryLimit = 80
 
     init() {
+        clipboardHistory = Self.loadClipboardHistory()
+        if let latest = clipboardHistory.first {
+            lastClipText = latest.text
+            lastClipDeviceName = latest.deviceName
+            lastClipDate = latest.createdAt
+        }
+
         if let p = PairStore.load() {
             pairing = p
             peerDeviceName = p.peerDeviceName
@@ -307,7 +331,7 @@ final class SyncManager: ObservableObject {
         if deliveredLocally {
             await noteSyncPath(label: "Local Wi-Fi", local: true,
                                latencyMs: Int(Date().timeIntervalSince(localStart) * 1000))
-            await recordLastClip(text: text, deviceName: "This Mac")
+            await recordLastClip(text: text, deviceName: PairStore.deviceName, source: .mac)
             return
         }
 
@@ -320,7 +344,7 @@ final class SyncManager: ObservableObject {
                                    sourceDeviceName: PairStore.deviceName)
             await noteSyncPath(label: "Server fallback", local: false,
                                latencyMs: Int(Date().timeIntervalSince(serverStart) * 1000))
-            await recordLastClip(text: text, deviceName: "This Mac")
+            await recordLastClip(text: text, deviceName: PairStore.deviceName, source: .mac)
         } catch {
             // Keep lastLocalHash set; a later change will retry.
         }
@@ -759,7 +783,8 @@ final class SyncManager: ObservableObject {
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(text, forType: .string)
-        recordLastClip(text: text, deviceName: deviceName)
+        lastPasteboardChangeCount = pb.changeCount
+        recordLastClip(text: text, deviceName: deviceName, source: .android)
         // Notify the notch only for clips that arrive live (not catch-up fetches
         // on connect), so it doesn't pop on every launch.
         if live {
@@ -768,10 +793,87 @@ final class SyncManager: ObservableObject {
     }
 
     @MainActor
-    private func recordLastClip(text: String, deviceName: String) {
+    func copyHistoryItem(_ item: ClipboardHistoryItem) {
+        let hash = Self.sha(item.text)
+        let activePairing = pairing
+
+        // We update the pasteboard manually here, so suppress the poller's
+        // duplicate send and explicitly sync the selected history item below.
+        lastLocalHash = hash
+
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(item.text, forType: .string)
+        lastPasteboardChangeCount = pb.changeCount
+
+        lastClipText = item.text
+        lastClipDeviceName = item.deviceName
+        lastClipDate = Date()
+
+        if let activePairing {
+            Task { await self.uploadClip(text: item.text, pairing: activePairing) }
+        }
+    }
+
+    @MainActor
+    func deleteHistoryItem(_ item: ClipboardHistoryItem) {
+        clipboardHistory.removeAll { $0.id == item.id }
+        saveClipboardHistory()
+        if lastClipText == item.text && lastClipDeviceName == item.deviceName {
+            if let latest = clipboardHistory.first {
+                lastClipText = latest.text
+                lastClipDeviceName = latest.deviceName
+                lastClipDate = latest.createdAt
+            } else {
+                lastClipText = ""
+                lastClipDeviceName = ""
+                lastClipDate = nil
+            }
+        }
+    }
+
+    @MainActor
+    private func recordLastClip(text: String, deviceName: String, source: ClipboardHistoryItem.Source) {
         lastClipText = text
         lastClipDeviceName = deviceName
-        lastClipDate = Date()
+        let date = Date()
+        lastClipDate = date
+        addClipboardHistory(text: text, deviceName: deviceName, source: source, createdAt: date)
+    }
+
+    @MainActor
+    private func addClipboardHistory(text: String, deviceName: String, source: ClipboardHistoryItem.Source, createdAt: Date) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+
+        clipboardHistory.removeAll { $0.text == text }
+        clipboardHistory.insert(
+            ClipboardHistoryItem(
+                id: UUID(),
+                text: text,
+                deviceName: deviceName,
+                source: source,
+                createdAt: createdAt
+            ),
+            at: 0
+        )
+        if clipboardHistory.count > Self.clipboardHistoryLimit {
+            clipboardHistory.removeLast(clipboardHistory.count - Self.clipboardHistoryLimit)
+        }
+        saveClipboardHistory()
+    }
+
+    private func saveClipboardHistory() {
+        guard let data = try? JSONEncoder().encode(clipboardHistory) else { return }
+        UserDefaults.standard.set(data, forKey: Self.clipboardHistoryKey)
+    }
+
+    private static func loadClipboardHistory() -> [ClipboardHistoryItem] {
+        guard let data = UserDefaults.standard.data(forKey: clipboardHistoryKey),
+              let items = try? JSONDecoder().decode([ClipboardHistoryItem].self, from: data) else {
+            return []
+        }
+        return Array(items.prefix(clipboardHistoryLimit))
     }
 
     private static func sha(_ s: String) -> String {

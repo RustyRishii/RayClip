@@ -18,4 +18,26 @@ extension Color {
     static let notchTextTertiary = Color.white.opacity(0.58)
 
     static let rayClipDivider = Color.white.opacity(0.2)
+
+    // Solid app background, taken from the second stop of the previous settings gradient.
+    static let rayClipAppBackground = Color(red: 0.965, green: 0.965, blue: 0.97)
+}
+
+struct RayClipPhoneGlyph: View {
+    var size: CGFloat = 22
+    var color: Color = Color.black.opacity(0.54)
+
+    var body: some View {
+        let lineWidth = max(1.5, size * 0.08)
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.16, style: .continuous)
+                .stroke(color, lineWidth: lineWidth)
+                .frame(width: size * 0.62, height: size)
+            Capsule()
+                .fill(color)
+                .frame(width: size * 0.18, height: lineWidth)
+                .offset(y: -size * 0.34)
+        }
+        .frame(width: size, height: size)
+    }
 }

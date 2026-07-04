@@ -5,7 +5,7 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 
 struct SettingsView: View {
-    static let preferredWindowSize = CGSize(width: 1040, height: 640)
+    static let preferredWindowSize = CGSize(width: 840, height: 540)
 
     @ObservedObject var syncManager: SyncManager
     @ObservedObject private var notch = NotchController.shared
@@ -22,6 +22,7 @@ struct SettingsView: View {
     @State private var editingDeviceName = false
     @State private var deviceNameWarning: String?
     @State private var didAutoStartPairing = false
+    @State private var selectedTab: SettingsTab = .overview
     private let ciContext = CIContext()
 
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
@@ -29,12 +30,49 @@ struct SettingsView: View {
 
     enum Mode { case choose, entering }
 
+    private enum SettingsTab: String, CaseIterable, Identifiable {
+        case overview
+        case settings
+        case files
+        case privacy
+
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .overview: return "Overview"
+            case .settings: return "Settings"
+            case .files: return "Files"
+            case .privacy: return "Privacy"
+            }
+        }
+
+        var subtitle: String {
+            switch self {
+            case .overview: return "Your paired phone and this Mac."
+            case .settings: return "Launch, battery alerts, and notification sound."
+            case .files: return "Drop behavior and received files."
+            case .privacy: return "Permissions and pairing controls."
+            }
+        }
+
+        var systemImage: String {
+            switch self {
+            case .overview: return "checkmark.circle"
+            case .settings: return "gearshape"
+            case .files: return "folder"
+            case .privacy: return "lock.shield"
+            }
+        }
+    }
+
     private enum Layout {
-        static let horizontalPadding: CGFloat = 64
-        static let topPadding: CGFloat = 78
-        static let bottomPadding: CGFloat = 40
-        static let leftColumnWidth: CGFloat = 440
-        static let columnSpacing: CGFloat = 58
+        static let horizontalPadding: CGFloat = 40
+        static let topPadding: CGFloat = 58
+        static let bottomPadding: CGFloat = 32
+        static let leftColumnWidth: CGFloat = 320
+        static let columnSpacing: CGFloat = 34
+        static let sidebarWidth: CGFloat = 190
     }
 
     init(syncManager: SyncManager, forcePairPrompt: Bool = false) {
@@ -46,9 +84,6 @@ struct SettingsView: View {
         ZStack {
             settingsBackdrop
             content
-                .padding(.horizontal, Layout.horizontalPadding)
-                .padding(.top, Layout.topPadding)
-                .padding(.bottom, Layout.bottomPadding)
         }
         .frame(width: Self.preferredWindowSize.width, height: Self.preferredWindowSize.height)
         .tint(.black)
@@ -89,51 +124,30 @@ struct SettingsView: View {
     @ViewBuilder
     private var content: some View {
         if !hasSeenWelcome && !syncManager.isPaired {
-            welcomeView
+            paddedContent { welcomeView }
         } else if syncManager.isPaired {
             pairedView
         } else if let code = syncManager.displayedCode {
-            showingCodeView(code)
+            paddedContent { showingCodeView(code) }
         } else if mode == .entering {
-            enteringView
+            paddedContent { enteringView }
         } else {
-            chooseView
+            paddedContent { chooseView }
         }
+    }
+
+    private func paddedContent<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .padding(.horizontal, Layout.horizontalPadding)
+            .padding(.top, Layout.topPadding)
+            .padding(.bottom, Layout.bottomPadding)
     }
 
     // MARK: Horizontal shell
 
     private var settingsBackdrop: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color.white,
-                    Color(red: 0.965, green: 0.965, blue: 0.97),
-                    Color(red: 0.89, green: 0.895, blue: 0.91)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            RadialGradient(
-                colors: [
-                    Color.white.opacity(0.86),
-                    Color.white.opacity(0.18),
-                    Color.black.opacity(0.08)
-                ],
-                center: .topLeading,
-                startRadius: 80,
-                endRadius: 820
-            )
-            LinearGradient(
-                colors: [
-                    Color.white.opacity(0.58),
-                    Color.clear,
-                    Color.black.opacity(0.06)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
+        Color.rayClipAppBackground
+            .ignoresSafeArea()
     }
 
     private func horizontalSurface<Left: View, Right: View>(
@@ -165,13 +179,13 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 16) {
                 Text(title)
-                    .font(.system(size: 42, weight: .bold, design: .default))
+                    .font(.system(size: 34, weight: .bold, design: .default))
                     .foregroundStyle(Color.black.opacity(0.96))
                     .lineLimit(2)
                     .minimumScaleFactor(0.82)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
-                    .font(.system(size: 18, weight: .regular, design: .default))
+                    .font(.system(size: 16, weight: .regular, design: .default))
                     .lineSpacing(5)
                     .foregroundStyle(Color.black.opacity(0.58))
                     .fixedSize(horizontal: false, vertical: true)
@@ -252,10 +266,10 @@ struct SettingsView: View {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
                     .interpolation(.high)
-                    .frame(width: 220, height: 220)
+                    .frame(width: 166, height: 166)
                     .shadow(color: Color.black.opacity(0.28), radius: 30, y: 18)
             }
-            .frame(width: 350, height: 310)
+            .frame(width: 260, height: 230)
 
             VStack(spacing: 8) {
                 Text(title)
@@ -323,13 +337,6 @@ struct SettingsView: View {
             Text(syncManager.isPaired ? "Sync active" : "Not paired")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Color.black.opacity(0.48))
-            Text("·")
-                .foregroundStyle(Color.black.opacity(0.28))
-            if let url = URL(string: RayClipConfig.appURL) {
-                Link("Open source", destination: url)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color.black.opacity(0.62))
-            }
         }
     }
 
@@ -529,31 +536,105 @@ struct SettingsView: View {
     // MARK: Paired
 
     private var pairedView: some View {
-        HStack(alignment: .top, spacing: Layout.columnSpacing) {
-            VStack(alignment: .leading, spacing: 18) {
-                heroCopy(
-                    eyebrow: "SYNC ACTIVE",
-                    title: "Rayclip is ready",
-                    subtitle: "Your Mac is paired with \(syncManager.peerDeviceName.isEmpty ? "your Android phone" : syncManager.peerDeviceName)."
-                )
-                pairedSummarySection
-                pairedDeviceNameSection
-                Spacer(minLength: 0)
-                settingsFooter
-            }
-            .frame(width: Layout.leftColumnWidth, alignment: .leading)
+        HStack(spacing: 0) {
+            settingsSidebar
+            Divider()
+                .overlay(Color.black.opacity(0.08))
+            pairedTabContent
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
 
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 12) {
+    private var settingsSidebar: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 10) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 32, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Rayclip")
+                        .font(.system(size: 15, weight: .bold))
+                    Text(syncManager.isPaired ? "Sync active" : "Not paired")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Color.black.opacity(0.48))
+                }
+            }
+            .padding(.bottom, 4)
+
+            VStack(spacing: 6) {
+                ForEach(SettingsTab.allCases) { tab in
+                    SidebarTabButton(
+                        title: tab.title,
+                        systemImage: tab.systemImage,
+                        selected: selectedTab == tab
+                    ) {
+                        selectedTab = tab
+                    }
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(Color.green)
+                    .frame(width: 8, height: 8)
+                Text(syncManager.peerDeviceName.isEmpty ? "Phone paired" : syncManager.peerDeviceName)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.black.opacity(0.56))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.white.opacity(0.58))
+            )
+        }
+        .padding(.top, 54)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 18)
+        .frame(width: Layout.sidebarWidth, alignment: .topLeading)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.white.opacity(0.28))
+    }
+
+    private var pairedTabContent: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                pairedTabHeader
+                switch selectedTab {
+                case .overview:
+                    pairedSummarySection
+                    pairedDeviceNameSection
+                case .settings:
                     generalSection
+                case .files:
                     fileSharingSection
+                case .privacy:
                     privacySection
                     accountSection
                 }
-                .padding(.vertical, 2)
-                .padding(.trailing, 8)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.top, 54)
+            .padding(.horizontal, 28)
+            .padding(.bottom, 26)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var pairedTabHeader: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(selectedTab.title)
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(Color.black.opacity(0.96))
+            Text(selectedTab.subtitle)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.black.opacity(0.52))
         }
     }
 
@@ -624,12 +705,10 @@ struct SettingsView: View {
     }
 
     private var pairedSummarySection: some View {
-        settingsSection("Pairing", systemImage: "checkmark.seal.fill") {
+        settingsSection("Paired Phone", systemImage: "checkmark.seal.fill") {
             HStack(alignment: .center, spacing: 12) {
-                Image(systemName: "iphone.gen2")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 28)
+                RayClipPhoneGlyph(size: 30, color: Color.black.opacity(0.48))
+                    .frame(width: 34)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(syncManager.peerDeviceName.isEmpty ? "Paired device" : syncManager.peerDeviceName)
                         .font(.headline)
@@ -813,16 +892,23 @@ struct SettingsView: View {
     }
 
     private func settingToggle(_ title: String, note: String? = nil, isOn: Binding<Bool>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Toggle(title, isOn: isOn)
-                .toggleStyle(.switch)
-            if let note {
-                Text(note)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 14, weight: .regular))
+                    .foregroundStyle(Color.black.opacity(0.86))
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 40)
+                if let note {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            Spacer(minLength: 12)
+            Toggle("", isOn: isOn)
+                .toggleStyle(.switch)
+                .labelsHidden()
         }
     }
 
@@ -831,23 +917,23 @@ struct SettingsView: View {
         systemImage: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             Label(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
             content()
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white.opacity(0.66))
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.white.opacity(0.70))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(Color.primary.opacity(0.08), lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.045), radius: 12, y: 6)
+        .shadow(color: Color.black.opacity(0.035), radius: 10, y: 5)
     }
 
     @ViewBuilder
@@ -912,5 +998,38 @@ struct SettingsView: View {
                 else { try SMAppService.mainApp.unregister() }
             } catch { print("Failed to update login items: \(error)") }
         }
+    }
+}
+
+private struct SidebarTabButton: View {
+    let title: String
+    let systemImage: String
+    let selected: Bool
+    let action: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 18)
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(selected ? Color.white : Color.black.opacity(0.72))
+            .padding(.horizontal, 10)
+            .frame(height: 34)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(selected ? Color.black : (hovering ? Color.black.opacity(0.07) : Color.clear))
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        .onHover { hovering = $0 }
     }
 }

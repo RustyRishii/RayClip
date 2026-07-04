@@ -1,24 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark theme. The brand is monochrome, so it inverts: black becomes the
-         accent in light, white becomes the accent in dark. Alpha-on-black
-         tints flip to alpha-on-white so dividers/hints stay visible. -->
-    <color name="rayclip_brand">#FFFFFF</color>
-    <color name="rayclip_brand_secondary">#B0B0B0</color>
-    <color name="rayclip_brand_tint">#252528</color>
-    <color name="rayclip_deep">#FFFFFF</color>
+    <!-- Keep the Android app aligned with the Mac Settings surface in both
+         system appearances; RayClip's core app chrome is intentionally light. -->
+    <color name="rayclip_brand">#000000</color>
+    <color name="rayclip_brand_secondary">#1A1A1A</color>
+    <color name="rayclip_brand_tint">#EFEFF0</color>
+    <color name="rayclip_deep">#000000</color>
 
-    <color name="rayclip_brand_12">#1AFFFFFF</color>
-    <color name="rayclip_secondary_30">#33FFFFFF</color>
-    <color name="rayclip_tint_18">#14FFFFFF</color>
-    <color name="rayclip_text_dark">#FFFFFF</color>
-    <color name="rayclip_text_dark_55">#8CFFFFFF</color>
-    <color name="rayclip_header_text">#FFFFFF</color>
-    <color name="rayclip_header_subtle">#99FFFFFF</color>
+    <color name="rayclip_brand_12">#14000000</color>
+    <color name="rayclip_secondary_30">#26000000</color>
+    <color name="rayclip_tint_18">#12000000</color>
+    <color name="rayclip_text_dark">#000000</color>
+    <color name="rayclip_text_dark_55">#8C000000</color>
+    <color name="rayclip_header_text">#000000</color>
+    <color name="rayclip_header_subtle">#99000000</color>
 
-    <color name="rayclip_card">#1D1D20</color>
-    <color name="rayclip_separator">#24FFFFFF</color>
+    <color name="rayclip_card">#FFFFFFFF</color>
+    <color name="rayclip_separator">#18000000</color>
 
-    <color name="rayclip_surface">#121214</color>
-    <color name="rayclip_on_brand">#000000</color>
+    <color name="rayclip_surface">#E2E2E3</color>
+    <color name="rayclip_on_brand">#FFFFFF</color>
 </resources>

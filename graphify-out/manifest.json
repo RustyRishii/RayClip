@@ -35,8 +35,8 @@
     "semantic_hash": "1dba4248142425653f3673e66b43b18e"
   },
   "mac-app/Sources/AppDelegate.swift": {
-    "mtime": 1782970292.78672,
-    "ast_hash": "b9614bcfb1d062b68249feca46481455",
+    "mtime": 1783153555.4308367,
+    "ast_hash": "1331f7f2c0d6dbcfa63f50032e39bf7b",
     "semantic_hash": ""
   },
   "mac-app/Sources/DownloadsManager.swift": {
@@ -50,8 +50,8 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/MenuBarPanelView.swift": {
-    "mtime": 1781420377.044307,
-    "ast_hash": "339f3528d224716265acdac156d6477c",
+    "mtime": 1783156697.114455,
+    "ast_hash": "6d8b504e7142d93f4e20ffe9aff701ad",
     "semantic_hash": ""
   },
   "mac-app/Sources/NotchController.swift": {
@@ -95,23 +95,23 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/RayClipMacApp.swift": {
-    "mtime": 1781934269.124903,
-    "ast_hash": "0a6d3bf5055ffb5f9adb4224ee529393",
+    "mtime": 1783153562.4393291,
+    "ast_hash": "76b5db5b5688254fffcc01adba379c60",
     "semantic_hash": ""
   },
   "mac-app/Sources/RayClipTheme.swift": {
-    "mtime": 1781349742.1271122,
-    "ast_hash": "07708d2f80c1a573ad57a162a5fb5d32",
-    "semantic_hash": "07708d2f80c1a573ad57a162a5fb5d32"
+    "mtime": 1783154598.969205,
+    "ast_hash": "05a6847754813bcee12050411974f93e",
+    "semantic_hash": ""
   },
   "mac-app/Sources/SettingsView.swift": {
-    "mtime": 1782970516.5938423,
-    "ast_hash": "35f70e57f69359ae306e269e8f71adce",
+    "mtime": 1783154638.9814494,
+    "ast_hash": "d28a6246cb93aa1fb6d4d324e1463cb6",
     "semantic_hash": ""
   },
   "mac-app/Sources/SyncManager.swift": {
-    "mtime": 1781851808.7696407,
-    "ast_hash": "1f027043cd9e6a7ba0d281908f735fbe",
+    "mtime": 1783156121.7915528,
+    "ast_hash": "3d1b07d02d2f687daf64db889a96a572",
     "semantic_hash": ""
   },
   "mac-app/build.sh": {
@@ -340,52 +340,52 @@
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128.png": {
-    "mtime": 1782970558.3488722,
+    "mtime": 1783157484.4827993,
     "ast_hash": "dac499623097c5a8e1e334670b4bdee7",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128@2x.png": {
-    "mtime": 1782970558.3519504,
+    "mtime": 1783157484.4864411,
     "ast_hash": "2a19014855a25feb484c30b604000969",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16.png": {
-    "mtime": 1782970558.344353,
+    "mtime": 1783157484.4777393,
     "ast_hash": "160a80a775c49bf34f617f5c2eb465df",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16@2x.png": {
-    "mtime": 1782970558.3456478,
+    "mtime": 1783157484.4790525,
     "ast_hash": "130811284ee1e0bca616fd1c72736696",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256.png": {
-    "mtime": 1782970558.3546066,
+    "mtime": 1783157484.4891634,
     "ast_hash": "2a19014855a25feb484c30b604000969",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256@2x.png": {
-    "mtime": 1782970558.3656545,
+    "mtime": 1783157484.4990292,
     "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32.png": {
-    "mtime": 1782970558.346303,
+    "mtime": 1783157484.4799256,
     "ast_hash": "130811284ee1e0bca616fd1c72736696",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32@2x.png": {
-    "mtime": 1782970558.347421,
+    "mtime": 1783157484.481041,
     "ast_hash": "cd49d114472cb4dee04b08296bea6093",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512.png": {
-    "mtime": 1782970558.3748689,
+    "mtime": 1783157484.508028,
     "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512@2x.png": {
-    "mtime": 1782970558.416844,
+    "mtime": 1783157484.5466785,
     "ast_hash": "382933078bc9e3961220fb8ddbba6c03",
     "semantic_hash": ""
   },
@@ -420,7 +420,7 @@
     "semantic_hash": ""
   },
   "mac-app/Rayclip.app/Contents/Resources/dragon-studio-notification-click-sound-455421.mp3": {
-    "mtime": 1782970558.4871132,
+    "mtime": 1783157484.613452,
     "ast_hash": "01eb6e1f258ea48927fd5d16642052b3",
     "semantic_hash": ""
   },
@@ -555,8 +555,8 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/MainActivity.kt": {
-    "mtime": 1782499152.992748,
-    "ast_hash": "62d850f49bc9790600de2987c209a8c8",
+    "mtime": 1783157885.5113819,
+    "ast_hash": "3ef3fb2a98fc8fda102772a64dd5ec56",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt": {
@@ -770,8 +770,8 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/settings/ClipboardHistory.kt": {
-    "mtime": 1782664410.9267237,
-    "ast_hash": "a3cdf5745648fce2104b716b94c77bb0",
+    "mtime": 1783155127.2414114,
+    "ast_hash": "b03d680c62e1b66f3c0f1a7277a1cc7c",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/rayclip/app/ClipboardTextSender.kt": {
@@ -785,7 +785,7 @@
     "semantic_hash": ""
   },
   "design-concepts/rayclip-macos-hig.html": {
-    "mtime": 1782968901.8104174,
+    "mtime": 1783096720.0882378,
     "ast_hash": "7d0c39ab2a6d2adf1eac320431bb7d63",
     "semantic_hash": ""
   },
@@ -795,8 +795,23 @@
     "semantic_hash": ""
   },
   "design-concepts/rayclip-ui-redesign.html": {
-    "mtime": 1782968901.81046,
+    "mtime": 1783096720.0882535,
     "ast_hash": "5a83d4c15a7ca2010adaaeaee3333165",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/drawable-nodpi/sf_folder_fill.png": {
+    "mtime": 1783157279.9220622,
+    "ast_hash": "9db714102bf60a0f51e76ecb75289f97",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/drawable-nodpi/sf_gearshape_fill.png": {
+    "mtime": 1783157279.9336166,
+    "ast_hash": "d037f6dd8971c26f501f4d4b8aa1425f",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/drawable-nodpi/sf_house_fill.png": {
+    "mtime": 1783157279.9155445,
+    "ast_hash": "4ade0ab32c489c8fe19ab2fee69b7747",
     "semantic_hash": ""
   }
 }

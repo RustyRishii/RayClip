@@ -42,7 +42,12 @@
     <!-- Paired -->
     <string name="btn_unpair">Unpair this device</string>
     <string name="title_send">Send a clip</string>
-    <string name="btn_send_clipboard_now">Send clipboard to Mac</string>
+    <string name="btn_send_clipboard_now">Send to Mac</string>
+    <string name="btn_clear_clipboard">Clear all</string>
+    <string name="clear_clipboard_title">Clear clipboard?</string>
+    <string name="clear_clipboard_body">This removes the current Android clipboard and RayClip clipboard history on this phone.</string>
+    <string name="clear_clipboard_confirm">Clear</string>
+    <string name="clear_clipboard_done">Clipboard cleared</string>
     <string name="send_ways_title">Other ways to send</string>
     <string name="clipboard_auto_paste_hint">Text clipboards are copied automatically. Just paste on your devices.</string>
     <string name="send_help">Show a small button over other apps for one-tap sends. Drag it to the bottom or long-press it to snooze for 10 minutes.</string>
@@ -55,7 +60,9 @@
     <string name="bubble_permission_opening">Allow Display over other apps to enable the floating button</string>
     <string name="bubble_enabled_toast">Floating button enabled</string>
     <string name="clipboard_history_title">Clipboard history</string>
-    <string name="clipboard_history_empty">Copied text will appear here for 15 days.</string>
+    <string name="clipboard_search_hint">Search copied text</string>
+    <string name="clipboard_history_empty">No clips from the last 10 days.</string>
+    <string name="clipboard_history_no_results">No matching clips.</string>
     <string name="clipboard_history_copy">Copy</string>
     <string name="clipboard_history_delete">Delete</string>
     <string name="clipboard_history_copied">Copied to clipboard</string>

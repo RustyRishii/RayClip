@@ -15,9 +15,9 @@
         <item name="colorOnTertiary">@color/rayclip_deep</item>
         <item name="colorOutline">@color/rayclip_brand_secondary</item>
         <item name="android:statusBarColor">@color/rayclip_surface</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/rayclip_surface</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowSplashScreenBackground">@color/rayclip_scrim</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
     </style>

@@ -2,7 +2,7 @@
 <resources>
     <color name="rayclip_brand">#000000</color>
     <color name="rayclip_brand_secondary">#1A1A1A</color>
-    <color name="rayclip_brand_tint">#F4F4F5</color>
+    <color name="rayclip_brand_tint">#EFEFF0</color>
     <color name="rayclip_deep">#000000</color>
 
     <color name="rayclip_brand_12">#14000000</color>
@@ -13,7 +13,7 @@
     <color name="rayclip_header_text">#000000</color>
     <color name="rayclip_header_subtle">#99000000</color>
     <color name="rayclip_card">#FFFFFFFF</color>
-    <color name="rayclip_separator">#1A000000</color>
+    <color name="rayclip_separator">#18000000</color>
 
     <color name="rayclip_success">#22C55E</color>
     <color name="rayclip_warning">#F59E0B</color>
@@ -22,7 +22,8 @@
     <color name="rayclip_bubble_icon">#7A7A7A</color>
 
     <!-- Semantic surfaces / accents (night variants live in values-night). -->
-    <color name="rayclip_surface">#F7F7F8</color>
+    <!-- Mac Settings gradient dark stop, composited over RayClip's #F6F6F7 backdrop. -->
+    <color name="rayclip_surface">#E2E2E3</color>
     <!-- Text/icon color drawn on top of the brand fill (inverts in dark). -->
     <color name="rayclip_on_brand">#FFFFFF</color>
     <!-- Always-black scrim for the status bar + splash, in both themes. -->

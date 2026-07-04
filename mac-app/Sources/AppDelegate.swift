@@ -69,8 +69,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    /// Intercepts all quit paths (menu bar button, Cmd+Q from notch, etc.) so
-    /// the user always gets the same "Run in Background" choice.
+    /// Intercepts quit paths (menu bar button, Cmd+Q from notch, etc.) so the
+    /// user gets a clear confirmation before sync stops.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if allowImmediateTerminate { return .terminateNow }
         if showingQuitPrompt { return .terminateCancel }
@@ -83,9 +83,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         case .quit:
             allowImmediateTerminate = true
             return .terminateNow
-        case .runInBackground:
-            setMenuBarIconVisible(false)
-            return .terminateCancel
         case .cancel:
             return .terminateCancel
         }
@@ -138,15 +135,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let popover = NSPopover()
         popover.behavior = .transient
-        popover.contentSize = CGSize(width: 280, height: 260)
+        popover.contentSize = CGSize(width: 430, height: 540)
         popover.contentViewController = NSHostingController(
-            rootView: MenuBarPanelView(
-                syncManager: SyncManager.shared,
-                isMenuBarIconVisible: Binding(
-                    get: { UserDefaults.standard.bool(forKey: "isMenuBarIconVisible") },
-                    set: { [weak self] visible in self?.setMenuBarIconVisible(visible) }
-                )
-            )
+            rootView: MenuBarPanelView(syncManager: SyncManager.shared)
         )
         statusPopover = popover
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -186,17 +177,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private enum QuitDecision {
         case quit
-        case runInBackground
         case cancel
     }
 
     private func presentQuitPrompt() -> QuitDecision {
         let alert = NSAlert()
         alert.messageText = "Stop Clipboard Sync?"
-        alert.informativeText = "If you quit Rayclip, your clipboard will no longer sync across your devices.\n\nIf you want to keep syncing but just want to hide the paperclip icon from your menu bar, choose 'Run in Background'."
+        alert.informativeText = "If you quit Rayclip, your clipboard will no longer sync across your devices."
         alert.addButton(withTitle: "Quit App")
         alert.addButton(withTitle: "Cancel")
-        alert.addButton(withTitle: "Run in Background")
 
         if #available(macOS 14.0, *) {
             NSApp.activate()
@@ -208,8 +197,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         switch response {
         case .alertFirstButtonReturn:
             return .quit
-        case .alertThirdButtonReturn:
-            return .runInBackground
         default:
             return .cancel
         }

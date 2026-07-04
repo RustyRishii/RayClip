@@ -11,7 +11,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
@@ -35,6 +34,8 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,6 +43,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -134,25 +136,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        val isNight = nightMode == Configuration.UI_MODE_NIGHT_YES
         window.statusBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
         window.navigationBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             var flags = window.decorView.systemUiVisibility
-            flags = if (isNight) {
-                flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
-            } else {
-                flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-            }
+            flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                flags = if (isNight) {
-                    flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
-                } else {
-                    flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                }
+                flags = flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
             }
             window.decorView.systemUiVisibility = flags
         }
@@ -160,9 +153,17 @@ class MainActivity : AppCompatActivity() {
         clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, bars.top, 0, bars.bottom)
+            val navigationBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            view.setPadding(bars.left, bars.top, bars.right, 0)
+            binding.bottomNav.setPadding(
+                dp(BOTTOM_NAV_HORIZONTAL_PADDING_DP),
+                dp(BOTTOM_NAV_TOP_PADDING_DP),
+                dp(BOTTOM_NAV_HORIZONTAL_PADDING_DP),
+                navigationBars.bottom + dp(BOTTOM_NAV_BASE_BOTTOM_PADDING_DP)
+            )
             insets
         }
+        ViewCompat.requestApplyInsets(binding.root)
 
         binding.deviceNameInput.setText(RayClipSettings.getDeviceName(this))
         binding.deviceNameInput.isEnabled = false
@@ -190,6 +191,14 @@ class MainActivity : AppCompatActivity() {
         maybeShowOnboarding()
 
         binding.sendClipboardButton.setOnClickListener { onSendClipboardNow() }
+        binding.clearClipboardButton.setOnClickListener { confirmClearClipboard() }
+        binding.clipboardSearchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                renderClipboardHistory()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
         binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
         binding.showBubbleNowButton.setOnClickListener { showBubbleNow() }
         binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
@@ -200,11 +209,7 @@ class MainActivity : AppCompatActivity() {
         binding.screenshotOff.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_OFF) }
         binding.screenshotOneTap.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_ONE_TAP) }
         binding.screenshotAuto.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_AUTO) }
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            pairedTab = item.itemId
-            refreshPairedTab()
-            true
-        }
+        setupBottomNav()
 
         requestNotifPermissionIfNeeded()
     }
@@ -565,9 +570,7 @@ class MainActivity : AppCompatActivity() {
                 }
             )
             updateScreenshotModeSelection(effective)
-            if (binding.bottomNav.selectedItemId != pairedTab) {
-                binding.bottomNav.selectedItemId = pairedTab
-            }
+            updateBottomNavSelection()
             refreshPairedTab()
             // Keep the receive service alive whenever paired + sync enabled.
             if (syncOn) ClipboardSyncService.start(this)
@@ -575,6 +578,7 @@ class MainActivity : AppCompatActivity() {
             pairedTab = R.id.nav_home
             binding.statusText.text = getString(R.string.status_not_paired)
             binding.statusText.setTextColor(ContextCompat.getColor(this, R.color.rayclip_header_subtle))
+            updateBottomNavSelection()
             refreshPairedTab()
         }
     }
@@ -596,6 +600,67 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun gone(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
+
+    private fun setupBottomNav() {
+        binding.navHomeItem.setOnClickListener { selectBottomTab(R.id.nav_home) }
+        binding.navFilesItem.setOnClickListener { selectBottomTab(R.id.nav_folders) }
+        binding.navSettingsItem.setOnClickListener { selectBottomTab(R.id.nav_settings) }
+        updateBottomNavSelection()
+    }
+
+    private fun selectBottomTab(tabId: Int) {
+        if (pairedTab == tabId) return
+        pairedTab = tabId
+        updateBottomNavSelection()
+        refreshPairedTab()
+    }
+
+    private fun updateBottomNavSelection() {
+        val selectedIcon = ContextCompat.getColor(this, R.color.rayclip_brand)
+        val unselectedIcon = ContextCompat.getColor(this, R.color.rayclip_text_dark_55)
+        val textColor = ContextCompat.getColor(this, R.color.rayclip_text_dark)
+        val selectedPill = ContextCompat.getDrawable(this, R.drawable.bottom_nav_selected_pill)
+        val items = listOf(
+            BottomNavItem(
+                R.id.nav_home,
+                binding.navHomeItem,
+                binding.navHomePill,
+                binding.navHomeIcon,
+                binding.navHomeLabel
+            ),
+            BottomNavItem(
+                R.id.nav_folders,
+                binding.navFilesItem,
+                binding.navFilesPill,
+                binding.navFilesIcon,
+                binding.navFilesLabel
+            ),
+            BottomNavItem(
+                R.id.nav_settings,
+                binding.navSettingsItem,
+                binding.navSettingsPill,
+                binding.navSettingsIcon,
+                binding.navSettingsLabel
+            ),
+        )
+        items.forEach { item ->
+            val selected = item.tabId == pairedTab
+            item.container.isSelected = selected
+            item.container.isActivated = selected
+            item.pill.background = if (selected) selectedPill?.constantState?.newDrawable()?.mutate() else null
+            item.icon.imageTintList = ColorStateList.valueOf(if (selected) selectedIcon else unselectedIcon)
+            item.label.setTextColor(textColor)
+            item.label.typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
+    }
+
+    private data class BottomNavItem(
+        val tabId: Int,
+        val container: View,
+        val pill: View,
+        val icon: ImageView,
+        val label: TextView
+    )
 
     private fun setConnectedStatus(peer: String) {
         val label = if (peer.isNotBlank()) {
@@ -684,101 +749,123 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderClipboardHistory() {
-        val entries = ClipboardHistory.list(this)
+        val query = binding.clipboardSearchInput.text?.toString()?.trim().orEmpty()
+        val allEntries = ClipboardHistory.list(this)
+        val entries = if (query.isBlank()) {
+            allEntries
+        } else {
+            allEntries.filter { entry ->
+                entry.text.contains(query, ignoreCase = true) ||
+                    clipboardTime(entry.createdAtMillis).contains(query, ignoreCase = true)
+            }
+        }
         binding.clipboardHistoryList.removeAllViews()
+        binding.clipboardHistoryEmpty.text = getString(
+            if (query.isBlank()) R.string.clipboard_history_empty else R.string.clipboard_history_no_results
+        )
         binding.clipboardHistoryEmpty.visibility = gone(entries.isEmpty())
         if (entries.isEmpty()) return
 
-        entries.groupBy { clipboardDayKey(it.createdAtMillis) }.forEach { (_, dayEntries) ->
-            val first = dayEntries.first()
-            binding.clipboardHistoryList.addView(TextView(this).apply {
-                text = clipboardDayTitle(first.createdAtMillis)
-                textSize = 28f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
-                setPadding(0, dp(14), 0, dp(10))
+        entries.forEachIndexed { index, entry ->
+            binding.clipboardHistoryList.addView(clipboardHistoryRow(entry), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                if (index > 0) topMargin = dp(10)
             })
-            binding.clipboardHistoryList.addView(clipboardDayCard(dayEntries))
         }
     }
 
-    private fun clipboardDayCard(entries: List<ClipboardHistory.Entry>): View {
+    private fun clipboardHistoryRow(entry: ClipboardHistory.Entry): View {
         val card = MaterialCardView(this).apply {
             radius = dp(18).toFloat()
             cardElevation = 0f
             setCardBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_card))
             strokeWidth = dp(1)
             strokeColor = ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { copyClipboardEntry(entry) }
         }
-        val column = LinearLayout(this).apply {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(16), dp(12), dp(16))
+        }
+        val textColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        card.addView(column, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ))
-        entries.forEachIndexed { index, entry ->
-            column.addView(clipboardHistoryRow(entry))
-            if (index != entries.lastIndex) {
-                column.addView(View(this).apply {
-                    setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator))
-                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
-            }
-        }
-        return card
-    }
-
-    private fun clipboardHistoryRow(entry: ClipboardHistory.Entry): View {
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-        }
-        column.addView(TextView(this).apply {
+        textColumn.addView(TextView(this).apply {
             text = entry.text
             maxLines = 5
             ellipsize = TextUtils.TruncateAt.END
-            textSize = 20f
+            textSize = 18f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
         })
-        column.addView(TextView(this).apply {
+        textColumn.addView(TextView(this).apply {
             text = clipboardTime(entry.createdAtMillis)
-            setPadding(0, dp(8), 0, 0)
-            textSize = 14f
+            setPadding(0, dp(7), 0, 0)
+            textSize = 13f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_subtle))
         })
-        val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(12), 0, 0)
-        }
-        actions.addView(historyActionButton(getString(R.string.clipboard_history_copy)).apply {
-            setOnClickListener { copyClipboardEntry(entry) }
+        row.addView(textColumn, LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1f,
+        ))
+        row.addView(clipboardDeleteButton(entry), LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+            marginStart = dp(12)
         })
-        actions.addView(historyActionButton(getString(R.string.clipboard_history_delete)).apply {
-            setOnClickListener { ClipboardHistory.delete(this@MainActivity, entry.id) }
-        }, LinearLayout.LayoutParams(
+        card.addView(row, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ).apply { marginStart = dp(10) })
-        column.addView(actions)
-        return column
+        ))
+        return card
     }
 
-    private fun historyActionButton(label: String): MaterialButton =
-        MaterialButton(this).apply {
-            text = label
-            isAllCaps = false
-            minHeight = dp(42)
-            cornerRadius = dp(21)
-            setPadding(dp(16), 0, dp(16), 0)
-            strokeWidth = dp(1)
-            strokeColor = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator))
-            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rayclip_card))
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
+    private fun clipboardDeleteButton(entry: ClipboardHistory.Entry): View =
+        FrameLayout(this).apply {
+            isClickable = true
+            isFocusable = true
+            background = outlinedRoundedRect(
+                fill = Color.TRANSPARENT,
+                stroke = ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator),
+                radiusDp = 14
+            )
+            contentDescription = getString(R.string.clipboard_history_delete)
+            setOnClickListener { ClipboardHistory.delete(this@MainActivity, entry.id) }
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_trash_24)
+                imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rayclip_error))
+                scaleType = ImageView.ScaleType.CENTER
+            }, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
         }
 
     private fun copyClipboardEntry(entry: ClipboardHistory.Entry) {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("Rayclip", entry.text))
         toast(getString(R.string.clipboard_history_copied))
+    }
+
+    private fun confirmClearClipboard() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.clear_clipboard_title)
+            .setMessage(R.string.clear_clipboard_body)
+            .setNegativeButton(R.string.btn_cancel, null)
+            .setPositiveButton(R.string.clear_clipboard_confirm) { _, _ -> clearClipboard() }
+            .show()
+    }
+
+    private fun clearClipboard() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            clipboardManager.clearPrimaryClip()
+        } else {
+            clipboardManager.setPrimaryClip(ClipData.newPlainText("Rayclip", ""))
+        }
+        ClipboardHistory.clear(this)
+        binding.clipboardHistoryList.removeAllViews()
+        binding.clipboardHistoryEmpty.visibility = View.VISIBLE
+        toast(getString(R.string.clear_clipboard_done))
     }
 
     private fun captureCurrentClipboard() {
@@ -796,14 +883,8 @@ class MainActivity : AppCompatActivity() {
             ?.takeIf { it.isNotEmpty() }
     }.getOrNull()
 
-    private fun clipboardDayKey(timeMillis: Long): String =
-        SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date(timeMillis))
-
-    private fun clipboardDayTitle(timeMillis: Long): String =
-        SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).format(Date(timeMillis))
-
     private fun clipboardTime(timeMillis: Long): String =
-        SimpleDateFormat("MMMM d, h:mm a", Locale.getDefault()).format(Date(timeMillis))
+        SimpleDateFormat("MMM d, yyyy, h:mm a", Locale.getDefault()).format(Date(timeMillis))
 
     private fun renderReceivedFileHistory() {
         val entries = ReceivedFileHistory.list(this)
@@ -929,6 +1010,13 @@ class MainActivity : AppCompatActivity() {
             cornerRadius = dp(radiusDp).toFloat()
         }
 
+    private fun outlinedRoundedRect(fill: Int, stroke: Int, radiusDp: Int): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(radiusDp).toFloat()
+            setStroke(dp(1), stroke)
+        }
+
     private fun startBubbleWarningAnimation() {
         if (bubbleWarningAnimator?.isRunning == true) return
         val normal = ContextCompat.getColor(this, R.color.rayclip_separator)
@@ -1047,5 +1135,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val OVERLAY_PERMISSION_WATCH_TIMEOUT_MS = 90_000L
+        private const val BOTTOM_NAV_HORIZONTAL_PADDING_DP = 28
+        private const val BOTTOM_NAV_TOP_PADDING_DP = 2
+        private const val BOTTOM_NAV_BASE_BOTTOM_PADDING_DP = 6
     }
 }
