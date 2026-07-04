@@ -8,6 +8,8 @@ echo "Building Rayclip native macOS app..."
 APP_BUNDLE_ID="com.rayclip.mac"
 MACOS_DEPLOYMENT_TARGET="${MACOS_DEPLOYMENT_TARGET:-12.0}"
 RAYCLIP_ARCHS="${RAYCLIP_ARCHS:-arm64 x86_64}"
+RAYCLIP_VERSION="${RAYCLIP_VERSION:-1.0}"
+RAYCLIP_BUILD_NUMBER="${RAYCLIP_BUILD_NUMBER:-1}"
 SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 export MACOSX_DEPLOYMENT_TARGET="$MACOS_DEPLOYMENT_TARGET"
 
@@ -15,6 +17,7 @@ SOURCES=(
     Sources/RayClipMacApp.swift \
     Sources/RayClipTheme.swift \
     Sources/AppDelegate.swift \
+    Sources/UpdaterManager.swift \
     Sources/MenuBarPanelView.swift \
     Sources/SettingsView.swift \
     Sources/SyncManager.swift \
@@ -35,6 +38,37 @@ FRAMEWORKS=(
     -framework IOKit
 )
 
+SWIFT_FLAGS=()
+SPARKLE_FRAMEWORK_PATH="${SPARKLE_FRAMEWORK_PATH:-Vendor/Sparkle/Sparkle.framework}"
+RAYCLIP_SPARKLE_FEED_URL="${RAYCLIP_SPARKLE_FEED_URL:-https://rayclip.app/appcast.xml}"
+RAYCLIP_SPARKLE_PUBLIC_ED_KEY="${RAYCLIP_SPARKLE_PUBLIC_ED_KEY:-D4cq+MbXmaSwR1MKhDf0yFrW6ccfb4cF6vAglu/acyQ=}"
+SPARKLE_ENABLED=0
+SPARKLE_PLIST_KEYS=""
+
+if [ -d "$SPARKLE_FRAMEWORK_PATH" ]; then
+    SPARKLE_ENABLED=1
+    SPARKLE_FRAMEWORK_DIR="$(cd "$(dirname "$SPARKLE_FRAMEWORK_PATH")" && pwd)"
+    SWIFT_FLAGS+=(-D RAYCLIP_ENABLE_SPARKLE)
+    FRAMEWORKS+=(
+        -F "$SPARKLE_FRAMEWORK_DIR"
+        -framework Sparkle
+        -Xlinker -rpath
+        -Xlinker @executable_path/../Frameworks
+    )
+    SPARKLE_PLIST_KEYS="    <key>SUFeedURL</key>
+    <string>$RAYCLIP_SPARKLE_FEED_URL</string>
+    <key>SUPublicEDKey</key>
+    <string>$RAYCLIP_SPARKLE_PUBLIC_ED_KEY</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>"
+    echo "Sparkle.framework found at $SPARKLE_FRAMEWORK_PATH; auto-update support enabled."
+    if [ -z "$RAYCLIP_SPARKLE_PUBLIC_ED_KEY" ]; then
+        echo "Warning: RAYCLIP_SPARKLE_PUBLIC_ED_KEY is empty; Sparkle updates will require a public EdDSA key."
+    fi
+else
+    echo "Sparkle.framework not found at $SPARKLE_FRAMEWORK_PATH; building without Sparkle auto-update support."
+fi
+
 # Compile the Swift files into a universal executable by default so tester
 # builds work on both Apple Silicon and Intel Macs.
 THIN_BINARIES=()
@@ -44,6 +78,7 @@ for ARCH in $RAYCLIP_ARCHS; do
         -target "$ARCH-apple-macosx$MACOS_DEPLOYMENT_TARGET" \
         -sdk "$SDKROOT" \
         -o "$OUT" \
+        "${SWIFT_FLAGS[@]}" \
         "${SOURCES[@]}" \
         "${FRAMEWORKS[@]}"
     THIN_BINARIES+=("$OUT")
@@ -60,6 +95,7 @@ fi
 APP_DIR="Rayclip.app"
 MACOS_DIR="$APP_DIR/Contents/MacOS"
 RESOURCES_DIR="$APP_DIR/Contents/Resources"
+FRAMEWORKS_DIR="$APP_DIR/Contents/Frameworks"
 
 rm -rf "$APP_DIR" "RayClip.app"
 mkdir -p "$MACOS_DIR"
@@ -87,6 +123,13 @@ if [ -f "$SOUND_FILE" ]; then
     cp "$SOUND_FILE" "$RESOURCES_DIR/"
 fi
 
+if [ "$SPARKLE_ENABLED" -eq 1 ]; then
+    mkdir -p "$FRAMEWORKS_DIR"
+    rm -rf "$FRAMEWORKS_DIR/Sparkle.framework"
+    ditto "$SPARKLE_FRAMEWORK_PATH" "$FRAMEWORKS_DIR/Sparkle.framework"
+    codesign --force --sign - --deep "$FRAMEWORKS_DIR/Sparkle.framework"
+fi
+
 # Create the Info.plist
 # LSUIElement = true tells macOS this is a background/menu-bar app and shouldn't show in the Dock
 cat > "$APP_DIR/Contents/Info.plist" << EOF
@@ -105,11 +148,12 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
+    <string>$RAYCLIP_VERSION</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>$RAYCLIP_BUILD_NUMBER</string>
     <key>LSMinimumSystemVersion</key>
     <string>$MACOS_DEPLOYMENT_TARGET</string>
+$SPARKLE_PLIST_KEYS
     <key>LSUIElement</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>

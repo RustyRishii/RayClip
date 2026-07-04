@@ -1,0 +1,57 @@
+#!/bin/bash
+# Build Rayclip for Mac, copy the DMG to the website, and regenerate Sparkle's appcast.
+#
+# Typical usage:
+#   RAYCLIP_VERSION=1.0.1 RAYCLIP_BUILD_NUMBER=2 ./publish-update.sh
+#
+# Optional release notes:
+#   RAYCLIP_RELEASE_NOTES="Fixed sync reliability." ./publish-update.sh
+
+set -euo pipefail
+cd "$(dirname "$0")"
+
+SPARKLE_DIR="Vendor/Sparkle"
+SPARKLE_ACCOUNT="${SPARKLE_ACCOUNT:-com.rayclip.mac}"
+SPARKLE_FRAMEWORK_PATH="${SPARKLE_FRAMEWORK_PATH:-$SPARKLE_DIR/Sparkle.framework}"
+WEBSITE_PUBLIC_DIR="${WEBSITE_PUBLIC_DIR:-../website/public}"
+DOWNLOADS_DIR="$WEBSITE_PUBLIC_DIR/downloads"
+APPCAST_PATH="$WEBSITE_PUBLIC_DIR/appcast.xml"
+DOWNLOAD_URL_PREFIX="${RAYCLIP_DOWNLOAD_URL_PREFIX:-https://rayclip.app/downloads/}"
+APP_LINK="${RAYCLIP_APP_LINK:-https://rayclip.app}"
+
+if [ ! -d "$SPARKLE_FRAMEWORK_PATH" ]; then
+    echo "Error: Sparkle.framework not found at $SPARKLE_FRAMEWORK_PATH"
+    exit 1
+fi
+
+if [ ! -x "$SPARKLE_DIR/bin/generate_keys" ] || [ ! -x "$SPARKLE_DIR/bin/generate_appcast" ]; then
+    echo "Error: Sparkle tools are missing from $SPARKLE_DIR/bin"
+    exit 1
+fi
+
+PUBLIC_KEY="$("$SPARKLE_DIR/bin/generate_keys" --account "$SPARKLE_ACCOUNT" -p)"
+export SPARKLE_FRAMEWORK_PATH
+export RAYCLIP_SPARKLE_PUBLIC_ED_KEY="${RAYCLIP_SPARKLE_PUBLIC_ED_KEY:-$PUBLIC_KEY}"
+
+echo "Building signed Rayclip DMG..."
+./make-dmg.sh
+
+mkdir -p "$DOWNLOADS_DIR"
+ditto Rayclip.dmg "$DOWNLOADS_DIR/Rayclip.dmg"
+
+if [ -n "${RAYCLIP_RELEASE_NOTES:-}" ]; then
+    printf "%s\n" "$RAYCLIP_RELEASE_NOTES" > "$DOWNLOADS_DIR/Rayclip.md"
+fi
+
+echo "Generating Sparkle appcast..."
+"$SPARKLE_DIR/bin/generate_appcast" \
+    --account "$SPARKLE_ACCOUNT" \
+    --download-url-prefix "$DOWNLOAD_URL_PREFIX" \
+    --link "$APP_LINK" \
+    -o "$APPCAST_PATH" \
+    "$DOWNLOADS_DIR"
+
+echo "Done."
+echo "DMG: ../website/public/downloads/Rayclip.dmg"
+echo "Appcast: ../website/public/appcast.xml"
+echo "Deploy the website so users can receive this update."

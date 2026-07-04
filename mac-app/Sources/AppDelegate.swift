@@ -17,6 +17,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var statusPopover: NSPopover?
     private var cancellables = Set<AnyCancellable>()
+    private let updaterManager = UpdaterManager.shared
     private var allowImmediateTerminate = false
     private var showingQuitPrompt = false
 
@@ -28,6 +29,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(true, forKey: "isMenuBarIconVisible")
         setMenuBarIconVisible(true)
+        updaterManager.start()
         SyncManager.shared.$isPaired
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.updateStatusItemIcon() }

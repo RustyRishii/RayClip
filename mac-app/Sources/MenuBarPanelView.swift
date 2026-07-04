@@ -225,14 +225,14 @@ private struct ClipboardHistoryRow: View {
     @State private var deleteHovering = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 6) {
             Button(action: deleteAction) {
                 Image(systemName: "trash")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(deleteHovering ? Color.red : Color.black.opacity(0.48))
-                    .frame(width: 32, height: 42)
+                    .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
                             .fill(deleteHovering ? Color.red.opacity(0.1) : Color.black.opacity(0.055))
                     )
             }
@@ -242,7 +242,7 @@ private struct ClipboardHistoryRow: View {
             .onHover { deleteHovering = $0 }
 
             Button(action: copyAction) {
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     deviceIcon
 
                     Text(item.text)
@@ -264,9 +264,10 @@ private struct ClipboardHistoryRow: View {
                     }
                     .frame(width: 92, alignment: .trailing)
                 }
-                .padding(.horizontal, 10)
+                .padding(.leading, 0)
+                .padding(.trailing, 10)
                 .padding(.vertical, 8)
-                .frame(minHeight: 58)
+                .frame(minHeight: 54)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -293,14 +294,14 @@ private struct ClipboardHistoryRow: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(Color.black.opacity(0.055))
             if item.source == .android {
-                RayClipPhoneGlyph(size: 21, color: Color.black.opacity(0.54))
+                RayClipPhoneGlyph(size: 20, color: Color.black.opacity(0.54))
             } else {
                 Image(systemName: "macbook")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color.black.opacity(0.54))
             }
         }
-        .frame(width: 32, height: 42)
+        .frame(width: 36, height: 36)
     }
 }
 

@@ -11,6 +11,7 @@ struct SettingsView: View {
     @ObservedObject private var notch = NotchController.shared
     @ObservedObject private var fileTransfer = LocalFileTransferManager.shared
     @ObservedObject private var downloads = DownloadsManager.shared
+    @ObservedObject private var updaterManager = UpdaterManager.shared
     let forcePairPrompt: Bool
 
     @State private var launchAtLogin = false
@@ -612,6 +613,7 @@ struct SettingsView: View {
                     pairedDeviceNameSection
                 case .settings:
                     generalSection
+                    updatesSection
                 case .files:
                     fileSharingSection
                 case .privacy:
@@ -811,6 +813,35 @@ struct SettingsView: View {
                 get: { notch.soundEnabled },
                 set: { notch.setSoundEnabled($0) }
             ))
+        }
+    }
+
+    private var updatesSection: some View {
+        settingsSection("Updates", systemImage: "arrow.down.circle") {
+            settingToggle("Automatically check for updates",
+                          note: updaterManager.statusMessage,
+                          isOn: Binding(
+                get: { updaterManager.automaticallyChecksForUpdates },
+                set: { updaterManager.automaticallyChecksForUpdates = $0 }
+            ))
+            .disabled(!updaterManager.isSparkleAvailable)
+
+            Divider()
+
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Manual update check")
+                        .font(.subheadline.weight(.medium))
+                    Text(updaterManager.isSparkleAvailable ? "Look for a new Rayclip version now." : "Sparkle is not included in this build.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Check Now") {
+                    updaterManager.checkForUpdates()
+                }
+                .disabled(!updaterManager.canCheckForUpdates)
+            }
         }
     }
 

@@ -1,16 +1,16 @@
 # Graph Report - RayClip  (2026-07-04)
 
 ## Corpus Check
-- 94 files · ~244,051 words
+- 95 files · ~244,463 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1502 nodes · 3512 edges · 86 communities (71 shown, 15 thin omitted)
+- 1509 nodes · 3521 edges · 86 communities (71 shown, 15 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `02667a5b`
+- Built from commit: `4efe7a95`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,6 +37,7 @@
 - [[_COMMUNITY_Community 19|Community 19]]
 - [[_COMMUNITY_Community 20|Community 20]]
 - [[_COMMUNITY_Community 21|Community 21]]
+- [[_COMMUNITY_Community 22|Community 22]]
 - [[_COMMUNITY_Community 23|Community 23]]
 - [[_COMMUNITY_Community 24|Community 24]]
 - [[_COMMUNITY_Community 25|Community 25]]
@@ -127,19 +128,19 @@
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
-Nodes (34): Codable, DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int (+26 more)
+Nodes (32): DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int, Int64 (+24 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.07
 Nodes (35): Boolean, ByteArray, Int, Intent, JSONObject, List, Long, Pairing (+27 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.12
-Nodes (7): DispatchWorkItem, DownloadItem, NSImage, TimeInterval, NotchPanel, NSSound, NotchController
+Cohesion: 0.11
+Nodes (5): DownloadItem, NSImage, NotchPanel, NSSound, NotchController
 
 ### Community 3 - "Community 3"
 Cohesion: 0.07
-Nodes (28): Any, Bool, Data, Date, Int, Int64, NSImage, Pairing (+20 more)
+Nodes (29): Codable, Any, Bool, Data, Date, Int, Int64, NSImage (+21 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.09
@@ -155,7 +156,7 @@ Nodes (49): authorizeRoom(), base64url(), bearerEquals(), bearerToken(), broadca
 
 ### Community 7 - "Community 7"
 Cohesion: 0.06
-Nodes (19): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, Long, RayClipApi, Runnable (+11 more)
+Nodes (18): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, Long, RayClipApi, Runnable (+10 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.13
@@ -170,8 +171,8 @@ Cohesion: 0.10
 Nodes (15): Activity, Bundle, Context, String, Boolean, Context, String, Bundle (+7 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.11
-Nodes (15): ActivityOnboardingBinding, Bundle, Int, Bundle, Int, OnboardingActivity, Page, PageAdapter (+7 more)
+Cohesion: 0.10
+Nodes (16): ActivityOnboardingBinding, Bundle, Int, Bundle, Int, OnboardingActivity, Page, PageAdapter (+8 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.25
@@ -206,12 +207,16 @@ Cohesion: 0.26
 Nodes (5): AnyTransition, DispatchWorkItem, String, NSHapticFeedbackManager, NotchView
 
 ### Community 20 - "Community 20"
-Cohesion: 0.21
-Nodes (8): Bool, Date, Int, String, URL, ObservableObject, DownloadItem, DownloadsManager
+Cohesion: 0.13
+Nodes (12): Bool, Date, Int, String, URL, Bool, NSObject, ObservableObject (+4 more)
 
 ### Community 21 - "Community 21"
-Cohesion: 0.13
-Nodes (14): Binding, Any, Bool, Notification, NSApplication, NSApplicationDelegate, NSObject, NSPopover (+6 more)
+Cohesion: 0.14
+Nodes (13): Binding, Any, Bool, Notification, NSApplication, NSApplicationDelegate, NSPopover, NSStatusItem (+5 more)
+
+### Community 22 - "Community 22"
+Cohesion: 0.38
+Nodes (3): DispatchWorkItem, TimeInterval, Banner
 
 ### Community 23 - "Community 23"
 Cohesion: 0.21
@@ -250,8 +255,8 @@ Cohesion: 0.18
 Nodes (10): description, engines, node, name, private, scripts, check, start (+2 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.17
-Nodes (10): Identifiable, BatteryAlertPresentation, notch, pill, HomeContent, screenshot, String, Tab (+2 more)
+Cohesion: 0.15
+Nodes (11): Identifiable, BatteryAlertPresentation, notch, pill, HomeContent, screenshot, String, Tab (+3 more)
 
 ### Community 33 - "Community 33"
 Cohesion: 0.35
@@ -358,16 +363,16 @@ Cohesion: 0.47
 Nodes (4): Bool, Int, MacBatteryMonitor, Status
 
 ### Community 79 - "Community 79"
-Cohesion: 0.16
-Nodes (8): Bool, CGFloat, NSRect, NotchView, NSCoder, NSEvent, NSPanel, NotchPanel
+Cohesion: 0.17
+Nodes (7): Bool, NSRect, NotchView, NSCoder, NSEvent, NSPanel, NotchPanel
 
 ### Community 80 - "Community 80"
-Cohesion: 0.22
-Nodes (7): CGSize, URL, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard, NotchDropHostingView
+Cohesion: 0.19
+Nodes (8): CGFloat, CGSize, URL, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard, NotchDropHostingView
 
 ### Community 81 - "Community 81"
-Cohesion: 0.21
-Nodes (9): Equatable, Int, String, UUID, Banner, BatteryPill, Tone, charging (+1 more)
+Cohesion: 0.24
+Nodes (8): Equatable, Int, String, UUID, BatteryPill, Tone, charging, low
 
 ### Community 82 - "Community 82"
 Cohesion: 0.19
@@ -386,7 +391,7 @@ Cohesion: 0.15
 Nodes (12): CaseIterable, CGFloat, Self, Layout, Mode, choose, entering, SettingsTab (+4 more)
 
 ## Knowledge Gaps
-- **332 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+327 more)
+- **333 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+328 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -397,13 +402,13 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Why does `NotchController` connect `Community 2` to `Community 32`, `Community 79`, `Community 80`, `Community 81`, `Community 20`, `Community 22`?**
   _High betweenness centrality (0.038) - this node is a cross-community bridge._
-- **Why does `SettingsView` connect `Community 16` to `Community 85`, `Community 21`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Why does `SyncManager` connect `Community 3` to `Community 20`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `{ execFileSync }` to the rest of the system?**
-  _332 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _333 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.07123523622047244 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07314285714285715 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.07363253856942496 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10804597701149425 - nodes in this community are weakly interconnected._
