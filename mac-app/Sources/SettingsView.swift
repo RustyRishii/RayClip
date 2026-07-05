@@ -344,7 +344,7 @@ struct SettingsView: View {
             Circle()
                 .fill(syncManager.isPaired ? Color.green : Color.black.opacity(0.28))
                 .frame(width: 8, height: 8)
-            Text(syncManager.isPaired ? "Sync active" : "Not paired")
+            Text(syncManager.isPaired ? "Sync active" : "Ready to pair")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Color.black.opacity(0.48))
         }
@@ -357,7 +357,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 22) {
                 heroCopy(
                     title: "Welcome to Rayclip",
-                    subtitle: "Pair your Android once and sync clipboard, screenshots & share files seamlessly"
+                    subtitle: "Connect your Android once to instantly sync your clipboard, screenshots, and files."
                 )
 
                 VStack(alignment: .leading, spacing: 14) {
@@ -408,13 +408,13 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 heroCopy(
                     title: "Welcome to Rayclip",
-                    subtitle: "Pair your Android once and sync clipboard, screenshots & share files seamlessly"
+                    subtitle: "Connect your Android once to instantly sync your clipboard, screenshots, and files."
                 )
 
                 Button {
                     Task { working = true; await syncManager.generateCode(); working = false }
                 } label: {
-                    actionPillLabel("Scan QR code with the Android app", systemImage: "qrcode")
+                    actionPillLabel("Scan with the Rayclip Android app", systemImage: "qrcode")
                 }
                 .buttonStyle(.plain)
                 .disabled(working)
@@ -653,9 +653,9 @@ struct SettingsView: View {
     private var deviceNameField: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("This device's name").font(.subheadline).fontWeight(.medium)
+                Text("This Mac's name").font(.subheadline).fontWeight(.medium)
                 Spacer()
-                Button(editingDeviceName ? "Save" : "Edit") {
+                Button(editingDeviceName ? "Save" : "Rename") {
                     if editingDeviceName {
                         saveDeviceName()
                     } else {
@@ -682,7 +682,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.red)
             }
-            Text("Shown on your phone when a clip arrives.")
+            Text("This name appears on your Android device.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -751,7 +751,7 @@ struct SettingsView: View {
                             }
                         }
                         .onSubmit { if canSaveDeviceName { saveDeviceName() } }
-                    Button(editingDeviceName ? "Save" : "Edit") {
+                    Button(editingDeviceName ? "Save" : "Rename") {
                         if editingDeviceName {
                             saveDeviceName()
                         } else {
@@ -768,7 +768,7 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.red)
                 }
-                Text("Shown on your phone when a clip arrives.")
+                Text("This name appears on your Android device.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
