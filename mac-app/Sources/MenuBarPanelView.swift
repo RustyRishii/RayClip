@@ -6,6 +6,7 @@ struct MenuBarPanelView: View {
     @ObservedObject var syncManager: SyncManager
 
     @State private var searchText = ""
+    @State private var showClearHistoryConfirmation = false
 
     private var filteredHistory: [ClipboardHistoryItem] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -39,6 +40,15 @@ struct MenuBarPanelView: View {
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .tint(Color.black)
         .foregroundStyle(Color.black)
+        .alert("Clear clipboard history?", isPresented: $showClearHistoryConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Clear All", role: .destructive) {
+                syncManager.clearClipboardHistory()
+                searchText = ""
+            }
+        } message: {
+            Text("This will permanently remove every saved clipboard item from Rayclip on this Mac.")
+        }
     }
 
     // MARK: Header
@@ -64,6 +74,15 @@ struct MenuBarPanelView: View {
             Spacer()
 
             HStack(spacing: 8) {
+                PanelIconButton(
+                    systemImage: "trash",
+                    title: "Clear all clipboard history",
+                    tint: Color.red,
+                    isDestructive: true,
+                    isEnabled: !syncManager.clipboardHistory.isEmpty
+                ) {
+                    showClearHistoryConfirmation = true
+                }
                 PanelIconButton(systemImage: "slider.horizontal.3", title: "Settings") {
                     openSettingsWindow()
                 }
@@ -308,6 +327,9 @@ private struct ClipboardHistoryRow: View {
 private struct PanelIconButton: View {
     let systemImage: String
     let title: String
+    var tint: Color = Color.black.opacity(0.66)
+    var isDestructive = false
+    var isEnabled = true
     let action: () -> Void
 
     @State private var hovering = false
@@ -316,16 +338,25 @@ private struct PanelIconButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Color.black.opacity(0.66))
+                .foregroundStyle(isEnabled ? tint : Color.black.opacity(0.22))
                 .frame(width: 34, height: 30)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(hovering ? Color.black.opacity(0.1) : Color.black.opacity(0.04))
+                        .fill(buttonBackground)
                 )
         }
         .buttonStyle(.plain)
         .focusable(false)
+        .disabled(!isEnabled)
         .help(title)
-        .onHover { hovering = $0 }
+        .onHover { hovering = isEnabled && $0 }
+    }
+
+    private var buttonBackground: Color {
+        guard isEnabled else { return Color.black.opacity(0.035) }
+        if isDestructive {
+            return hovering ? Color.red.opacity(0.14) : Color.red.opacity(0.07)
+        }
+        return hovering ? Color.black.opacity(0.1) : Color.black.opacity(0.04)
     }
 }

@@ -1,16 +1,16 @@
-# Graph Report - RayClip  (2026-07-04)
+# Graph Report - RayClip  (2026-07-10)
 
 ## Corpus Check
-- 156 files · ~283,362 words
+- 126 files · ~263,506 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1577 nodes · 3528 edges · 146 communities (129 shown, 17 thin omitted)
+- 1547 nodes · 3529 edges · 116 communities (100 shown, 16 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d47d5e18`
+- Built from commit: `386fbd22`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -57,6 +57,7 @@
 - [[_COMMUNITY_Community 39|Community 39]]
 - [[_COMMUNITY_Community 40|Community 40]]
 - [[_COMMUNITY_Community 41|Community 41]]
+- [[_COMMUNITY_Community 42|Community 42]]
 - [[_COMMUNITY_Community 43|Community 43]]
 - [[_COMMUNITY_Community 44|Community 44]]
 - [[_COMMUNITY_Community 45|Community 45]]
@@ -96,15 +97,13 @@
 - [[_COMMUNITY_Community 84|Community 84]]
 - [[_COMMUNITY_Community 85|Community 85]]
 - [[_COMMUNITY_Community 86|Community 86]]
-- [[_COMMUNITY_Community 87|Community 87]]
-- [[_COMMUNITY_Community 88|Community 88]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `LocalFileTransferManager` - 106 edges
 2. `MainActivity` - 77 edges
 3. `NotchController` - 69 edges
-4. `LocalFileTransfer` - 63 edges
-5. `SyncManager` - 63 edges
+4. `SyncManager` - 64 edges
+5. `LocalFileTransfer` - 63 edges
 6. `ClipboardSyncService` - 45 edges
 7. `String` - 35 edges
 8. `Bool` - 31 edges
@@ -126,7 +125,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (146 total, 17 thin omitted)
+## Communities (116 total, 16 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
@@ -141,7 +140,7 @@ Cohesion: 0.11
 Nodes (5): DownloadItem, NSImage, NotchPanel, NSSound, NotchController
 
 ### Community 3 - "Community 3"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (29): Codable, Any, Bool, Data, Date, Int, Int64, NSImage (+21 more)
 
 ### Community 4 - "Community 4"
@@ -193,7 +192,7 @@ Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.14
+Cohesion: 0.16
 Nodes (15): AttributedString, Left, Bool, Content, NSImage, String, SyncManager, Void (+7 more)
 
 ### Community 17 - "Community 17"
@@ -205,8 +204,8 @@ Cohesion: 0.18
 Nodes (8): Canvas, Float, Int, ValueAnimator, BubbleView, Result, State, Drawable
 
 ### Community 19 - "Community 19"
-Cohesion: 0.13
-Nodes (16): AnyTransition, ButtonStyle, Bool, Content, DispatchWorkItem, DownloadItem, String, Void (+8 more)
+Cohesion: 0.22
+Nodes (6): AnyTransition, DispatchWorkItem, String, NotchController, NSHapticFeedbackManager, NotchView
 
 ### Community 20 - "Community 20"
 Cohesion: 0.13
@@ -225,8 +224,8 @@ Cohesion: 0.21
 Nodes (5): RayClipApi, String, Listener, RayClipSseClient, HttpURLConnection
 
 ### Community 24 - "Community 24"
-Cohesion: 0.22
-Nodes (13): Configuration, Color, Int, NSImage, TimeInterval, AndroidPhoneGlyph, BatteryAlertPill, BatteryPillRing (+5 more)
+Cohesion: 0.13
+Nodes (23): ButtonStyle, Configuration, Bool, Color, Content, DownloadItem, Int, NSImage (+15 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.15
@@ -281,8 +280,8 @@ Cohesion: 0.15
 Nodes (12): 10. Current git state (at handoff), 12. Gotchas cheat-sheet, 1. What RayClip is, 2. Architecture at a glance, 3. Repo layout, 5. Crypto & pairing (`PROTOCOL.md` has the exact format), 6. Peer presence — REMOVED (deliberately), 9. What currently works (shipped) (+4 more)
 
 ### Community 38 - "Community 38"
-Cohesion: 0.29
-Nodes (7): ClipboardHistoryItem, String, SyncManager, Void, ClipboardHistoryRow, MenuBarPanelView, PanelIconButton
+Cohesion: 0.25
+Nodes (8): ClipboardHistoryItem, Color, String, SyncManager, Void, ClipboardHistoryRow, MenuBarPanelView, PanelIconButton
 
 ### Community 39 - "Community 39"
 Cohesion: 0.40
@@ -395,17 +394,17 @@ Nodes (13): CaseIterable, CGFloat, Self, Layout, Mode, choose, entering, Setting
 ## Knowledge Gaps
 - **338 isolated node(s):** `fs`, `path`, `{ execFileSync }`, `out`, `colors` (+333 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `NotchController` connect `Community 2` to `Community 32`, `Community 79`, `Community 80`, `Community 81`, `Community 20`, `Community 22`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
-- **Why does `SyncManager` connect `Community 3` to `Community 20`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `SettingsView` connect `Community 16` to `Community 3`, `Community 85`, `Community 21`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **What connects `fs`, `path`, `{ execFileSync }` to the rest of the system?**
   _338 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**

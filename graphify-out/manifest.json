@@ -50,8 +50,8 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/MenuBarPanelView.swift": {
-    "mtime": 1783182992.2553213,
-    "ast_hash": "5a0fe9ee8b52ea9cd43d06fe4888ded5",
+    "mtime": 1783687181.0516474,
+    "ast_hash": "da421bb24a6774d62187352b441b593d",
     "semantic_hash": ""
   },
   "mac-app/Sources/NotchController.swift": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "mac-app/Sources/SyncManager.swift": {
-    "mtime": 1783156121.7915528,
-    "ast_hash": "3d1b07d02d2f687daf64db889a96a572",
+    "mtime": 1783687157.144366,
+    "ast_hash": "876359596dd65c8225ea16653ca583ca",
     "semantic_hash": ""
   },
   "mac-app/build.sh": {
@@ -340,53 +340,53 @@
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128.png": {
-    "mtime": 1783242861.202126,
-    "ast_hash": "dac499623097c5a8e1e334670b4bdee7",
+    "mtime": 1783687264.5622597,
+    "ast_hash": "cd42477540d321bc5f2e683cf066b8ef",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_128x128@2x.png": {
-    "mtime": 1783242861.205167,
-    "ast_hash": "2a19014855a25feb484c30b604000969",
+    "mtime": 1783687264.565218,
+    "ast_hash": "212d174d934298f18a4161af5ecba159",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16.png": {
-    "mtime": 1783242861.1976671,
-    "ast_hash": "160a80a775c49bf34f617f5c2eb465df",
+    "mtime": 1783687264.5566368,
+    "ast_hash": "44c625724d0060752f9c1f01814f80da",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_16x16@2x.png": {
-    "mtime": 1783242861.199016,
-    "ast_hash": "130811284ee1e0bca616fd1c72736696",
+    "mtime": 1783687264.5581899,
+    "ast_hash": "90096f0bea652552f0e9fc69d927b557",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256.png": {
-    "mtime": 1783242861.207818,
-    "ast_hash": "2a19014855a25feb484c30b604000969",
+    "mtime": 1783687264.5681036,
+    "ast_hash": "212d174d934298f18a4161af5ecba159",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_256x256@2x.png": {
-    "mtime": 1783242861.2173867,
-    "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
+    "mtime": 1783687264.5762281,
+    "ast_hash": "053d2ec8804b04fa816fcd7ccf1644dd",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32.png": {
-    "mtime": 1783242861.1996737,
-    "ast_hash": "130811284ee1e0bca616fd1c72736696",
+    "mtime": 1783687264.5593052,
+    "ast_hash": "90096f0bea652552f0e9fc69d927b557",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_32x32@2x.png": {
-    "mtime": 1783242861.2006364,
-    "ast_hash": "cd49d114472cb4dee04b08296bea6093",
+    "mtime": 1783687264.5606093,
+    "ast_hash": "7830261c73844c9a12cf5f2624973634",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512.png": {
-    "mtime": 1783242861.2263584,
-    "ast_hash": "6ca1666e9f877a54d82525a6513fcea4",
+    "mtime": 1783687264.5842931,
+    "ast_hash": "053d2ec8804b04fa816fcd7ccf1644dd",
     "semantic_hash": ""
   },
   "mac-app/Packaging/RayClip.iconset/icon_512x512@2x.png": {
-    "mtime": 1783242861.2663302,
-    "ast_hash": "382933078bc9e3961220fb8ddbba6c03",
+    "mtime": 1783687264.6161609,
+    "ast_hash": "c044a701735a1abcb0fa50e739aabdfe",
     "semantic_hash": ""
   },
   "mac-app/Packaging/dmg-background.png": {
@@ -417,11 +417,6 @@
   "website/public/window.svg": {
     "mtime": 1781288612.1733282,
     "ast_hash": "a2760511c65806022ad20adf74370ff3",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Resources/dragon-studio-notification-click-sound-455421.mp3": {
-    "mtime": 1783242861.334012,
-    "ast_hash": "01eb6e1f258ea48927fd5d16642052b3",
     "semantic_hash": ""
   },
   "mac-app/Sources/MacBatteryMonitor.swift": {
@@ -785,7 +780,7 @@
     "semantic_hash": ""
   },
   "design-concepts/rayclip-macos-hig.html": {
-    "mtime": 1783231742.7486148,
+    "mtime": 1783323110.0593245,
     "ast_hash": "7d0c39ab2a6d2adf1eac320431bb7d63",
     "semantic_hash": ""
   },
@@ -795,7 +790,7 @@
     "semantic_hash": ""
   },
   "design-concepts/rayclip-ui-redesign.html": {
-    "mtime": 1783231742.7485998,
+    "mtime": 1783323110.059254,
     "ast_hash": "5a83d4c15a7ca2010adaaeaee3333165",
     "semantic_hash": ""
   },
@@ -817,156 +812,6 @@
   "mac-app/Sources/UpdaterManager.swift": {
     "mtime": 1783184466.6423738,
     "ast_hash": "e0f87e12d6e825cacd32b438d0fe282d",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUAppcastSigningValidationStatus.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "bb3273d6e05f18ea0a8dcdbb174486fa",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUDownloadData.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "2253a85ecbfdb5a0c122522fc73ddeba",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "17a523cb91bd43a4030d8f7fce244af3",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUserDriver.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "2e4aadd071c70380d4408eae58b1e7cd",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUserDriverDelegate.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "b6020064654d6b0ab4417c030d86f541",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdateCheck.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "d3eae3b2bb387084ab4a8dbfb8a8dc1b",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdatePermissionRequest.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "07f697dc10364517e5b4dec9c60efbd6",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdater.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "21695ba573c310bd0e3cb406c693a7f8",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdaterDelegate.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "a7fd54212e1be7a281021c0ef399b01d",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdaterSettings.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "1879066415091e3893bff24185cd3c5b",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUserDriver.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "647743577f0163abbd69394486e482fc",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUserUpdateState.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "451f1bf381368e4c7ba280366b479054",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUAppcast.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "594620370bd09fa0e7b824837ce39bff",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUAppcastItem.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "61391d38835b7062b54e901e2b9d0065",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUErrors.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "98ffe6e379888291e5cc94efcc50510c",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUExport.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "553cf08c503c652c38ebc7d0b8698a2a",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUStandardVersionComparator.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "c4c4712ca0166060c75ead536e7e05bd",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUUpdatePermissionResponse.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "0e957bb5fd7af4ce6a0a73ed2da749de",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUUpdater.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "fa4233a68deec2de66fe0a3cf9384bb7",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUUpdaterDelegate.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "21fa859ed39eb48d876021cbc70c84b6",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUVersionComparisonProtocol.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "12375e2fb793c0a38812cdfd9664dba2",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUVersionDisplayProtocol.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "c59d7a3d09954c7f99a558a583a81cbc",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/Sparkle.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "9ea13980f1b8448b14228a4dfca842eb",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUAppcastItemStateResolver.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "e4e2d0971eb4d7786f6543be0569a1bf",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUGentleUserDriverReminders.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "14d64b215204a86e98d31576860bff2f",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUInstallationType.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "0fa81896c2725800806c8a77d5869f8f",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUStandardUserDriver+Private.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "f65d2eb42c9c921196334005e9059bcb",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUUserAgent+Private.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "97619ae8ccb593445294a8ac36b1414e",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SUAppcastItem+Private.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "08e7a0e77df808796fc32ad46cef0678",
-    "semantic_hash": ""
-  },
-  "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SUInstallerLauncher+Private.h": {
-    "mtime": 1782963472.0,
-    "ast_hash": "1cb6a6b54daa7c73b440ccdf1b5df58e",
     "semantic_hash": ""
   },
   "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUAppcastSigningValidationStatus.h": {

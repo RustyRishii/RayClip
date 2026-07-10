@@ -833,6 +833,16 @@ final class SyncManager: ObservableObject {
     }
 
     @MainActor
+    func clearClipboardHistory() {
+        guard !clipboardHistory.isEmpty || !lastClipText.isEmpty else { return }
+        clipboardHistory.removeAll()
+        saveClipboardHistory()
+        lastClipText = ""
+        lastClipDeviceName = ""
+        lastClipDate = nil
+    }
+
+    @MainActor
     private func recordLastClip(text: String, deviceName: String, source: ClipboardHistoryItem.Source) {
         lastClipText = text
         lastClipDeviceName = deviceName
