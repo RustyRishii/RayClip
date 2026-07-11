@@ -1,0 +1,25 @@
+{
+  "name": "rayclip-launch-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "browser:ensure": "remotion browser ensure",
+    "render": "npm run browser:ensure && remotion render src/index.ts RayclipLaunch out/rayclip-launch.mp4 --codec=h264 --crf=16 --concurrency=1",
+    "render:local-chrome": "remotion render src/index.ts RayclipLaunch out/rayclip-launch.mp4 --codec=h264 --crf=16 --concurrency=1 --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'",
+    "render:preview": "npm run browser:ensure && remotion render src/index.ts RayclipLaunch out/rayclip-launch-preview.mp4 --codec=h264 --crf=24 --scale=0.5 --concurrency=1",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/media": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

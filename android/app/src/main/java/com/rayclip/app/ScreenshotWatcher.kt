@@ -14,16 +14,14 @@ import com.rayclip.app.settings.RayClipSettings
 import com.rayclip.app.util.RayClipCrypto
 
 /**
- * Watches MediaStore for new screenshots and (per the user's chosen mode) syncs
- * them to the paired device. This is plain public Android — a ContentObserver on
- * the images collection, filtered to the Screenshots bucket — the same mechanism
- * Gboard uses for its "share screenshot" chip. No special/system permission.
+ * Watches MediaStore for new screenshots and syncs them according to the user's mode.
  *
- *  - AUTO    → read, try paired LAN delivery, fall back to encrypted relay.
- *  - ONE_TAP → post a notification with a "Send" action; we send only on tap.
- *  - OFF     → not registered.
+ * AUTO    -> read, try paired LAN delivery, fall back to encrypted relay.
+ * ONE_TAP -> post a notification with a "Send" action; send only on tap.
+ * OFF     -> not registered.
  *
- * Hosted by ClipboardSyncService (which is already a running foreground service).
+ * Android cannot provide this through the Photo Picker or Sharesheet because the whole
+ * point is to notice screenshots automatically after the user opts in.
  */
 class ScreenshotWatcher(
     private val context: Context,
@@ -48,7 +46,6 @@ class ScreenshotWatcher(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, obs
         )
         observer = obs
-        // Baseline the latest id once so we never resend the existing library.
         Handler(ht.looper).post { baselineIfNeeded() }
         Log.d(TAG, "Screenshot watcher started.")
     }
@@ -87,7 +84,8 @@ class ScreenshotWatcher(
         val bytes = try {
             context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         } catch (e: Exception) {
-            Log.w(TAG, "Read screenshot failed: ${e.message}"); null
+            Log.w(TAG, "Read screenshot failed: ${e.message}")
+            null
         } ?: return
 
         if (bytes.size > MAX_IMAGE_BYTES) {
@@ -114,8 +112,6 @@ class ScreenshotWatcher(
 
     private fun postScreenshotViaServer(bytes: ByteArray, contentType: String, pairing: Pairing) {
         val ciphertext = RayClipCrypto.encryptBytes(bytes, pairing.roomKey) ?: return
-        // A tiny encrypted thumbnail rides along so the Mac's notch can show a
-        // preview without fetching the full image (which stays on-demand).
         val thumbnail = makeThumbnail(bytes)?.let { RayClipCrypto.encryptBytes(it, pairing.roomKey) }
         api.postImage(
             roomId = pairing.roomId,
@@ -154,10 +150,12 @@ class ScreenshotWatcher(
         ""
     }
 
-    /** Downscale to a small JPEG (~a few KB) for the Mac notch preview. */
+    /** Downscale to a small JPEG for the Mac notch preview. */
     private fun makeThumbnail(bytes: ByteArray): ByteArray? = try {
         val full = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        if (full == null) null else {
+        if (full == null) {
+            null
+        } else {
             val maxDim = 240
             val scale = minOf(maxDim.toFloat() / full.width, maxDim.toFloat() / full.height, 1f)
             val w = (full.width * scale).toInt().coerceAtLeast(1)
@@ -170,7 +168,8 @@ class ScreenshotWatcher(
             out.toByteArray()
         }
     } catch (e: Exception) {
-        Log.w(TAG, "Thumbnail failed: ${e.message}"); null
+        Log.w(TAG, "Thumbnail failed: ${e.message}")
+        null
     }
 
     private fun queryLatestScreenshot(): Screenshot? {
@@ -183,7 +182,10 @@ class ScreenshotWatcher(
         )
         return try {
             context.contentResolver.query(
-                collection, projection, null, null,
+                collection,
+                projection,
+                null,
+                null,
                 "${MediaStore.Images.Media._ID} DESC",
             )?.use { c ->
                 val idCol = c.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
@@ -202,7 +204,8 @@ class ScreenshotWatcher(
                 null
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Query screenshots failed: ${e.message}"); null
+            Log.w(TAG, "Query screenshots failed: ${e.message}")
+            null
         }
     }
 
@@ -212,15 +215,14 @@ class ScreenshotWatcher(
         val fileName = name.lowercase()
         val hay = "$rel $dataPath $fileName"
 
-        // Ignore files that Rayclip itself received/saved (prevents screenshot echo loops).
         if (hay.contains("rayclip")) return false
 
         val hasScreenshotToken =
             fileName.contains("screenshot") ||
-            fileName.contains("screen_shot") ||
-            fileName.contains("screen-shot") ||
-            rel.contains("screenshot") ||
-            dataPath.contains("/screenshots/")
+                fileName.contains("screen_shot") ||
+                fileName.contains("screen-shot") ||
+                rel.contains("screenshot") ||
+                dataPath.contains("/screenshots/")
 
         return hasScreenshotToken
     }
@@ -229,7 +231,6 @@ class ScreenshotWatcher(
 
     companion object {
         private const val TAG = "RayclipShot"
-        // Keep under the server's image body limit, with headroom for base64 growth.
         private const val MAX_IMAGE_BYTES = 5 * 1024 * 1024
     }
 }

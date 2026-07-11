@@ -688,8 +688,8 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="56dp"
                                     android:gravity="center"
-                                    android:textAllCaps="false"
-                                    android:text="@string/screenshot_mode_off" />
+                                    android:text="@string/screenshot_mode_off"
+                                    android:textAllCaps="false" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotOneTap"
@@ -697,8 +697,8 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="56dp"
                                     android:gravity="center"
-                                    android:textAllCaps="false"
-                                    android:text="@string/screenshot_mode_one_tap" />
+                                    android:text="@string/screenshot_mode_one_tap"
+                                    android:textAllCaps="false" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotAuto"
@@ -706,9 +706,10 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="56dp"
                                     android:gravity="center"
-                                    android:textAllCaps="false"
-                                    android:text="@string/screenshot_mode_auto" />
+                                    android:text="@string/screenshot_mode_auto"
+                                    android:textAllCaps="false" />
                             </com.google.android.material.button.MaterialButtonToggleGroup>
+
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 

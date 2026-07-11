@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+  <rect width="1920" height="1080" fill="#050505"/>
+  <circle cx="960" cy="438" r="205" fill="none" stroke="#242424" stroke-width="2"/>
+  <circle cx="960" cy="438" r="145" fill="none" stroke="#171717" stroke-width="2"/>
+  <text x="960" y="418" text-anchor="middle" fill="#fff" font-family="Inter,Helvetica,Arial,sans-serif" font-size="94" font-weight="850">Move without thinking.</text>
+  <text x="960" y="510" text-anchor="middle" fill="#aaa" font-family="Inter,Helvetica,Arial,sans-serif" font-size="40" font-weight="600">Clipboard · Files · Screenshots · Battery</text>
+  <rect x="699" y="626" width="522" height="92" rx="46" fill="#fff"/>
+  <text x="960" y="687" text-anchor="middle" fill="#050505" font-family="Inter,Helvetica,Arial,sans-serif" font-size="36" font-weight="800">Rayclip for Android + macOS</text>
+</svg>

@@ -16,7 +16,7 @@ object RayClipSettings {
     private const val KEY_LAST_SCREENSHOT_ID = "last_screenshot_id"
     private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
 
-    /** OFF = ignore screenshots · ONE_TAP = notify with a Send action · AUTO = send silently. */
+    /** OFF = ignore screenshots, ONE_TAP = notify with Send, AUTO = send silently. */
     const val SCREENSHOT_OFF = "off"
     const val SCREENSHOT_ONE_TAP = "one_tap"
     const val SCREENSHOT_AUTO = "auto"

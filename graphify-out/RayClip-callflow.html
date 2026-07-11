@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>RayClip — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 1547 nodes, 3529 edges, 116 communities. Commit: 386fbd2</p>
+<p class="subtitle">Generated from graphify knowledge graph: 1662 nodes, 3621 edges, 155 communities. Commit: 75f6181</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -90,7 +90,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 flowchart LR
     EXTRACT_PIPELINE_5F350230("Extraction Pipeline<br/><small>488 nodes</small>")
     class EXTRACT_PIPELINE_5F350230 module;
-    BUILD_GRAPH_321CBB04("Graph Build<br/><small>76 nodes</small>")
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>116 nodes</small>")
     class BUILD_GRAPH_321CBB04 module;
     ANALYSIS_CLUSTERING_C79796DA("Analysis &amp; Clustering<br/><small>47 nodes</small>")
     class ANALYSIS_CLUSTERING_C79796DA module;
@@ -98,13 +98,13 @@ flowchart LR
     class OUTPUTS_DOCS_ED82387C module;
     CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>31 nodes</small>")
     class CLI_SKILLS_9964CBB8 module;
-    INGEST_CACHE_UPDATE_FF457338("Ingestion &amp; Updates<br/><small>96 nodes</small>")
+    INGEST_CACHE_UPDATE_FF457338("Ingestion &amp; Updates<br/><small>129 nodes</small>")
     class INGEST_CACHE_UPDATE_FF457338 module;
     SERVE_API_35EC8E86("Serving API<br/><small>31 nodes</small>")
     class SERVE_API_35EC8E86 module;
     SECURITY_GLOBAL_5B9C6A04("Security &amp; Global Graph<br/><small>52 nodes</small>")
     class SECURITY_GLOBAL_5B9C6A04 module;
-    COMMUNITY_0_B056AD3D("Community 0<br/><small>126 nodes</small>")
+    COMMUNITY_0_B056AD3D("Community 0<br/><small>127 nodes</small>")
     class COMMUNITY_0_B056AD3D module;
     COMMUNITY_6_7D637A07("Community 6<br/><small>51 nodes</small>")
     class COMMUNITY_6_7D637A07 module;
@@ -116,7 +116,7 @@ flowchart LR
     class COMMUNITY_2_8C8DF7B9 module;
     COMMUNITY_24_ECF60D36("Community 24<br/><small>30 nodes</small>")
     class COMMUNITY_24_ECF60D36 module;
-    OTHER_D0941E68("Other<br/><small>405 nodes</small>")
+    OTHER_D0941E68("Other<br/><small>446 nodes</small>")
     class OTHER_D0941E68 module;
     COMMUNITY_2_8C8DF7B9 -->|method x49| OTHER_D0941E68
     OTHER_D0941E68 -->|references x19| COMMUNITY_2_8C8DF7B9
@@ -127,9 +127,9 @@ flowchart LR
     OTHER_D0941E68 -->|contains x4| COMMUNITY_16_BD3EE841
     OTHER_D0941E68 -->|implements x3| COMMUNITY_0_B056AD3D
     OTHER_D0941E68 -->|implements x3| INGEST_CACHE_UPDATE_FF457338
+    COMMUNITY_0_B056AD3D -->|implements x2| INGEST_CACHE_UPDATE_FF457338
     COMMUNITY_16_BD3EE841 -->|method x2| INGEST_CACHE_UPDATE_FF457338
     EXTRACT_PIPELINE_5F350230 -->|inherits| COMMUNITY_16_BD3EE841
-    COMMUNITY_0_B056AD3D -->|implements| INGEST_CACHE_UPDATE_FF457338
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -146,7 +146,7 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Extraction Pipeline</td><td>488</td><td><code>1, 7, 4, 17, 10, 11, 82, 12, 14, 18, 23, 28, 27, 29, 84, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>76</td><td><code>13, 15, 31, 62, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>47</td><td><code>65, 25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>96</td><td><code>3, 69, 72, 75, 86</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>52</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>126</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 16</td><td>32</td><td><code>16</code></td></tr><tr><td>Community 2</td><td>30</td><td><code>2</code></td></tr><tr><td>Community 24</td><td>30</td><td><code>24</code></td></tr><tr><td>Other</td><td>405</td><td><code>20, 21, 79, 80, 59, 19, 30, 81, 26, 22, 33, 85, 32, 37, 60, 38, 61, 63, 35, 78, 39, 40, 58, 66, 45, 47, 67, 68, 83, 42, 51, 73, 46, 48, 49, 50, 55, 56, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 53, 57, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99</code></td></tr>
+      <tr><td>Extraction Pipeline</td><td>488</td><td><code>1, 7, 4, 17, 10, 11, 82, 12, 22, 18, 23, 28, 27, 144, 84, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>116</td><td><code>13, 146, 15, 148, 31, 62, 152, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>47</td><td><code>65, 25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>129</td><td><code>3, 145, 149, 69, 72, 150, 75, 86, 151</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>52</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>127</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 16</td><td>32</td><td><code>16</code></td></tr><tr><td>Community 2</td><td>30</td><td><code>2</code></td></tr><tr><td>Community 24</td><td>30</td><td><code>24</code></td></tr><tr><td>Other</td><td>446</td><td><code>20, 21, 79, 80, 59, 19, 30, 81, 26, 147, 33, 85, 32, 37, 60, 38, 61, 63, 153, 35, 78, 39, 40, 58, 66, 45, 47, 67, 68, 83, 14, 154, 29, 51, 73, 46, 48, 49, 50, 55, 56, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 42, 53, 57, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99</code></td></tr>
     </table>
   </div>
   <div class="card">
@@ -158,7 +158,7 @@ flowchart LR
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>1547 nodes · 3529 edges · 116 communities (100 shown, 16 thin omitted)</li>
+      <li>1662 nodes · 3621 edges · 155 communities (135 shown, 20 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `LocalFileTransferManager` - 106 edges</li>
@@ -529,67 +529,65 @@ flowchart LR
 
 <!-- ====== 3. Graph Build ====== -->
 <h2 id="build-graph">3. Graph Build</h2>
-<p>Graph Build groups implementation around website, packagejson, tsconfigjson, server, mostly in website/package.json, website/tsconfig.json, server/package.json. This section covers 76 nodes and 68 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Graph Build groups implementation around packagejson, website, tsconfigjson, video, mostly in website/package.json, Video/package.json, website/tsconfig.json. This section covers 116 nodes and 105 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Graph Build (76 nodes, 68 edges)
-    subgraph build_graph_server_package_json_32d183a2["server/package.json"]
-        server_package_3c8ec87f("package.json")
-        server_package_description_43ca1f79("description<br/><small>server/package.json</small>")
-        server_package_engines_d399cfb5("engines<br/><small>server/package.json</small>")
-        server_package_name_c656dccf("name<br/><small>server/package.json</small>")
-        server_package_private_2157a0bd("private<br/><small>server/package.json</small>")
-        server_package_scripts_036d50fd("scripts<br/><small>server/package.json</small>")
-        server_package_type_17f7f6d0("type<br/><small>server/package.json</small>")
-        server_package_version_747c6147("version<br/><small>server/package.json</small>")
-        server_package_scripts_check_41f42b31("check<br/><small>server/package.json</small>")
-        server_package_scripts_start_d4f102c0("start<br/><small>server/package.json</small>")
+    %% Section: Graph Build (116 nodes, 105 edges)
+    subgraph build_graph_Video_package_json_d51ed21f["Video/package.json"]
+        video_package_19119913("package.json")
+        video_package_dependencies_523ea233("dependencies<br/><small>Video/package.json</small>")
+        video_package_devdependencies_53f43dd4("devDependencies<br/><small>Video/package.json</small>")
+        video_package_name_d3794e41("name<br/><small>Video/package.json</small>")
+        video_package_private_1e3cfebf("private<br/><small>Video/package.json</small>")
+        video_package_scripts_280f2ad3("scripts<br/><small>Video/package.json</small>")
+        video_package_version_7ca26217("version<br/><small>Video/package.json</small>")
+        video_package_scripts_browser_ensure_741585e0("browser:ensure<br/><small>Video/package.json</small>")
+        video_package_scripts_render_be3d787b("render<br/><small>Video/package.json</small>")
+        video_package_scripts_render_local_chrome_72f84713("render:local-chrome<br/><small>Video/package.json</small>")
+        video_package_scripts_render_preview_9bf5f81d("render:preview<br/><small>Video/package.json</small>")
     end
     subgraph build_graph_mac_app_build_sh_16584eeb["mac-app/build.sh"]
         mac_app_build_f88a418c("build.sh")
         mac_app_build_macosx_deployment_target_6d87ad2a("MACOSX_DEPLOYMENT_TARGET<br/><small>mac-app/build.sh</small>")
-        users_rishikeshbidkar_projects_rayclip_mac_app_b_2a0d74da("build.sh script<br/><small>mac-app/build.sh</small>")
     end
     subgraph build_graph_website_package_json_e37a0250["website/package.json"]
         website_package_devdependencies_47b832c9("devDependencies<br/><small>website/package.json</small>")
         website_package_dependencies_b5666502("dependencies<br/><small>website/package.json</small>")
-        website_package_d7036a18("package.json")
     end
-    readme_rayclip_7cdaf3d9("RayClip<br/><small>README.md</small>")
+    video_tsconfig_compileroptions_8334abe3("compilerOptions<br/><small>Video/tsconfig.json</small>")
+    server_package_3c8ec87f("package.json")
     website_tsconfig_compileroptions_f3751e4e("compilerOptions<br/><small>website/tsconfig.json</small>")
     mac_app_build_f88a418c -->|defines| mac_app_build_macosx_deployment_target_6d87ad2a
-    mac_app_build_f88a418c -->|contains| users_rishikeshbidkar_projects_rayclip_mac_app_b_2a0d74da
-    server_package_3c8ec87f -->|contains| server_package_description_43ca1f79
-    server_package_3c8ec87f -->|contains| server_package_engines_d399cfb5
-    server_package_3c8ec87f -->|contains| server_package_name_c656dccf
-    server_package_3c8ec87f -->|contains| server_package_private_2157a0bd
-    server_package_3c8ec87f -->|contains| server_package_scripts_036d50fd
-    server_package_3c8ec87f -->|contains| server_package_type_17f7f6d0
-    server_package_3c8ec87f -->|contains| server_package_version_747c6147
-    server_package_scripts_036d50fd -->|contains| server_package_scripts_check_41f42b31
-    server_package_scripts_036d50fd -->|contains| server_package_scripts_start_d4f102c0
-    website_package_d7036a18 -->|contains| website_package_dependencies_b5666502
-    website_package_d7036a18 -->|contains| website_package_devdependencies_47b832c9
-    %% Omitted for readability: 58 nodes, 0 edges
-    class server_package_3c8ec87f function;
-    class server_package_description_43ca1f79 function;
-    class server_package_engines_d399cfb5 function;
-    class server_package_name_c656dccf function;
-    class server_package_private_2157a0bd function;
-    class server_package_scripts_036d50fd function;
-    class server_package_type_17f7f6d0 function;
-    class server_package_version_747c6147 function;
-    class server_package_scripts_check_41f42b31 function;
-    class server_package_scripts_start_d4f102c0 function;
+    video_package_19119913 -->|contains| video_package_dependencies_523ea233
+    video_package_19119913 -->|contains| video_package_devdependencies_53f43dd4
+    video_package_19119913 -->|contains| video_package_name_d3794e41
+    video_package_19119913 -->|contains| video_package_private_1e3cfebf
+    video_package_19119913 -->|contains| video_package_scripts_280f2ad3
+    video_package_19119913 -->|contains| video_package_version_7ca26217
+    video_package_scripts_280f2ad3 -->|contains| video_package_scripts_browser_ensure_741585e0
+    video_package_scripts_280f2ad3 -->|contains| video_package_scripts_render_be3d787b
+    video_package_scripts_280f2ad3 -->|contains| video_package_scripts_render_local_chrome_72f84713
+    video_package_scripts_280f2ad3 -->|contains| video_package_scripts_render_preview_9bf5f81d
+    %% Omitted for readability: 98 nodes, 0 edges
+    class video_package_19119913 function;
+    class video_package_dependencies_523ea233 function;
+    class video_package_devdependencies_53f43dd4 function;
+    class video_package_name_d3794e41 function;
+    class video_package_private_1e3cfebf function;
+    class video_package_scripts_280f2ad3 function;
+    class video_package_version_7ca26217 function;
+    class video_package_scripts_browser_ensure_741585e0 function;
+    class video_package_scripts_render_be3d787b function;
+    class video_package_scripts_render_local_chrome_72f84713 function;
+    class video_package_scripts_render_preview_9bf5f81d function;
     class mac_app_build_f88a418c function;
     class mac_app_build_macosx_deployment_target_6d87ad2a klass;
-    class users_rishikeshbidkar_projects_rayclip_mac_app_b_2a0d74da function;
     class website_package_devdependencies_47b832c9 function;
     class website_package_dependencies_b5666502 function;
-    class website_package_d7036a18 function;
-    class readme_rayclip_7cdaf3d9 concept;
+    class video_tsconfig_compileroptions_8334abe3 function;
+    class server_package_3c8ec87f function;
     class website_tsconfig_compileroptions_f3751e4e function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
@@ -822,35 +820,35 @@ flowchart LR
 </tr>
 <tr>
   <td>27</td>
-  <td><code>tsconfig.json</code><br><small style="color:var(--muted)">website/tsconfig.json</small></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">Video/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Reads, resolves, or persists project configuration.</td>
+  <td>package.json node in Video/package.json.</td>
 </tr>
 <tr>
   <td>28</td>
-  <td><code>compilerOptions</code><br><small style="color:var(--muted)">website/tsconfig.json</small></td>
+  <td><code>name</code><br><small style="color:var(--muted)">Video/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>compilerOptions node in website/tsconfig.json.</td>
+  <td>name node in Video/package.json.</td>
 </tr>
 <tr>
   <td>29</td>
-  <td><code>target</code><br><small style="color:var(--muted)">website/tsconfig.json</small></td>
+  <td><code>version</code><br><small style="color:var(--muted)">Video/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>target node in website/tsconfig.json.</td>
+  <td>version node in Video/package.json.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>lib</code><br><small style="color:var(--muted)">website/tsconfig.json</small></td>
+  <td><code>private</code><br><small style="color:var(--muted)">Video/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>lib node in website/tsconfig.json.</td>
+  <td>private node in Video/package.json.</td>
 </tr>
 </table>
 
@@ -860,18 +858,18 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>website/package.json</code></td><td>26 nodes</td></tr>
+<tr><td><code>Video/package.json</code></td><td>21 nodes</td></tr>
 <tr><td><code>website/tsconfig.json</code></td><td>20 nodes</td></tr>
 <tr><td><code>README.md</code></td><td>11 nodes</td></tr>
+<tr><td><code>Video/tsconfig.json</code></td><td>11 nodes</td></tr>
 <tr><td><code>server/package.json</code></td><td>11 nodes</td></tr>
+<tr><td><code>rayclip-hyperframes-promo/package.json</code></td><td>8 nodes</td></tr>
 <tr><td><code>graphify/references/github-and-merge.md</code></td><td>3 nodes</td></tr>
-<tr><td><code>mac-app/build.sh</code></td><td>3 nodes</td></tr>
-<tr><td><code>android/app/build.gradle.kts</code></td><td>1 nodes</td></tr>
-<tr><td><code>android/build.gradle.kts</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x67, defines x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x104, defines x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -1710,72 +1708,74 @@ flowchart LR
 
 <!-- ====== 7. Ingestion & Updates ====== -->
 <h2 id="ingest-cache-update">7. Ingestion &amp; Updates</h2>
-<p>Ingestion &amp; Updates groups implementation around mac, app, sources, syncmanagerswift, mostly in mac-app/Sources/SyncManager.swift, graphify/references/add-watch.md, graphify/references/update.md. This section covers 96 nodes and 224 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Ingestion &amp; Updates groups implementation around mac, app, sources, syncmanagerswift, mostly in mac-app/Sources/SyncManager.swift, Video/src/RayclipLaunch.tsx, Video/README.md. This section covers 129 nodes and 268 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Ingestion &amp; Updates (96 nodes, 224 edges)
-    sources_syncmanager_syncmanager_42ad142d("SyncManager<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    task_7fbb727d("Task<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_init_ad406d9d("init()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_handlesse_0263f5a2("handleSSE()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    mac_app_sources_syncmanager_swift_int_699fb56c("Int<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    mac_app_sources_syncmanager_swift_pairing_49fdb273("Pairing<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    mac_app_sources_syncmanager_swift_uuid_3f7a9fa1("UUID<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_addclipboardhist_9b95033e("addClipboardHistory()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_applyimagecopy_b27a1605("applyImageCopy()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_applyremoteclip_d15dd979("applyRemoteClip()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_applystatus_05c2ed46("applyStatus()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_cancelpairing_b999aee4("cancelPairing()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_checklocalclipbo_bd4547d0("checkLocalClipboard()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_clearclipboardhi_069b03cb("clearClipboardHistory()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_clearpairingstat_10903162("clearPairingState()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_clearpendingimag_305fae67("clearPendingImage()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_completeshowpair_544ecb7a("completeShowPairing()<br/><small>mac-app/Sources/SyncManager.swift</small>")
-    sources_syncmanager_syncmanager_connectsse_2626d40d("connectSSE()<br/><small>mac-app/Sources/SyncManager.swift</small>")
+    %% Section: Ingestion &amp; Updates (129 nodes, 268 edges)
+    subgraph ingest_cache_update_Video_src_RayclipLaunch_tsx_af007dc8["Video/src/RayclipLaunch.tsx"]
+        src_raycliplaunch_pop_6ca030b3("pop()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_smooth_73429df6("smooth()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_batteryscene_00ede8b6("BatteryScene()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_fade_407f6337("fade()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_filescene_4d40aea2("FileScene()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_intro_07531fcd("Intro()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_linkscene_49c3cac2("LinkScene()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_screenshotscene_58b5ae69("ScreenshotScene()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_scene_65607f2f("Scene()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+        src_raycliplaunch_finale_eaac4682("Finale()<br/><small>Video/src/RayclipLaunch.tsx</small>")
+    end
+    subgraph ingest_cache_update_mac_app_Sources_SyncManager_81b76ccf["mac-app/Sources/SyncManager.swift"]
+        sources_syncmanager_syncmanager_42ad142d("SyncManager<br/><small>mac-app/Sources/SyncManager.swift</small>")
+        task_7fbb727d("Task<br/><small>mac-app/Sources/SyncManager.swift</small>")
+        sources_syncmanager_syncmanager_init_ad406d9d("init()<br/><small>mac-app/Sources/SyncManager.swift</small>")
+        sources_syncmanager_syncmanager_handlesse_0263f5a2("handleSSE()<br/><small>mac-app/Sources/SyncManager.swift</small>")
+        mac_app_sources_syncmanager_swift_uuid_3f7a9fa1("UUID<br/><small>mac-app/Sources/SyncManager.swift</small>")
+        sources_syncmanager_syncmanager_addclipboardhist_9b95033e("addClipboardHistory()<br/><small>mac-app/Sources/SyncManager.swift</small>")
+    end
+    subgraph ingest_cache_update_launch_video_render_sh_59284d4e["launch-video/render.sh"]
+        users_rishikeshbidkar_projects_rayclip_launch_vi_5a8acba2("render.sh script<br/><small>launch-video/render.sh</small>")
+        launch_video_render_make_clip_d3391415("make_clip()<br/><small>launch-video/render.sh</small>")
+    end
+    src_raycliplaunch_smooth_73429df6 -->|calls| src_raycliplaunch_batteryscene_00ede8b6
+    src_raycliplaunch_smooth_73429df6 -->|calls| src_raycliplaunch_fade_407f6337
+    src_raycliplaunch_smooth_73429df6 -->|calls| src_raycliplaunch_filescene_4d40aea2
+    src_raycliplaunch_smooth_73429df6 -->|calls| src_raycliplaunch_intro_07531fcd
+    src_raycliplaunch_smooth_73429df6 -->|calls| src_raycliplaunch_linkscene_49c3cac2
+    src_raycliplaunch_smooth_73429df6 -->|calls| src_raycliplaunch_screenshotscene_58b5ae69
+    src_raycliplaunch_fade_407f6337 -->|calls| src_raycliplaunch_scene_65607f2f
+    src_raycliplaunch_pop_6ca030b3 -->|calls| src_raycliplaunch_batteryscene_00ede8b6
+    src_raycliplaunch_pop_6ca030b3 -->|calls| src_raycliplaunch_filescene_4d40aea2
+    src_raycliplaunch_pop_6ca030b3 -->|calls| src_raycliplaunch_finale_eaac4682
+    src_raycliplaunch_pop_6ca030b3 -->|calls| src_raycliplaunch_intro_07531fcd
+    src_raycliplaunch_pop_6ca030b3 -->|calls| src_raycliplaunch_linkscene_49c3cac2
+    src_raycliplaunch_pop_6ca030b3 -->|calls| src_raycliplaunch_screenshotscene_58b5ae69
+    users_rishikeshbidkar_projects_rayclip_launch_vi_5a8acba2 -->|calls| launch_video_render_make_clip_d3391415
     mac_app_sources_syncmanager_swift_uuid_3f7a9fa1 -->|calls| sources_syncmanager_syncmanager_addclipboardhist_9b95033e
     sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_addclipboardhist_9b95033e
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_applyimagecopy_b27a1605
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_applyremoteclip_d15dd979
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_applystatus_05c2ed46
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_cancelpairing_b999aee4
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_checklocalclipbo_bd4547d0
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_clearclipboardhi_069b03cb
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_clearpairingstat_10903162
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_clearpendingimag_305fae67
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_completeshowpair_544ecb7a
-    sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_connectsse_2626d40d
     sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_handlesse_0263f5a2
     sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_init_ad406d9d
-    task_7fbb727d -->|calls| sources_syncmanager_syncmanager_checklocalclipbo_bd4547d0
-    task_7fbb727d -->|calls| sources_syncmanager_syncmanager_connectsse_2626d40d
     task_7fbb727d -->|calls| sources_syncmanager_syncmanager_init_ad406d9d
-    sources_syncmanager_syncmanager_init_ad406d9d -->|calls| sources_syncmanager_syncmanager_checklocalclipbo_bd4547d0
-    sources_syncmanager_syncmanager_init_ad406d9d -->|calls| sources_syncmanager_syncmanager_connectsse_2626d40d
-    sources_syncmanager_syncmanager_connectsse_2626d40d -->|calls| sources_syncmanager_syncmanager_handlesse_0263f5a2
-    sources_syncmanager_syncmanager_handlesse_0263f5a2 -->|calls| sources_syncmanager_syncmanager_applyremoteclip_d15dd979
-    sources_syncmanager_syncmanager_handlesse_0263f5a2 -->|calls| sources_syncmanager_syncmanager_applystatus_05c2ed46
-    sources_syncmanager_syncmanager_applyimagecopy_b27a1605 -->|calls| sources_syncmanager_syncmanager_clearpendingimag_305fae67
-    %% Omitted for readability: 78 nodes, 0 edges
+    %% Omitted for readability: 111 nodes, 0 edges
+    class src_raycliplaunch_pop_6ca030b3 ui;
+    class src_raycliplaunch_smooth_73429df6 ui;
+    class src_raycliplaunch_batteryscene_00ede8b6 ui;
+    class src_raycliplaunch_fade_407f6337 ui;
+    class src_raycliplaunch_filescene_4d40aea2 ui;
+    class src_raycliplaunch_intro_07531fcd ui;
+    class src_raycliplaunch_linkscene_49c3cac2 ui;
+    class src_raycliplaunch_screenshotscene_58b5ae69 ui;
+    class src_raycliplaunch_scene_65607f2f ui;
+    class src_raycliplaunch_finale_eaac4682 ui;
     class sources_syncmanager_syncmanager_42ad142d klass;
     class task_7fbb727d klass;
     class sources_syncmanager_syncmanager_init_ad406d9d function;
     class sources_syncmanager_syncmanager_handlesse_0263f5a2 async;
-    class mac_app_sources_syncmanager_swift_int_699fb56c klass;
-    class mac_app_sources_syncmanager_swift_pairing_49fdb273 klass;
     class mac_app_sources_syncmanager_swift_uuid_3f7a9fa1 klass;
     class sources_syncmanager_syncmanager_addclipboardhist_9b95033e entry;
-    class sources_syncmanager_syncmanager_applyimagecopy_b27a1605 function;
-    class sources_syncmanager_syncmanager_applyremoteclip_d15dd979 entry;
-    class sources_syncmanager_syncmanager_applystatus_05c2ed46 function;
-    class sources_syncmanager_syncmanager_cancelpairing_b999aee4 function;
-    class sources_syncmanager_syncmanager_checklocalclipbo_bd4547d0 entry;
-    class sources_syncmanager_syncmanager_clearclipboardhi_069b03cb entry;
-    class sources_syncmanager_syncmanager_clearpairingstat_10903162 function;
-    class sources_syncmanager_syncmanager_clearpendingimag_305fae67 function;
-    class sources_syncmanager_syncmanager_completeshowpair_544ecb7a function;
-    class sources_syncmanager_syncmanager_connectsse_2626d40d async;
+    class users_rishikeshbidkar_projects_rayclip_launch_vi_5a8acba2 function;
+    class launch_video_render_make_clip_d3391415 entry;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -1799,14 +1799,6 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>Codable</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Codable node in project.</td>
-</tr>
-<tr>
-  <td>2</td>
   <td><code>.submit()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1814,7 +1806,7 @@ flowchart LR
   <td>.submit() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>3</td>
+  <td>2</td>
   <td><code>.startPairingQRCodeIfNeeded()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1822,7 +1814,7 @@ flowchart LR
   <td>.startPairingQRCodeIfNeeded() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>4</td>
+  <td>3</td>
   <td><code>SyncManager.swift</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1830,7 +1822,7 @@ flowchart LR
   <td>SyncManager.swift node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>4</td>
   <td><code>ClipboardHistoryItem</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-cmd">Entry</span></td>
   <td>External entry / no inbound edge</td>
@@ -1838,7 +1830,7 @@ flowchart LR
   <td>ClipboardHistoryItem node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>5</td>
   <td><code>Source</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1846,7 +1838,7 @@ flowchart LR
   <td>Source node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>7</td>
+  <td>6</td>
   <td><code>String</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1854,7 +1846,7 @@ flowchart LR
   <td>String node in project.</td>
 </tr>
 <tr>
-  <td>8</td>
+  <td>7</td>
   <td><code>mac</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1862,7 +1854,7 @@ flowchart LR
   <td>mac node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>9</td>
+  <td>8</td>
   <td><code>android</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1870,7 +1862,7 @@ flowchart LR
   <td>android node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>9</td>
   <td><code>UUID</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1878,7 +1870,7 @@ flowchart LR
   <td>UUID node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>10</td>
   <td><code>Date</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1886,7 +1878,7 @@ flowchart LR
   <td>Date node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>11</td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1894,7 +1886,7 @@ flowchart LR
   <td>SyncManager node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>12</td>
   <td><code>Int</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1902,7 +1894,7 @@ flowchart LR
   <td>Int node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>13</td>
   <td><code>Data</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1910,7 +1902,7 @@ flowchart LR
   <td>Data node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>14</td>
   <td><code>Pairing</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1918,7 +1910,7 @@ flowchart LR
   <td>Pairing node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>15</td>
   <td><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>startPairingQRCodeIfNeeded()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>submit()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -1926,7 +1918,7 @@ flowchart LR
   <td>Task node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>16</td>
   <td><code>Void</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1934,7 +1926,7 @@ flowchart LR
   <td>Void node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>17</td>
   <td><code>Never</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1942,7 +1934,7 @@ flowchart LR
   <td>Never node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>18</td>
   <td><code>Timer</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1950,7 +1942,7 @@ flowchart LR
   <td>Timer node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>19</td>
   <td><code>MacBatteryMonitor</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1958,7 +1950,7 @@ flowchart LR
   <td>MacBatteryMonitor node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>20</td>
   <td><code>TimeInterval</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1966,7 +1958,7 @@ flowchart LR
   <td>TimeInterval node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>21</td>
   <td><code>.init()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -1974,7 +1966,7 @@ flowchart LR
   <td>.init() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>22</td>
   <td><code>.generateCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>Pairing</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -1982,7 +1974,7 @@ flowchart LR
   <td>.generateCode() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>23</td>
   <td><code>.startStatusPolling()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>generateCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br>+1 more</td>
@@ -1990,7 +1982,7 @@ flowchart LR
   <td>.startStatusPolling() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>24</td>
   <td><code>.completeShowPairing()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>startStatusPolling()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -1998,7 +1990,7 @@ flowchart LR
   <td>.completeShowPairing() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>25</td>
   <td><code>.expirePairing()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>startStatusPolling()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2006,7 +1998,7 @@ flowchart LR
   <td>.expirePairing() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>26</td>
   <td><code>.cancelPairing()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2014,7 +2006,7 @@ flowchart LR
   <td>.cancelPairing() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>27</td>
   <td><code>.submitCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>Pairing</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2022,7 +2014,7 @@ flowchart LR
   <td>.submitCode() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>29</td>
+  <td>28</td>
   <td><code>.unpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2030,12 +2022,20 @@ flowchart LR
   <td>.unpair() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>30</td>
+  <td>29</td>
   <td><code>.handleRemoteUnpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><code>clearPairingState()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>handleSSE()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td>.handleRemoteUnpair() node in mac-app/Sources/SyncManager.swift.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>.clearPairingState()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>handleRemoteUnpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>unpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.clearPairingState() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 </table>
 
@@ -2045,16 +2045,18 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>mac-app/Sources/SyncManager.swift</code></td><td>78 nodes</td></tr>
+<tr><td><code>Video/src/RayclipLaunch.tsx</code></td><td>22 nodes</td></tr>
 <tr><td><code>graphify/references/add-watch.md</code></td><td>4 nodes</td></tr>
 <tr><td><code>graphify/references/update.md</code></td><td>4 nodes</td></tr>
+<tr><td><code>Video/README.md</code></td><td>4 nodes</td></tr>
 <tr><td><code>graphify/references/transcribe.md</code></td><td>3 nodes</td></tr>
+<tr><td><code>launch-video/render.sh</code></td><td>3 nodes</td></tr>
 <tr><td><code>mac-app/publish-update.sh</code></td><td>3 nodes</td></tr>
-<tr><td><code>mac-app/Sources/SettingsView.swift</code></td><td>2 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: calls x79, references x69, method x50, contains x14. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x93, references x69, method x50, contains x41. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -2776,12 +2778,12 @@ flowchart LR
 
 <!-- ====== 10. Community 0 ====== -->
 <h2 id="community-0">10. Community 0</h2>
-<p>Community 0 groups implementation around localfiletransfermanagerswift, mac, app, sources, mostly in mac-app/Sources/LocalFileTransferManager.swift. This section covers 126 nodes and 576 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Community 0 groups implementation around localfiletransfermanagerswift, mac, app, sources, mostly in mac-app/Sources/LocalFileTransferManager.swift. This section covers 127 nodes and 578 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Community 0 (126 nodes, 576 edges)
+    %% Section: Community 0 (127 nodes, 578 edges)
     sources_localfiletransfermanager_localfiletransf_f71e3b7f("LocalFileTransferManager<br/><small>mac-app/Sources/LocalFileTransferManager.swift</small>")
     sources_localfiletransfermanager_localfiletransf_49f2e1d1("start()<br/><small>mac-app/Sources/LocalFileTransferManager.swift</small>")
     mac_app_sources_localfiletransfermanager_swift_d_859dbaa9("Double<br/><small>mac-app/Sources/LocalFileTransferManager.swift</small>")
@@ -2824,7 +2826,7 @@ flowchart LR
     mac_app_sources_localfiletransfermanager_swift_i_cd846643 -->|calls| sources_localfiletransfermanager_localfiletransf_8258ec0c
     sources_localfiletransfermanager_localfiletransf_f7ce7c7b -->|calls| sources_localfiletransfermanager_localfiletransf_2be6a0f3
     sources_localfiletransfermanager_localfiletransf_c69eeb5b -->|calls| sources_localfiletransfermanager_localfiletransf_ceeb5007
-    %% Omitted for readability: 108 nodes, 1 edges
+    %% Omitted for readability: 109 nodes, 1 edges
     class sources_localfiletransfermanager_localfiletransf_f71e3b7f klass;
     class sources_localfiletransfermanager_localfiletransf_49f2e1d1 function;
     class mac_app_sources_localfiletransfermanager_swift_d_859dbaa9 klass;
@@ -4851,12 +4853,12 @@ flowchart LR
 
 <!-- ====== 16. Other ====== -->
 <h2 id="other">16. Other</h2>
-<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 405 nodes and 644 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 446 nodes and 653 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Other (405 nodes, 644 edges)
+    %% Section: Other (446 nodes, 653 edges)
     subgraph other_mac_app_Scripts_GeneratePackagingAssets_sw_ec3206a4["mac-app/Scripts/GeneratePackagingAssets.swift"]
         scripts_generatepackagingassets_bitmap_fed9ddd5("bitmap()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
         mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7("CGFloat<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
@@ -4895,7 +4897,7 @@ flowchart LR
     scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_cf9beb2b
     scripts_generatepackagingassets_rendericon_1e7115ac -->|calls| scripts_generatepackagingassets_nsshadow_apply_3a2fce0e
     sources_appdelegate_appdelegate_a21c1b0c -->|method| sources_appdelegate_appdelegate_applicationdidfi_089a5ad4
-    %% Omitted for readability: 387 nodes, 0 edges
+    %% Omitted for readability: 428 nodes, 0 edges
     class scripts_generatepackagingassets_bitmap_fed9ddd5 function;
     class mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7 klass;
     class scripts_generatepackagingassets_renderbackground_dd683a9c function;
@@ -5194,7 +5196,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x221, calls x169, contains x116, method x92. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: references x222, calls x169, contains x124, method x92. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -5205,17 +5207,17 @@ flowchart LR
   <div class="card">
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>Nodes</td><td>1547</td></tr>
-      <tr><td>Edges</td><td>3529</td></tr>
+      <tr><td>Nodes</td><td>1662</td></tr>
+      <tr><td>Edges</td><td>3621</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
-      <tr><td>Communities</td><td>116</td></tr>
+      <tr><td>Communities</td><td>155</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>3485</td></tr>
+      <tr><td>EXTRACTED</td><td>3577</td></tr>
       <tr><td>INFERRED</td><td>44</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -5224,7 +5226,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>RayClip — Architecture Documentation</p>
-  <p>Generated: 2026-07-10 12:42 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-07-11 06:23 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

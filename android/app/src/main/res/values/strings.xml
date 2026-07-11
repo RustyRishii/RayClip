@@ -138,7 +138,7 @@
 
     <!-- Screenshot sync -->
     <string name="title_screenshots">Screenshot sync</string>
-    <string name="screenshots_help">Send new screenshots to your Mac. Rayclip uses notifications when you choose Ask each time.</string>
+    <string name="screenshots_help">Automatically send new screenshots to your Mac, or ask before each send.</string>
     <string name="screenshot_mode_off">Off</string>
     <string name="screenshot_mode_one_tap">Ask each time</string>
     <string name="screenshot_mode_auto">Send automatically</string>
@@ -150,7 +150,7 @@
     <string name="shot_result_offline">Saved — your Mac is offline.</string>
     <string name="shot_result_failed">Screenshot send failed</string>
     <string name="shot_result_too_large">Screenshot too large to send</string>
-    <string name="perm_images_needed">Allow photo/media access to sync screenshots</string>
+    <string name="perm_images_needed">Allow photo access to sync screenshots</string>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>
@@ -172,7 +172,7 @@
     <string name="perm_notif_title">Notifications</string>
     <string name="perm_notif_body">Shows the small "sync running" status, the screenshot prompt, and send confirmations.</string>
     <string name="perm_images_title">Photos and media</string>
-    <string name="perm_images_body">Lets Rayclip notice when you take a new screenshot, so it can offer to send it. Only used if you enable screenshot sync.</string>
+    <string name="perm_images_body">Lets Rayclip notice when you take a new screenshot, so it can send it to your Mac after you enable screenshot sync. Rayclip does not request video access.</string>
     <string name="perm_battery_title">Ignore battery optimization</string>
     <string name="perm_battery_body">Keeps the background connection alive so clips from your Mac arrive reliably, even after your phone has been idle.</string>
     <string name="perm_internet_title">Internet</string>

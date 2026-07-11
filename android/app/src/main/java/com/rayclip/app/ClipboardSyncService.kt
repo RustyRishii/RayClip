@@ -320,6 +320,15 @@ class ClipboardSyncService : Service() {
         }
     }
 
+    private fun hasImagePermission(): Boolean {
+        val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            android.Manifest.permission.READ_MEDIA_IMAGES
+        } else {
+            android.Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
     private fun sendFilesWithProgress(intent: Intent?) {
         fileSendActive = true
         fileSendProgress = null
@@ -368,14 +377,6 @@ class ClipboardSyncService : Service() {
         main.removeCallbacks(clearFileSendMessageRunnable)
         main.postDelayed(clearFileSendMessageRunnable, FILE_SEND_MESSAGE_MS)
         refreshNotification()
-    }
-
-    private fun hasImagePermission(): Boolean {
-        val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            android.Manifest.permission.READ_MEDIA_IMAGES
-        else
-            android.Manifest.permission.READ_EXTERNAL_STORAGE
-        return checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
     // ---------- bubble + snooze ----------

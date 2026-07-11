@@ -5524,326 +5524,6 @@
       "norm_label": "settings.gradle.kts"
     },
     {
-      "label": "SPUAppcastSigningValidationStatus.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUAppcastSigningValidationStatus.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuappcastsigningvalidationstatus_h_headers_spuappcastsigningvalidationstatus",
-      "community": 90,
-      "norm_label": "spuappcastsigningvalidationstatus.h"
-    },
-    {
-      "label": "SPUDownloadData.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUDownloadData.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spudownloaddata_h_headers_spudownloaddata",
-      "community": 91,
-      "norm_label": "spudownloaddata.h"
-    },
-    {
-      "label": "SPUStandardUpdaterController.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller",
-      "community": 87,
-      "norm_label": "spustandardupdatercontroller.h"
-    },
-    {
-      "label": "NSObject()",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
-      "source_location": "L43",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "community": 87,
-      "norm_label": "nsobject()"
-    },
-    {
-      "label": "SU_EXPORT",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
-      "source_location": "L43",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export",
-      "community": 87,
-      "norm_label": "su_export"
-    },
-    {
-      "label": "SPUStandardUserDriver.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUserDriver.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandarduserdriver_h_headers_spustandarduserdriver",
-      "community": 92,
-      "norm_label": "spustandarduserdriver.h"
-    },
-    {
-      "label": "SPUStandardUserDriverDelegate.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUserDriverDelegate.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandarduserdriverdelegate_h_headers_spustandarduserdriverdelegate",
-      "community": 93,
-      "norm_label": "spustandarduserdriverdelegate.h"
-    },
-    {
-      "label": "SPUUpdateCheck.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdateCheck.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuupdatecheck_h_headers_spuupdatecheck",
-      "community": 94,
-      "norm_label": "spuupdatecheck.h"
-    },
-    {
-      "label": "SPUUpdatePermissionRequest.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdatePermissionRequest.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuupdatepermissionrequest_h_headers_spuupdatepermissionrequest",
-      "community": 95,
-      "norm_label": "spuupdatepermissionrequest.h"
-    },
-    {
-      "label": "SPUUpdater.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdater.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuupdater_h_headers_spuupdater",
-      "community": 96,
-      "norm_label": "spuupdater.h"
-    },
-    {
-      "label": "SPUUpdaterDelegate.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdaterDelegate.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuupdaterdelegate_h_headers_spuupdaterdelegate",
-      "community": 97,
-      "norm_label": "spuupdaterdelegate.h"
-    },
-    {
-      "label": "SPUUpdaterSettings.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUpdaterSettings.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuupdatersettings_h_headers_spuupdatersettings",
-      "community": 98,
-      "norm_label": "spuupdatersettings.h"
-    },
-    {
-      "label": "SPUUserDriver.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUserDriver.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuuserdriver_h_headers_spuuserdriver",
-      "community": 99,
-      "norm_label": "spuuserdriver.h"
-    },
-    {
-      "label": "SPUUserUpdateState.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUUserUpdateState.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spuuserupdatestate_h_headers_spuuserupdatestate",
-      "community": 100,
-      "norm_label": "spuuserupdatestate.h"
-    },
-    {
-      "label": "SUAppcast.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUAppcast.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suappcast_h_headers_suappcast",
-      "community": 101,
-      "norm_label": "suappcast.h"
-    },
-    {
-      "label": "SUAppcastItem.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUAppcastItem.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suappcastitem_h_headers_suappcastitem",
-      "community": 102,
-      "norm_label": "suappcastitem.h"
-    },
-    {
-      "label": "SUErrors.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUErrors.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suerrors_h_headers_suerrors",
-      "community": 103,
-      "norm_label": "suerrors.h"
-    },
-    {
-      "label": "SUExport.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUExport.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suexport_h_headers_suexport",
-      "community": 104,
-      "norm_label": "suexport.h"
-    },
-    {
-      "label": "SUStandardVersionComparator.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUStandardVersionComparator.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_sustandardversioncomparator_h_headers_sustandardversioncomparator",
-      "community": 105,
-      "norm_label": "sustandardversioncomparator.h"
-    },
-    {
-      "label": "SUUpdatePermissionResponse.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUUpdatePermissionResponse.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suupdatepermissionresponse_h_headers_suupdatepermissionresponse",
-      "community": 106,
-      "norm_label": "suupdatepermissionresponse.h"
-    },
-    {
-      "label": "SUUpdater.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUUpdater.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suupdater_h_headers_suupdater",
-      "community": 107,
-      "norm_label": "suupdater.h"
-    },
-    {
-      "label": "SUUpdaterDelegate.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUUpdaterDelegate.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suupdaterdelegate_h_headers_suupdaterdelegate",
-      "community": 108,
-      "norm_label": "suupdaterdelegate.h"
-    },
-    {
-      "label": "SUVersionComparisonProtocol.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUVersionComparisonProtocol.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suversioncomparisonprotocol_h_headers_suversioncomparisonprotocol",
-      "community": 109,
-      "norm_label": "suversioncomparisonprotocol.h"
-    },
-    {
-      "label": "SUVersionDisplayProtocol.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SUVersionDisplayProtocol.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_suversiondisplayprotocol_h_headers_suversiondisplayprotocol",
-      "community": 110,
-      "norm_label": "suversiondisplayprotocol.h"
-    },
-    {
-      "label": "Sparkle.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/Sparkle.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_sparkle_h_headers_sparkle",
-      "community": 89,
-      "norm_label": "sparkle.h"
-    },
-    {
-      "label": "SPUAppcastItemStateResolver.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUAppcastItemStateResolver.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_privateheaders_spuappcastitemstateresolver_h_privateheaders_spuappcastitemstateresolver",
-      "community": 111,
-      "norm_label": "spuappcastitemstateresolver.h"
-    },
-    {
-      "label": "SPUGentleUserDriverReminders.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUGentleUserDriverReminders.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_privateheaders_spugentleuserdriverreminders_h_privateheaders_spugentleuserdriverreminders",
-      "community": 112,
-      "norm_label": "spugentleuserdriverreminders.h"
-    },
-    {
-      "label": "SPUInstallationType.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUInstallationType.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_privateheaders_spuinstallationtype_h_privateheaders_spuinstallationtype",
-      "community": 113,
-      "norm_label": "spuinstallationtype.h"
-    },
-    {
-      "label": "SPUStandardUserDriver+Private.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUStandardUserDriver+Private.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_privateheaders_spustandarduserdriver_private_h_privateheaders_spustandarduserdriver_private",
-      "community": 114,
-      "norm_label": "spustandarduserdriver+private.h"
-    },
-    {
-      "label": "SPUUserAgent+Private.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SPUUserAgent+Private.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_privateheaders_spuuseragent_private_h_privateheaders_spuuseragent_private",
-      "community": 115,
-      "norm_label": "spuuseragent+private.h"
-    },
-    {
-      "label": "SUAppcastItem+Private.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SUAppcastItem+Private.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_privateheaders_suappcastitem_private_h_privateheaders_suappcastitem_private",
-      "community": 116,
-      "norm_label": "suappcastitem+private.h"
-    },
-    {
-      "label": "SUInstallerLauncher+Private.h",
-      "file_type": "code",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/PrivateHeaders/SUInstallerLauncher+Private.h",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_privateheaders_suinstallerlauncher_private_h_privateheaders_suinstallerlauncher_private",
-      "community": 117,
-      "norm_label": "suinstallerlauncher+private.h"
-    },
-    {
       "label": "GeneratePackagingAssets.swift",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
@@ -7867,7 +7547,7 @@
       "label": "ClipboardHistoryItem",
       "file_type": "code",
       "source_file": "mac-app/Sources/MenuBarPanelView.swift",
-      "source_location": "L10",
+      "source_location": "L11",
       "_origin": "ast",
       "id": "clipboardhistoryitem",
       "community": 38,
@@ -7877,7 +7557,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "mac-app/Sources/MenuBarPanelView.swift",
-      "source_location": "L80",
+      "source_location": "L99",
       "_origin": "ast",
       "id": "mac_app_sources_menubarpanelview_swift_string",
       "community": 38,
@@ -7887,7 +7567,7 @@
       "label": ".emptyState()",
       "file_type": "code",
       "source_file": "mac-app/Sources/MenuBarPanelView.swift",
-      "source_location": "L192",
+      "source_location": "L211",
       "_origin": "ast",
       "id": "sources_menubarpanelview_menubarpanelview_emptystate",
       "community": 38,
@@ -7897,7 +7577,7 @@
       "label": ".openSettingsWindow()",
       "file_type": "code",
       "source_file": "mac-app/Sources/MenuBarPanelView.swift",
-      "source_location": "L212",
+      "source_location": "L231",
       "_origin": "ast",
       "id": "sources_menubarpanelview_menubarpanelview_opensettingswindow",
       "community": 38,
@@ -7907,7 +7587,7 @@
       "label": "ClipboardHistoryRow",
       "file_type": "code",
       "source_file": "mac-app/Sources/MenuBarPanelView.swift",
-      "source_location": "L219",
+      "source_location": "L238",
       "_origin": "ast",
       "id": "sources_menubarpanelview_clipboardhistoryrow",
       "community": 38,
@@ -7917,7 +7597,7 @@
       "label": "Void",
       "file_type": "code",
       "source_file": "mac-app/Sources/MenuBarPanelView.swift",
-      "source_location": "L221",
+      "source_location": "L240",
       "_origin": "ast",
       "id": "mac_app_sources_menubarpanelview_swift_void",
       "community": 38,
@@ -7927,11 +7607,21 @@
       "label": "PanelIconButton",
       "file_type": "code",
       "source_file": "mac-app/Sources/MenuBarPanelView.swift",
-      "source_location": "L308",
+      "source_location": "L327",
       "_origin": "ast",
       "id": "sources_menubarpanelview_paneliconbutton",
       "community": 38,
       "norm_label": "paneliconbutton"
+    },
+    {
+      "label": "Color",
+      "file_type": "code",
+      "source_file": "mac-app/Sources/MenuBarPanelView.swift",
+      "source_location": "L330",
+      "_origin": "ast",
+      "id": "mac_app_sources_menubarpanelview_swift_color",
+      "community": 38,
+      "norm_label": "color"
     },
     {
       "label": "NotchController.swift",
@@ -9370,7 +9060,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_bool",
-      "community": 19,
+      "community": 24,
       "norm_label": "bool"
     },
     {
@@ -9520,7 +9210,7 @@
       "source_location": "L927",
       "_origin": "ast",
       "id": "sources_notchview_notchview_screenshotcard",
-      "community": 19,
+      "community": 24,
       "norm_label": ".screenshotcard()"
     },
     {
@@ -9530,7 +9220,7 @@
       "source_location": "L955",
       "_origin": "ast",
       "id": "sources_notchview_notchview_bannerview",
-      "community": 16,
+      "community": 19,
       "norm_label": ".bannerview()"
     },
     {
@@ -9560,7 +9250,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "sources_notchview_notchview_notchbutton",
-      "community": 19,
+      "community": 24,
       "norm_label": ".notchbutton()"
     },
     {
@@ -9570,7 +9260,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_void",
-      "community": 19,
+      "community": 24,
       "norm_label": "void"
     },
     {
@@ -9580,7 +9270,7 @@
       "source_location": "L1001",
       "_origin": "ast",
       "id": "sources_notchview_launchingnotchbutton",
-      "community": 19,
+      "community": 24,
       "norm_label": "launchingnotchbutton"
     },
     {
@@ -9720,7 +9410,7 @@
       "source_location": "L1367",
       "_origin": "ast",
       "id": "sources_notchview_downloadrowview",
-      "community": 19,
+      "community": 24,
       "norm_label": "downloadrowview"
     },
     {
@@ -9730,7 +9420,7 @@
       "source_location": "L1368",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_downloaditem",
-      "community": 19,
+      "community": 24,
       "norm_label": "downloaditem"
     },
     {
@@ -9740,7 +9430,7 @@
       "source_location": "L1434",
       "_origin": "ast",
       "id": "sources_notchview_hoverpointermodifier",
-      "community": 19,
+      "community": 24,
       "norm_label": "hoverpointermodifier"
     },
     {
@@ -9750,7 +9440,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "viewmodifier",
-      "community": 19,
+      "community": 24,
       "norm_label": "viewmodifier"
     },
     {
@@ -9760,7 +9450,7 @@
       "source_location": "L1439",
       "_origin": "ast",
       "id": "sources_notchview_hoverpointermodifier_body",
-      "community": 19,
+      "community": 24,
       "norm_label": ".body()"
     },
     {
@@ -9770,7 +9460,7 @@
       "source_location": "L1439",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_content",
-      "community": 19,
+      "community": 24,
       "norm_label": "content"
     },
     {
@@ -9790,7 +9480,7 @@
       "source_location": "L1466",
       "_origin": "ast",
       "id": "sources_notchview_view_pointinghand",
-      "community": 19,
+      "community": 24,
       "norm_label": ".pointinghand()"
     },
     {
@@ -9800,7 +9490,7 @@
       "source_location": "L1470",
       "_origin": "ast",
       "id": "sources_notchview_view_interactivehoverfeedback",
-      "community": 19,
+      "community": 24,
       "norm_label": ".interactivehoverfeedback()"
     },
     {
@@ -9810,7 +9500,7 @@
       "source_location": "L1477",
       "_origin": "ast",
       "id": "sources_notchview_pressablebuttonstyle",
-      "community": 19,
+      "community": 24,
       "norm_label": "pressablebuttonstyle"
     },
     {
@@ -9820,7 +9510,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "buttonstyle",
-      "community": 19,
+      "community": 24,
       "norm_label": "buttonstyle"
     },
     {
@@ -11210,7 +10900,7 @@
       "source_location": "L539",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_submit",
-      "community": 16,
+      "community": 3,
       "norm_label": ".submit()"
     },
     {
@@ -11230,7 +10920,7 @@
       "source_location": "L707",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_startpairingqrcodeifneeded",
-      "community": 16,
+      "community": 3,
       "norm_label": ".startpairingqrcodeifneeded()"
     },
     {
@@ -12054,10 +11744,20 @@
       "norm_label": ".deletehistoryitem()"
     },
     {
-      "label": ".recordLastClip()",
+      "label": ".clearClipboardHistory()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L835",
+      "_origin": "ast",
+      "id": "sources_syncmanager_syncmanager_clearclipboardhistory",
+      "community": 3,
+      "norm_label": ".clearclipboardhistory()"
+    },
+    {
+      "label": ".recordLastClip()",
+      "file_type": "code",
+      "source_file": "mac-app/Sources/SyncManager.swift",
+      "source_location": "L845",
       "_origin": "ast",
       "id": "sources_syncmanager_syncmanager_recordlastclip",
       "community": 3,
@@ -12067,7 +11767,7 @@
       "label": ".addClipboardHistory()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SyncManager.swift",
-      "source_location": "L844",
+      "source_location": "L854",
       "_origin": "ast",
       "id": "sources_syncmanager_syncmanager_addclipboardhistory",
       "community": 3,
@@ -12077,7 +11777,7 @@
       "label": ".saveClipboardHistory()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SyncManager.swift",
-      "source_location": "L866",
+      "source_location": "L876",
       "_origin": "ast",
       "id": "sources_syncmanager_syncmanager_saveclipboardhistory",
       "community": 3,
@@ -12087,7 +11787,7 @@
       "label": ".loadClipboardHistory()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SyncManager.swift",
-      "source_location": "L871",
+      "source_location": "L881",
       "_origin": "ast",
       "id": "sources_syncmanager_syncmanager_loadclipboardhistory",
       "community": 3,
@@ -12097,7 +11797,7 @@
       "label": ".sha()",
       "file_type": "code",
       "source_file": "mac-app/Sources/SyncManager.swift",
-      "source_location": "L879",
+      "source_location": "L889",
       "_origin": "ast",
       "id": "sources_syncmanager_syncmanager_sha",
       "community": 3,
@@ -12107,7 +11807,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "mac-app/Sources/SyncManager.swift",
-      "source_location": "L884",
+      "source_location": "L894",
       "_origin": "ast",
       "id": "sources_syncmanager_string",
       "community": 3,
@@ -12189,8 +11889,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUAppcastSigningValidationStatus.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuappcastsigningvalidationstatus_h_headers_spuappcastsigningvalidationstatus",
-      "community": 119,
+      "id": "headers_spuappcastsigningvalidationstatus",
+      "community": 88,
       "norm_label": "spuappcastsigningvalidationstatus.h"
     },
     {
@@ -12199,8 +11899,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUDownloadData.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spudownloaddata_h_headers_spudownloaddata",
-      "community": 120,
+      "id": "headers_spudownloaddata",
+      "community": 89,
       "norm_label": "spudownloaddata.h"
     },
     {
@@ -12209,8 +11909,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller",
-      "community": 88,
+      "id": "headers_spustandardupdatercontroller",
+      "community": 42,
       "norm_label": "spustandardupdatercontroller.h"
     },
     {
@@ -12219,8 +11919,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
       "source_location": "L43",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "community": 88,
+      "id": "headers_spustandardupdatercontroller_nsobject",
+      "community": 42,
       "norm_label": "nsobject()"
     },
     {
@@ -12229,8 +11929,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
       "source_location": "L43",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export",
-      "community": 88,
+      "id": "su_export",
+      "community": 42,
       "norm_label": "su_export"
     },
     {
@@ -12239,8 +11939,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUStandardUserDriver.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandarduserdriver_h_headers_spustandarduserdriver",
-      "community": 121,
+      "id": "headers_spustandarduserdriver",
+      "community": 90,
       "norm_label": "spustandarduserdriver.h"
     },
     {
@@ -12249,8 +11949,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUStandardUserDriverDelegate.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandarduserdriverdelegate_h_headers_spustandarduserdriverdelegate",
-      "community": 122,
+      "id": "headers_spustandarduserdriverdelegate",
+      "community": 91,
       "norm_label": "spustandarduserdriverdelegate.h"
     },
     {
@@ -12259,8 +11959,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUUpdateCheck.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuupdatecheck_h_headers_spuupdatecheck",
-      "community": 123,
+      "id": "headers_spuupdatecheck",
+      "community": 92,
       "norm_label": "spuupdatecheck.h"
     },
     {
@@ -12269,8 +11969,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUUpdatePermissionRequest.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuupdatepermissionrequest_h_headers_spuupdatepermissionrequest",
-      "community": 124,
+      "id": "headers_spuupdatepermissionrequest",
+      "community": 93,
       "norm_label": "spuupdatepermissionrequest.h"
     },
     {
@@ -12279,8 +11979,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUUpdater.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuupdater_h_headers_spuupdater",
-      "community": 125,
+      "id": "headers_spuupdater",
+      "community": 94,
       "norm_label": "spuupdater.h"
     },
     {
@@ -12289,8 +11989,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUUpdaterDelegate.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuupdaterdelegate_h_headers_spuupdaterdelegate",
-      "community": 126,
+      "id": "headers_spuupdaterdelegate",
+      "community": 95,
       "norm_label": "spuupdaterdelegate.h"
     },
     {
@@ -12299,8 +11999,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUUpdaterSettings.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuupdatersettings_h_headers_spuupdatersettings",
-      "community": 127,
+      "id": "headers_spuupdatersettings",
+      "community": 96,
       "norm_label": "spuupdatersettings.h"
     },
     {
@@ -12309,8 +12009,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUUserDriver.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuuserdriver_h_headers_spuuserdriver",
-      "community": 128,
+      "id": "headers_spuuserdriver",
+      "community": 97,
       "norm_label": "spuuserdriver.h"
     },
     {
@@ -12319,8 +12019,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUUserUpdateState.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spuuserupdatestate_h_headers_spuuserupdatestate",
-      "community": 129,
+      "id": "headers_spuuserupdatestate",
+      "community": 98,
       "norm_label": "spuuserupdatestate.h"
     },
     {
@@ -12329,8 +12029,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUAppcast.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suappcast_h_headers_suappcast",
-      "community": 130,
+      "id": "headers_suappcast",
+      "community": 99,
       "norm_label": "suappcast.h"
     },
     {
@@ -12339,8 +12039,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUAppcastItem.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suappcastitem_h_headers_suappcastitem",
-      "community": 131,
+      "id": "headers_suappcastitem",
+      "community": 100,
       "norm_label": "suappcastitem.h"
     },
     {
@@ -12349,8 +12049,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUErrors.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suerrors_h_headers_suerrors",
-      "community": 132,
+      "id": "headers_suerrors",
+      "community": 101,
       "norm_label": "suerrors.h"
     },
     {
@@ -12359,8 +12059,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUExport.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suexport_h_headers_suexport",
-      "community": 133,
+      "id": "headers_suexport",
+      "community": 102,
       "norm_label": "suexport.h"
     },
     {
@@ -12369,8 +12069,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUStandardVersionComparator.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_sustandardversioncomparator_h_headers_sustandardversioncomparator",
-      "community": 134,
+      "id": "headers_sustandardversioncomparator",
+      "community": 103,
       "norm_label": "sustandardversioncomparator.h"
     },
     {
@@ -12379,8 +12079,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUUpdatePermissionResponse.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suupdatepermissionresponse_h_headers_suupdatepermissionresponse",
-      "community": 135,
+      "id": "headers_suupdatepermissionresponse",
+      "community": 104,
       "norm_label": "suupdatepermissionresponse.h"
     },
     {
@@ -12389,8 +12089,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUUpdater.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suupdater_h_headers_suupdater",
-      "community": 136,
+      "id": "headers_suupdater",
+      "community": 105,
       "norm_label": "suupdater.h"
     },
     {
@@ -12399,8 +12099,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUUpdaterDelegate.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suupdaterdelegate_h_headers_suupdaterdelegate",
-      "community": 137,
+      "id": "headers_suupdaterdelegate",
+      "community": 106,
       "norm_label": "suupdaterdelegate.h"
     },
     {
@@ -12409,8 +12109,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUVersionComparisonProtocol.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suversioncomparisonprotocol_h_headers_suversioncomparisonprotocol",
-      "community": 138,
+      "id": "headers_suversioncomparisonprotocol",
+      "community": 107,
       "norm_label": "suversioncomparisonprotocol.h"
     },
     {
@@ -12419,8 +12119,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SUVersionDisplayProtocol.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_suversiondisplayprotocol_h_headers_suversiondisplayprotocol",
-      "community": 139,
+      "id": "headers_suversiondisplayprotocol",
+      "community": 108,
       "norm_label": "suversiondisplayprotocol.h"
     },
     {
@@ -12429,8 +12129,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/Sparkle.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_sparkle_h_headers_sparkle",
-      "community": 118,
+      "id": "headers_sparkle",
+      "community": 87,
       "norm_label": "sparkle.h"
     },
     {
@@ -12439,8 +12139,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/PrivateHeaders/SPUAppcastItemStateResolver.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_privateheaders_spuappcastitemstateresolver_h_privateheaders_spuappcastitemstateresolver",
-      "community": 140,
+      "id": "privateheaders_spuappcastitemstateresolver",
+      "community": 109,
       "norm_label": "spuappcastitemstateresolver.h"
     },
     {
@@ -12449,8 +12149,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/PrivateHeaders/SPUGentleUserDriverReminders.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_privateheaders_spugentleuserdriverreminders_h_privateheaders_spugentleuserdriverreminders",
-      "community": 141,
+      "id": "privateheaders_spugentleuserdriverreminders",
+      "community": 110,
       "norm_label": "spugentleuserdriverreminders.h"
     },
     {
@@ -12459,8 +12159,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/PrivateHeaders/SPUInstallationType.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_privateheaders_spuinstallationtype_h_privateheaders_spuinstallationtype",
-      "community": 142,
+      "id": "privateheaders_spuinstallationtype",
+      "community": 111,
       "norm_label": "spuinstallationtype.h"
     },
     {
@@ -12469,8 +12169,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/PrivateHeaders/SPUStandardUserDriver+Private.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_privateheaders_spustandarduserdriver_private_h_privateheaders_spustandarduserdriver_private",
-      "community": 143,
+      "id": "privateheaders_spustandarduserdriver_private",
+      "community": 112,
       "norm_label": "spustandarduserdriver+private.h"
     },
     {
@@ -12479,8 +12179,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/PrivateHeaders/SPUUserAgent+Private.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_privateheaders_spuuseragent_private_h_privateheaders_spuuseragent_private",
-      "community": 144,
+      "id": "privateheaders_spuuseragent_private",
+      "community": 113,
       "norm_label": "spuuseragent+private.h"
     },
     {
@@ -12489,8 +12189,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/PrivateHeaders/SUAppcastItem+Private.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_privateheaders_suappcastitem_private_h_privateheaders_suappcastitem_private",
-      "community": 145,
+      "id": "privateheaders_suappcastitem_private",
+      "community": 114,
       "norm_label": "suappcastitem+private.h"
     },
     {
@@ -12499,8 +12199,8 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/PrivateHeaders/SUInstallerLauncher+Private.h",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "mac_app_vendor_sparkle_sparkle_framework_versions_b_privateheaders_suinstallerlauncher_private_h_privateheaders_suinstallerlauncher_private",
-      "community": 146,
+      "id": "privateheaders_suinstallerlauncher_private",
+      "community": 115,
       "norm_label": "suinstallerlauncher+private.h"
     },
     {
@@ -30343,27 +30043,6 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
-      "source_location": "L43",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller",
-      "target": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "mac-app/Rayclip.app/Contents/Frameworks/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
-      "source_location": "L43",
-      "weight": 1.0,
-      "context": "return_type",
-      "confidence_score": 1.0,
-      "source": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "target": "mac_app_rayclip_app_contents_frameworks_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
       "source_location": "L6",
       "weight": 1.0,
@@ -38459,6 +38138,17 @@
       "confidence_score": 1.0,
       "source": "sources_menubarpanelview_paneliconbutton",
       "target": "mac_app_sources_menubarpanelview_swift_void"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/MenuBarPanelView.swift",
+      "source_location": "L355",
+      "weight": 1.0,
+      "context": "field",
+      "source": "sources_menubarpanelview_paneliconbutton",
+      "target": "mac_app_sources_menubarpanelview_swift_color",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -47736,6 +47426,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/SyncManager.swift",
+      "source_location": "L835",
+      "weight": 1.0,
+      "source": "sources_syncmanager_syncmanager",
+      "target": "sources_syncmanager_syncmanager_clearclipboardhistory",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L210",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -49318,6 +49018,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Sources/SyncManager.swift",
+      "source_location": "L839",
+      "weight": 1.0,
+      "source": "sources_syncmanager_syncmanager_clearclipboardhistory",
+      "target": "sources_syncmanager_syncmanager_saveclipboardhistory",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Sources/SyncManager.swift",
       "source_location": "L834",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -49414,9 +49125,9 @@
       "source_file": "mac-app/Vendor/Sparkle/Sparkle.framework/Versions/B/Headers/SPUStandardUpdaterController.h",
       "source_location": "L43",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller",
-      "target": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject"
+      "source": "headers_spustandardupdatercontroller",
+      "target": "headers_spustandardupdatercontroller_nsobject",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -49425,9 +49136,9 @@
       "source_location": "L43",
       "weight": 1.0,
       "context": "return_type",
-      "confidence_score": 1.0,
-      "source": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_headers_spustandardupdatercontroller_nsobject",
-      "target": "mac_app_vendor_sparkle_sparkle_framework_versions_b_headers_spustandardupdatercontroller_h_su_export"
+      "source": "headers_spustandardupdatercontroller_nsobject",
+      "target": "su_export",
+      "confidence_score": 1.0
     },
     {
       "relation": "defines",
@@ -53445,5 +53156,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "d47d5e18981d0e51ef96f0851c310435668d8c0e"
+  "built_at_commit": "386fbd22ef22a1a63d89704c7da2af6019e7d895"
 }

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#242424"/><stop offset="1" stop-color="#050505"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="34"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <circle cx="960" cy="420" r="190" fill="#ffffff" opacity=".07" filter="url(#glow)"/>
+  <rect x="840" y="258" width="240" height="240" rx="58" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+  <rect x="941" y="296" width="82" height="154" rx="41" fill="#fff"/>
+  <rect x="960" y="315" width="44" height="116" rx="22" fill="#050505"/>
+  <rect x="900" y="330" width="87" height="139" rx="43" fill="#fff"/>
+  <rect x="919" y="349" width="49" height="101" rx="24" fill="#050505"/>
+  <rect x="941" y="296" width="44" height="34" rx="10" fill="#050505"/>
+  <rect x="944" y="444" width="41" height="29" rx="10" fill="#050505"/>
+  <text x="960" y="630" text-anchor="middle" fill="#fff" font-family="Inter,Helvetica,Arial,sans-serif" font-size="106" font-weight="850">Rayclip</text>
+  <text x="960" y="716" text-anchor="middle" fill="#a8a8a8" font-family="Inter,Helvetica,Arial,sans-serif" font-size="42" font-weight="600">Your flow. On every screen.</text>
+</svg>

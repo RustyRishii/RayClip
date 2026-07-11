@@ -205,10 +205,10 @@ class MainActivity : AppCompatActivity() {
         binding.toggleSyncButton.setOnClickListener { onToggleSync() }
         binding.openDownloadsButton.setOnClickListener { openDownloadsFolder() }
         binding.deleteHistoryButton.setOnClickListener { deleteReceivedFileHistory() }
-
         binding.screenshotOff.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_OFF) }
         binding.screenshotOneTap.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_ONE_TAP) }
         binding.screenshotAuto.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_AUTO) }
+
         setupBottomNav()
 
         requestNotifPermissionIfNeeded()
@@ -502,11 +502,11 @@ class MainActivity : AppCompatActivity() {
     private fun onScreenshotModeChosen(mode: String) {
         if (mode == RayClipSettings.SCREENSHOT_OFF) {
             RayClipSettings.setScreenshotMode(this, mode)
-            ClipboardSyncService.start(this) // service re-reads mode and stops watching
+            ClipboardSyncService.start(this)
             refreshUi()
             return
         }
-        // One-tap / Auto need media-read permission.
+
         if (hasImagePermission()) {
             RayClipSettings.setScreenshotMode(this, mode)
             ClipboardSyncService.start(this)
@@ -518,10 +518,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun imagePermission(): String =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Manifest.permission.READ_MEDIA_IMAGES
-        else
+        } else {
             Manifest.permission.READ_EXTERNAL_STORAGE
+        }
 
     private fun hasImagePermission(): Boolean =
         ContextCompat.checkSelfPermission(this, imagePermission()) == PackageManager.PERMISSION_GRANTED
@@ -558,18 +559,20 @@ class MainActivity : AppCompatActivity() {
             binding.toggleSyncButton.visibility = View.GONE
             binding.bubbleSwitch.isChecked =
                 RayClipSettings.isBubbleEnabled(this) && BubbleOverlay.canDrawOverlays(this)
-            // Reflect the saved screenshot mode (treat as Off if permission was revoked).
             val mode = RayClipSettings.getScreenshotMode(this)
-            val effective = if (mode != RayClipSettings.SCREENSHOT_OFF && !hasImagePermission())
-                RayClipSettings.SCREENSHOT_OFF else mode
+            val effectiveMode = if (mode != RayClipSettings.SCREENSHOT_OFF && !hasImagePermission()) {
+                RayClipSettings.SCREENSHOT_OFF
+            } else {
+                mode
+            }
             binding.screenshotModeGroup.check(
-                when (effective) {
+                when (effectiveMode) {
                     RayClipSettings.SCREENSHOT_ONE_TAP -> binding.screenshotOneTap.id
                     RayClipSettings.SCREENSHOT_AUTO -> binding.screenshotAuto.id
                     else -> binding.screenshotOff.id
                 }
             )
-            updateScreenshotModeSelection(effective)
+            updateScreenshotModeSelection(effectiveMode)
             updateBottomNavSelection()
             refreshPairedTab()
             // Keep the receive service alive whenever paired + sync enabled.
@@ -662,6 +665,23 @@ class MainActivity : AppCompatActivity() {
         val label: TextView
     )
 
+    private fun updateScreenshotModeSelection(mode: String) {
+        val selectedBg = ContextCompat.getColor(this, R.color.rayclip_brand)
+        val selectedText = ContextCompat.getColor(this, R.color.rayclip_on_brand)
+        val normalBg = ContextCompat.getColor(this, R.color.rayclip_surface)
+        val normalText = ContextCompat.getColor(this, R.color.rayclip_text_dark)
+        val pairs = listOf(
+            binding.screenshotOff to RayClipSettings.SCREENSHOT_OFF,
+            binding.screenshotOneTap to RayClipSettings.SCREENSHOT_ONE_TAP,
+            binding.screenshotAuto to RayClipSettings.SCREENSHOT_AUTO,
+        )
+        pairs.forEach { (button, buttonMode) ->
+            val selected = buttonMode == mode
+            button.backgroundTintList = ColorStateList.valueOf(if (selected) selectedBg else normalBg)
+            button.setTextColor(if (selected) selectedText else normalText)
+        }
+    }
+
     private fun setConnectedStatus(peer: String) {
         val label = if (peer.isNotBlank()) {
             "● Connected with $peer"
@@ -682,24 +702,6 @@ class MainActivity : AppCompatActivity() {
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         binding.statusText.text = span
-    }
-
-    private fun updateScreenshotModeSelection(mode: String) {
-        val selectedBg = ContextCompat.getColor(this, R.color.rayclip_brand)
-        val selectedText = ContextCompat.getColor(this, R.color.rayclip_on_brand)
-        val normalBg = ContextCompat.getColor(this, R.color.rayclip_surface)
-        val normalText = ContextCompat.getColor(this, R.color.rayclip_text_dark)
-        val pairs = listOf(
-            binding.screenshotOff to RayClipSettings.SCREENSHOT_OFF,
-            binding.screenshotOneTap to RayClipSettings.SCREENSHOT_ONE_TAP,
-            binding.screenshotAuto to RayClipSettings.SCREENSHOT_AUTO,
-        )
-        pairs.forEach { (button, buttonMode) ->
-            val selected = buttonMode == mode
-            button.setBackgroundColor(if (selected) selectedBg else normalBg)
-            button.setTextColor(if (selected) selectedText else normalText)
-            button.strokeColor = android.content.res.ColorStateList.valueOf(selectedBg)
-        }
     }
 
     private fun updateDeviceNameUi() {

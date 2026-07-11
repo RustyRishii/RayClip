@@ -1,0 +1,10 @@
+{
+  "name": "rayclip-hyperframes-promo",
+  "private": true,
+  "scripts": {
+    "lint": "hyperframes lint",
+    "inspect": "hyperframes inspect",
+    "preview": "hyperframes preview",
+    "render": "hyperframes render --output renders/rayclip-promo.mp4 --quality high --fps 30"
+  }
+}

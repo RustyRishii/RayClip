@@ -1,0 +1,1161 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "package.json",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "package",
+      "community": 2,
+      "norm_label": "package.json"
+    },
+    {
+      "label": "name",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L2",
+      "_origin": "ast",
+      "id": "package_name",
+      "community": 2,
+      "norm_label": "name"
+    },
+    {
+      "label": "version",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "package_version",
+      "community": 2,
+      "norm_label": "version"
+    },
+    {
+      "label": "private",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "package_private",
+      "community": 2,
+      "norm_label": "private"
+    },
+    {
+      "label": "scripts",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "package_scripts",
+      "community": 5,
+      "norm_label": "scripts"
+    },
+    {
+      "label": "studio",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "package_scripts_studio",
+      "community": 5,
+      "norm_label": "studio"
+    },
+    {
+      "label": "render",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "package_scripts_render",
+      "community": 5,
+      "norm_label": "render"
+    },
+    {
+      "label": "render:preview",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "package_scripts_render_preview",
+      "community": 5,
+      "norm_label": "render:preview"
+    },
+    {
+      "label": "typecheck",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "package_scripts_typecheck",
+      "community": 5,
+      "norm_label": "typecheck"
+    },
+    {
+      "label": "dependencies",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "package_dependencies",
+      "community": 4,
+      "norm_label": "dependencies"
+    },
+    {
+      "label": "@remotion/cli",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "package_dependencies_remotion_cli",
+      "community": 4,
+      "norm_label": "@remotion/cli"
+    },
+    {
+      "label": "@remotion/media",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "package_dependencies_remotion_media",
+      "community": 4,
+      "norm_label": "@remotion/media"
+    },
+    {
+      "label": "react",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "package_dependencies_react",
+      "community": 4,
+      "norm_label": "react"
+    },
+    {
+      "label": "react-dom",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "package_dependencies_react_dom",
+      "community": 4,
+      "norm_label": "react-dom"
+    },
+    {
+      "label": "remotion",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "package_dependencies_remotion",
+      "community": 4,
+      "norm_label": "remotion"
+    },
+    {
+      "label": "devDependencies",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "package_devdependencies",
+      "community": 2,
+      "norm_label": "devdependencies"
+    },
+    {
+      "label": "@types/react",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "package_devdependencies_types_react",
+      "community": 2,
+      "norm_label": "@types/react"
+    },
+    {
+      "label": "@types/react-dom",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "package_devdependencies_types_react_dom",
+      "community": 2,
+      "norm_label": "@types/react-dom"
+    },
+    {
+      "label": "typescript",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "package_devdependencies_typescript",
+      "community": 2,
+      "norm_label": "typescript"
+    },
+    {
+      "label": "RayclipLaunch.tsx",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_raycliplaunch",
+      "community": 1,
+      "norm_label": "raycliplaunch.tsx"
+    },
+    {
+      "label": "C",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_c",
+      "community": 1,
+      "norm_label": "c"
+    },
+    {
+      "label": "clamp",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_clamp",
+      "community": 1,
+      "norm_label": "clamp"
+    },
+    {
+      "label": "ease()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_ease",
+      "community": 3,
+      "norm_label": "ease()"
+    },
+    {
+      "label": "Scene()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_scene",
+      "community": 3,
+      "norm_label": "scene()"
+    },
+    {
+      "label": "Glow()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_glow",
+      "community": 1,
+      "norm_label": "glow()"
+    },
+    {
+      "label": "Wordmark()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L32",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_wordmark",
+      "community": 1,
+      "norm_label": "wordmark()"
+    },
+    {
+      "label": "Kicker()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L38",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_kicker",
+      "community": 1,
+      "norm_label": "kicker()"
+    },
+    {
+      "label": "Phone()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_phone",
+      "community": 1,
+      "norm_label": "phone()"
+    },
+    {
+      "label": "Laptop()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L48",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_laptop",
+      "community": 1,
+      "norm_label": "laptop()"
+    },
+    {
+      "label": "Intro()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L61",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_intro",
+      "community": 3,
+      "norm_label": "intro()"
+    },
+    {
+      "label": "ClipboardScene()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L77",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_clipboardscene",
+      "community": 3,
+      "norm_label": "clipboardscene()"
+    },
+    {
+      "label": "FileScene()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L99",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_filescene",
+      "community": 3,
+      "norm_label": "filescene()"
+    },
+    {
+      "label": "ScreenshotScene()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L120",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_screenshotscene",
+      "community": 3,
+      "norm_label": "screenshotscene()"
+    },
+    {
+      "label": "BatteryScene()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L141",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_batteryscene",
+      "community": 3,
+      "norm_label": "batteryscene()"
+    },
+    {
+      "label": "Finale()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L161",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_finale",
+      "community": 1,
+      "norm_label": "finale()"
+    },
+    {
+      "label": "Ambient()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L172",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_ambient",
+      "community": 1,
+      "norm_label": "ambient()"
+    },
+    {
+      "label": "RayclipLaunch()",
+      "file_type": "code",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L177",
+      "_origin": "ast",
+      "id": "src_raycliplaunch_raycliplaunch",
+      "community": 7,
+      "norm_label": "raycliplaunch()"
+    },
+    {
+      "label": "Root.tsx",
+      "file_type": "code",
+      "source_file": "src/Root.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_root",
+      "community": 7,
+      "norm_label": "root.tsx"
+    },
+    {
+      "label": "Root()",
+      "file_type": "code",
+      "source_file": "src/Root.tsx",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "src_root_root",
+      "community": 7,
+      "norm_label": "root()"
+    },
+    {
+      "label": "index.ts",
+      "file_type": "code",
+      "source_file": "src/index.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_index",
+      "community": 7,
+      "norm_label": "index.ts"
+    },
+    {
+      "label": "tsconfig.json",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tsconfig",
+      "community": 0,
+      "norm_label": "tsconfig.json"
+    },
+    {
+      "label": "compilerOptions",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L2",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions",
+      "community": 0,
+      "norm_label": "compileroptions"
+    },
+    {
+      "label": "target",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_target",
+      "community": 0,
+      "norm_label": "target"
+    },
+    {
+      "label": "module",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_module",
+      "community": 0,
+      "norm_label": "module"
+    },
+    {
+      "label": "moduleResolution",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_moduleresolution",
+      "community": 0,
+      "norm_label": "moduleresolution"
+    },
+    {
+      "label": "jsx",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_jsx",
+      "community": 0,
+      "norm_label": "jsx"
+    },
+    {
+      "label": "strict",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_strict",
+      "community": 0,
+      "norm_label": "strict"
+    },
+    {
+      "label": "noEmit",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_noemit",
+      "community": 0,
+      "norm_label": "noemit"
+    },
+    {
+      "label": "lib",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_lib",
+      "community": 0,
+      "norm_label": "lib"
+    },
+    {
+      "label": "skipLibCheck",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "tsconfig_compileroptions_skiplibcheck",
+      "community": 0,
+      "norm_label": "skiplibcheck"
+    },
+    {
+      "label": "include",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "tsconfig_include",
+      "community": 0,
+      "norm_label": "include"
+    },
+    {
+      "label": "README.md",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "readme",
+      "community": 6,
+      "norm_label": "readme.md"
+    },
+    {
+      "label": "Rayclip launch film \u2014 Remotion",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "readme_rayclip_launch_film_remotion",
+      "community": 6,
+      "norm_label": "rayclip launch film \u2014 remotion"
+    },
+    {
+      "label": "Commands",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "readme_commands",
+      "community": 6,
+      "norm_label": "commands"
+    },
+    {
+      "label": "Motion system",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "readme_motion_system",
+      "community": 6,
+      "norm_label": "motion system"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "package",
+      "target": "package_dependencies",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "package",
+      "target": "package_devdependencies",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "package",
+      "target": "package_name",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "package",
+      "target": "package_private",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "package",
+      "target": "package_scripts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "package",
+      "target": "package_version",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_render",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_render_preview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_studio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "package_scripts",
+      "target": "package_scripts_typecheck",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_react",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_react_dom",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_remotion",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_remotion_cli",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_remotion_media",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_types_react",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_types_react_dom",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_typescript",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L172",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_ambient",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L141",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_batteryscene",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_c",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_clamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_clipboardscene",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_ease",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L99",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_filescene",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L161",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_finale",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_glow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_intro",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_kicker",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_laptop",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_phone",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L177",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_raycliplaunch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_scene",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L120",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_screenshotscene",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "src_raycliplaunch",
+      "target": "src_raycliplaunch_wordmark",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/Root.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_root",
+      "target": "src_raycliplaunch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L145",
+      "weight": 1.0,
+      "source": "src_raycliplaunch_batteryscene",
+      "target": "src_raycliplaunch_ease",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "src_raycliplaunch_clipboardscene",
+      "target": "src_raycliplaunch_ease",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L103",
+      "weight": 1.0,
+      "source": "src_raycliplaunch_filescene",
+      "target": "src_raycliplaunch_ease",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L65",
+      "weight": 1.0,
+      "source": "src_raycliplaunch_intro",
+      "target": "src_raycliplaunch_ease",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "src_raycliplaunch_scene",
+      "target": "src_raycliplaunch_ease",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/RayclipLaunch.tsx",
+      "source_location": "L125",
+      "weight": 1.0,
+      "source": "src_raycliplaunch_screenshotscene",
+      "target": "src_raycliplaunch_ease",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/Root.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_root",
+      "target": "src_raycliplaunch_raycliplaunch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/index.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "src_index",
+      "target": "src_root",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/Root.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_root",
+      "target": "src_root_root",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/index.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "src_index",
+      "target": "src_root_root",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tsconfig",
+      "target": "tsconfig_compileroptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "tsconfig",
+      "target": "tsconfig_include",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_jsx",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_lib",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_module",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_moduleresolution",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_noemit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_skiplibcheck",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_strict",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "tsconfig_compileroptions",
+      "target": "tsconfig_compileroptions_target",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "readme",
+      "target": "readme_rayclip_launch_film_remotion",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "readme_rayclip_launch_film_remotion",
+      "target": "readme_commands",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "readme_rayclip_launch_film_remotion",
+      "target": "readme_motion_system",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "75f6181c8620e520ecb3718c3be94fa61542ab70"
+}

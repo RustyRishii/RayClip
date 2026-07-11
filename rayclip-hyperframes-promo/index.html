@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RayClip — Move anything</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #050505; }
+      body { font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif; color: #f5f5f2; }
+      #rayclip-promo { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #050505; }
+      .scene { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; background-color: #050505; }
+      #scene-1 { z-index: 1; }
+      #scene-2, #scene-3, #scene-4, #scene-5 { opacity: 0; }
+      .scene-content { position: relative; z-index: 4; display: flex; width: 100%; height: 100%; padding: 92px 108px; box-sizing: border-box; }
+      .topline { position: absolute; z-index: 8; top: 54px; left: 108px; right: 108px; display: flex; align-items: center; justify-content: space-between; font: 600 18px/1 "SF Mono", ui-monospace, monospace; letter-spacing: .15em; text-transform: uppercase; color: #b8b8b2; }
+      .topline-rule { position: absolute; top: 88px; left: 108px; right: 108px; height: 2px; background: #f5f5f2; transform-origin: left center; }
+      .index { color: #f5f5f2; font-variant-numeric: tabular-nums; }
+      .grid { position: absolute; inset: 0; z-index: 0; opacity: .16; background-image: linear-gradient(rgba(245,245,242,.14) 1px, rgba(5,5,5,0) 1px), linear-gradient(90deg, rgba(245,245,242,.14) 1px, rgba(5,5,5,0) 1px); background-size: 120px 120px; }
+      .speed-lines { position: absolute; z-index: 1; inset: -180px; opacity: .18; transform: rotate(-12deg); background: repeating-linear-gradient(90deg, rgba(245,245,242,.33) 0, rgba(245,245,242,.33) 2px, rgba(5,5,5,0) 2px, rgba(5,5,5,0) 88px); }
+      .headline { margin: 0; font-size: 168px; line-height: .83; font-weight: 900; letter-spacing: -.065em; text-transform: uppercase; }
+      .subhead { margin: 0; max-width: 760px; font-size: 34px; line-height: 1.18; font-weight: 350; letter-spacing: -.025em; color: #b8b8b2; }
+      .kicker { font: 700 22px/1 "SF Mono", ui-monospace, monospace; letter-spacing: .15em; text-transform: uppercase; color: #b8b8b2; }
+      .rule { height: 4px; background: #f5f5f2; transform-origin: left center; }
+
+      /* 1 — problem */
+      #scene-1 .scene-content { flex-direction: column; justify-content: flex-end; gap: 32px; padding-bottom: 100px; }
+      #scene-1 .headline { width: 1320px; }
+      #scene-1 .headline .outline { color: #050505; -webkit-text-stroke: 3px #f5f5f2; }
+      #scene-1 .subhead { margin-left: auto; width: 600px; text-align: right; }
+      .clip-ghost { position: absolute; right: -140px; top: 210px; z-index: 2; font-size: 520px; line-height: .6; font-weight: 900; color: rgba(245,245,242,.045); transform: rotate(-8deg); }
+
+      /* 2 — transfer */
+      #scene-2 .scene-content { align-items: center; justify-content: space-between; padding-top: 130px; }
+      .device { position: relative; flex: 0 0 auto; overflow: hidden; background: #11110f; border: 4px solid #f5f5f2; box-shadow: 0 0 0 1px #050505, 0 24px 80px rgba(245,245,242,.14); }
+      .phone { width: 360px; height: 730px; border-radius: 56px; padding: 28px; }
+      .phone::before { content: ""; position: absolute; top: 16px; left: 50%; width: 108px; height: 24px; border-radius: 20px; transform: translateX(-50%); background: #050505; }
+      .laptop { width: 760px; height: 492px; border-radius: 28px 28px 12px 12px; padding: 28px; }
+      .laptop::after { content: ""; position: absolute; left: -70px; right: -70px; bottom: -25px; height: 34px; background: #f5f5f2; border-radius: 0 0 18px 18px; }
+      .screen { display: flex; flex-direction: column; height: 100%; padding: 58px 30px 34px; background: #252523; }
+      .laptop .screen { padding: 36px; }
+      .screen-label { font: 600 17px/1 "SF Mono", ui-monospace, monospace; letter-spacing: .13em; text-transform: uppercase; color: #b8b8b2; }
+      .copy-card { margin-top: auto; padding: 24px; border: 2px solid #f5f5f2; background: #050505; font-size: 28px; line-height: 1.22; font-weight: 700; letter-spacing: -.025em; }
+      .paste-card { margin: auto 0; padding: 34px; background: #f5f5f2; color: #050505; font-size: 44px; line-height: 1.05; font-weight: 900; letter-spacing: -.045em; }
+      .transfer-core { position: relative; display: flex; width: 440px; height: 300px; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+      .transfer-word { font-size: 78px; line-height: .9; font-weight: 900; letter-spacing: -.06em; text-transform: uppercase; }
+      .transfer-arrow { width: 390px; height: 4px; background: #f5f5f2; transform-origin: left center; }
+      .transfer-arrow::after { content: ""; position: absolute; right: 20px; margin-top: -12px; width: 24px; height: 24px; border-top: 4px solid #f5f5f2; border-right: 4px solid #f5f5f2; transform: rotate(45deg); }
+      .packet { position: absolute; width: 44px; height: 44px; background: #f5f5f2; box-shadow: 0 0 50px rgba(245,245,242,.8); }
+
+      /* 3 — payloads */
+      #scene-3 .scene-content { flex-direction: column; justify-content: center; gap: 38px; padding-top: 136px; }
+      #scene-3 .headline { font-size: 128px; max-width: 1180px; }
+      .payloads { display: flex; align-items: stretch; gap: 18px; width: 100%; }
+      .payload { position: relative; display: flex; min-height: 290px; flex-direction: column; justify-content: space-between; padding: 32px; border: 3px solid #f5f5f2; background: #050505; overflow: hidden; }
+      .payload:nth-child(1) { flex: 1.05; }
+      .payload:nth-child(2) { flex: .78; background: #f5f5f2; color: #050505; }
+      .payload:nth-child(3) { flex: 1.35; }
+      .payload-num { font: 600 18px/1 "SF Mono", ui-monospace, monospace; letter-spacing: .14em; }
+      .payload-name { position: relative; z-index: 2; font-size: 54px; line-height: .92; font-weight: 900; letter-spacing: -.055em; text-transform: uppercase; }
+      .payload-mark { position: absolute; right: -18px; bottom: -60px; font-size: 220px; line-height: 1; font-weight: 900; opacity: .08; }
+      .micro { display: flex; justify-content: space-between; font: 600 17px/1 "SF Mono", ui-monospace, monospace; letter-spacing: .12em; color: #b8b8b2; text-transform: uppercase; }
+
+      /* 4 — security */
+      #scene-4 .scene-content { flex-direction: column; align-items: flex-start; justify-content: center; gap: 36px; padding-top: 130px; }
+      #scene-4 .headline { font-size: 142px; max-width: 1500px; }
+      .cipher-row { display: flex; width: 100%; gap: 22px; }
+      .cipher-box { flex: 1; padding: 27px 30px; border: 2px solid #f5f5f2; font: 600 20px/1.25 "SF Mono", ui-monospace, monospace; letter-spacing: .08em; overflow: hidden; white-space: nowrap; }
+      .cipher-box.invert { background: #f5f5f2; color: #050505; }
+      .security-stamp { position: absolute; right: 115px; bottom: 84px; display: grid; width: 310px; height: 310px; place-items: center; border: 5px solid #f5f5f2; border-radius: 50%; font: 800 22px/1.2 "SF Mono", ui-monospace, monospace; text-align: center; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-10deg); }
+      .security-stamp::before { content: "AES\A 256"; white-space: pre; font-size: 64px; line-height: .75; letter-spacing: -.06em; }
+
+      /* 5 — lockup */
+      #scene-5 .scene-content { flex-direction: column; align-items: center; justify-content: center; gap: 34px; text-align: center; }
+      .logo { width: 190px; height: 190px; border-radius: 42px; filter: grayscale(1) contrast(1.25); }
+      .brand { margin: 0; font-size: 210px; line-height: .78; font-weight: 900; letter-spacing: -.075em; }
+      .tagline { font-size: 38px; line-height: 1; font-weight: 450; letter-spacing: -.025em; color: #b8b8b2; }
+      .platforms { display: flex; gap: 16px; }
+      .platform { padding: 14px 22px; border: 2px solid #f5f5f2; font: 700 18px/1 "SF Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
+      .end-rule { position: absolute; left: 108px; right: 108px; bottom: 70px; height: 3px; background: #f5f5f2; transform-origin: center; }
+
+      #flash-overlay { position: absolute; inset: 0; z-index: 100; opacity: 0; pointer-events: none; background: #ffffff; }
+    </style>
+  </head>
+  <body>
+    <div id="rayclip-promo" data-composition-id="rayclip-promo" data-width="1920" data-height="1080" data-start="0" data-duration="20">
+      <section id="scene-1" class="scene">
+        <div class="grid" data-layout-ignore></div><div class="speed-lines" data-layout-ignore></div><div class="clip-ghost" data-layout-ignore>⌘V</div>
+        <div class="topline"><span>RayClip / Universal Clipboard</span><span class="index">00—04</span></div><div class="topline-rule"></div>
+        <div class="scene-content">
+          <h1 class="headline"><span class="line-a">STOP</span> <span class="outline line-b">SENDING</span> <span class="line-c">IT TO YOURSELF.</span></h1>
+          <p class="subhead">Your Android and Mac should already speak the same clipboard.</p>
+        </div>
+      </section>
+
+      <section id="scene-2" class="scene">
+        <div class="grid" data-layout-ignore></div><div class="topline"><span>Copy → encrypted → paste</span><span class="index">01—04</span></div><div class="topline-rule"></div>
+        <div class="scene-content">
+          <div class="device phone">
+            <div class="screen"><span class="screen-label">Android / copied</span><div class="copy-card">The brief is ready. Paste it on the Mac.</div></div>
+          </div>
+          <div class="transfer-core"><div class="transfer-word">Copy</div><div class="transfer-arrow"></div><div class="packet"></div><div class="transfer-word">Paste</div></div>
+          <div class="device laptop">
+            <div class="screen"><span class="screen-label">Mac / clipboard received</span><div class="paste-card">The brief is ready. Paste it on the Mac.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-3" class="scene">
+        <div class="speed-lines" data-layout-ignore></div><div class="topline"><span>One clipboard flow</span><span class="index">02—04</span></div><div class="topline-rule"></div>
+        <div class="scene-content">
+          <div class="kicker">Move what matters</div>
+          <h2 class="headline">TEXT. SHOTS. FILES.</h2>
+          <div class="payloads">
+            <div class="payload"><span class="payload-num">01 / TXT</span><span class="payload-name">Clipboard<br />text</span><span class="payload-mark">T</span></div>
+            <div class="payload"><span class="payload-num">02 / IMG</span><span class="payload-name">Screen<br />shots</span><span class="payload-mark">▧</span></div>
+            <div class="payload"><span class="payload-num">03 / FILE</span><span class="payload-name">Files &<br />documents</span><span class="payload-mark">↗</span></div>
+          </div>
+          <div class="micro"><span>Android ↔ macOS</span><span>Instant arrival</span><span>No cloud detours</span></div>
+        </div>
+      </section>
+
+      <section id="scene-4" class="scene">
+        <div class="grid" data-layout-ignore></div><div class="topline"><span>Private by design</span><span class="index">03—04</span></div><div class="topline-rule"></div>
+        <div class="scene-content">
+          <div class="kicker">The relay sees only ciphertext</div>
+          <h2 class="headline">END-TO-END. NO ACCOUNTS.</h2>
+          <div class="cipher-row"><div class="cipher-box">7F A2 91 0C 44 E8 5D B1 09 FF 32 C7</div><div class="cipher-box invert">YOUR DEVICES HOLD THE KEY</div><div class="cipher-box">B8 1E 64 93 D0 2A CE 77 4F 10 8B 35</div></div>
+          <div class="security-stamp" data-layout-ignore></div>
+        </div>
+      </section>
+
+      <section id="scene-5" class="scene">
+        <div class="speed-lines" data-layout-ignore></div>
+        <div class="scene-content">
+          <img class="logo" src="public/rayclip-logo.png" alt="RayClip" />
+          <h2 class="brand">RayClip</h2>
+          <p class="tagline">Copy here. Paste there.</p>
+          <div class="platforms"><span class="platform">macOS</span><span class="platform">Android</span><span class="platform">Open source</span></div>
+          <div class="end-rule"></div>
+        </div>
+      </section>
+
+      <div id="flash-overlay"></div>
+      <audio id="soundtrack" src="public/soundtrack.wav" data-start="0" data-duration="20" data-track-index="1" data-volume="0.9"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1 — build
+      tl.from("#scene-1 .grid", { opacity: 0, scale: 1.2, duration: 0.7, ease: "power3.out" }, 0.12)
+        .from("#scene-1 .speed-lines", { x: -260, opacity: 0, duration: 0.45, ease: "expo.out" }, 0.16)
+        .from("#scene-1 .clip-ghost", { scale: 1.5, rotation: -18, opacity: 0, duration: 0.6, ease: "back.out(1.4)" }, 0.2)
+        .from("#scene-1 .topline", { y: -30, opacity: 0, duration: 0.32, ease: "power4.out" }, 0.22)
+        .from("#scene-1 .topline-rule", { scaleX: 0, duration: 0.5, ease: "circ.out" }, 0.25)
+        .from("#scene-1 .line-a", { x: -240, opacity: 0, duration: 0.42, ease: "expo.out" }, 0.42)
+        .from("#scene-1 .line-b", { x: 260, opacity: 0, duration: 0.36, ease: "power4.out" }, 0.58)
+        .from("#scene-1 .line-c", { scale: 1.32, opacity: 0, duration: 0.48, ease: "back.out(1.7)" }, 0.72)
+        .from("#scene-1 .subhead", { x: 90, opacity: 0, duration: 0.52, ease: "power3.out" }, 1.12)
+        .to("#scene-1 .speed-lines", { x: 100, duration: 2.1, ease: "none" }, 1.25);
+
+      // Zoom-through transition 1 → 2
+      tl.to("#scene-1", { scale: 2.5, opacity: 0, filter: "blur(6px)", duration: 0.38, ease: "power3.in" }, 3.35)
+        .fromTo("#scene-2", { scale: 0.5, opacity: 0, filter: "blur(6px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.42, ease: "power3.out" }, 3.5)
+        .from("#scene-2 .grid", { scale: 1.18, opacity: 0, duration: 0.62, ease: "power2.out" }, 3.55)
+        .from("#scene-2 .topline", { y: -28, opacity: 0, duration: 0.28, ease: "power4.out" }, 3.62)
+        .from("#scene-2 .topline-rule", { scaleX: 0, duration: 0.42, ease: "circ.out" }, 3.65)
+        .from("#scene-2 .phone", { x: -300, rotation: -8, opacity: 0, duration: 0.56, ease: "expo.out" }, 3.72)
+        .from("#scene-2 .laptop", { x: 320, scale: .88, opacity: 0, duration: 0.62, ease: "back.out(1.25)" }, 3.78)
+        .from("#scene-2 .transfer-word", { y: 55, opacity: 0, stagger: 0.13, duration: 0.38, ease: "power4.out" }, 4.02)
+        .from("#scene-2 .transfer-arrow", { scaleX: 0, duration: 0.46, ease: "circ.out" }, 4.18)
+        .fromTo("#scene-2 .packet", { x: -185, rotation: 0, opacity: 0 }, { x: 185, rotation: 180, opacity: 1, duration: 1.15, ease: "expo.inOut" }, 4.36)
+        .from("#scene-2 .copy-card", { y: 60, opacity: 0, duration: 0.46, ease: "power3.out" }, 4.0)
+        .from("#scene-2 .paste-card", { scale: .72, opacity: 0, duration: 0.54, ease: "back.out(1.6)" }, 5.08);
+
+      // Zoom-through transition 2 → 3
+      tl.to("#scene-2", { scale: 2.5, opacity: 0, filter: "blur(6px)", duration: 0.34, ease: "power3.in" }, 7.15)
+        .fromTo("#scene-3", { scale: 0.5, opacity: 0, filter: "blur(6px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 7.28)
+        .from("#scene-3 .speed-lines", { x: -320, opacity: 0, duration: 0.48, ease: "expo.out" }, 7.35)
+        .from("#scene-3 .topline", { x: -50, opacity: 0, duration: 0.3, ease: "power4.out" }, 7.4)
+        .from("#scene-3 .topline-rule", { scaleX: 0, duration: 0.52, ease: "circ.out" }, 7.43)
+        .from("#scene-3 .kicker", { x: 100, opacity: 0, duration: 0.36, ease: "power3.out" }, 7.56)
+        .from("#scene-3 .headline", { scale: 1.25, opacity: 0, duration: 0.5, ease: "back.out(1.35)" }, 7.68)
+        .from("#scene-3 .payload", { y: 130, rotation: 3, opacity: 0, stagger: 0.09, duration: 0.46, ease: "expo.out" }, 8.05)
+        .from("#scene-3 .micro span", { y: 28, opacity: 0, stagger: 0.07, duration: 0.3, ease: "power4.out" }, 8.6)
+        .to("#scene-3 .speed-lines", { x: 130, duration: 2.0, ease: "none" }, 8.75);
+
+      // Overexposure transition 3 → 4
+      tl.to("#scene-3", { filter: "brightness(1.5)", scale: 1.03, duration: 0.18, ease: "power1.in" }, 11.0)
+        .to("#scene-3", { filter: "brightness(3)", scale: 1.06, duration: 0.18, ease: "power2.in" }, 11.18)
+        .to("#flash-overlay", { opacity: 0.55, duration: 0.2, ease: "power1.in" }, 11.12)
+        .to("#flash-overlay", { opacity: 1, duration: 0.13, ease: "power2.in" }, 11.32)
+        .set("#scene-3", { opacity: 0, filter: "brightness(1)", scale: 1 }, 11.45)
+        .set("#scene-4", { opacity: 1 }, 11.45)
+        .to("#flash-overlay", { opacity: 0, duration: 0.32, ease: "power2.out" }, 11.45)
+        .from("#scene-4 .grid", { opacity: 0, rotation: 3, scale: 1.15, duration: 0.62, ease: "power3.out" }, 11.46)
+        .from("#scene-4 .topline", { y: -32, opacity: 0, duration: 0.28, ease: "expo.out" }, 11.55)
+        .from("#scene-4 .topline-rule", { scaleX: 0, duration: 0.48, ease: "circ.out" }, 11.58)
+        .from("#scene-4 .kicker", { x: -100, opacity: 0, duration: 0.36, ease: "power4.out" }, 11.74)
+        .from("#scene-4 .headline", { x: 180, opacity: 0, duration: 0.52, ease: "expo.out" }, 11.88)
+        .from("#scene-4 .cipher-box", { scaleX: .2, opacity: 0, stagger: 0.08, duration: 0.44, ease: "back.out(1.5)" }, 12.28)
+        .from("#scene-4 .security-stamp", { scale: 1.8, rotation: 28, opacity: 0, duration: 0.58, ease: "power4.out" }, 12.58)
+        .to("#scene-4 .security-stamp", { rotation: -3, duration: 1.8, ease: "sine.inOut" }, 13.1);
+
+      // Zoom-through transition 4 → 5
+      tl.to("#scene-4", { scale: 2.5, opacity: 0, filter: "blur(6px)", duration: 0.36, ease: "power3.in" }, 15.35)
+        .fromTo("#scene-5", { scale: 0.5, opacity: 0, filter: "blur(6px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.44, ease: "power3.out" }, 15.48)
+        .from("#scene-5 .speed-lines", { x: -400, opacity: 0, duration: 0.46, ease: "expo.out" }, 15.55)
+        .from("#scene-5 .logo", { scale: .2, rotation: -18, opacity: 0, duration: 0.58, ease: "back.out(1.8)" }, 15.66)
+        .from("#scene-5 .brand", { y: 100, scale: 1.18, opacity: 0, duration: 0.52, ease: "power4.out" }, 15.9)
+        .from("#scene-5 .tagline", { letterSpacing: ".18em", opacity: 0, duration: 0.56, ease: "power3.out" }, 16.22)
+        .from("#scene-5 .platform", { y: 44, opacity: 0, stagger: 0.08, duration: 0.35, ease: "expo.out" }, 16.48)
+        .from("#scene-5 .end-rule", { scaleX: 0, duration: 0.55, ease: "circ.out" }, 16.72)
+        .to("#scene-5 .speed-lines", { x: 180, duration: 2.1, ease: "none" }, 16.85)
+        .to("#scene-5 .scene-content", { opacity: 0, scale: 1.04, duration: 0.5, ease: "power2.in" }, 19.45)
+        .to("#scene-5 .speed-lines", { opacity: 0, duration: 0.38, ease: "power1.in" }, 19.5);
+
+      window.__timelines["rayclip-promo"] = tl;
+      // Direct-browser QA helper. HyperFrames itself controls this timeline in preview/render.
+      const qaTime = Number(new URLSearchParams(location.search).get("t"));
+      if (Number.isFinite(qaTime) && qaTime >= 0) tl.seek(qaTime, false);
+    </script>
+  </body>
+</html>
