@@ -3,13 +3,13 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DOWNLOAD_FILENAME, DOWNLOAD_URL } from "./DownloadButtons";
 import { Logo } from "./Logo";
 
 const links = [
   { href: "/#what-moves", label: "What Moves" },
   { href: "/#how-it-works", label: "How It Works" },
   { href: "/#security", label: "Security" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/privacy", label: "Privacy" },
 ];
 
@@ -59,13 +59,12 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2 md:ml-auto md:flex">
-          <a
-            href={DOWNLOAD_URL}
-            download={DOWNLOAD_FILENAME}
+          <Link
+            href="/#download"
             className="btn-primary hidden h-10 items-center rounded-[6px] px-2.5 text-[14px] font-medium md:inline-flex"
           >
             Download Apps
-          </a>
+          </Link>
         </div>
       </nav>
 
@@ -85,14 +84,13 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <a
-            href={DOWNLOAD_URL}
-            download={DOWNLOAD_FILENAME}
+          <Link
+            href="/#download"
             onClick={() => setOpen(false)}
             className="btn-primary mt-2 inline-flex h-10 items-center justify-center rounded-[6px] px-2.5 text-[14px] font-medium"
           >
             Download Apps
-          </a>
+          </Link>
         </div>
       </div>
     </header>

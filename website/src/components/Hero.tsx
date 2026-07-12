@@ -6,7 +6,7 @@ import { DeviceVisual } from "./visuals/DeviceVisual";
 const facts = [
   { label: "Pairing", value: "QR or Code" },
   { label: "Identity", value: "No Accounts" },
-  { label: "Security", value: "End-to-End Encrypted" },
+  { label: "Pricing", value: "$1 One-Time" },
 ];
 
 export function Hero() {

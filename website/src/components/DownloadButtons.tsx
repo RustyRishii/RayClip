@@ -1,17 +1,21 @@
-import { Download } from "lucide-react";
+import { Download, Smartphone } from "lucide-react";
 
 export const DOWNLOAD_URL =
   "/downloads/Rayclip.dmg";
 export const DOWNLOAD_FILENAME = "Rayclip.dmg";
+export const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=com.rayclip.app";
 
 interface DownloadButtonsProps {
   size?: "default" | "large";
   tone?: "light" | "dark";
+  showAndroid?: boolean;
 }
 
 export function DownloadButtons({
   size = "default",
   tone = "light",
+  showAndroid = true,
 }: DownloadButtonsProps) {
   const base =
     size === "large"
@@ -38,8 +42,23 @@ export function DownloadButtons({
           color="#fff"
           className="text-white"
         />
-        <span className="text-white">Download Rayclip</span>
+        <span className="text-white">Download for Mac</span>
       </a>
+      {showAndroid ? (
+        <a
+          href={PLAY_STORE_URL}
+          target="_blank"
+          rel="noreferrer"
+          className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${
+            isDark
+              ? "border border-white/20 bg-white text-[#171717] transition-colors hover:bg-[#f2f2f2]"
+              : "border border-[#171717] bg-white text-[#171717] transition-colors hover:bg-[#f4f4f4]"
+          } ${base}`}
+        >
+          <Smartphone size={iconSize} strokeWidth={2.2} />
+          <span>Install from Play Store</span>
+        </a>
+      ) : null}
     </div>
   );
 }

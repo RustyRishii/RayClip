@@ -6489,7 +6489,7 @@
       "label": "bitmap()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_bitmap",
       "community": 59,
@@ -6499,7 +6499,7 @@
       "label": "Int",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "mac_app_scripts_generatepackagingassets_swift_int",
       "community": 59,
@@ -6509,7 +6509,7 @@
       "label": "NSSize",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "nssize",
       "community": 59,
@@ -6519,7 +6519,7 @@
       "label": "NSRect",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "mac_app_scripts_generatepackagingassets_swift_nsrect",
       "community": 59,
@@ -6529,7 +6529,7 @@
       "label": "Void",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "mac_app_scripts_generatepackagingassets_swift_void",
       "community": 59,
@@ -6539,7 +6539,7 @@
       "label": "NSBitmapImageRep",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "nsbitmapimagerep",
       "community": 59,
@@ -6549,7 +6549,7 @@
       "label": "writePNG()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L52",
+      "source_location": "L53",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_writepng",
       "community": 59,
@@ -6559,17 +6559,57 @@
       "label": "writeTIFF()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L61",
+      "source_location": "L62",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_writetiff",
       "community": 59,
       "norm_label": "writetiff()"
     },
     {
+      "label": "appendFourCC()",
+      "file_type": "code",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L73",
+      "_origin": "ast",
+      "id": "scripts_generatepackagingassets_appendfourcc",
+      "community": 59,
+      "norm_label": "appendfourcc()"
+    },
+    {
+      "label": "Data",
+      "file_type": "code",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L73",
+      "_origin": "ast",
+      "id": "mac_app_scripts_generatepackagingassets_swift_data",
+      "community": 59,
+      "norm_label": "data"
+    },
+    {
+      "label": "appendUInt32BE()",
+      "file_type": "code",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L77",
+      "_origin": "ast",
+      "id": "scripts_generatepackagingassets_appenduint32be",
+      "community": 59,
+      "norm_label": "appenduint32be()"
+    },
+    {
+      "label": "writeICNS()",
+      "file_type": "code",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L82",
+      "_origin": "ast",
+      "id": "scripts_generatepackagingassets_writeicns",
+      "community": 59,
+      "norm_label": "writeicns()"
+    },
+    {
       "label": "drawPaperclip()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L72",
+      "source_location": "L114",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_drawpaperclip",
       "community": 59,
@@ -6579,7 +6619,7 @@
       "label": "NSColor",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L72",
+      "source_location": "L114",
       "_origin": "ast",
       "id": "nscolor",
       "community": 59,
@@ -6589,7 +6629,7 @@
       "label": "CGFloat",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L72",
+      "source_location": "L114",
       "_origin": "ast",
       "id": "mac_app_scripts_generatepackagingassets_swift_cgfloat",
       "community": 59,
@@ -6599,7 +6639,7 @@
       "label": "drawSymbol()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L100",
+      "source_location": "L142",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_drawsymbol",
       "community": 59,
@@ -6609,7 +6649,7 @@
       "label": "Bool",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L100",
+      "source_location": "L142",
       "_origin": "ast",
       "id": "mac_app_scripts_generatepackagingassets_swift_bool",
       "community": 59,
@@ -6619,7 +6659,7 @@
       "label": "drawInstallArrow()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L122",
+      "source_location": "L164",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_drawinstallarrow",
       "community": 59,
@@ -6629,7 +6669,7 @@
       "label": "renderIcon()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L155",
+      "source_location": "L197",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_rendericon",
       "community": 59,
@@ -6639,7 +6679,7 @@
       "label": "renderBackground()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L188",
+      "source_location": "L230",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_renderbackground",
       "community": 59,
@@ -6649,7 +6689,7 @@
       "label": "NSShadow",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L202",
+      "source_location": "L244",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_nsshadow",
       "community": 59,
@@ -6659,7 +6699,7 @@
       "label": ".apply()",
       "file_type": "code",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
-      "source_location": "L203",
+      "source_location": "L245",
       "_origin": "ast",
       "id": "scripts_generatepackagingassets_nsshadow_apply",
       "community": 59,
@@ -8582,7 +8622,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_cgfloat",
-      "community": 80,
+      "community": 79,
       "norm_label": "cgfloat"
     },
     {
@@ -8622,7 +8662,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "sources_notchcontroller_tab_files",
-      "community": 32,
+      "community": 0,
       "norm_label": "files"
     },
     {
@@ -8672,7 +8712,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "sources_notchcontroller_banner",
-      "community": 147,
+      "community": 81,
       "norm_label": "banner"
     },
     {
@@ -8812,7 +8852,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_dispatchworkitem",
-      "community": 147,
+      "community": 2,
       "norm_label": "dispatchworkitem"
     },
     {
@@ -8832,7 +8872,7 @@
       "source_location": "L104",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_timeinterval",
-      "community": 147,
+      "community": 2,
       "norm_label": "timeinterval"
     },
     {
@@ -8862,7 +8902,7 @@
       "source_location": "L130",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_activate",
-      "community": 147,
+      "community": 2,
       "norm_label": ".activate()"
     },
     {
@@ -8892,7 +8932,7 @@
       "source_location": "L167",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_noteclip",
-      "community": 2,
+      "community": 147,
       "norm_label": ".noteclip()"
     },
     {
@@ -8902,7 +8942,7 @@
       "source_location": "L180",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_playincomingfeedback",
-      "community": 2,
+      "community": 147,
       "norm_label": ".playincomingfeedback()"
     },
     {
@@ -8922,7 +8962,7 @@
       "source_location": "L187",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_togglesoundenabled",
-      "community": 2,
+      "community": 147,
       "norm_label": ".togglesoundenabled()"
     },
     {
@@ -8932,7 +8972,7 @@
       "source_location": "L191",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setsoundenabled",
-      "community": 2,
+      "community": 147,
       "norm_label": ".setsoundenabled()"
     },
     {
@@ -8962,7 +9002,7 @@
       "source_location": "L220",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_revealfiles",
-      "community": 147,
+      "community": 2,
       "norm_label": ".revealfiles()"
     },
     {
@@ -8992,7 +9032,7 @@
       "source_location": "L266",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showfirstrunwelcomeprompt",
-      "community": 147,
+      "community": 2,
       "norm_label": ".showfirstrunwelcomeprompt()"
     },
     {
@@ -9022,7 +9062,7 @@
       "source_location": "L287",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_revealonlaunch",
-      "community": 147,
+      "community": 2,
       "norm_label": ".revealonlaunch()"
     },
     {
@@ -9082,7 +9122,7 @@
       "source_location": "L354",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_select",
-      "community": 147,
+      "community": 81,
       "norm_label": ".select()"
     },
     {
@@ -9112,7 +9152,7 @@
       "source_location": "L371",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_flashpairing",
-      "community": 147,
+      "community": 81,
       "norm_label": ".flashpairing()"
     },
     {
@@ -9162,7 +9202,7 @@
       "source_location": "L407",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_pin",
-      "community": 147,
+      "community": 2,
       "norm_label": ".pin()"
     },
     {
@@ -9172,7 +9212,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_flashbanner",
-      "community": 147,
+      "community": 81,
       "norm_label": ".flashbanner()"
     },
     {
@@ -9182,7 +9222,7 @@
       "source_location": "L425",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showbatterypill",
-      "community": 147,
+      "community": 2,
       "norm_label": ".showbatterypill()"
     },
     {
@@ -9202,7 +9242,7 @@
       "source_location": "L440",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_playbatteryalertfeedback",
-      "community": 2,
+      "community": 147,
       "norm_label": ".playbatteryalertfeedback()"
     },
     {
@@ -9232,7 +9272,7 @@
       "source_location": "L500",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showbatterychargealert",
-      "community": 147,
+      "community": 81,
       "norm_label": ".showbatterychargealert()"
     },
     {
@@ -9252,7 +9292,7 @@
       "source_location": "L539",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showchargingstartedalert",
-      "community": 147,
+      "community": 81,
       "norm_label": ".showchargingstartedalert()"
     },
     {
@@ -9262,7 +9302,7 @@
       "source_location": "L554",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_presentbatteryalert",
-      "community": 147,
+      "community": 81,
       "norm_label": ".presentbatteryalert()"
     },
     {
@@ -9342,7 +9382,7 @@
       "source_location": "L618",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_firstweburl",
-      "community": 2,
+      "community": 147,
       "norm_label": ".firstweburl()"
     },
     {
@@ -9352,7 +9392,7 @@
       "source_location": "L633",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_measurenotch",
-      "community": 80,
+      "community": 2,
       "norm_label": ".measurenotch()"
     },
     {
@@ -9992,7 +10032,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_bool",
-      "community": 24,
+      "community": 19,
       "norm_label": "bool"
     },
     {
@@ -10142,7 +10182,7 @@
       "source_location": "L927",
       "_origin": "ast",
       "id": "sources_notchview_notchview_screenshotcard",
-      "community": 24,
+      "community": 19,
       "norm_label": ".screenshotcard()"
     },
     {
@@ -10162,7 +10202,7 @@
       "source_location": "L970",
       "_origin": "ast",
       "id": "sources_notchview_notchview_centeredhint",
-      "community": 19,
+      "community": 16,
       "norm_label": ".centeredhint()"
     },
     {
@@ -10182,7 +10222,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "sources_notchview_notchview_notchbutton",
-      "community": 24,
+      "community": 19,
       "norm_label": ".notchbutton()"
     },
     {
@@ -10192,7 +10232,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_void",
-      "community": 24,
+      "community": 19,
       "norm_label": "void"
     },
     {
@@ -10202,7 +10242,7 @@
       "source_location": "L1001",
       "_origin": "ast",
       "id": "sources_notchview_launchingnotchbutton",
-      "community": 24,
+      "community": 19,
       "norm_label": "launchingnotchbutton"
     },
     {
@@ -10362,7 +10402,7 @@
       "source_location": "L1434",
       "_origin": "ast",
       "id": "sources_notchview_hoverpointermodifier",
-      "community": 24,
+      "community": 19,
       "norm_label": "hoverpointermodifier"
     },
     {
@@ -10372,7 +10412,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "viewmodifier",
-      "community": 24,
+      "community": 19,
       "norm_label": "viewmodifier"
     },
     {
@@ -10382,7 +10422,7 @@
       "source_location": "L1439",
       "_origin": "ast",
       "id": "sources_notchview_hoverpointermodifier_body",
-      "community": 24,
+      "community": 19,
       "norm_label": ".body()"
     },
     {
@@ -10392,7 +10432,7 @@
       "source_location": "L1439",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_content",
-      "community": 24,
+      "community": 19,
       "norm_label": "content"
     },
     {
@@ -10412,7 +10452,7 @@
       "source_location": "L1466",
       "_origin": "ast",
       "id": "sources_notchview_view_pointinghand",
-      "community": 24,
+      "community": 19,
       "norm_label": ".pointinghand()"
     },
     {
@@ -10422,7 +10462,7 @@
       "source_location": "L1470",
       "_origin": "ast",
       "id": "sources_notchview_view_interactivehoverfeedback",
-      "community": 24,
+      "community": 19,
       "norm_label": ".interactivehoverfeedback()"
     },
     {
@@ -10432,7 +10472,7 @@
       "source_location": "L1477",
       "_origin": "ast",
       "id": "sources_notchview_pressablebuttonstyle",
-      "community": 24,
+      "community": 19,
       "norm_label": "pressablebuttonstyle"
     },
     {
@@ -10442,7 +10482,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "buttonstyle",
-      "community": 24,
+      "community": 19,
       "norm_label": "buttonstyle"
     },
     {
@@ -11832,7 +11872,7 @@
       "source_location": "L539",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_submit",
-      "community": 3,
+      "community": 16,
       "norm_label": ".submit()"
     },
     {
@@ -11852,7 +11892,7 @@
       "source_location": "L707",
       "_origin": "ast",
       "id": "sources_settingsview_settingsview_startpairingqrcodeifneeded",
-      "community": 3,
+      "community": 16,
       "norm_label": ".startpairingqrcodeifneeded()"
     },
     {
@@ -13167,7 +13207,7 @@
       "label": "MACOSX_DEPLOYMENT_TARGET",
       "file_type": "code",
       "source_file": "mac-app/build.sh",
-      "source_location": "L14",
+      "source_location": "L16",
       "metadata": {
         "language": "bash",
         "kind": "code"
@@ -13209,7 +13249,7 @@
       "label": "detach_existing_rayclip_volumes()",
       "file_type": "code",
       "source_file": "mac-app/make-dmg.sh",
-      "source_location": "L24",
+      "source_location": "L25",
       "metadata": {
         "language": "bash",
         "kind": "bash_function"
@@ -13223,7 +13263,7 @@
       "label": "cleanup()",
       "file_type": "code",
       "source_file": "mac-app/make-dmg.sh",
-      "source_location": "L38",
+      "source_location": "L39",
       "metadata": {
         "language": "bash",
         "kind": "bash_function"
@@ -13265,7 +13305,7 @@
       "label": "RAYCLIP_SPARKLE_PUBLIC_ED_KEY",
       "file_type": "code",
       "source_file": "mac-app/publish-update.sh",
-      "source_location": "L34",
+      "source_location": "L44",
       "metadata": {
         "language": "bash",
         "kind": "code"
@@ -31965,6 +32005,26 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "scripts_generatepackagingassets",
+      "target": "scripts_generatepackagingassets_appendfourcc",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "scripts_generatepackagingassets",
+      "target": "scripts_generatepackagingassets_appenduint32be",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
       "source_location": "L6",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -32045,6 +32105,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "scripts_generatepackagingassets",
+      "target": "scripts_generatepackagingassets_writeicns",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
       "source_location": "L52",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -32076,12 +32146,34 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L73",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "scripts_generatepackagingassets_appendfourcc",
+      "target": "mac_app_scripts_generatepackagingassets_swift_string",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
       "source_location": "L109",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "scripts_generatepackagingassets_drawsymbol",
       "target": "mac_app_scripts_generatepackagingassets_swift_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L82",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "scripts_generatepackagingassets_writeicns",
+      "target": "mac_app_scripts_generatepackagingassets_swift_string",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -32192,6 +32284,17 @@
       "confidence_score": 1.0,
       "source": "scripts_generatepackagingassets_rendericon",
       "target": "scripts_generatepackagingassets_bitmap"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L77",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "scripts_generatepackagingassets_appenduint32be",
+      "target": "mac_app_scripts_generatepackagingassets_swift_int",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -32324,6 +32427,61 @@
       "confidence_score": 1.0,
       "source": "scripts_generatepackagingassets_writetiff",
       "target": "nsbitmapimagerep"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L73",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "scripts_generatepackagingassets_appendfourcc",
+      "target": "mac_app_scripts_generatepackagingassets_swift_data",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L100",
+      "weight": 1.0,
+      "source": "scripts_generatepackagingassets_writeicns",
+      "target": "scripts_generatepackagingassets_appendfourcc",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L77",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "scripts_generatepackagingassets_appenduint32be",
+      "target": "mac_app_scripts_generatepackagingassets_swift_data",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L95",
+      "weight": 1.0,
+      "source": "scripts_generatepackagingassets_writeicns",
+      "target": "mac_app_scripts_generatepackagingassets_swift_data",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "mac-app/Scripts/GeneratePackagingAssets.swift",
+      "source_location": "L101",
+      "weight": 1.0,
+      "source": "scripts_generatepackagingassets_writeicns",
+      "target": "scripts_generatepackagingassets_appenduint32be",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -51148,9 +51306,9 @@
       "source_file": "rayclip-hyperframes-promo/package.json",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_package",
-      "target": "rayclip_hyperframes_promo_package_name",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_package_name"
     },
     {
       "relation": "contains",
@@ -51158,9 +51316,9 @@
       "source_file": "rayclip-hyperframes-promo/package.json",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_package",
-      "target": "rayclip_hyperframes_promo_package_private",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_package_private"
     },
     {
       "relation": "contains",
@@ -51168,9 +51326,9 @@
       "source_file": "rayclip-hyperframes-promo/package.json",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_package",
-      "target": "rayclip_hyperframes_promo_package_scripts",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_package_scripts"
     },
     {
       "relation": "contains",
@@ -51178,9 +51336,9 @@
       "source_file": "rayclip-hyperframes-promo/package.json",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_package_scripts",
-      "target": "rayclip_hyperframes_promo_package_scripts_inspect",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_package_scripts_inspect"
     },
     {
       "relation": "contains",
@@ -51188,9 +51346,9 @@
       "source_file": "rayclip-hyperframes-promo/package.json",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_package_scripts",
-      "target": "rayclip_hyperframes_promo_package_scripts_lint",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_package_scripts_lint"
     },
     {
       "relation": "contains",
@@ -51198,9 +51356,9 @@
       "source_file": "rayclip-hyperframes-promo/package.json",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_package_scripts",
-      "target": "rayclip_hyperframes_promo_package_scripts_preview",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_package_scripts_preview"
     },
     {
       "relation": "contains",
@@ -51208,9 +51366,9 @@
       "source_file": "rayclip-hyperframes-promo/package.json",
       "source_location": "L8",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_package_scripts",
-      "target": "rayclip_hyperframes_promo_package_scripts_render",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_package_scripts_render"
     },
     {
       "relation": "contains",
@@ -55131,9 +55289,9 @@
       "source_file": "rayclip-hyperframes-promo/DESIGN.md",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_design",
-      "target": "rayclip_hyperframes_promo_design_colors",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_design_colors"
     },
     {
       "relation": "contains",
@@ -55141,9 +55299,9 @@
       "source_file": "rayclip-hyperframes-promo/DESIGN.md",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_design",
-      "target": "rayclip_hyperframes_promo_design_motion",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_design_motion"
     },
     {
       "relation": "contains",
@@ -55151,9 +55309,9 @@
       "source_file": "rayclip-hyperframes-promo/DESIGN.md",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_design",
-      "target": "rayclip_hyperframes_promo_design_style_prompt",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_design_style_prompt"
     },
     {
       "relation": "contains",
@@ -55161,9 +55319,9 @@
       "source_file": "rayclip-hyperframes-promo/DESIGN.md",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_design",
-      "target": "rayclip_hyperframes_promo_design_typography",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_design_typography"
     },
     {
       "relation": "contains",
@@ -55171,9 +55329,9 @@
       "source_file": "rayclip-hyperframes-promo/DESIGN.md",
       "source_location": "L26",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_design",
-      "target": "rayclip_hyperframes_promo_design_what_not_to_do",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_design_what_not_to_do"
     },
     {
       "relation": "contains",
@@ -55181,9 +55339,9 @@
       "source_file": "rayclip-hyperframes-promo/README.md",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_readme",
-      "target": "rayclip_hyperframes_promo_readme_rayclip_20_second_hyperframes_promo",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_readme_rayclip_20_second_hyperframes_promo"
     },
     {
       "relation": "contains",
@@ -55191,9 +55349,9 @@
       "source_file": "rayclip-hyperframes-promo/README.md",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rayclip_hyperframes_promo_readme_rayclip_20_second_hyperframes_promo",
-      "target": "rayclip_hyperframes_promo_readme_preview_and_render",
-      "confidence_score": 1.0
+      "target": "rayclip_hyperframes_promo_readme_preview_and_render"
     },
     {
       "relation": "contains",
@@ -55257,5 +55415,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75f6181c8620e520ecb3718c3be94fa61542ab70"
+  "built_at_commit": "974b30acbb51197e104c736ee0d6ddb8bd4a0da3"
 }
