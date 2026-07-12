@@ -10,8 +10,18 @@ MACOS_DEPLOYMENT_TARGET="${MACOS_DEPLOYMENT_TARGET:-12.0}"
 RAYCLIP_ARCHS="${RAYCLIP_ARCHS:-arm64 x86_64}"
 RAYCLIP_VERSION="${RAYCLIP_VERSION:-1.0}"
 RAYCLIP_BUILD_NUMBER="${RAYCLIP_BUILD_NUMBER:-1}"
+RAYCLIP_CODESIGN_IDENTITY="${RAYCLIP_CODESIGN_IDENTITY:-${DEVELOPER_ID_APPLICATION:-}}"
+RAYCLIP_ENTITLEMENTS="${RAYCLIP_ENTITLEMENTS:-Entitlements/Rayclip.entitlements}"
 SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 export MACOSX_DEPLOYMENT_TARGET="$MACOS_DEPLOYMENT_TARGET"
+
+if [ -n "$RAYCLIP_CODESIGN_IDENTITY" ]; then
+    CODESIGN_ARGS=(--force --sign "$RAYCLIP_CODESIGN_IDENTITY" --timestamp --options runtime)
+    echo "Developer ID signing enabled: $RAYCLIP_CODESIGN_IDENTITY"
+else
+    CODESIGN_ARGS=(--force --sign -)
+    echo "Developer ID signing not configured; using ad-hoc signing for local builds."
+fi
 
 SOURCES=(
     Sources/RayClipMacApp.swift \
@@ -106,15 +116,13 @@ mv Rayclip "$MACOS_DIR/"
 
 # Generate the app icon and DMG artwork used by the packaging script.
 ASSET_SCRIPT="Scripts/GeneratePackagingAssets.swift"
-ICONSET_DIR="Packaging/Rayclip.iconset"
+ICONSET_DIR="Packaging/RayClip.iconset"
 DMG_BACKGROUND="Packaging/dmg-background.tiff"
 if [ -f "$ASSET_SCRIPT" ]; then
-    swift "$ASSET_SCRIPT" --iconset "$ICONSET_DIR" --background "$DMG_BACKGROUND" >/dev/null
-    if command -v iconutil >/dev/null 2>&1; then
-        iconutil -c icns "$ICONSET_DIR" -o "$RESOURCES_DIR/Rayclip.icns"
-    else
-        echo "Warning: iconutil not found; Rayclip.app will use the default app icon."
-    fi
+    swift "$ASSET_SCRIPT" \
+        --iconset "$ICONSET_DIR" \
+        --background "$DMG_BACKGROUND" \
+        --icns "$RESOURCES_DIR/Rayclip.icns" >/dev/null
 fi
 
 # Bundle custom notification sound (used by notch receive feedback).
@@ -127,7 +135,7 @@ if [ "$SPARKLE_ENABLED" -eq 1 ]; then
     mkdir -p "$FRAMEWORKS_DIR"
     rm -rf "$FRAMEWORKS_DIR/Sparkle.framework"
     ditto "$SPARKLE_FRAMEWORK_PATH" "$FRAMEWORKS_DIR/Sparkle.framework"
-    codesign --force --sign - --deep "$FRAMEWORKS_DIR/Sparkle.framework"
+    codesign "${CODESIGN_ARGS[@]}" --deep "$FRAMEWORKS_DIR/Sparkle.framework"
 fi
 
 # Create the Info.plist
@@ -170,12 +178,21 @@ EOF
 # Without this, swiftc's ad-hoc "linker-signed" signature uses the bare
 # executable name as its identifier, which leaves LaunchServices/Spotlight
 # unable to register the app cleanly (it won't show up in search).
-codesign --force --sign - --identifier "$APP_BUNDLE_ID" \
-    --entitlements Entitlements/Rayclip.entitlements "$APP_DIR"
+APP_CODESIGN_ARGS=("${CODESIGN_ARGS[@]}" --identifier "$APP_BUNDLE_ID")
+if [ -f "$RAYCLIP_ENTITLEMENTS" ]; then
+    APP_CODESIGN_ARGS+=(--entitlements "$RAYCLIP_ENTITLEMENTS")
+fi
+codesign "${APP_CODESIGN_ARGS[@]}" "$APP_DIR"
+codesign --verify --deep --strict --verbose=2 "$APP_DIR"
 
 # Register the freshly built bundle with LaunchServices so Spotlight/Raycast
-# can find it.
-/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f "$APP_DIR"
+# can find it. This can fail in restricted build environments and is not
+# required for packaging, signing, or notarization.
+if /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f "$APP_DIR"; then
+    echo "Registered $APP_DIR with LaunchServices."
+else
+    echo "Warning: LaunchServices registration failed; the built app is still valid."
+fi
 
 echo "Done! The app has been built at mac-app/Rayclip.app"
 echo "You can double click it in Finder to start it."

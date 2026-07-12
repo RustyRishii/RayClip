@@ -13,6 +13,7 @@ private func argument(after key: String) -> String? {
 
 private let iconsetPath = argument(after: "--iconset") ?? "Packaging/Rayclip.iconset"
 private let backgroundPath = argument(after: "--background") ?? "Packaging/dmg-background.tiff"
+private let icnsPath = argument(after: "--icns")
 
 private let fileManager = FileManager.default
 try fileManager.createDirectory(atPath: iconsetPath, withIntermediateDirectories: true)
@@ -67,6 +68,47 @@ private func writeTIFF(_ rep: NSBitmapImageRep, to path: String) throws {
         throw NSError(domain: "RayclipPackaging", code: 2, userInfo: [NSLocalizedDescriptionKey: "TIFF encoding failed"])
     }
     try data.write(to: url, options: .atomic)
+}
+
+private func appendFourCC(_ value: String, to data: inout Data) {
+    data.append(contentsOf: value.utf8)
+}
+
+private func appendUInt32BE(_ value: Int, to data: inout Data) {
+    var encoded = UInt32(value).bigEndian
+    withUnsafeBytes(of: &encoded) { data.append(contentsOf: $0) }
+}
+
+private func writeICNS(from iconsetPath: String, to path: String) throws {
+    let entries: [(type: String, file: String)] = [
+        ("icp4", "icon_16x16.png"),
+        ("icp5", "icon_32x32.png"),
+        ("icp6", "icon_32x32@2x.png"),
+        ("ic07", "icon_128x128.png"),
+        ("ic08", "icon_256x256.png"),
+        ("ic09", "icon_512x512.png"),
+        ("ic10", "icon_512x512@2x.png")
+    ]
+
+    let chunks = try entries.map { entry -> (type: String, png: Data) in
+        let url = URL(fileURLWithPath: iconsetPath).appendingPathComponent(entry.file)
+        return (entry.type, try Data(contentsOf: url))
+    }
+
+    let totalLength = 8 + chunks.reduce(0) { $0 + 8 + $1.png.count }
+    var output = Data()
+    appendFourCC("icns", to: &output)
+    appendUInt32BE(totalLength, to: &output)
+
+    for chunk in chunks {
+        appendFourCC(chunk.type, to: &output)
+        appendUInt32BE(8 + chunk.png.count, to: &output)
+        output.append(chunk.png)
+    }
+
+    let url = URL(fileURLWithPath: path)
+    try fileManager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try output.write(to: url, options: .atomic)
 }
 
 private func drawPaperclip(in rect: NSRect, color: NSColor, lineWidth: CGFloat) {
@@ -228,4 +270,8 @@ if backgroundPath.lowercased().hasSuffix(".tiff") || backgroundPath.lowercased()
     try writeTIFF(background, to: backgroundPath)
 } else {
     try writePNG(background, to: backgroundPath)
+}
+
+if let icnsPath {
+    try writeICNS(from: iconsetPath, to: icnsPath)
 }

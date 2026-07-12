@@ -5,8 +5,8 @@
 #   cd mac-app
 #   ./make-dmg.sh
 #
-# NOTE: this app is ad-hoc signed, not notarized. Testers may need to approve
-# it once from System Settings > Privacy & Security until you notarize builds.
+# Set RAYCLIP_CODESIGN_IDENTITY to sign release DMGs with Developer ID.
+# Notarization is handled by publish-update.sh.
 
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -18,6 +18,7 @@ TMP_DMG="Rayclip-tmp.dmg"
 LEGACY_DMG="RayClip.dmg"
 VOL="Rayclip"
 BACKGROUND="Packaging/dmg-background.tiff"
+RAYCLIP_CODESIGN_IDENTITY="${RAYCLIP_CODESIGN_IDENTITY:-${DEVELOPER_ID_APPLICATION:-}}"
 DEVICE=""
 VOLUME_PATH=""
 
@@ -146,6 +147,12 @@ hdiutil convert "$TMP_DMG" \
     -o "$DMG" >/dev/null
 
 rm -f "$TMP_DMG"
+
+if [ -n "$RAYCLIP_CODESIGN_IDENTITY" ]; then
+    echo "Signing DMG..."
+    codesign --force --sign "$RAYCLIP_CODESIGN_IDENTITY" --timestamp "$DMG"
+    codesign --verify --verbose=2 "$DMG"
+fi
 
 echo "Done -> mac-app/$DMG ($(du -h "$DMG" | awk '{print $1}'))"
 echo "Testers should drag $APP_NAME into Applications."
