@@ -1,0 +1,40 @@
+{
+  "hooksConfig": {
+    "enabled": true
+  },
+  "hooks": {
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "supafork-session-sync-after-agent",
+            "type": "command",
+            "command": "SUPAFORK_HOOK_OWNER=supafork-session-sync-v1 '/usr/bin/env' 'sf' 'hooks' 'gemini' 'after-agent' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || '/Users/rishikeshbidkar/.supafork/bin/supafork' 'hooks' 'gemini' 'after-agent' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "exit",
+        "hooks": [
+          {
+            "name": "supafork-session-sync-session-end-exit",
+            "type": "command",
+            "command": "SUPAFORK_HOOK_OWNER=supafork-session-sync-v1 '/usr/bin/env' 'sf' 'hooks' 'gemini' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || '/Users/rishikeshbidkar/.supafork/bin/supafork' 'hooks' 'gemini' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || true"
+          }
+        ]
+      },
+      {
+        "matcher": "logout",
+        "hooks": [
+          {
+            "name": "supafork-session-sync-session-end-logout",
+            "type": "command",
+            "command": "SUPAFORK_HOOK_OWNER=supafork-session-sync-v1 '/usr/bin/env' 'sf' 'hooks' 'gemini' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || '/Users/rishikeshbidkar/.supafork/bin/supafork' 'hooks' 'gemini' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ]
+  }
+}

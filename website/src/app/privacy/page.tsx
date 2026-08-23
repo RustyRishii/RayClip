@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Privacy Policy — Rayclip",
   description:
     "Privacy policy for Rayclip, the Mac and Android clipboard, screenshot, and file sharing app.",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 const dataRows = [

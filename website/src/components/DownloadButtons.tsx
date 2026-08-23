@@ -1,10 +1,9 @@
 import { Download, Smartphone } from "lucide-react";
-
-export const DOWNLOAD_URL =
-  "/downloads/Rayclip.dmg";
-export const DOWNLOAD_FILENAME = "Rayclip.dmg";
-export const PLAY_STORE_URL =
-  "https://play.google.com/store/apps/details?id=com.rayclip.app";
+import {
+  MAC_DOWNLOAD_FILENAME,
+  MAC_DOWNLOAD_URL,
+  PLAY_STORE_URL,
+} from "@/lib/site";
 
 interface DownloadButtonsProps {
   size?: "default" | "large";
@@ -31,8 +30,9 @@ export function DownloadButtons({
   return (
     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
       <a
-        href={DOWNLOAD_URL}
-        download={DOWNLOAD_FILENAME}
+        href={MAC_DOWNLOAD_URL}
+        download={MAC_DOWNLOAD_FILENAME}
+        rel="nofollow"
         className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${buttonTone} ${base}`}
         style={{ color: "#fff" }}
       >

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "SUPAFORK_HOOK_OWNER=supafork-session-sync-v1 '/usr/bin/env' 'sf' 'hooks' 'copilot-cli' 'agent-stop' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || '/Users/rishikeshbidkar/.supafork/bin/supafork' 'hooks' 'copilot-cli' 'agent-stop' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || true",
+        "comment": "Supafork session sync"
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "SUPAFORK_HOOK_OWNER=supafork-session-sync-v1 '/usr/bin/env' 'sf' 'hooks' 'copilot-cli' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || '/Users/rishikeshbidkar/.supafork/bin/supafork' 'hooks' 'copilot-cli' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || true",
+        "comment": "Supafork session sync"
+      }
+    ]
+  }
+}

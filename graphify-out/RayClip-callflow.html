@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>RayClip — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 1668 nodes, 3636 edges, 156 communities. Commit: d51ca8f</p>
+<p class="subtitle">Generated from graphify knowledge graph: 1720 nodes, 3726 edges, 162 communities. Commit: e19504f</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -76,8 +76,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
     <a href="#community-6">Community 6</a>
     <a href="#community-8">Community 8</a>
     <a href="#community-16">Community 16</a>
+    <a href="#community-19">Community 19</a>
     <a href="#community-2">Community 2</a>
-    <a href="#community-24">Community 24</a>
     <a href="#other">Other</a>
 </div>
 
@@ -90,19 +90,19 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 flowchart LR
     EXTRACT_PIPELINE_5F350230("Extraction Pipeline<br/><small>488 nodes</small>")
     class EXTRACT_PIPELINE_5F350230 module;
-    BUILD_GRAPH_321CBB04("Graph Build<br/><small>116 nodes</small>")
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>118 nodes</small>")
     class BUILD_GRAPH_321CBB04 module;
     ANALYSIS_CLUSTERING_C79796DA("Analysis &amp; Clustering<br/><small>47 nodes</small>")
     class ANALYSIS_CLUSTERING_C79796DA module;
     OUTPUTS_DOCS_ED82387C("Outputs &amp; Docs<br/><small>8 nodes</small>")
     class OUTPUTS_DOCS_ED82387C module;
-    CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>31 nodes</small>")
+    CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>59 nodes</small>")
     class CLI_SKILLS_9964CBB8 module;
-    INGEST_CACHE_UPDATE_FF457338("Ingestion &amp; Updates<br/><small>130 nodes</small>")
+    INGEST_CACHE_UPDATE_FF457338("Ingestion &amp; Updates<br/><small>128 nodes</small>")
     class INGEST_CACHE_UPDATE_FF457338 module;
     SERVE_API_35EC8E86("Serving API<br/><small>31 nodes</small>")
     class SERVE_API_35EC8E86 module;
-    SECURITY_GLOBAL_5B9C6A04("Security &amp; Global Graph<br/><small>54 nodes</small>")
+    SECURITY_GLOBAL_5B9C6A04("Security &amp; Global Graph<br/><small>22 nodes</small>")
     class SECURITY_GLOBAL_5B9C6A04 module;
     COMMUNITY_0_B056AD3D("Community 0<br/><small>126 nodes</small>")
     class COMMUNITY_0_B056AD3D module;
@@ -110,26 +110,26 @@ flowchart LR
     class COMMUNITY_6_7D637A07 module;
     COMMUNITY_8_9FC4FAC0("Community 8<br/><small>44 nodes</small>")
     class COMMUNITY_8_9FC4FAC0 module;
-    COMMUNITY_16_BD3EE841("Community 16<br/><small>32 nodes</small>")
+    COMMUNITY_16_BD3EE841("Community 16<br/><small>35 nodes</small>")
     class COMMUNITY_16_BD3EE841 module;
+    COMMUNITY_19_9462A0B9("Community 19<br/><small>30 nodes</small>")
+    class COMMUNITY_19_9462A0B9 module;
     COMMUNITY_2_8C8DF7B9("Community 2<br/><small>30 nodes</small>")
     class COMMUNITY_2_8C8DF7B9 module;
-    COMMUNITY_24_ECF60D36("Community 24<br/><small>29 nodes</small>")
-    class COMMUNITY_24_ECF60D36 module;
-    OTHER_D0941E68("Other<br/><small>451 nodes</small>")
+    OTHER_D0941E68("Other<br/><small>503 nodes</small>")
     class OTHER_D0941E68 module;
     COMMUNITY_2_8C8DF7B9 -->|method x49| OTHER_D0941E68
     OTHER_D0941E68 -->|references x19| COMMUNITY_2_8C8DF7B9
-    COMMUNITY_16_BD3EE841 -->|references x18| OTHER_D0941E68
-    OTHER_D0941E68 -->|references x15| COMMUNITY_24_ECF60D36
-    COMMUNITY_24_ECF60D36 -->|contains x11| OTHER_D0941E68
-    COMMUNITY_16_BD3EE841 -->|references x5| COMMUNITY_24_ECF60D36
+    COMMUNITY_16_BD3EE841 -->|references x16| OTHER_D0941E68
+    COMMUNITY_19_9462A0B9 -->|references x15| OTHER_D0941E68
+    SECURITY_GLOBAL_5B9C6A04 -->|imports x14| OTHER_D0941E68
+    COMMUNITY_16_BD3EE841 -->|references x7| COMMUNITY_19_9462A0B9
+    OTHER_D0941E68 -->|contains x6| COMMUNITY_19_9462A0B9
+    CLI_SKILLS_9964CBB8 -->|imports x5| OTHER_D0941E68
     OTHER_D0941E68 -->|contains x4| COMMUNITY_16_BD3EE841
     OTHER_D0941E68 -->|implements x3| COMMUNITY_0_B056AD3D
     OTHER_D0941E68 -->|implements x3| INGEST_CACHE_UPDATE_FF457338
-    COMMUNITY_16_BD3EE841 -->|method x2| INGEST_CACHE_UPDATE_FF457338
-    EXTRACT_PIPELINE_5F350230 -->|inherits| COMMUNITY_16_BD3EE841
-    COMMUNITY_0_B056AD3D -->|implements| INGEST_CACHE_UPDATE_FF457338
+    COMMUNITY_19_9462A0B9 -->|method x2| COMMUNITY_16_BD3EE841
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -146,7 +146,7 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Extraction Pipeline</td><td>488</td><td><code>1, 7, 4, 17, 10, 11, 82, 12, 22, 18, 23, 28, 27, 144, 84, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>116</td><td><code>13, 146, 15, 148, 31, 62, 152, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>47</td><td><code>65, 25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>31</td><td><code>34, 70, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>130</td><td><code>3, 145, 149, 69, 72, 150, 75, 86, 151</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>54</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>126</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 16</td><td>32</td><td><code>16</code></td></tr><tr><td>Community 2</td><td>30</td><td><code>2</code></td></tr><tr><td>Community 24</td><td>29</td><td><code>24</code></td></tr><tr><td>Other</td><td>451</td><td><code>20, 59, 21, 79, 80, 19, 30, 81, 26, 147, 33, 85, 32, 37, 60, 38, 61, 63, 153, 35, 78, 39, 40, 58, 66, 45, 47, 67, 68, 83, 14, 154, 29, 51, 73, 155, 46, 48, 49, 50, 55, 56, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 42, 53, 57, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99</code></td></tr>
+      <tr><td>Extraction Pipeline</td><td>488</td><td><code>1, 7, 4, 17, 10, 11, 82, 12, 22, 18, 23, 28, 27, 144, 84, 36, 41, 43</code></td></tr><tr><td>Graph Build</td><td>118</td><td><code>13, 146, 15, 148, 31, 62, 152, 44, 74, 52, 54</code></td></tr><tr><td>Analysis &amp; Clustering</td><td>47</td><td><code>65, 25, 71</code></td></tr><tr><td>Outputs &amp; Docs</td><td>8</td><td><code>64</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>59</td><td><code>34, 157, 160, 70, 156, 76, 77</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>128</td><td><code>3, 145, 149, 69, 72, 150, 75, 86, 151</code></td></tr><tr><td>Serving API</td><td>31</td><td><code>9</code></td></tr><tr><td>Security &amp; Global Graph</td><td>22</td><td><code>5</code></td></tr><tr><td>Community 0</td><td>126</td><td><code>0</code></td></tr><tr><td>Community 6</td><td>51</td><td><code>6</code></td></tr><tr><td>Community 8</td><td>44</td><td><code>8</code></td></tr><tr><td>Community 16</td><td>35</td><td><code>16</code></td></tr><tr><td>Community 19</td><td>30</td><td><code>19</code></td></tr><tr><td>Community 2</td><td>30</td><td><code>2</code></td></tr><tr><td>Other</td><td>503</td><td><code>20, 59, 21, 79, 147, 80, 24, 30, 81, 26, 158, 33, 85, 32, 37, 40, 159, 60, 38, 61, 63, 153, 161, 35, 78, 39, 58, 66, 155, 45, 47, 67, 68, 83, 14, 154, 29, 49, 51, 73, 46, 48, 50, 55, 56, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 42, 53, 57, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99</code></td></tr>
     </table>
   </div>
   <div class="card">
@@ -158,7 +158,7 @@ flowchart LR
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>1668 nodes · 3636 edges · 156 communities (135 shown, 21 thin omitted)</li>
+      <li>1720 nodes · 3726 edges · 162 communities (140 shown, 22 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `LocalFileTransferManager` - 106 edges</li>
@@ -529,12 +529,12 @@ flowchart LR
 
 <!-- ====== 3. Graph Build ====== -->
 <h2 id="build-graph">3. Graph Build</h2>
-<p>Graph Build groups implementation around packagejson, website, tsconfigjson, video, mostly in website/package.json, Video/package.json, website/tsconfig.json. This section covers 116 nodes and 105 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Graph Build groups implementation around packagejson, website, tsconfigjson, video, mostly in website/package.json, Video/package.json, website/tsconfig.json. This section covers 118 nodes and 107 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Graph Build (116 nodes, 105 edges)
+    %% Section: Graph Build (118 nodes, 107 edges)
     subgraph build_graph_Video_package_json_d51ed21f["Video/package.json"]
         video_package_19119913("package.json")
         video_package_dependencies_523ea233("dependencies<br/><small>Video/package.json</small>")
@@ -553,8 +553,8 @@ flowchart LR
         mac_app_build_macosx_deployment_target_6d87ad2a("MACOSX_DEPLOYMENT_TARGET<br/><small>mac-app/build.sh</small>")
     end
     subgraph build_graph_website_package_json_e37a0250["website/package.json"]
-        website_package_devdependencies_47b832c9("devDependencies<br/><small>website/package.json</small>")
         website_package_dependencies_b5666502("dependencies<br/><small>website/package.json</small>")
+        website_package_devdependencies_47b832c9("devDependencies<br/><small>website/package.json</small>")
     end
     video_tsconfig_compileroptions_8334abe3("compilerOptions<br/><small>Video/tsconfig.json</small>")
     server_package_3c8ec87f("package.json")
@@ -570,7 +570,7 @@ flowchart LR
     video_package_scripts_280f2ad3 -->|contains| video_package_scripts_render_be3d787b
     video_package_scripts_280f2ad3 -->|contains| video_package_scripts_render_local_chrome_72f84713
     video_package_scripts_280f2ad3 -->|contains| video_package_scripts_render_preview_9bf5f81d
-    %% Omitted for readability: 98 nodes, 0 edges
+    %% Omitted for readability: 100 nodes, 0 edges
     class video_package_19119913 function;
     class video_package_dependencies_523ea233 function;
     class video_package_devdependencies_53f43dd4 function;
@@ -584,8 +584,8 @@ flowchart LR
     class video_package_scripts_render_preview_9bf5f81d function;
     class mac_app_build_f88a418c function;
     class mac_app_build_macosx_deployment_target_6d87ad2a klass;
-    class website_package_devdependencies_47b832c9 function;
     class website_package_dependencies_b5666502 function;
+    class website_package_devdependencies_47b832c9 function;
     class video_tsconfig_compileroptions_8334abe3 function;
     class server_package_3c8ec87f function;
     class website_tsconfig_compileroptions_f3751e4e function;
@@ -684,6 +684,14 @@ flowchart LR
 </tr>
 <tr>
   <td>10</td>
+  <td><code>test:agent</code><br><small style="color:var(--muted)">website/package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Verifies imports, entry points, or version behavior.</td>
+</tr>
+<tr>
+  <td>11</td>
   <td><code>dependencies</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -691,7 +699,15 @@ flowchart LR
   <td>dependencies node in website/package.json.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>12</td>
+  <td><code>@next/swc-darwin-arm64</code><br><small style="color:var(--muted)">website/package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@next/swc-darwin-arm64 node in website/package.json.</td>
+</tr>
+<tr>
+  <td>13</td>
   <td><code>@vercel/analytics</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -699,7 +715,7 @@ flowchart LR
   <td>Orchestrates analysis and returns structured documentation data.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>14</td>
   <td><code>@vercel/speed-insights</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -707,7 +723,7 @@ flowchart LR
   <td>@vercel/speed-insights node in website/package.json.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>15</td>
   <td><code>framer-motion</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -715,7 +731,7 @@ flowchart LR
   <td>framer-motion node in website/package.json.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>16</td>
   <td><code>lucide-react</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -723,7 +739,7 @@ flowchart LR
   <td>lucide-react node in website/package.json.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>17</td>
   <td><code>next</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -731,7 +747,7 @@ flowchart LR
   <td>next node in website/package.json.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>18</td>
   <td><code>react</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -739,7 +755,7 @@ flowchart LR
   <td>react node in website/package.json.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>19</td>
   <td><code>react-dom</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -747,7 +763,7 @@ flowchart LR
   <td>react-dom node in website/package.json.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>20</td>
   <td><code>devDependencies</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -755,7 +771,7 @@ flowchart LR
   <td>devDependencies node in website/package.json.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>21</td>
   <td><code>@tailwindcss/postcss</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -763,7 +779,7 @@ flowchart LR
   <td>@tailwindcss/postcss node in website/package.json.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>22</td>
   <td><code>@types/node</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -771,7 +787,7 @@ flowchart LR
   <td>@types/node node in website/package.json.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>23</td>
   <td><code>@types/react</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -779,7 +795,7 @@ flowchart LR
   <td>@types/react node in website/package.json.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>24</td>
   <td><code>@types/react-dom</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -787,7 +803,7 @@ flowchart LR
   <td>@types/react-dom node in website/package.json.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>25</td>
   <td><code>eslint</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -795,7 +811,7 @@ flowchart LR
   <td>eslint node in website/package.json.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>26</td>
   <td><code>eslint-config-next</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -803,7 +819,7 @@ flowchart LR
   <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>27</td>
   <td><code>tailwindcss</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -811,7 +827,7 @@ flowchart LR
   <td>tailwindcss node in website/package.json.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>28</td>
   <td><code>typescript</code><br><small style="color:var(--muted)">website/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -819,7 +835,7 @@ flowchart LR
   <td>typescript node in website/package.json.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>29</td>
   <td><code>package.json</code><br><small style="color:var(--muted)">Video/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -827,28 +843,12 @@ flowchart LR
   <td>package.json node in Video/package.json.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>30</td>
   <td><code>name</code><br><small style="color:var(--muted)">Video/package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>name node in Video/package.json.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>version</code><br><small style="color:var(--muted)">Video/package.json</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>version node in Video/package.json.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>private</code><br><small style="color:var(--muted)">Video/package.json</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>private node in Video/package.json.</td>
 </tr>
 </table>
 
@@ -857,7 +857,7 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>website/package.json</code></td><td>26 nodes</td></tr>
+      <tr><td><code>website/package.json</code></td><td>28 nodes</td></tr>
 <tr><td><code>Video/package.json</code></td><td>21 nodes</td></tr>
 <tr><td><code>website/tsconfig.json</code></td><td>20 nodes</td></tr>
 <tr><td><code>README.md</code></td><td>11 nodes</td></tr>
@@ -869,7 +869,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x104, defines x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x106, defines x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -1361,70 +1361,77 @@ flowchart LR
 
 <!-- ====== 6. CLI & Skill Installers ====== -->
 <h2 id="cli-skills">6. CLI &amp; Skill Installers</h2>
-<p>CLI &amp; Skill Installers groups implementation around graphify, codex, skills, skillmd, mostly in skills/graphify/SKILL.md, graphify/references/hooks.md, graphify/references/extraction-spec.md. This section covers 31 nodes and 27 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>CLI &amp; Skill Installers groups implementation around graphify, codex, skills, website, mostly in skills/graphify/SKILL.md, src/lib/agent-content.ts, website/src/proxy.ts. This section covers 59 nodes and 71 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: CLI &amp; Skill Installers (31 nodes, 27 edges)
-    subgraph cli_skills_skills_graphify_SKILL_md_ba798e49["skills/graphify/SKILL.md"]
-        graphify_skill_what_you_must_do_when_invoked_5af525ab("What You Must Do When Invoked<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_graphify_00571124("/graphify<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_step_3_extract_entities_and_relat_7f871a40("Step 3 - Extract entities and relations...<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_126b633b("SKILL.md")
-        graphify_skill_for_update_and_cluster_only_aec26e88("For --update and --cluster-only<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_for_graphify_add_and_watch_da99f7f4("For /graphify add and --watch<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_for_graphify_query_aff19be5("For /graphify query<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_for_the_commit_hook_and_native_cl_97c86c4a("For the commit hook and native CLAUDE.m...<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_honesty_rules_0fcfec44("Honesty Rules<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_interpreter_guard_for_subcommands_ac3b592e("Interpreter guard for subcommands<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_part_a_structural_extraction_for_995b9f17("Part A - Structural extraction for code...<br/><small>skills/graphify/SKILL.md</small>")
-        graphify_skill_part_b_semantic_extraction_parall_4fcd6ef3("Part B - Semantic extraction (parallel...<br/><small>skills/graphify/SKILL.md</small>")
+    %% Section: CLI &amp; Skill Installers (59 nodes, 71 edges)
+    subgraph cli_skills_src_lib_agent_content_ts_b34830cf["src/lib/agent-content.ts"]
+        lib_agent_content_normalizepath_e920c715("normalizePath()<br/><small>src/lib/agent-content.ts</small>")
+        lib_agent_content_notfoundmarkdown_5d4ee7b4("notFoundMarkdown()<br/><small>src/lib/agent-content.ts</small>")
+        lib_agent_content_isknownpage_885cffcf("isKnownPage()<br/><small>src/lib/agent-content.ts</small>")
+        lib_agent_content_markdownforpath_d29fb815("markdownForPath()<br/><small>src/lib/agent-content.ts</small>")
+        lib_agent_content_a9e2817f("agent-content.ts")
+        lib_agent_content_matches_f166add5("matches()<br/><small>src/lib/agent-content.ts</small>")
+        lib_agent_content_parseaccept_238d8633("parseAccept()<br/><small>src/lib/agent-content.ts</small>")
+        lib_agent_content_negotiateaccept_4b0eb3d1("negotiateAccept()<br/><small>src/lib/agent-content.ts</small>")
     end
-    subgraph cli_skills_graphify_references_hooks_md_03244d09["graphify/references/hooks.md"]
-        references_hooks_graphify_reference_commit_hook_cb1d2d0d("graphify reference: commit hook and nat...<br/><small>graphify/references/hooks.md</small>")
-        references_hooks_for_git_commit_hook_83bb6657("For git commit hook<br/><small>graphify/references/hooks.md</small>")
-        references_hooks_for_native_claude_md_integratio_841f0fb9("For native CLAUDE.md integration<br/><small>graphify/references/hooks.md</small>")
-        references_hooks_43367180("hooks.md")
+    subgraph cli_skills_website_scripts_verify_agent_readines_59b6c8d0["website/scripts/verify-agent-readiness.mjs"]
+        scripts_verify_agent_readiness_assert_0fe7c0dc("assert()<br/><small>website/scripts/verify-agent-readiness.mjs</small>")
+        scripts_verify_agent_readiness_runchecks_40fe0e4f("runChecks()<br/><small>website/scripts/verify-agent-readiness.mjs</small>")
+        scripts_verify_agent_readiness_striphtml_b1d44649("stripHtml()<br/><small>website/scripts/verify-agent-readiness.mjs</small>")
+        scripts_verify_agent_readiness_fetchtext_6a12f06e("fetchText()<br/><small>website/scripts/verify-agent-readiness.mjs</small>")
     end
-    subgraph cli_skills_graphify_references_extraction_spec_m_05f41a46["graphify/references/extraction-spec.md"]
-        references_extraction_spec_f904b2c5("extraction-spec.md")
-        references_extraction_spec_graphify_reference_ex_beb8e818("graphify reference: extraction subagent...<br/><small>graphify/references/extraction-spec.md</small>")
+    subgraph cli_skills_website_src_proxy_ts_b229e63e["website/src/proxy.ts"]
+        src_proxy_proxy_7357e7e0("proxy()<br/><small>website/src/proxy.ts</small>")
+        src_proxy_isnextinternalrequest_2da2c3d8("isNextInternalRequest()<br/><small>website/src/proxy.ts</small>")
+        src_proxy_isstaticasset_bbf044f7("isStaticAsset()<br/><small>website/src/proxy.ts</small>")
+        src_proxy_5146cc81("proxy.ts")
     end
-    graphify_skill_126b633b -->|contains| graphify_skill_graphify_00571124
-    graphify_skill_graphify_00571124 -->|contains| graphify_skill_for_graphify_add_and_watch_da99f7f4
-    graphify_skill_graphify_00571124 -->|contains| graphify_skill_for_graphify_query_aff19be5
-    graphify_skill_graphify_00571124 -->|contains| graphify_skill_for_the_commit_hook_and_native_cl_97c86c4a
-    graphify_skill_graphify_00571124 -->|contains| graphify_skill_for_update_and_cluster_only_aec26e88
-    graphify_skill_graphify_00571124 -->|contains| graphify_skill_honesty_rules_0fcfec44
-    graphify_skill_graphify_00571124 -->|contains| graphify_skill_interpreter_guard_for_subcommands_ac3b592e
-    graphify_skill_graphify_00571124 -->|contains| graphify_skill_what_you_must_do_when_invoked_5af525ab
-    graphify_skill_what_you_must_do_when_invoked_5af525ab -->|contains| graphify_skill_step_3_extract_entities_and_relat_7f871a40
-    graphify_skill_step_3_extract_entities_and_relat_7f871a40 -->|contains| graphify_skill_part_a_structural_extraction_for_995b9f17
-    graphify_skill_step_3_extract_entities_and_relat_7f871a40 -->|contains| graphify_skill_part_b_semantic_extraction_parall_4fcd6ef3
-    references_extraction_spec_f904b2c5 -->|contains| references_extraction_spec_graphify_reference_ex_beb8e818
-    references_hooks_43367180 -->|contains| references_hooks_graphify_reference_commit_hook_cb1d2d0d
-    references_hooks_graphify_reference_commit_hook_cb1d2d0d -->|contains| references_hooks_for_git_commit_hook_83bb6657
-    references_hooks_graphify_reference_commit_hook_cb1d2d0d -->|contains| references_hooks_for_native_claude_md_integratio_841f0fb9
-    %% Omitted for readability: 13 nodes, 0 edges
-    class graphify_skill_what_you_must_do_when_invoked_5af525ab concept;
-    class graphify_skill_graphify_00571124 concept;
-    class graphify_skill_step_3_extract_entities_and_relat_7f871a40 concept;
-    class graphify_skill_126b633b concept;
-    class graphify_skill_for_update_and_cluster_only_aec26e88 concept;
-    class graphify_skill_for_graphify_add_and_watch_da99f7f4 concept;
-    class graphify_skill_for_graphify_query_aff19be5 concept;
-    class graphify_skill_for_the_commit_hook_and_native_cl_97c86c4a concept;
-    class graphify_skill_honesty_rules_0fcfec44 concept;
-    class graphify_skill_interpreter_guard_for_subcommands_ac3b592e concept;
-    class graphify_skill_part_a_structural_extraction_for_995b9f17 concept;
-    class graphify_skill_part_b_semantic_extraction_parall_4fcd6ef3 concept;
-    class references_hooks_graphify_reference_commit_hook_cb1d2d0d concept;
-    class references_hooks_for_git_commit_hook_83bb6657 concept;
-    class references_hooks_for_native_claude_md_integratio_841f0fb9 concept;
-    class references_hooks_43367180 concept;
-    class references_extraction_spec_f904b2c5 concept;
-    class references_extraction_spec_graphify_reference_ex_beb8e818 concept;
+    subgraph cli_skills_opencode_plugins_supafork_ts_ffece5ac[".opencode/plugins/supafork.ts"]
+        plugins_supafork_commands_78588ca2("COMMANDS<br/><small>.opencode/plugins/supafork.ts</small>")
+        plugins_supafork_supaforksessionsync_7fa68218("SupaforkSessionSync()<br/><small>.opencode/plugins/supafork.ts</small>")
+    end
+    scripts_verify_agent_readiness_assert_0fe7c0dc -->|calls| scripts_verify_agent_readiness_runchecks_40fe0e4f
+    scripts_verify_agent_readiness_striphtml_b1d44649 -->|calls| scripts_verify_agent_readiness_runchecks_40fe0e4f
+    scripts_verify_agent_readiness_fetchtext_6a12f06e -->|calls| scripts_verify_agent_readiness_runchecks_40fe0e4f
+    lib_agent_content_normalizepath_e920c715 -->|calls| lib_agent_content_isknownpage_885cffcf
+    lib_agent_content_normalizepath_e920c715 -->|calls| lib_agent_content_markdownforpath_d29fb815
+    lib_agent_content_normalizepath_e920c715 -->|calls| src_proxy_proxy_7357e7e0
+    lib_agent_content_isknownpage_885cffcf -->|calls| src_proxy_proxy_7357e7e0
+    lib_agent_content_markdownforpath_d29fb815 -->|calls| src_proxy_proxy_7357e7e0
+    lib_agent_content_notfoundmarkdown_5d4ee7b4 -->|calls| src_proxy_proxy_7357e7e0
+    lib_agent_content_parseaccept_238d8633 -->|calls| lib_agent_content_negotiateaccept_4b0eb3d1
+    lib_agent_content_matches_f166add5 -->|calls| lib_agent_content_negotiateaccept_4b0eb3d1
+    lib_agent_content_negotiateaccept_4b0eb3d1 -->|calls| src_proxy_proxy_7357e7e0
+    src_proxy_isnextinternalrequest_2da2c3d8 -->|calls| src_proxy_proxy_7357e7e0
+    src_proxy_isstaticasset_bbf044f7 -->|calls| src_proxy_proxy_7357e7e0
+    lib_agent_content_a9e2817f -->|imports| src_proxy_5146cc81
+    lib_agent_content_normalizepath_e920c715 -->|imports| src_proxy_5146cc81
+    lib_agent_content_isknownpage_885cffcf -->|imports| src_proxy_5146cc81
+    lib_agent_content_markdownforpath_d29fb815 -->|imports| src_proxy_5146cc81
+    lib_agent_content_notfoundmarkdown_5d4ee7b4 -->|imports| src_proxy_5146cc81
+    lib_agent_content_negotiateaccept_4b0eb3d1 -->|imports| src_proxy_5146cc81
+    %% Omitted for readability: 41 nodes, 0 edges
+    class lib_agent_content_normalizepath_e920c715 function;
+    class lib_agent_content_notfoundmarkdown_5d4ee7b4 function;
+    class lib_agent_content_isknownpage_885cffcf function;
+    class lib_agent_content_markdownforpath_d29fb815 function;
+    class lib_agent_content_a9e2817f module;
+    class lib_agent_content_matches_f166add5 function;
+    class lib_agent_content_parseaccept_238d8633 function;
+    class lib_agent_content_negotiateaccept_4b0eb3d1 function;
+    class scripts_verify_agent_readiness_assert_0fe7c0dc async;
+    class scripts_verify_agent_readiness_runchecks_40fe0e4f function;
+    class scripts_verify_agent_readiness_striphtml_b1d44649 function;
+    class scripts_verify_agent_readiness_fetchtext_6a12f06e function;
+    class src_proxy_proxy_7357e7e0 function;
+    class src_proxy_isnextinternalrequest_2da2c3d8 function;
+    class src_proxy_isstaticasset_bbf044f7 async;
+    class src_proxy_5146cc81 module;
+    class plugins_supafork_commands_78588ca2 entry;
+    class plugins_supafork_supaforksessionsync_7fa68218 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -1640,51 +1647,51 @@ flowchart LR
 </tr>
 <tr>
   <td>25</td>
-  <td><code>hooks.md</code><br><small style="color:var(--muted)">graphify/references/hooks.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
+  <td><code>agent-content.ts</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
   <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Documentation node describing hooks.md.</td>
+  <td><code>proxy.ts</code><br><small style="color:var(--muted)">website/src/proxy.ts</small></td>
+  <td>Module file in src/lib/agent-content.ts.</td>
 </tr>
 <tr>
   <td>26</td>
-  <td><code>graphify reference: commit hook and native CLAUDE.md integration</code><br><small style="color:var(--muted)">graphify/references/hooks.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
+  <td><code>NegotiatedType</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Documentation node describing graphify reference: commit hook and native CLAUDE.md integration.</td>
+  <td>NegotiatedType node in src/lib/agent-content.ts.</td>
 </tr>
 <tr>
   <td>27</td>
-  <td><code>For git commit hook</code><br><small style="color:var(--muted)">graphify/references/hooks.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
+  <td><code>AcceptEntry</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Documentation node describing For git commit hook.</td>
+  <td>AcceptEntry node in src/lib/agent-content.ts.</td>
 </tr>
 <tr>
   <td>28</td>
-  <td><code>For native CLAUDE.md integration</code><br><small style="color:var(--muted)">graphify/references/hooks.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
+  <td><code>markdownByPath</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Documentation node describing For native CLAUDE.md integration.</td>
+  <td>Exports documentation data to a target format.</td>
 </tr>
 <tr>
   <td>29</td>
-  <td><code>extraction-spec.md</code><br><small style="color:var(--muted)">graphify/references/extraction-spec.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
+  <td><code>normalizePath()</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Documentation node describing extraction-spec.md.</td>
+  <td><code>isKnownPage()</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small><br><code>markdownForPath()</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small><br><code>proxy()</code><br><small style="color:var(--muted)">website/src/proxy.ts</small><br>+1 more</td>
+  <td>normalizePath() node in src/lib/agent-content.ts.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>graphify reference: extraction subagent prompt (compact)</code><br><small style="color:var(--muted)">graphify/references/extraction-spec.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Documentation node describing graphify reference: extraction subagent prompt (compact).</td>
+  <td><code>isKnownPage()</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>normalizePath()</code><br><small style="color:var(--muted)">src/lib/agent-content.ts</small></td>
+  <td><code>proxy()</code><br><small style="color:var(--muted)">website/src/proxy.ts</small><br><code>proxy.ts</code><br><small style="color:var(--muted)">website/src/proxy.ts</small></td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 </table>
 
@@ -1694,26 +1701,30 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>skills/graphify/SKILL.md</code></td><td>24 nodes</td></tr>
+<tr><td><code>src/lib/agent-content.ts</code></td><td>11 nodes</td></tr>
+<tr><td><code>website/scripts/verify-agent-readiness.mjs</code></td><td>7 nodes</td></tr>
+<tr><td><code>website/src/proxy.ts</code></td><td>7 nodes</td></tr>
 <tr><td><code>graphify/references/hooks.md</code></td><td>4 nodes</td></tr>
+<tr><td><code>.opencode/plugins/supafork.ts</code></td><td>3 nodes</td></tr>
 <tr><td><code>graphify/references/extraction-spec.md</code></td><td>2 nodes</td></tr>
 <tr><td><code>website/CLAUDE.md</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x27. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x51, calls x14, imports x5, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 7. Ingestion & Updates ====== -->
 <h2 id="ingest-cache-update">7. Ingestion &amp; Updates</h2>
-<p>Ingestion &amp; Updates groups implementation around mac, app, sources, syncmanagerswift, mostly in mac-app/Sources/SyncManager.swift, Video/src/RayclipLaunch.tsx, Video/README.md. This section covers 130 nodes and 270 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Ingestion &amp; Updates groups implementation around mac, app, syncmanagerswift, sources, mostly in mac-app/Sources/SyncManager.swift, Video/src/RayclipLaunch.tsx, Video/README.md. This section covers 128 nodes and 268 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Ingestion &amp; Updates (130 nodes, 270 edges)
+    %% Section: Ingestion &amp; Updates (128 nodes, 268 edges)
     subgraph ingest_cache_update_Video_src_RayclipLaunch_tsx_af007dc8["Video/src/RayclipLaunch.tsx"]
         src_raycliplaunch_pop_6ca030b3("pop()<br/><small>Video/src/RayclipLaunch.tsx</small>")
         src_raycliplaunch_smooth_73429df6("smooth()<br/><small>Video/src/RayclipLaunch.tsx</small>")
@@ -1757,7 +1768,7 @@ flowchart LR
     sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_handlesse_0263f5a2
     sources_syncmanager_syncmanager_42ad142d -->|method| sources_syncmanager_syncmanager_init_ad406d9d
     task_7fbb727d -->|calls| sources_syncmanager_syncmanager_init_ad406d9d
-    %% Omitted for readability: 112 nodes, 0 edges
+    %% Omitted for readability: 110 nodes, 0 edges
     class src_raycliplaunch_pop_6ca030b3 ui;
     class src_raycliplaunch_smooth_73429df6 ui;
     class src_raycliplaunch_batteryscene_00ede8b6 ui;
@@ -1807,22 +1818,6 @@ flowchart LR
 </tr>
 <tr>
   <td>2</td>
-  <td><code>.submit()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
-  <td>.submit() node in mac-app/Sources/SettingsView.swift.</td>
-</tr>
-<tr>
-  <td>3</td>
-  <td><code>.startPairingQRCodeIfNeeded()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
-  <td>.startPairingQRCodeIfNeeded() node in mac-app/Sources/SettingsView.swift.</td>
-</tr>
-<tr>
-  <td>4</td>
   <td><code>SyncManager.swift</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1830,7 +1825,7 @@ flowchart LR
   <td>SyncManager.swift node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>3</td>
   <td><code>ClipboardHistoryItem</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-cmd">Entry</span></td>
   <td>External entry / no inbound edge</td>
@@ -1838,7 +1833,7 @@ flowchart LR
   <td>ClipboardHistoryItem node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>4</td>
   <td><code>Source</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1846,7 +1841,7 @@ flowchart LR
   <td>Source node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>7</td>
+  <td>5</td>
   <td><code>String</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1854,7 +1849,7 @@ flowchart LR
   <td>String node in project.</td>
 </tr>
 <tr>
-  <td>8</td>
+  <td>6</td>
   <td><code>mac</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1862,7 +1857,7 @@ flowchart LR
   <td>mac node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>9</td>
+  <td>7</td>
   <td><code>android</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1870,7 +1865,7 @@ flowchart LR
   <td>android node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>8</td>
   <td><code>UUID</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1878,7 +1873,7 @@ flowchart LR
   <td>UUID node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>9</td>
   <td><code>Date</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1886,7 +1881,7 @@ flowchart LR
   <td>Date node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>10</td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1894,7 +1889,7 @@ flowchart LR
   <td>SyncManager node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>11</td>
   <td><code>Int</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1902,7 +1897,7 @@ flowchart LR
   <td>Int node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>12</td>
   <td><code>Data</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1910,7 +1905,7 @@ flowchart LR
   <td>Data node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>13</td>
   <td><code>Pairing</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1918,15 +1913,15 @@ flowchart LR
   <td>Pairing node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>14</td>
   <td><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
-  <td><code>startPairingQRCodeIfNeeded()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>submit()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td>External entry / no inbound edge</td>
   <td><code>checkLocalClipboard()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>connectSSE()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>copyHistoryItem()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br>+7 more</td>
   <td>Task node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>15</td>
   <td><code>Void</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1934,7 +1929,7 @@ flowchart LR
   <td>Void node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>16</td>
   <td><code>Never</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1942,7 +1937,7 @@ flowchart LR
   <td>Never node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>17</td>
   <td><code>Timer</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1950,7 +1945,7 @@ flowchart LR
   <td>Timer node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>18</td>
   <td><code>MacBatteryMonitor</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1958,7 +1953,7 @@ flowchart LR
   <td>MacBatteryMonitor node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>19</td>
   <td><code>TimeInterval</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1966,7 +1961,7 @@ flowchart LR
   <td>TimeInterval node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>20</td>
   <td><code>.init()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -1974,7 +1969,7 @@ flowchart LR
   <td>.init() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>21</td>
   <td><code>.generateCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>Pairing</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -1982,7 +1977,7 @@ flowchart LR
   <td>.generateCode() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>22</td>
   <td><code>.startStatusPolling()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>generateCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br>+1 more</td>
@@ -1990,7 +1985,7 @@ flowchart LR
   <td>.startStatusPolling() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>23</td>
   <td><code>.completeShowPairing()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>startStatusPolling()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -1998,7 +1993,7 @@ flowchart LR
   <td>.completeShowPairing() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>24</td>
   <td><code>.expirePairing()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>startStatusPolling()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2006,7 +2001,7 @@ flowchart LR
   <td>.expirePairing() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>25</td>
   <td><code>.cancelPairing()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2014,7 +2009,7 @@ flowchart LR
   <td>.cancelPairing() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>26</td>
   <td><code>.submitCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>Pairing</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2022,7 +2017,7 @@ flowchart LR
   <td>.submitCode() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>29</td>
+  <td>27</td>
   <td><code>.unpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>Task</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
@@ -2030,12 +2025,28 @@ flowchart LR
   <td>.unpair() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 <tr>
-  <td>30</td>
+  <td>28</td>
   <td><code>.handleRemoteUnpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td><code>clearPairingState()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>handleSSE()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
   <td>.handleRemoteUnpair() node in mac-app/Sources/SyncManager.swift.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>.clearPairingState()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>handleRemoteUnpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>unpair()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.clearPairingState() node in mac-app/Sources/SyncManager.swift.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>.startSync()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>completeShowPairing()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>init()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>submitCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br>+2 more</td>
+  <td><code>connectSSE()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>fetchLatest()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br><code>fetchStatus()</code><br><small style="color:var(--muted)">mac-app/Sources/SyncManager.swift</small><br>+1 more</td>
+  <td>.startSync() node in mac-app/Sources/SyncManager.swift.</td>
 </tr>
 </table>
 
@@ -2410,31 +2421,35 @@ flowchart LR
 
 <!-- ====== 9. Security & Global Graph ====== -->
 <h2 id="security-global">9. Security &amp; Global Graph</h2>
-<p>Security &amp; Global Graph groups implementation around website, components, pagetsx, app, mostly in src/components/HowItWorks.tsx, components/visuals/DeviceVisual.tsx, app/privacy/page.tsx. This section covers 54 nodes and 85 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Security &amp; Global Graph groups implementation around website, components, fadeintsx, securitytsx, mostly in src/components/FadeIn.tsx, src/components/Security.tsx, src/app/page.tsx. This section covers 22 nodes and 35 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Security &amp; Global Graph (54 nodes, 85 edges)
+    %% Section: Security &amp; Global Graph (22 nodes, 35 edges)
+    subgraph security_global_src_components_FadeIn_tsx_fcd4221e["src/components/FadeIn.tsx"]
+        components_fadein_3a065d34("FadeIn.tsx")
+        components_fadein_fadein_837b8edf("FadeIn()<br/><small>src/components/FadeIn.tsx</small>")
+        components_fadein_fadeinprops_9cde06d4("FadeInProps<br/><small>src/components/FadeIn.tsx</small>")
+        components_fadein_fadeup_b80306cb("fadeUp<br/><small>src/components/FadeIn.tsx</small>")
+    end
+    subgraph security_global_src_app_page_tsx_33e5aa81["src/app/page.tsx"]
+        app_page_c77e992c("page.tsx")
+        app_page_home_8cd6c4cc("Home()<br/><small>src/app/page.tsx</small>")
+        app_page_jsonld_debb54b2("jsonLd<br/><small>src/app/page.tsx</small>")
+    end
+    subgraph security_global_src_components_DownloadButtons_t_708d15a2["src/components/DownloadButtons.tsx"]
+        components_downloadbuttons_f07d215d("DownloadButtons.tsx")
+        components_downloadbuttons_downloadbuttons_bb5f99d8("DownloadButtons()<br/><small>src/components/DownloadButtons.tsx</small>")
+        components_downloadbuttons_downloadbuttonsprops_e8f85501("DownloadButtonsProps<br/><small>src/components/DownloadButtons.tsx</small>")
+    end
     subgraph security_global_src_components_CTAFooter_tsx_3fb43242["src/components/CTAFooter.tsx"]
         components_ctafooter_ac8b0f83("CTAFooter.tsx")
         components_ctafooter_ctafooter_3d87e2ab("CTAFooter()<br/><small>src/components/CTAFooter.tsx</small>")
     end
-    subgraph security_global_src_components_FadeIn_tsx_fcd4221e["src/components/FadeIn.tsx"]
-        components_fadein_3a065d34("FadeIn.tsx")
-        components_fadein_fadein_837b8edf("FadeIn()<br/><small>src/components/FadeIn.tsx</small>")
-    end
     subgraph security_global_src_components_Hero_tsx_51ec3997["src/components/Hero.tsx"]
         components_hero_d261918c("Hero.tsx")
         components_hero_hero_f1ff9ed3("Hero()<br/><small>src/components/Hero.tsx</small>")
-    end
-    subgraph security_global_src_components_HowItWorks_tsx_83dfa449["src/components/HowItWorks.tsx"]
-        components_howitworks_90fc7da5("HowItWorks.tsx")
-        components_howitworks_howitworks_8658dc4c("HowItWorks()<br/><small>src/components/HowItWorks.tsx</small>")
-    end
-    subgraph security_global_src_components_Navbar_tsx_bbfe2c52["src/components/Navbar.tsx"]
-        components_navbar_e1b10bb0("Navbar.tsx")
-        components_navbar_navbar_17342590("Navbar()<br/><small>src/components/Navbar.tsx</small>")
     end
     subgraph security_global_src_components_Security_tsx_651c759f["src/components/Security.tsx"]
         components_security_55876161("Security.tsx")
@@ -2444,53 +2459,45 @@ flowchart LR
         components_whatmoves_c7f04275("WhatMoves.tsx")
         components_whatmoves_whatmoves_89d9e6af("WhatMoves()<br/><small>src/components/WhatMoves.tsx</small>")
     end
-    pricing_page_cf89a569("page.tsx")
-    privacy_page_788cb5e2("page.tsx")
-    app_page_c77e992c("page.tsx")
-    components_downloadbuttons_f07d215d("DownloadButtons.tsx")
     app_page_c77e992c -->|imports| components_ctafooter_ac8b0f83
     app_page_c77e992c -->|imports| components_ctafooter_ctafooter_3d87e2ab
     app_page_c77e992c -->|imports| components_hero_d261918c
     app_page_c77e992c -->|imports| components_hero_hero_f1ff9ed3
-    app_page_c77e992c -->|imports| components_howitworks_90fc7da5
-    app_page_c77e992c -->|imports| components_howitworks_howitworks_8658dc4c
-    app_page_c77e992c -->|imports| components_navbar_e1b10bb0
-    app_page_c77e992c -->|imports| components_navbar_navbar_17342590
     app_page_c77e992c -->|imports| components_security_55876161
     app_page_c77e992c -->|imports| components_security_security_7748f63c
     app_page_c77e992c -->|imports| components_whatmoves_c7f04275
     app_page_c77e992c -->|imports| components_whatmoves_whatmoves_89d9e6af
-    pricing_page_cf89a569 -->|imports| components_downloadbuttons_f07d215d
-    pricing_page_cf89a569 -->|imports| components_navbar_e1b10bb0
-    pricing_page_cf89a569 -->|imports| components_navbar_navbar_17342590
-    privacy_page_788cb5e2 -->|imports| components_navbar_e1b10bb0
-    privacy_page_788cb5e2 -->|imports| components_navbar_navbar_17342590
     components_ctafooter_ac8b0f83 -->|imports| components_downloadbuttons_f07d215d
+    components_ctafooter_ac8b0f83 -->|imports| components_downloadbuttons_downloadbuttons_bb5f99d8
     components_ctafooter_ac8b0f83 -->|imports| components_fadein_3a065d34
     components_ctafooter_ac8b0f83 -->|imports| components_fadein_fadein_837b8edf
     components_downloadbuttons_f07d215d -->|imports| components_hero_d261918c
-    components_downloadbuttons_f07d215d -->|imports| components_navbar_e1b10bb0
+    components_downloadbuttons_downloadbuttons_bb5f99d8 -->|imports| components_hero_d261918c
     components_fadein_3a065d34 -->|imports| components_hero_d261918c
-    components_fadein_3a065d34 -->|imports| components_howitworks_90fc7da5
-    %% Omitted for readability: 36 nodes, 6 edges
-    class components_ctafooter_ac8b0f83 ui;
-    class components_ctafooter_ctafooter_3d87e2ab ui;
+    components_fadein_3a065d34 -->|imports| components_security_55876161
+    components_fadein_3a065d34 -->|imports| components_whatmoves_c7f04275
+    components_fadein_fadein_837b8edf -->|imports| components_hero_d261918c
+    components_fadein_fadein_837b8edf -->|imports| components_security_55876161
+    components_fadein_fadein_837b8edf -->|imports| components_whatmoves_c7f04275
+    %% Omitted for readability: 4 nodes, 0 edges
     class components_fadein_3a065d34 ui;
     class components_fadein_fadein_837b8edf ui;
+    class components_fadein_fadeinprops_9cde06d4 ui;
+    class components_fadein_fadeup_b80306cb ui;
+    class app_page_c77e992c ui;
+    class app_page_home_8cd6c4cc ui;
+    class app_page_jsonld_debb54b2 ui;
+    class components_downloadbuttons_f07d215d ui;
+    class components_downloadbuttons_downloadbuttons_bb5f99d8 ui;
+    class components_downloadbuttons_downloadbuttonsprops_e8f85501 ui;
+    class components_ctafooter_ac8b0f83 ui;
+    class components_ctafooter_ctafooter_3d87e2ab ui;
     class components_hero_d261918c ui;
     class components_hero_hero_f1ff9ed3 ui;
-    class components_howitworks_90fc7da5 ui;
-    class components_howitworks_howitworks_8658dc4c ui;
-    class components_navbar_e1b10bb0 ui;
-    class components_navbar_navbar_17342590 ui;
     class components_security_55876161 ui;
     class components_security_security_7748f63c ui;
     class components_whatmoves_c7f04275 ui;
     class components_whatmoves_whatmoves_89d9e6af ui;
-    class pricing_page_cf89a569 ui;
-    class privacy_page_788cb5e2 ui;
-    class app_page_c77e992c ui;
-    class components_downloadbuttons_f07d215d ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -2517,11 +2524,19 @@ flowchart LR
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>CTAFooter()</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small><br><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small><br><code>Hero()</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br>+9 more</td>
+  <td><code>CTAFooter()</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small><br><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small><br><code>Hero()</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br>+5 more</td>
   <td>Module file in src/app/page.tsx.</td>
 </tr>
 <tr>
   <td>2</td>
+  <td><code>jsonLd</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>jsonLd node in src/app/page.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
   <td><code>Home()</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2529,87 +2544,15 @@ flowchart LR
   <td>Home() node in src/app/page.tsx.</td>
 </tr>
 <tr>
-  <td>3</td>
-  <td><code>page.tsx</code><br><small style="color:var(--muted)">app/pricing/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>DownloadButtons()</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>Logo()</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br>+3 more</td>
-  <td>Module file in app/pricing/page.tsx.</td>
-</tr>
-<tr>
   <td>4</td>
-  <td><code>metadata</code><br><small style="color:var(--muted)">app/pricing/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>metadata node in app/pricing/page.tsx.</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td><code>details</code><br><small style="color:var(--muted)">app/pricing/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>details node in app/pricing/page.tsx.</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td><code>PricingPage()</code><br><small style="color:var(--muted)">app/pricing/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Organizes documentation pages, navigation, or content lookup.</td>
-</tr>
-<tr>
-  <td>7</td>
-  <td><code>page.tsx</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>Logo()</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>Logo.tsx</code><br><small style="color:var(--muted)">src/components/Logo.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small><br>+1 more</td>
-  <td>Module file in app/privacy/page.tsx.</td>
-</tr>
-<tr>
-  <td>8</td>
-  <td><code>metadata</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>metadata node in app/privacy/page.tsx.</td>
-</tr>
-<tr>
-  <td>9</td>
-  <td><code>dataRows</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>dataRows node in app/privacy/page.tsx.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>permissions</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>permissions node in app/privacy/page.tsx.</td>
-</tr>
-<tr>
-  <td>11</td>
-  <td><code>PrivacyPolicyPage()</code><br><small style="color:var(--muted)">app/privacy/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Organizes documentation pages, navigation, or content lookup.</td>
-</tr>
-<tr>
-  <td>12</td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
-  <td><code>DownloadButtons()</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br>+3 more</td>
+  <td><code>DownloadButtons()</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br>+1 more</td>
   <td>Module file in src/components/CTAFooter.tsx.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>5</td>
   <td><code>CTAFooter()</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
@@ -2617,15 +2560,15 @@ flowchart LR
   <td>CTAFooter() node in src/components/CTAFooter.tsx.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>6</td>
   <td><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small><br><code>page.tsx</code><br><small style="color:var(--muted)">app/pricing/page.tsx</small></td>
-  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br><code>Navbar.tsx</code><br><small style="color:var(--muted)">src/components/Navbar.tsx</small></td>
+  <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
+  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td>Module file in src/components/DownloadButtons.tsx.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>7</td>
   <td><code>DownloadButtonsProps</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2633,23 +2576,23 @@ flowchart LR
   <td>DownloadButtonsProps node in src/components/DownloadButtons.tsx.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>8</td>
   <td><code>DownloadButtons()</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small><br><code>page.tsx</code><br><small style="color:var(--muted)">app/pricing/page.tsx</small></td>
+  <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
   <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td>DownloadButtons() node in src/components/DownloadButtons.tsx.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>9</td>
   <td><code>FadeIn.tsx</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
-  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br><code>HowItWorks.tsx</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small><br><code>Security.tsx</code><br><small style="color:var(--muted)">src/components/Security.tsx</small><br>+1 more</td>
+  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br><code>Security.tsx</code><br><small style="color:var(--muted)">src/components/Security.tsx</small><br><code>WhatMoves.tsx</code><br><small style="color:var(--muted)">src/components/WhatMoves.tsx</small></td>
   <td>Module file in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>10</td>
   <td><code>fadeUp</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2657,7 +2600,7 @@ flowchart LR
   <td>fadeUp node in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>11</td>
   <td><code>FadeInProps</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2665,23 +2608,23 @@ flowchart LR
   <td>FadeInProps node in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>12</td>
   <td><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CTAFooter.tsx</code><br><small style="color:var(--muted)">src/components/CTAFooter.tsx</small></td>
-  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br><code>HowItWorks.tsx</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small><br><code>Security.tsx</code><br><small style="color:var(--muted)">src/components/Security.tsx</small><br>+1 more</td>
+  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small><br><code>Security.tsx</code><br><small style="color:var(--muted)">src/components/Security.tsx</small><br><code>WhatMoves.tsx</code><br><small style="color:var(--muted)">src/components/WhatMoves.tsx</small></td>
   <td>FadeIn() node in src/components/FadeIn.tsx.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>13</td>
   <td><code>Hero.tsx</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>DownloadButtons()</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>DownloadButtons.tsx</code><br><small style="color:var(--muted)">src/components/DownloadButtons.tsx</small><br><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br>+2 more</td>
-  <td><code>DeviceVisual()</code><br><small style="color:var(--muted)">components/visuals/DeviceVisual.tsx</small><br><code>DeviceVisual.tsx</code><br><small style="color:var(--muted)">components/visuals/DeviceVisual.tsx</small></td>
+  <td>No direct outbound edge</td>
   <td>Module file in src/components/Hero.tsx.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>14</td>
   <td><code>facts</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2689,7 +2632,7 @@ flowchart LR
   <td>facts node in src/components/Hero.tsx.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>15</td>
   <td><code>Hero()</code><br><small style="color:var(--muted)">src/components/Hero.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
@@ -2697,60 +2640,60 @@ flowchart LR
   <td>Hero() node in src/components/Hero.tsx.</td>
 </tr>
 <tr>
-  <td>24</td>
-  <td><code>HowItWorks.tsx</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
+  <td>16</td>
+  <td><code>Security.tsx</code><br><small style="color:var(--muted)">src/components/Security.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>FadeIn.tsx</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
-  <td><code>QRMatrix()</code><br><small style="color:var(--muted)">components/visuals/QRMatrix.tsx</small><br><code>QRMatrix.tsx</code><br><small style="color:var(--muted)">components/visuals/QRMatrix.tsx</small></td>
-  <td>Module file in src/components/HowItWorks.tsx.</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/components/Security.tsx.</td>
 </tr>
 <tr>
-  <td>25</td>
-  <td><code>steps</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
+  <td>17</td>
+  <td><code>IconType</code><br><small style="color:var(--muted)">src/components/Security.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>steps node in src/components/HowItWorks.tsx.</td>
+  <td>IconType node in src/components/Security.tsx.</td>
 </tr>
 <tr>
-  <td>26</td>
-  <td><code>CODE</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
+  <td>18</td>
+  <td><code>flow</code><br><small style="color:var(--muted)">src/components/Security.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>CODE node in src/components/HowItWorks.tsx.</td>
+  <td>flow node in src/components/Security.tsx.</td>
 </tr>
 <tr>
-  <td>27</td>
-  <td><code>Mode</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Mode node in src/components/HowItWorks.tsx.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>PairedBadge()</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>PairedBadge() node in src/components/HowItWorks.tsx.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>PairingDemo()</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>PairingDemo() node in src/components/HowItWorks.tsx.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>HowItWorks()</code><br><small style="color:var(--muted)">src/components/HowItWorks.tsx</small></td>
+  <td>19</td>
+  <td><code>Security()</code><br><small style="color:var(--muted)">src/components/Security.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>HowItWorks() node in src/components/HowItWorks.tsx.</td>
+  <td>Security() node in src/components/Security.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>WhatMoves.tsx</code><br><small style="color:var(--muted)">src/components/WhatMoves.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>FadeIn()</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>FadeIn.tsx</code><br><small style="color:var(--muted)">src/components/FadeIn.tsx</small><br><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/components/WhatMoves.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>items</code><br><small style="color:var(--muted)">src/components/WhatMoves.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>items node in src/components/WhatMoves.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>WhatMoves()</code><br><small style="color:var(--muted)">src/components/WhatMoves.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>page.tsx</code><br><small style="color:var(--muted)">src/app/page.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>WhatMoves() node in src/components/WhatMoves.tsx.</td>
 </tr>
 </table>
 
@@ -2759,19 +2702,18 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/components/HowItWorks.tsx</code></td><td>7 nodes</td></tr>
-<tr><td><code>components/visuals/DeviceVisual.tsx</code></td><td>6 nodes</td></tr>
-<tr><td><code>app/privacy/page.tsx</code></td><td>5 nodes</td></tr>
-<tr><td><code>components/visuals/QRMatrix.tsx</code></td><td>5 nodes</td></tr>
-<tr><td><code>app/pricing/page.tsx</code></td><td>4 nodes</td></tr>
-<tr><td><code>src/components/FadeIn.tsx</code></td><td>4 nodes</td></tr>
+      <tr><td><code>src/components/FadeIn.tsx</code></td><td>4 nodes</td></tr>
 <tr><td><code>src/components/Security.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/app/page.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>src/components/DownloadButtons.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/components/Hero.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/components/WhatMoves.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/components/CTAFooter.tsx</code></td><td>2 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x40, imports x23, imports x22. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x15, imports x10, imports x10. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -3819,12 +3761,12 @@ flowchart LR
 
 <!-- ====== 13. Community 16 ====== -->
 <h2 id="community-16">13. Community 16</h2>
-<p>Community 16 groups implementation around mac, app, sources, settingsviewswift, mostly in mac-app/Sources/SettingsView.swift, mac-app/Sources/NotchController.swift. This section covers 32 nodes and 78 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Community 16 groups implementation around mac, app, sources, settingsviewswift, mostly in mac-app/Sources/SettingsView.swift, mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift. This section covers 35 nodes and 82 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Community 16 (32 nodes, 78 edges)
+    %% Section: Community 16 (35 nodes, 82 edges)
     sources_settingsview_settingsview_1b63630b("SettingsView<br/><small>mac-app/Sources/SettingsView.swift</small>")
     sources_settingsview_settingsview_qrshowcase_82898804("qrShowcase()<br/><small>mac-app/Sources/SettingsView.swift</small>")
     sources_settingsview_settingsview_herocopy_3ff7797a("heroCopy()<br/><small>mac-app/Sources/SettingsView.swift</small>")
@@ -3841,8 +3783,8 @@ flowchart LR
     sources_settingsview_settingsview_settingtoggle_fe3dca4f("settingToggle()<br/><small>mac-app/Sources/SettingsView.swift</small>")
     sources_settingsview_settingsview_showingcodevie_8bc7b7b9("showingCodeView()<br/><small>mac-app/Sources/SettingsView.swift</small>")
     sources_settingsview_settingsview_spaced_f4cda84f("spaced()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-    sources_settingsview_settingsview_updatelaunchat_5cae6534("updateLaunchAtLogin()<br/><small>mac-app/Sources/SettingsView.swift</small>")
-    sources_settingsview_settingsview_welcomerow_47afae1a("welcomeRow()<br/><small>mac-app/Sources/SettingsView.swift</small>")
+    sources_settingsview_settingsview_startpairingqr_10d7b7a5("startPairingQRCodeIfNeeded()<br/><small>mac-app/Sources/SettingsView.swift</small>")
+    sources_settingsview_settingsview_submit_39ec6b82("submit()<br/><small>mac-app/Sources/SettingsView.swift</small>")
     sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_actionpilllabe_71b857ae
     sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_herocopy_3ff7797a
     sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_horizontalsurf_555f46c1
@@ -3858,8 +3800,8 @@ flowchart LR
     sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_settingtoggle_fe3dca4f
     sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_showingcodevie_8bc7b7b9
     sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_spaced_f4cda84f
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_updatelaunchat_5cae6534
-    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_welcomerow_47afae1a
+    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_startpairingqr_10d7b7a5
+    sources_settingsview_settingsview_1b63630b -->|method| sources_settingsview_settingsview_submit_39ec6b82
     sources_settingsview_settingsview_horizontalsurf_555f46c1 -->|calls| sources_settingsview_settingsview_showingcodevie_8bc7b7b9
     sources_settingsview_settingsview_herocopy_3ff7797a -->|calls| sources_settingsview_settingsview_showingcodevie_8bc7b7b9
     sources_settingsview_settingsview_secondarypilll_3f2371b9 -->|calls| sources_settingsview_settingsview_showingcodevie_8bc7b7b9
@@ -3867,7 +3809,7 @@ flowchart LR
     sources_settingsview_settingsview_qrshowcase_82898804 -->|calls| sources_settingsview_settingsview_spaced_f4cda84f
     sources_settingsview_settingsview_qrshowcase_82898804 -->|calls| sources_settingsview_settingsview_showingcodevie_8bc7b7b9
     sources_settingsview_settingsview_showingcodevie_8bc7b7b9 -->|calls| sources_settingsview_settingsview_makebrandedqrc_2ac36d77
-    %% Omitted for readability: 14 nodes, 1 edges
+    %% Omitted for readability: 17 nodes, 1 edges
     class sources_settingsview_settingsview_1b63630b klass;
     class sources_settingsview_settingsview_qrshowcase_82898804 function;
     class sources_settingsview_settingsview_herocopy_3ff7797a function;
@@ -3884,8 +3826,8 @@ flowchart LR
     class sources_settingsview_settingsview_settingtoggle_fe3dca4f function;
     class sources_settingsview_settingsview_showingcodevie_8bc7b7b9 function;
     class sources_settingsview_settingsview_spaced_f4cda84f function;
-    class sources_settingsview_settingsview_updatelaunchat_5cae6534 function;
-    class sources_settingsview_settingsview_welcomerow_47afae1a function;
+    class sources_settingsview_settingsview_startpairingqr_10d7b7a5 function;
+    class sources_settingsview_settingsview_submit_39ec6b82 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -3920,19 +3862,27 @@ flowchart LR
   <td><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>actionPillLabel()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>heroCopy()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>logoShowcase()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br>+6 more</td>
+  <td><code>actionPillLabel()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>centeredHint()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>heroCopy()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br>+7 more</td>
   <td>text node in mac-app/Sources/NotchController.swift.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>actionPillLabel()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>heroCopy()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>horizontalSurface()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br>+14 more</td>
-  <td>SettingsView node in mac-app/Sources/SettingsView.swift.</td>
+  <td><code>.centeredHint()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.centeredHint() node in mac-app/Sources/NotchView.swift.</td>
 </tr>
 <tr>
   <td>4</td>
+  <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>actionPillLabel()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>heroCopy()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>horizontalSurface()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br>+16 more</td>
+  <td>SettingsView node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
+<tr>
+  <td>5</td>
   <td><code>SyncManager</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -3940,7 +3890,7 @@ flowchart LR
   <td>SyncManager node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>6</td>
   <td><code>Bool</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -3948,7 +3898,7 @@ flowchart LR
   <td>Bool node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>7</td>
   <td><code>Mode</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -3956,7 +3906,7 @@ flowchart LR
   <td>Mode node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>7</td>
+  <td>8</td>
   <td><code>String</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -3964,7 +3914,7 @@ flowchart LR
   <td>String node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>8</td>
+  <td>9</td>
   <td><code>SettingsTab</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -3972,7 +3922,7 @@ flowchart LR
   <td>SettingsTab node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>9</td>
+  <td>10</td>
   <td><code>.init()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -3980,7 +3930,7 @@ flowchart LR
   <td>.init() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>11</td>
   <td><code>.paddedContent()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -3988,7 +3938,7 @@ flowchart LR
   <td>.paddedContent() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>12</td>
   <td><code>Content</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -3996,7 +3946,7 @@ flowchart LR
   <td>Content node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>13</td>
   <td><code>.horizontalSurface()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -4004,7 +3954,7 @@ flowchart LR
   <td>.horizontalSurface() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>14</td>
   <td><code>Left</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4012,7 +3962,7 @@ flowchart LR
   <td>Left node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>15</td>
   <td><code>Right</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4020,7 +3970,7 @@ flowchart LR
   <td>Right node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>16</td>
   <td><code>.heroCopy()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4028,7 +3978,7 @@ flowchart LR
   <td>.heroCopy() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>17</td>
   <td><code>.actionPillLabel()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4036,7 +3986,7 @@ flowchart LR
   <td>.actionPillLabel() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>18</td>
   <td><code>.primaryPillLabel()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4044,7 +3994,7 @@ flowchart LR
   <td>.primaryPillLabel() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>19</td>
   <td><code>.secondaryPillLabel()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4052,7 +4002,7 @@ flowchart LR
   <td>.secondaryPillLabel() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>20</td>
   <td><code>.logoShowcase()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4060,7 +4010,7 @@ flowchart LR
   <td>.logoShowcase() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>21</td>
   <td><code>.qrShowcase()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4068,7 +4018,7 @@ flowchart LR
   <td>.qrShowcase() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>22</td>
   <td><code>.welcomeRow()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4076,7 +4026,7 @@ flowchart LR
   <td>.welcomeRow() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>23</td>
   <td><code>.showingCodeView()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>heroCopy()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>horizontalSurface()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>qrShowcase()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br>+3 more</td>
@@ -4084,7 +4034,15 @@ flowchart LR
   <td>.showingCodeView() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>24</td>
+  <td><code>.submit()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.submit() node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
+<tr>
+  <td>25</td>
   <td><code>.saveDeviceName()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -4092,7 +4050,15 @@ flowchart LR
   <td>.saveDeviceName() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>26</td>
+  <td><code>.startPairingQRCodeIfNeeded()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.startPairingQRCodeIfNeeded() node in mac-app/Sources/SettingsView.swift.</td>
+</tr>
+<tr>
+  <td>27</td>
   <td><code>AttributedString</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -4100,7 +4066,7 @@ flowchart LR
   <td>AttributedString node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>28</td>
   <td><code>.settingToggle()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>text</code><br><small style="color:var(--muted)">mac-app/Sources/NotchController.swift</small></td>
@@ -4108,7 +4074,7 @@ flowchart LR
   <td>.settingToggle() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>29</td>
   <td><code>.settingsSection()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-async">Async</span></td>
   <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
@@ -4116,36 +4082,12 @@ flowchart LR
   <td>.settingsSection() node in mac-app/Sources/SettingsView.swift.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>30</td>
   <td><code>.makeBrandedQRCode()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>qrShowcase()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>showingCodeView()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
   <td>No direct outbound edge</td>
   <td>.makeBrandedQRCode() node in mac-app/Sources/SettingsView.swift.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>NSImage</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>NSImage node in mac-app/Sources/SettingsView.swift.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>.spaced()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>qrShowcase()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small><br><code>showingCodeView()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.spaced() node in mac-app/Sources/SettingsView.swift.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>.updateLaunchAtLogin()</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>SettingsView</code><br><small style="color:var(--muted)">mac-app/Sources/SettingsView.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 </table>
 
@@ -4154,19 +4096,367 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>mac-app/Sources/SettingsView.swift</code></td><td>30 nodes</td></tr>
+      <tr><td><code>mac-app/Sources/SettingsView.swift</code></td><td>32 nodes</td></tr>
 <tr><td><code>mac-app/Sources/NotchController.swift</code></td><td>1 nodes</td></tr>
+<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x44, method x17, calls x8. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: references x45, method x19, calls x8. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
-<!-- ====== 14. Community 2 ====== -->
-<h2 id="community-2">14. Community 2</h2>
+<!-- ====== 14. Community 19 ====== -->
+<h2 id="community-19">14. Community 19</h2>
+<p>Community 19 groups implementation around mac, app, sources, notchviewswift, mostly in mac-app/Sources/NotchView.swift. This section covers 30 nodes and 61 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Community 19 (30 nodes, 61 edges)
+    sources_notchview_notchview_38aa0e44("NotchView<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_screenshotcard_2ce18466("screenshotCard()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_hoverpointermodifier_258ec60e("HoverPointerModifier<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_iswifiwarning_ddb239b9("isWifiWarning()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    mac_app_sources_notchview_swift_dispatchworkitem_6475b911("DispatchWorkItem<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_tabbutton_90d1328f("tabButton()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_bannerview_8239b117("bannerView()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_notchbutton_128a6333("notchButton()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_playfilesendcompleti_3b64682f("playFileSendCompletionAnimation()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_shouldpulsefilesstat_c8835bc5("shouldPulseFilesStatus()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_statushaptic_5f8d6b59("statusHaptic()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_syncpanelvisibility_58944a0a("syncPanelVisibility()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_triggerfilesstatuspu_91546de3("triggerFilesStatusPulse()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_triggerscreenshotarr_6d7000fb("triggerScreenshotArrivalPulse()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_triggertextarrivalpu_a68c9bdf("triggerTextArrivalPulse()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_triggerwifiwarningsh_ac9f996a("triggerWifiWarningShake()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_pressablebuttonstyle_7035cf86("PressableButtonStyle<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_view_pointinghand_de0e9d54("pointingHand()<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_bannerview_8239b117
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_iswifiwarning_ddb239b9
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_notchbutton_128a6333
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_playfilesendcompleti_3b64682f
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_screenshotcard_2ce18466
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_shouldpulsefilesstat_c8835bc5
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_statushaptic_5f8d6b59
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_syncpanelvisibility_58944a0a
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_tabbutton_90d1328f
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_triggerfilesstatuspu_91546de3
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_triggerscreenshotarr_6d7000fb
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_triggertextarrivalpu_a68c9bdf
+    sources_notchview_notchview_38aa0e44 -->|method| sources_notchview_notchview_triggerwifiwarningsh_ac9f996a
+    mac_app_sources_notchview_swift_dispatchworkitem_6475b911 -->|calls| sources_notchview_notchview_playfilesendcompleti_3b64682f
+    mac_app_sources_notchview_swift_dispatchworkitem_6475b911 -->|calls| sources_notchview_notchview_syncpanelvisibility_58944a0a
+    sources_notchview_notchview_iswifiwarning_ddb239b9 -->|calls| sources_notchview_notchview_shouldpulsefilesstat_c8835bc5
+    sources_notchview_notchview_iswifiwarning_ddb239b9 -->|calls| sources_notchview_notchview_statushaptic_5f8d6b59
+    sources_notchview_notchview_iswifiwarning_ddb239b9 -->|calls| sources_notchview_notchview_triggerwifiwarningsh_ac9f996a
+    sources_notchview_notchview_shouldpulsefilesstat_c8835bc5 -->|calls| sources_notchview_notchview_triggerfilesstatuspu_91546de3
+    sources_notchview_notchview_statushaptic_5f8d6b59 -->|calls| sources_notchview_notchview_triggerfilesstatuspu_91546de3
+    sources_notchview_notchview_tabbutton_90d1328f -->|calls| sources_notchview_pressablebuttonstyle_7035cf86
+    sources_notchview_notchview_tabbutton_90d1328f -->|calls| sources_notchview_view_pointinghand_de0e9d54
+    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_notchview_notchbutton_128a6333
+    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_pressablebuttonstyle_7035cf86
+    %% Omitted for readability: 12 nodes, 4 edges
+    class sources_notchview_notchview_38aa0e44 klass;
+    class sources_notchview_notchview_screenshotcard_2ce18466 function;
+    class sources_notchview_hoverpointermodifier_258ec60e klass;
+    class sources_notchview_notchview_iswifiwarning_ddb239b9 function;
+    class mac_app_sources_notchview_swift_dispatchworkitem_6475b911 klass;
+    class sources_notchview_notchview_tabbutton_90d1328f function;
+    class sources_notchview_notchview_bannerview_8239b117 function;
+    class sources_notchview_notchview_notchbutton_128a6333 function;
+    class sources_notchview_notchview_playfilesendcompleti_3b64682f function;
+    class sources_notchview_notchview_shouldpulsefilesstat_c8835bc5 function;
+    class sources_notchview_notchview_statushaptic_5f8d6b59 function;
+    class sources_notchview_notchview_syncpanelvisibility_58944a0a function;
+    class sources_notchview_notchview_triggerfilesstatuspu_91546de3 function;
+    class sources_notchview_notchview_triggerscreenshotarr_6d7000fb function;
+    class sources_notchview_notchview_triggertextarrivalpu_a68c9bdf function;
+    class sources_notchview_notchview_triggerwifiwarningsh_ac9f996a function;
+    class sources_notchview_pressablebuttonstyle_7035cf86 klass;
+    class sources_notchview_view_pointinghand_de0e9d54 function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>bannerView()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>isWifiWarning()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br>+10 more</td>
+  <td>NotchView node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>NotchController</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>NotchController node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>DispatchWorkItem</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>playFileSendCompletionAnimation()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>syncPanelVisibility()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>DispatchWorkItem node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>.isWifiWarning()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><code>shouldPulseFilesStatus()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>statusHaptic()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>triggerWifiWarningShake()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>.isWifiWarning() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>String</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>String node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>Bool</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Bool node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>.triggerTextArrivalPulse()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.triggerTextArrivalPulse() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>.triggerScreenshotArrivalPulse()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.triggerScreenshotArrivalPulse() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>.shouldPulseFilesStatus()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isWifiWarning()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><code>triggerFilesStatusPulse()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>.shouldPulseFilesStatus() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>.statusHaptic()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isWifiWarning()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><code>triggerFilesStatusPulse()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>.statusHaptic() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>NSHapticFeedbackManager</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>NSHapticFeedbackManager node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>.triggerFilesStatusPulse()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>shouldPulseFilesStatus()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>statusHaptic()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.triggerFilesStatusPulse() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>.triggerWifiWarningShake()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isWifiWarning()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.triggerWifiWarningShake() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>.syncPanelVisibility()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DispatchWorkItem</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.syncPanelVisibility() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>.playFileSendCompletionAnimation()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DispatchWorkItem</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.playFileSendCompletionAnimation() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>AnyTransition</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>AnyTransition node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>.tabButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>.tabButton() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>.screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><code>interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>LaunchingNotchButton</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br>+2 more</td>
+  <td>.screenshotCard() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>.bannerView()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.bannerView() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>.notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>NotchView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>.notchButton() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>Void</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Void node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>LaunchingNotchButton</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>LaunchingNotchButton node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>body()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>HoverPointerModifier node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>ViewModifier</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ViewModifier node in project.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>.body()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.body() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>Content</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Content node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>.pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>.pointingHand() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>.interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>.interactiveHoverFeedback() node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>tabButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
+  <td>No direct outbound edge</td>
+  <td>PressableButtonStyle node in mac-app/Sources/NotchView.swift.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>ButtonStyle</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ButtonStyle node in project.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>28 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: references x27, calls x18, method x14, implements x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 15. Community 2 ====== -->
+<h2 id="community-2">15. Community 2</h2>
 <p>Community 2 groups implementation around mac, app, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift. This section covers 30 nodes and 47 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -4512,346 +4802,14 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 15. Community 24 ====== -->
-<h2 id="community-24">15. Community 24</h2>
-<p>Community 24 groups implementation around notchviewswift, mac, app, sources, mostly in mac-app/Sources/NotchView.swift. This section covers 29 nodes and 55 internal edges; the diagram shows only representative relationships to stay readable.</p>
-
-<div class="mermaid">
-%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
-flowchart LR
-    %% Section: Community 24 (29 nodes, 55 edges)
-    subgraph community_24_mac_app_Sources_NotchView_swift_55152de9["mac-app/Sources/NotchView.swift"]
-        sources_notchview_notchview_screenshotcard_2ce18466("screenshotCard()<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_hoverpointermodifier_258ec60e("HoverPointerModifier<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_notchview_tabbutton_90d1328f("tabButton()<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_notchview_notchbutton_128a6333("notchButton()<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_pressablebuttonstyle_7035cf86("PressableButtonStyle<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_view_pointinghand_de0e9d54("pointingHand()<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_launchingnotchbutton_e70988aa("LaunchingNotchButton<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_screenshotthumb_e968f186("ScreenshotThumb<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_view_interactivehoverfeedback_238b0fc6("interactiveHoverFeedback()<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_pressablebuttonstyle_makebody_7ed6ae54("makeBody()<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_androidphoneglyph_eef31033("AndroidPhoneGlyph<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_batteryalertpill_51b5aeb4("BatteryAlertPill<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_batterypillring_16882ce4("BatteryPillRing<br/><small>mac-app/Sources/NotchView.swift</small>")
-        sources_notchview_batteryvalueicon_920d4c24("BatteryValueIcon<br/><small>mac-app/Sources/NotchView.swift</small>")
-        mac_app_sources_notchview_swift_bool_db5932a3("Bool<br/><small>mac-app/Sources/NotchView.swift</small>")
-        mac_app_sources_notchview_swift_color_7c76ce40("Color<br/><small>mac-app/Sources/NotchView.swift</small>")
-    end
-    subgraph community_24_External_generated_76184f70["External / generated"]
-        buttonstyle_08d139f2("ButtonStyle")
-        viewmodifier_47405fd1("ViewModifier")
-    end
-    sources_notchview_notchview_tabbutton_90d1328f -->|calls| sources_notchview_pressablebuttonstyle_7035cf86
-    sources_notchview_notchview_tabbutton_90d1328f -->|calls| sources_notchview_view_pointinghand_de0e9d54
-    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_launchingnotchbutton_e70988aa
-    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_notchview_notchbutton_128a6333
-    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_pressablebuttonstyle_7035cf86
-    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_screenshotthumb_e968f186
-    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_view_interactivehoverfeedback_238b0fc6
-    sources_notchview_notchview_screenshotcard_2ce18466 -->|calls| sources_notchview_view_pointinghand_de0e9d54
-    sources_notchview_notchview_notchbutton_128a6333 -->|calls| sources_notchview_pressablebuttonstyle_7035cf86
-    sources_notchview_notchview_notchbutton_128a6333 -->|calls| sources_notchview_view_pointinghand_de0e9d54
-    sources_notchview_hoverpointermodifier_258ec60e -->|calls| sources_notchview_view_interactivehoverfeedback_238b0fc6
-    sources_notchview_hoverpointermodifier_258ec60e -->|calls| sources_notchview_view_pointinghand_de0e9d54
-    sources_notchview_pressablebuttonstyle_7035cf86 -->|method| sources_notchview_pressablebuttonstyle_makebody_7ed6ae54
-    %% Omitted for readability: 11 nodes, 0 edges
-    class sources_notchview_notchview_screenshotcard_2ce18466 function;
-    class sources_notchview_hoverpointermodifier_258ec60e klass;
-    class sources_notchview_notchview_tabbutton_90d1328f function;
-    class sources_notchview_notchview_notchbutton_128a6333 function;
-    class sources_notchview_pressablebuttonstyle_7035cf86 klass;
-    class sources_notchview_view_pointinghand_de0e9d54 function;
-    class sources_notchview_launchingnotchbutton_e70988aa klass;
-    class sources_notchview_screenshotthumb_e968f186 klass;
-    class sources_notchview_view_interactivehoverfeedback_238b0fc6 function;
-    class sources_notchview_pressablebuttonstyle_makebody_7ed6ae54 function;
-    class sources_notchview_androidphoneglyph_eef31033 klass;
-    class sources_notchview_batteryalertpill_51b5aeb4 klass;
-    class sources_notchview_batterypillring_16882ce4 klass;
-    class sources_notchview_batteryvalueicon_920d4c24 klass;
-    class mac_app_sources_notchview_swift_bool_db5932a3 klass;
-    class mac_app_sources_notchview_swift_color_7c76ce40 klass;
-    class buttonstyle_08d139f2 klass;
-    class viewmodifier_47405fd1 klass;
-    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
-    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
-    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
-    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
-    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
-    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
-    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
-    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
-    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
-</div>
-
-<h3>Call Details</h3>
-<table class="call-table">
-<tr>
-  <th style="width:5%">#</th>
-  <th style="width:28%">Node</th>
-  <th style="width:10%">Type</th>
-  <th style="width:17%">Caller</th>
-  <th style="width:20%">Callees</th>
-  <th style="width:20%">Description</th>
-</tr>
-<tr>
-  <td>1</td>
-  <td><code>NotchView.swift</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>NotchView.swift node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>2</td>
-  <td><code>Motion</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Motion node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>3</td>
-  <td><code>TimeInterval</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>TimeInterval node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>4</td>
-  <td><code>Bool</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Bool node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td><code>.tabButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>.tabButton() node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td><code>.screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>LaunchingNotchButton</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br>+3 more</td>
-  <td>.screenshotCard() node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>7</td>
-  <td><code>Color</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Color node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>8</td>
-  <td><code>.notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>.notchButton() node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>9</td>
-  <td><code>Void</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Void node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>LaunchingNotchButton</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>LaunchingNotchButton node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>11</td>
-  <td><code>Int</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Int node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>12</td>
-  <td><code>DownloadRowView</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>DownloadRowView node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>13</td>
-  <td><code>DownloadItem</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>DownloadItem node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>14</td>
-  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>HoverPointerModifier node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>15</td>
-  <td><code>ViewModifier</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>ViewModifier node in project.</td>
-</tr>
-<tr>
-  <td>16</td>
-  <td><code>View</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>View node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>17</td>
-  <td><code>.pointingHand()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>.pointingHand() node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>18</td>
-  <td><code>.interactiveHoverFeedback()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>HoverPointerModifier</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.interactiveHoverFeedback() node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>19</td>
-  <td><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>notchButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small><br><code>tabButton()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><code>makeBody()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>PressableButtonStyle node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>20</td>
-  <td><code>ButtonStyle</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>ButtonStyle node in project.</td>
-</tr>
-<tr>
-  <td>21</td>
-  <td><code>.makeBody()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>PressableButtonStyle</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>.makeBody() node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>22</td>
-  <td><code>Configuration</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Reads, resolves, or persists project configuration.</td>
-</tr>
-<tr>
-  <td>23</td>
-  <td><code>ScreenshotThumb</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>screenshotCard()</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td>No direct outbound edge</td>
-  <td>ScreenshotThumb node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>24</td>
-  <td><code>NSImage</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>NSImage node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>25</td>
-  <td><code>BatteryAlertPill</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>BatteryAlertPill node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>26</td>
-  <td><code>AndroidPhoneGlyph</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>AndroidPhoneGlyph node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>BatteryPillRing</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>BatteryPillRing node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>BatteryValueIcon</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>BatteryValueIcon node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>StatusDot</code><br><small style="color:var(--muted)">mac-app/Sources/NotchView.swift</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>StatusDot node in mac-app/Sources/NotchView.swift.</td>
-</tr>
-</table>
-
-<div class="grid">
-  <div class="card">
-    <h4>Key Files</h4>
-    <table style="width:100%;font-size:0.85rem;">
-      <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>27 nodes</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x28, contains x12, calls x12, implements x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
-  </div>
-</div>
-<hr>
-
 <!-- ====== 16. Other ====== -->
 <h2 id="other">16. Other</h2>
-<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 451 nodes and 662 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Other groups implementation around app, mac, sources, notchcontrollerswift, mostly in mac-app/Sources/NotchController.swift, mac-app/Sources/NotchView.swift, HANDOFF.md. This section covers 503 nodes and 730 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Other (451 nodes, 662 edges)
+    %% Section: Other (503 nodes, 730 edges)
     subgraph other_mac_app_Scripts_GeneratePackagingAssets_sw_ec3206a4["mac-app/Scripts/GeneratePackagingAssets.swift"]
         scripts_generatepackagingassets_bitmap_fed9ddd5("bitmap()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
         mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7("CGFloat<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
@@ -4863,17 +4821,20 @@ flowchart LR
         scripts_generatepackagingassets_writeicns_31d856dc("writeICNS()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
         mac_app_scripts_generatepackagingassets_swift_da_8bbd7c89("Data<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
         scripts_generatepackagingassets_appenduint32be_e8b89d32("appendUInt32BE()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        scripts_generatepackagingassets_drawpaperclip_7214af8e("drawPaperclip()<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
-        nscolor_1186ad95("NSColor<br/><small>mac-app/Scripts/GeneratePackagingAssets.swift</small>")
     end
     subgraph other_mac_app_Sources_NotchController_swift_365c1398["mac-app/Sources/NotchController.swift"]
         sources_notchcontroller_notchdrophostingview_597780c7("NotchDropHostingView<br/><small>mac-app/Sources/NotchController.swift</small>")
         sources_notchcontroller_notchcontroller_activate_a9813c47("activate()<br/><small>mac-app/Sources/NotchController.swift</small>")
         sources_notchcontroller_notchpanel_b779dae5("NotchPanel<br/><small>mac-app/Sources/NotchController.swift</small>")
     end
+    subgraph other_extensions_supafork_index_ts_013940b5["extensions/supafork/index.ts"]
+        supafork_index_sessionid_4534c10c("sessionID()<br/><small>extensions/supafork/index.ts</small>")
+        supafork_index_run_451833f8("run()<br/><small>extensions/supafork/index.ts</small>")
+    end
     sources_appdelegate_appdelegate_a21c1b0c("AppDelegate<br/><small>mac-app/Sources/AppDelegate.swift</small>")
     sources_downloadsmanager_downloadsmanager_15318173("DownloadsManager<br/><small>mac-app/Sources/DownloadsManager.swift</small>")
-    sources_notchview_notchview_38aa0e44("NotchView<br/><small>mac-app/Sources/NotchView.swift</small>")
+    sources_pairstore_pairstore_3feb638f("PairStore<br/><small>mac-app/Sources/PairStore.swift</small>")
+    supafork_index_sessionid_4534c10c -->|calls| supafork_index_run_451833f8
     scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7
     scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
     scripts_generatepackagingassets_bitmap_fed9ddd5 -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
@@ -4883,10 +4844,7 @@ flowchart LR
     scripts_generatepackagingassets_appendfourcc_21c5d037 -->|calls| scripts_generatepackagingassets_writeicns_31d856dc
     mac_app_scripts_generatepackagingassets_swift_da_8bbd7c89 -->|calls| scripts_generatepackagingassets_writeicns_31d856dc
     scripts_generatepackagingassets_appenduint32be_e8b89d32 -->|calls| scripts_generatepackagingassets_writeicns_31d856dc
-    scripts_generatepackagingassets_drawpaperclip_7214af8e -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
-    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_renderbackground_dd683a9c
-    nscolor_1186ad95 -->|calls| scripts_generatepackagingassets_rendericon_1e7115ac
-    %% Omitted for readability: 433 nodes, 0 edges
+    %% Omitted for readability: 485 nodes, 0 edges
     class scripts_generatepackagingassets_bitmap_fed9ddd5 function;
     class mac_app_scripts_generatepackagingassets_swift_cg_06dd0eb7 klass;
     class scripts_generatepackagingassets_renderbackground_dd683a9c function;
@@ -4897,14 +4855,14 @@ flowchart LR
     class scripts_generatepackagingassets_writeicns_31d856dc function;
     class mac_app_scripts_generatepackagingassets_swift_da_8bbd7c89 klass;
     class scripts_generatepackagingassets_appenduint32be_e8b89d32 function;
-    class scripts_generatepackagingassets_drawpaperclip_7214af8e entry;
-    class nscolor_1186ad95 klass;
     class sources_notchcontroller_notchdrophostingview_597780c7 klass;
     class sources_notchcontroller_notchcontroller_activate_a9813c47 function;
     class sources_notchcontroller_notchpanel_b779dae5 klass;
+    class supafork_index_sessionid_4534c10c function;
+    class supafork_index_run_451833f8 function;
     class sources_appdelegate_appdelegate_a21c1b0c klass;
     class sources_downloadsmanager_downloadsmanager_15318173 klass;
-    class sources_notchview_notchview_38aa0e44 klass;
+    class sources_pairstore_pairstore_3feb638f ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -5174,7 +5132,7 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>mac-app/Sources/NotchController.swift</code></td><td>88 nodes</td></tr>
-<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>35 nodes</td></tr>
+<tr><td><code>mac-app/Sources/NotchView.swift</code></td><td>33 nodes</td></tr>
 <tr><td><code>HANDOFF.md</code></td><td>28 nodes</td></tr>
 <tr><td><code>mac-app/Scripts/GeneratePackagingAssets.swift</code></td><td>25 nodes</td></tr>
 <tr><td><code>mac-app/Sources/AppDelegate.swift</code></td><td>22 nodes</td></tr>
@@ -5185,7 +5143,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: references x226, calls x172, contains x127, method x91. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: references x229, contains x179, calls x168, method x78. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -5196,17 +5154,17 @@ flowchart LR
   <div class="card">
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>Nodes</td><td>1668</td></tr>
-      <tr><td>Edges</td><td>3636</td></tr>
+      <tr><td>Nodes</td><td>1720</td></tr>
+      <tr><td>Edges</td><td>3726</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
-      <tr><td>Communities</td><td>156</td></tr>
+      <tr><td>Communities</td><td>162</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>3592</td></tr>
+      <tr><td>EXTRACTED</td><td>3682</td></tr>
       <tr><td>INFERRED</td><td>44</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -5215,7 +5173,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>RayClip — Architecture Documentation</p>
-  <p>Generated: 2026-07-12 06:56 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-08-22 07:40 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

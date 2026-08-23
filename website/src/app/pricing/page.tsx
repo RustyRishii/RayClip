@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
-import { DownloadButtons, PLAY_STORE_URL } from "@/components/DownloadButtons";
+import { DownloadButtons } from "@/components/DownloadButtons";
 import { Logo } from "@/components/Logo";
 import { Navbar } from "@/components/Navbar";
+import { PLAY_STORE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Pricing — Rayclip",
   description:
     "Rayclip pricing for Mac and Android. One-time purchase with lifetime access on the Play Store account used to buy.",
+  alternates: {
+    canonical: "/pricing",
+  },
 };
 
 const details = [

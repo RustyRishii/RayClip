@@ -39,6 +39,18 @@ export function CTAFooter() {
               Pricing
             </Link>
             <Link
+              href="/about"
+              className="link-underline rounded-[6px] text-[13px] leading-5 text-white/60 transition-colors hover:text-white"
+            >
+              About
+            </Link>
+            <Link
+              href="/contact"
+              className="link-underline rounded-[6px] text-[13px] leading-5 text-white/60 transition-colors hover:text-white"
+            >
+              Contact
+            </Link>
+            <Link
               href="/privacy"
               className="link-underline rounded-[6px] text-[13px] leading-5 text-white/60 transition-colors hover:text-white"
             >

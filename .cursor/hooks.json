@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "SUPAFORK_HOOK_OWNER=supafork-session-sync-v1 '/usr/bin/env' 'sf' 'hooks' 'cursor' 'stop' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || '/Users/rishikeshbidkar/.supafork/bin/supafork' 'hooks' 'cursor' 'stop' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || true"
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "SUPAFORK_HOOK_OWNER=supafork-session-sync-v1 '/usr/bin/env' 'sf' 'hooks' 'cursor' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || '/Users/rishikeshbidkar/.supafork/bin/supafork' 'hooks' 'cursor' 'session-end' '--root' '/Users/rishikeshbidkar/projects/RayClip' >/dev/null 2>&1 || true"
+      }
+    ]
+  }
+}

@@ -10,6 +10,8 @@ const links = [
   { href: "/#how-it-works", label: "How It Works" },
   { href: "/#security", label: "Security" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
 ];
 
