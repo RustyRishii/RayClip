@@ -165,8 +165,8 @@
     "semantic_hash": ""
   },
   "website/src/app/page.tsx": {
-    "mtime": 1787335958.343395,
-    "ast_hash": "961706a2dea34f03eb3c79d8e2b0a924",
+    "mtime": 1787464208.8263125,
+    "ast_hash": "662ecc27280409587ff85275fca99543",
     "semantic_hash": ""
   },
   "website/src/components/CTAFooter.tsx": {
@@ -1325,8 +1325,8 @@
     "semantic_hash": ""
   },
   "website/scripts/verify-agent-readiness.mjs": {
-    "mtime": 1787371209.6606288,
-    "ast_hash": "23bc88e65005909f8a4c8dfc00aff310",
+    "mtime": 1787464218.3140292,
+    "ast_hash": "85eac0f3950fcee92ad0035eb0cd967c",
     "semantic_hash": ""
   },
   "website/src/app/about/page.tsx": {

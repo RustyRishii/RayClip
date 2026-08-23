@@ -14466,10 +14466,20 @@
       "norm_label": "striphtml()"
     },
     {
-      "label": "waitForServer()",
+      "label": "extractHeadings()",
       "file_type": "code",
       "source_file": "website/scripts/verify-agent-readiness.mjs",
       "source_location": "L21",
+      "_origin": "ast",
+      "id": "scripts_verify_agent_readiness_extractheadings",
+      "community": 160,
+      "norm_label": "extractheadings()"
+    },
+    {
+      "label": "waitForServer()",
+      "file_type": "code",
+      "source_file": "website/scripts/verify-agent-readiness.mjs",
+      "source_location": "L36",
       "_origin": "ast",
       "id": "scripts_verify_agent_readiness_waitforserver",
       "community": 160,
@@ -14479,7 +14489,7 @@
       "label": "fetchText()",
       "file_type": "code",
       "source_file": "website/scripts/verify-agent-readiness.mjs",
-      "source_location": "L42",
+      "source_location": "L57",
       "_origin": "ast",
       "id": "scripts_verify_agent_readiness_fetchtext",
       "community": 160,
@@ -14489,7 +14499,7 @@
       "label": "runChecks()",
       "file_type": "code",
       "source_file": "website/scripts/verify-agent-readiness.mjs",
-      "source_location": "L48",
+      "source_location": "L63",
       "_origin": "ast",
       "id": "scripts_verify_agent_readiness_runchecks",
       "community": 160,
@@ -14499,7 +14509,7 @@
       "label": "server",
       "file_type": "code",
       "source_file": "website/scripts/verify-agent-readiness.mjs",
-      "source_location": "L153",
+      "source_location": "L188",
       "_origin": "ast",
       "id": "scripts_verify_agent_readiness_server",
       "community": 160,
@@ -53535,6 +53545,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "website/scripts/verify-agent-readiness.mjs",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "scripts_verify_agent_readiness",
+      "target": "scripts_verify_agent_readiness_extractheadings",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "website/scripts/verify-agent-readiness.mjs",
       "source_location": "L42",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -53597,11 +53617,33 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "website/scripts/verify-agent-readiness.mjs",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "scripts_verify_agent_readiness_extractheadings",
+      "target": "scripts_verify_agent_readiness_striphtml",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "website/scripts/verify-agent-readiness.mjs",
       "source_location": "L70",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "scripts_verify_agent_readiness_runchecks",
       "target": "scripts_verify_agent_readiness_striphtml"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "website/scripts/verify-agent-readiness.mjs",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "scripts_verify_agent_readiness_runchecks",
+      "target": "scripts_verify_agent_readiness_extractheadings",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -56926,5 +56968,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "476ea951891a20b98eb7d043478136841c3cd1b0"
+  "built_at_commit": "d92e9d59f6b0c1ff9f8fd510216bf250c72b8279"
 }

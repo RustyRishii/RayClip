@@ -150,8 +150,8 @@
     "semantic_hash": ""
   },
   "website/package.json": {
-    "mtime": 1787384353.928872,
-    "ast_hash": "38102dbcdc5334486105e4fc044f446c",
+    "mtime": 1787463410.6756532,
+    "ast_hash": "454051cdef3f5bf6e0b7202da316ca01",
     "semantic_hash": ""
   },
   "website/postcss.config.mjs": {

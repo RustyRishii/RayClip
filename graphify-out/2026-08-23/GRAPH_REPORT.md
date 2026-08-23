@@ -1,16 +1,16 @@
-# Graph Report - RayClip  (2026-08-22)
+# Graph Report - RayClip  (2026-08-23)
 
 ## Corpus Check
-- 183 files · ~299,604 words
+- 183 files · ~299,602 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1720 nodes · 3726 edges · 162 communities (140 shown, 22 thin omitted)
+- 1719 nodes · 3725 edges · 162 communities (140 shown, 22 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e19504f0`
+- Built from commit: `476ea951`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -198,7 +198,7 @@ Nodes (6): Boolean, Context, Long, SharedPreferences, String, RayClipSettings
 
 ### Community 13 - "Community 13"
 Cohesion: 0.07
-Nodes (27): dependencies, framer-motion, lucide-react, next, @next/swc-darwin-arm64, react, react-dom, @vercel/analytics (+19 more)
+Nodes (26): dependencies, framer-motion, lucide-react, next, react, react-dom, @vercel/analytics, @vercel/speed-insights (+18 more)
 
 ### Community 15 - "Community 15"
 Cohesion: 0.10
@@ -453,7 +453,7 @@ Cohesion: 0.43
 Nodes (5): assert(), fetchText(), runChecks(), server, stripHtml()
 
 ## Knowledge Gaps
-- **399 isolated node(s):** `COMMANDS`, `COMMANDS`, `fs`, `path`, `{ execFileSync }` (+394 more)
+- **398 isolated node(s):** `COMMANDS`, `COMMANDS`, `fs`, `path`, `{ execFileSync }` (+393 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -467,7 +467,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `SyncManager` connect `Community 3` to `Community 20`?**
   _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **What connects `COMMANDS`, `COMMANDS`, `fs` to the rest of the system?**
-  _399 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _398 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.07314285714285715 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**

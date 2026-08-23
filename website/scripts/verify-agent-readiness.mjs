@@ -18,6 +18,21 @@ function stripHtml(html) {
     .trim();
 }
 
+function extractHeadings(html) {
+  const headings = [];
+  const headingPattern = /<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi;
+  let match;
+
+  while ((match = headingPattern.exec(html)) !== null) {
+    headings.push({
+      level: Number(match[1]),
+      text: stripHtml(match[2]),
+    });
+  }
+
+  return headings;
+}
+
 function waitForServer(process) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
@@ -69,6 +84,26 @@ async function runChecks() {
   assert(
     stripHtml(htmlHome.body).length > 500,
     "Homepage raw HTML should expose 500+ text chars without JavaScript"
+  );
+  const headings = extractHeadings(htmlHome.body);
+  assert(headings.length >= 8, "Homepage raw HTML should expose a useful heading outline");
+  assert(headings[0]?.level === 1, "Homepage raw HTML should start its outline with an H1");
+  assert(
+    headings[0]?.text === "Rayclip",
+    "Homepage raw HTML should use Rayclip as the first H1"
+  );
+  assert(
+    headings.some((heading, index) => index > 0 && heading.level === 2),
+    "Homepage raw HTML should include H2 sections after the H1"
+  );
+  assert(
+    headings.some((heading, index) => index > 0 && heading.level === 3),
+    "Homepage raw HTML should include H3 subsections after the H1"
+  );
+  assert(
+    headings.findIndex((heading) => heading.level === 2) >
+      headings.findIndex((heading) => heading.level === 1),
+    "Homepage raw HTML should not put H2 headings before the H1"
   );
   assert(
     htmlHome.body.includes('type="application/ld+json"'),
