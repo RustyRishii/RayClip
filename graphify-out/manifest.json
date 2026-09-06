@@ -10,14 +10,14 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle.kts": {
-    "mtime": 1784958736.4006858,
-    "ast_hash": "bb1b1635e27fdf49983094d3aeff34cc",
+    "mtime": 1787464739.364325,
+    "ast_hash": "228d01426f5bdbb1ede597bf13419d29",
     "semantic_hash": ""
   },
   "android/build.gradle.kts": {
-    "mtime": 1779525972.7376082,
-    "ast_hash": "435c2552f106754fa755f59dcde713d4",
-    "semantic_hash": "435c2552f106754fa755f59dcde713d4"
+    "mtime": 1787464818.5692255,
+    "ast_hash": "5586ab899d9bcfef40490efb0e394140",
+    "semantic_hash": ""
   },
   "android/gradlew": {
     "mtime": 1779525972.7383683,
