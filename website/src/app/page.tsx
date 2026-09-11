@@ -27,7 +27,7 @@ const jsonLd = [
     downloadUrl: [absoluteUrl(MAC_DOWNLOAD_URL), PLAY_STORE_URL],
     offers: {
       "@type": "Offer",
-      price: "1",
+      price: "5",
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
       url: absoluteUrl("/pricing"),

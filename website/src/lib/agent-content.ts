@@ -47,7 +47,7 @@ Rayclip is a utility for people who use a Mac and an Android phone together. It 
 `,
   "/pricing": `# Rayclip Pricing
 
-Rayclip is currently available at launch pricing: $1 instead of the original $5 price. The purchase is a one-time payment for lifetime access on the Google Play account used to buy the Android app.
+Rayclip is currently available at launch pricing: $5 instead of the original $10 price (50% off). The purchase is a one-time payment for lifetime access on the Google Play account used to buy the Android app.
 
 ## What is included
 

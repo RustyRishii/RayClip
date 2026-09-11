@@ -59,10 +59,10 @@ export default function PricingPage() {
 
             <div className="mt-8 flex items-end gap-4">
               <span className="text-[72px] font-semibold leading-none text-foreground">
-                $1
+                $5
               </span>
               <span className="pb-2 text-[24px] font-medium leading-8 text-muted-2 line-through">
-                $5
+                $10
               </span>
             </div>
 
