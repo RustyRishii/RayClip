@@ -263,6 +263,10 @@ class MainActivity : AppCompatActivity() {
     private fun onShowCode() {
         persistDeviceName()
         binding.showCodeButton.isEnabled = false
+        Analytics.track(
+            Analytics.Event.PAIRING_STARTED,
+            mapOf("method" to "show_code"),
+        )
         api.pairNew(RayClipSettings.getDeviceName(this)) { result ->
             runOnUiThread {
                 binding.showCodeButton.isEnabled = true
@@ -277,7 +281,13 @@ class MainActivity : AppCompatActivity() {
                         refreshUi()
                         startPolling(pn)
                     },
-                    onFailure = { toast(getString(R.string.pair_error_network)) }
+                    onFailure = {
+                        Analytics.track(
+                            Analytics.Event.PAIRING_FAILED,
+                            mapOf("method" to "show_code", "reason" to "network"),
+                        )
+                        toast(getString(R.string.pair_error_network))
+                    }
                 )
             }
         }
@@ -292,6 +302,10 @@ class MainActivity : AppCompatActivity() {
                 if (pendingPairing !== pn) return
                 if (System.currentTimeMillis() > deadline) {
                     stopPolling(); uiState = UiState.CHOOSE
+                    Analytics.track(
+                        Analytics.Event.PAIRING_FAILED,
+                        mapOf("method" to "show_code", "reason" to "expired"),
+                    )
                     toast(getString(R.string.pair_error_expired)); refreshUi()
                     return
                 }
@@ -300,7 +314,7 @@ class MainActivity : AppCompatActivity() {
                         if (pendingPairing !== pn) return@runOnUiThread
                         val status = result.getOrNull()
                         if (status?.status == "claimed") {
-                            completePairing(pn, status.peerDeviceName.ifEmpty { "Mac" })
+                            completePairing(pn, status.peerDeviceName.ifEmpty { "Mac" }, "show_code")
                         } else {
                             pollHandler.postDelayed(this, 2000)
                         }
@@ -318,11 +332,15 @@ class MainActivity : AppCompatActivity() {
         pendingPairing = null
     }
 
-    private fun completePairing(pn: RayClipApi.PairNew, peerName: String) {
+    private fun completePairing(pn: RayClipApi.PairNew, peerName: String, method: String) {
         stopPolling()
         PairStore.save(this, Pairing(pn.roomId, pn.roomKey, pn.roomToken, peerName))
         RayClipSettings.setSyncEnabled(this, true)
         ClipboardSyncService.start(this)
+        Analytics.track(
+            Analytics.Event.PAIRING_COMPLETED,
+            mapOf("method" to method, "peer_platform" to "macos"),
+        )
         uiState = UiState.CHOOSE
         refreshUi()
     }
@@ -332,13 +350,17 @@ class MainActivity : AppCompatActivity() {
     private fun onPair() {
         val code = binding.codeInput.text?.toString()?.trim().orEmpty()
         if (code.length != 6) { toast(getString(R.string.pair_need_six)); return }
-        pairWithCode(code)
+        pairWithCode(code, "manual_code")
     }
 
-    private fun pairWithCode(code: String) {
+    private fun pairWithCode(code: String, method: String) {
         persistDeviceName()
         binding.pairButton.isEnabled = false
         binding.scanQrPairButton.isEnabled = false
+        Analytics.track(
+            Analytics.Event.PAIRING_STARTED,
+            mapOf("method" to method),
+        )
         api.pairClaim(code, RayClipSettings.getDeviceName(this)) { result ->
             runOnUiThread {
                 binding.pairButton.isEnabled = true
@@ -349,11 +371,21 @@ class MainActivity : AppCompatActivity() {
                             pc.peerDeviceName.ifEmpty { "Mac" }))
                         RayClipSettings.setSyncEnabled(this, true)
                         ClipboardSyncService.start(this)
+                        Analytics.track(
+                            Analytics.Event.PAIRING_COMPLETED,
+                            mapOf("method" to method, "peer_platform" to "macos"),
+                        )
                         binding.codeInput.text?.clear()
                         uiState = UiState.CHOOSE
                         refreshUi()
                     },
-                    onFailure = { toast(getString(R.string.pair_error_invalid)) }
+                    onFailure = {
+                        Analytics.track(
+                            Analytics.Event.PAIRING_FAILED,
+                            mapOf("method" to method, "reason" to "invalid_or_network"),
+                        )
+                        toast(getString(R.string.pair_error_invalid))
+                    }
                 )
             }
         }
@@ -367,15 +399,23 @@ class MainActivity : AppCompatActivity() {
             .addOnSuccessListener { barcode ->
                 val code = parsePairCodeFromQr(barcode.rawValue)
                 if (code == null) {
+                    Analytics.track(
+                        Analytics.Event.PAIRING_FAILED,
+                        mapOf("method" to "qr_scan", "reason" to "invalid_qr"),
+                    )
                     toast(getString(R.string.pair_error_qr_invalid))
                     return@addOnSuccessListener
                 }
                 binding.codeInput.setText(code)
                 if (uiState != UiState.ENTERING) uiState = UiState.ENTERING
                 refreshUi()
-                pairWithCode(code)
+                pairWithCode(code, "qr_scan")
             }
             .addOnFailureListener {
+                Analytics.track(
+                    Analytics.Event.PAIRING_FAILED,
+                    mapOf("method" to "qr_scan", "reason" to "scanner_failed"),
+                )
                 toast(getString(R.string.pair_error_network))
             }
             .addOnCompleteListener {
@@ -396,6 +436,7 @@ class MainActivity : AppCompatActivity() {
     private fun performUnpair() {
         // Notify the Mac (so its notch shows "Device unpaired") before tearing down.
         PairStore.load(this)?.let { api.unpair(it.roomId, it.roomToken) }
+        Analytics.track(Analytics.Event.PAIRING_REMOVED)
         stopPolling()
         ClipboardSyncService.stop(this)
         PairStore.clear(this)
@@ -416,13 +457,19 @@ class MainActivity : AppCompatActivity() {
         if (!PairStore.isPaired(this)) {
             toast(getString(R.string.toast_not_paired)); return
         }
-        startActivity(Intent(this, SendClipActivity::class.java))
+        startActivity(Intent(this, SendClipActivity::class.java).apply {
+            putExtra(SendClipActivity.EXTRA_SOURCE, "in_app")
+        })
     }
 
     private fun onToggleSync() {
         val nowOn = !RayClipSettings.isSyncEnabled(this)
         RayClipSettings.setSyncEnabled(this, nowOn)
         if (nowOn) ClipboardSyncService.start(this) else ClipboardSyncService.stop(this)
+        Analytics.track(
+            Analytics.Event.SETTING_CHANGED,
+            mapOf("setting" to "sync_enabled", "enabled" to nowOn),
+        )
         refreshUi()
     }
 
@@ -443,6 +490,10 @@ class MainActivity : AppCompatActivity() {
         } else {
             RayClipSettings.setBubbleEnabled(this, false)
             ClipboardSyncService.setBubble(this, false)
+            Analytics.track(
+                Analytics.Event.SETTING_CHANGED,
+                mapOf("setting" to "bubble_enabled", "enabled" to false),
+            )
         }
         refreshUi()
     }
@@ -464,6 +515,10 @@ class MainActivity : AppCompatActivity() {
         RayClipSettings.setBubbleEnabled(this, true)
         ClipboardSyncService.start(this)
         ClipboardSyncService.setBubble(this, true)
+        Analytics.track(
+            Analytics.Event.SETTING_CHANGED,
+            mapOf("setting" to "bubble_enabled", "enabled" to true),
+        )
     }
 
     private fun scheduleOverlayPermissionCheck(delayMillis: Long = 500L) {
@@ -503,6 +558,10 @@ class MainActivity : AppCompatActivity() {
         if (mode == RayClipSettings.SCREENSHOT_OFF) {
             RayClipSettings.setScreenshotMode(this, mode)
             ClipboardSyncService.start(this)
+            Analytics.track(
+                Analytics.Event.SETTING_CHANGED,
+                mapOf("setting" to "screenshot_mode", "mode" to mode),
+            )
             refreshUi()
             return
         }
@@ -510,6 +569,10 @@ class MainActivity : AppCompatActivity() {
         if (hasImagePermission()) {
             RayClipSettings.setScreenshotMode(this, mode)
             ClipboardSyncService.start(this)
+            Analytics.track(
+                Analytics.Event.SETTING_CHANGED,
+                mapOf("setting" to "screenshot_mode", "mode" to mode),
+            )
         } else {
             pendingScreenshotMode = mode
             mediaPermissionLauncher.launch(imagePermission())
@@ -614,6 +677,15 @@ class MainActivity : AppCompatActivity() {
     private fun selectBottomTab(tabId: Int) {
         if (pairedTab == tabId) return
         pairedTab = tabId
+        Analytics.track(
+            Analytics.Event.SETTING_CHANGED,
+            mapOf("setting" to "tab", "tab" to when (tabId) {
+                R.id.nav_home -> "home"
+                R.id.nav_folders -> "files"
+                R.id.nav_settings -> "settings"
+                else -> "unknown"
+            }),
+        )
         updateBottomNavSelection()
         refreshPairedTab()
     }

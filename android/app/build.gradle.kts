@@ -3,6 +3,16 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+fun quoteBuildConfig(value: String): String =
+    "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
+val posthogProjectToken = providers.gradleProperty("POSTHOG_PROJECT_TOKEN").orNull
+    ?: providers.environmentVariable("POSTHOG_PROJECT_TOKEN").orNull
+    ?: ""
+val posthogHost = providers.gradleProperty("POSTHOG_HOST").orNull
+    ?: providers.environmentVariable("POSTHOG_HOST").orNull
+    ?: "https://us.i.posthog.com"
+
 android {
     namespace = "com.rayclip.app"
     compileSdk = 36
@@ -11,11 +21,14 @@ android {
         applicationId = "com.rayclip.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
+        versionCode = 10
         versionName = "0.3.2"
+        buildConfigField("String", "POSTHOG_PROJECT_TOKEN", quoteBuildConfig(posthogProjectToken))
+        buildConfigField("String", "POSTHOG_HOST", quoteBuildConfig(posthogHost))
     }
 
     buildFeatures {
+        buildConfig = true
         viewBinding = true
     }
 
@@ -51,4 +64,5 @@ dependencies {
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     implementation("com.google.zxing:core:3.5.3")
+    implementation("com.posthog:posthog-android:3.61.1")
 }

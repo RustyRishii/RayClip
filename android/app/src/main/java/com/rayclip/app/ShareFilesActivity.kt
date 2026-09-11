@@ -119,7 +119,7 @@ class ShareFilesActivity : Activity() {
             return
         }
         Toast.makeText(this, getString(R.string.toast_sending), Toast.LENGTH_SHORT).show()
-        ClipboardTextSender.send(app, text, pairing) { result ->
+        ClipboardTextSender.send(app, text, pairing, source = "share_sheet") { result ->
             val message = when (result) {
                 ClipboardTextSender.Result.DELIVERED -> R.string.toast_sent
                 ClipboardTextSender.Result.SAVED_OFFLINE -> R.string.toast_sent_offline

@@ -135,6 +135,11 @@ class LocalFileTransfer(private val context: Context) {
             observer?.onFinished(FileSendResult.FAILED)
             return
         }
+        val fileCountBucket = Analytics.bucketCount(uris.size)
+        Analytics.track(
+            Analytics.Event.FILE_TRANSFER_ATTEMPTED,
+            mapOf("file_count_bucket" to fileCountBucket),
+        )
         toast(app.resources.getQuantityString(R.plurals.files_toast_sending, uris.size, uris.size))
         activeSendCanceled.set(false)
         io.execute {
@@ -143,6 +148,10 @@ class LocalFileTransfer(private val context: Context) {
             if (sources.isEmpty()) {
                 releaseTransferLocks()
                 toast(app.getString(R.string.files_toast_failed))
+                Analytics.track(
+                    Analytics.Event.FILE_TRANSFER_RESULT,
+                    mapOf("file_count_bucket" to fileCountBucket, "result" to "failed"),
+                )
                 observer?.onFinished(FileSendResult.FAILED)
                 return@execute
             }
@@ -157,6 +166,13 @@ class LocalFileTransfer(private val context: Context) {
                         FileSendResult.UNREACHABLE -> toast(app.getString(R.string.files_toast_same_wifi))
                         FileSendResult.FAILED -> toast(app.getString(R.string.files_toast_failed))
                     }
+                    Analytics.track(
+                        Analytics.Event.FILE_TRANSFER_RESULT,
+                        mapOf(
+                            "file_count_bucket" to fileCountBucket,
+                            "result" to result.name.lowercase(),
+                        ),
+                    )
                     observer?.onFinished(result)
                 } finally {
                     activeSendSocket = null

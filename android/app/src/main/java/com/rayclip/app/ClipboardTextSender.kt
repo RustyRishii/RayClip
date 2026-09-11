@@ -19,7 +19,13 @@ object ClipboardTextSender {
     private const val SERVER_FALLBACK_DELAY_MS = 120L
     private const val SERVER_OFFLINE_GRACE_MS = 2_500L
 
-    fun send(context: Context, text: String, pairing: Pairing, callback: (Result) -> Unit) {
+    fun send(
+        context: Context,
+        text: String,
+        pairing: Pairing,
+        source: String = "unknown",
+        callback: (Result) -> Unit,
+    ) {
         val app = context.applicationContext
         val main = Handler(Looper.getMainLooper())
         val completed = AtomicBoolean(false)
@@ -28,8 +34,21 @@ object ClipboardTextSender {
         var serverFailed = false
         var serverOffline = false
 
+        Analytics.track(
+            Analytics.Event.CLIP_SEND_ATTEMPTED,
+            mapOf("content_type" to "text", "source" to source),
+        )
+
         fun finish(result: Result) {
             if (completed.compareAndSet(false, true)) {
+                Analytics.track(
+                    Analytics.Event.CLIP_SEND_RESULT,
+                    mapOf(
+                        "content_type" to "text",
+                        "source" to source,
+                        "result" to result.name.lowercase(),
+                    ),
+                )
                 main.post { callback(result) }
             }
         }

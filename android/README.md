@@ -37,6 +37,39 @@ cd android
 # -> app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## PostHog analytics
+
+PostHog analytics is enabled by default when a project token is included in the
+build. There is no in-app analytics opt-out. Events contain only coarse product
+metadata; RayClip never sends clipboard text, file names, screenshot bytes,
+pairing credentials, or raw error messages to PostHog.
+
+Provide the project token at build time instead of committing it:
+
+```bash
+POSTHOG_PROJECT_TOKEN=phc_your_project_token \
+POSTHOG_HOST=https://us.i.posthog.com \
+./gradlew assembleRelease
+```
+
+Use `https://eu.i.posthog.com` for an EU PostHog project. The tracked events
+cover onboarding, pairing, sync connection, clipboard/file/screenshot outcomes,
+and settings changes. PostHog may infer approximate region from the network IP;
+review that in the Play Console Data safety form or disable IP geolocation in
+your PostHog project if you do not want it.
+
+Each Android install is identified with Rayclip's generated device ID, so it
+appears as a PostHog Person profile with app version, Android version, device
+manufacturer, and device model properties. Rayclip does not have user accounts,
+so it does not send a user's email or real name.
+
+Session Replay is enabled in masked wireframe mode. Text inputs, images, pairing
+screens, clipboard history, received-file history, device names, and peer names
+are masked; Logcat capture and screenshot-mode replay are disabled. In PostHog,
+enable **Record user sessions** in Project Settings before testing. Screenshot
+mode can expose sensitive screen content and should only be enabled after adding
+and reviewing additional masking.
+
 ## Install
 
 Transfer the APK to the phone and tap it (allow "Install unknown apps" for the

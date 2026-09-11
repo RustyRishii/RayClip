@@ -140,6 +140,7 @@ class ClipboardSyncService : Service() {
         sse = RayClipSseClient(p.roomId, p.roomToken, RayClipSettings.getDeviceId(this),
             object : RayClipSseClient.Listener {
                 override fun onConnected() {
+                    Analytics.track(Analytics.Event.SYNC_CONNECTED)
                     fetchLatestOnce()
                     // Re-post battery on every (re)connect so it survives server
                     // restarts — the server keeps status only in memory.
@@ -200,6 +201,10 @@ class ClipboardSyncService : Service() {
         try {
             clipboard.setPrimaryClip(ClipData.newPlainText("Rayclip", text))
             ClipboardHistory.add(this, text, ClipboardHistory.SOURCE_MAC)
+            Analytics.track(
+                Analytics.Event.CLIP_RECEIVED,
+                mapOf("content_type" to "text", "source" to "macos"),
+            )
             lastAppliedRemoteId = clip.id
             lastAppliedRemoteHash = hash
             lastAppliedRemoteAtMs = now

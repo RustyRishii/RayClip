@@ -40,7 +40,12 @@ class SendClipActivity : Activity() {
             text.isNullOrEmpty() -> toast(app, getString(R.string.toast_clipboard_empty))
             else -> {
                 toast(app, getString(R.string.toast_sending))
-                ClipboardTextSender.send(app, text, pairing) { result ->
+                ClipboardTextSender.send(
+                    app,
+                    text,
+                    pairing,
+                    source = intent.getStringExtra(EXTRA_SOURCE) ?: "bubble",
+                ) { result ->
                     when (result) {
                         ClipboardTextSender.Result.DELIVERED -> {
                             toast(app, getString(R.string.toast_sent))
@@ -71,5 +76,9 @@ class SendClipActivity : Activity() {
 
     private fun toast(ctx: Context, msg: String) {
         Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+    }
+
+    companion object {
+        const val EXTRA_SOURCE = "source"
     }
 }

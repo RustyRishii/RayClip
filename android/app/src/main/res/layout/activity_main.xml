@@ -30,6 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
+            android:tag="ph-no-capture"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="@color/rayclip_header_subtle" />
     </LinearLayout>
@@ -55,6 +56,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:tag="ph-no-capture"
                 app:cardBackgroundColor="@color/rayclip_card"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -175,6 +177,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
+                android:tag="ph-no-capture"
                 android:visibility="gone">
 
                 <com.google.android.material.card.MaterialCardView
@@ -257,6 +260,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:tag="ph-no-capture"
                 android:visibility="gone">
 
                 <com.google.android.material.card.MaterialCardView
@@ -554,6 +558,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
+                        android:tag="ph-no-capture"
                         android:orientation="vertical" />
                 </LinearLayout>
 
@@ -632,6 +637,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
+                        android:tag="ph-no-capture"
                         android:orientation="vertical" />
                 </LinearLayout>
 

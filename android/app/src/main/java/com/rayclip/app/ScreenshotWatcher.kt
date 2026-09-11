@@ -81,37 +81,57 @@ class ScreenshotWatcher(
     /** Public so the one-tap notification action can trigger the actual send. */
     fun sendScreenshot(uri: Uri) {
         val pairing = PairStore.load(context) ?: return
+        val mode = RayClipSettings.getScreenshotMode(context)
+        val contentType = context.contentResolver.getType(uri) ?: "image/png"
+        Analytics.track(
+            Analytics.Event.SCREENSHOT_SEND_ATTEMPTED,
+            mapOf("mode" to mode, "content_type" to contentType),
+        )
         val bytes = try {
             context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         } catch (e: Exception) {
             Log.w(TAG, "Read screenshot failed: ${e.message}")
             null
-        } ?: return
+        } ?: run {
+            trackScreenshotResult(mode, "failed", reason = "read_failed")
+            return
+        }
 
         if (bytes.size > MAX_IMAGE_BYTES) {
             Log.w(TAG, "Screenshot too large (${bytes.size} bytes); skipping.")
+            trackScreenshotResult(mode, "failed", reason = "too_large")
             ScreenshotNotifier.result(context, R.string.shot_result_too_large)
             return
         }
 
-        val contentType = context.contentResolver.getType(uri) ?: "image/png"
         val name = displayName(uri).ifBlank { "Rayclip Screenshot.png" }
         val localTransfer = localFiles
         if (localTransfer != null) {
             localTransfer.sendScreenshot(bytes, name, contentType) { deliveredLocally ->
                 if (deliveredLocally) {
+                    trackScreenshotResult(mode, "delivered", deliveryPath = "lan")
                     ScreenshotNotifier.result(context, R.string.shot_result_sent)
                 } else {
-                    postScreenshotViaServer(bytes, contentType, pairing)
+                    postScreenshotViaServer(bytes, contentType, pairing, mode)
                 }
             }
         } else {
-            postScreenshotViaServer(bytes, contentType, pairing)
+            postScreenshotViaServer(bytes, contentType, pairing, mode)
         }
     }
 
-    private fun postScreenshotViaServer(bytes: ByteArray, contentType: String, pairing: Pairing) {
-        val ciphertext = RayClipCrypto.encryptBytes(bytes, pairing.roomKey) ?: return
+    private fun postScreenshotViaServer(
+        bytes: ByteArray,
+        contentType: String,
+        pairing: Pairing,
+        mode: String,
+    ) {
+        val ciphertext = RayClipCrypto.encryptBytes(bytes, pairing.roomKey)
+        if (ciphertext == null) {
+            trackScreenshotResult(mode, "failed", reason = "encryption")
+            ScreenshotNotifier.result(context, R.string.shot_result_failed)
+            return
+        }
         val thumbnail = makeThumbnail(bytes)?.let { RayClipCrypto.encryptBytes(it, pairing.roomKey) }
         api.postImage(
             roomId = pairing.roomId,
@@ -125,15 +145,35 @@ class ScreenshotWatcher(
             val msg = result.fold(
                 onSuccess = { delivered ->
                     if (delivered > 0) {
+                        trackScreenshotResult(mode, "delivered", deliveryPath = "relay")
                         R.string.shot_result_sent
                     } else {
+                        trackScreenshotResult(mode, "saved_offline", deliveryPath = "relay")
                         R.string.shot_result_offline
                     }
                 },
-                onFailure = { R.string.shot_result_failed },
+                onFailure = {
+                    trackScreenshotResult(mode, "failed", deliveryPath = "relay", reason = "network")
+                    R.string.shot_result_failed
+                },
             )
             ScreenshotNotifier.result(context, msg)
         }
+    }
+
+    private fun trackScreenshotResult(
+        mode: String,
+        result: String,
+        deliveryPath: String? = null,
+        reason: String? = null,
+    ) {
+        val properties = mutableMapOf<String, Any>(
+            "mode" to mode,
+            "result" to result,
+        )
+        deliveryPath?.let { properties["delivery_path"] = it }
+        reason?.let { properties["reason"] = it }
+        Analytics.track(Analytics.Event.SCREENSHOT_SEND_RESULT, properties)
     }
 
     private fun displayName(uri: Uri): String = try {

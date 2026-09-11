@@ -33,7 +33,7 @@ class ProcessTextActivity : Activity() {
             selected.isEmpty() -> toast(app, getString(R.string.toast_nothing_selected))
             else -> {
                 toast(app, getString(R.string.toast_sending))
-                ClipboardTextSender.send(app, selected, pairing) { result ->
+                ClipboardTextSender.send(app, selected, pairing, source = "process_text") { result ->
                     val message = when (result) {
                         ClipboardTextSender.Result.DELIVERED -> R.string.toast_sent
                         ClipboardTextSender.Result.SAVED_OFFLINE -> R.string.toast_sent_offline

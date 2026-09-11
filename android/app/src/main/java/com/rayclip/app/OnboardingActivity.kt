@@ -33,6 +33,7 @@ class OnboardingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        Analytics.track(Analytics.Event.ONBOARDING_STARTED)
 
         binding.pager.adapter = PageAdapter()
         buildDots()
@@ -56,6 +57,13 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun finishOnboarding() {
+        Analytics.track(
+            if (binding.pager.currentItem == pages.lastIndex) {
+                Analytics.Event.ONBOARDING_COMPLETED
+            } else {
+                Analytics.Event.ONBOARDING_SKIPPED
+            },
+        )
         RayClipSettings.setOnboardingSeen(this, true)
         finish() // returns to MainActivity (the launcher behind us)
     }
