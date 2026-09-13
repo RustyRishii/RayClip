@@ -15,7 +15,7 @@ const steps = [
   {
     num: "02",
     title: "Move what you need",
-    desc: "Copy text on either side. Take a screenshot on Android and it lands on your Mac. Drop files or use the share sheet. Receiving is automatic.",
+    desc: "Copy on Mac and paste on Android seamlessly. From Android, tap once to send the clipboard. Screenshots land on your Mac; share files on the same Wi-Fi.",
   },
   {
     num: "03",

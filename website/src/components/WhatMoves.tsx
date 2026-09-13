@@ -6,7 +6,7 @@ const items = [
     icon: Clipboard,
     title: "Clipboard text",
     description:
-      "Copy on one device, paste on the other. Links, notes, snippets, and commands arrive instantly — decrypted only on your paired devices.",
+      "Copy on Mac, paste on Android with no friction. Android to Mac needs one tap (Android blocks background clipboard access). Links, notes, and commands — decrypted only on your paired devices.",
   },
   {
     icon: ImageIcon,
@@ -18,7 +18,7 @@ const items = [
     icon: File,
     title: "Files & documents",
     description:
-      "Send photos, PDFs, or small batches of files. They travel directly over Wi-Fi when devices are local, with the encrypted relay as fallback.",
+      "Send photos, PDFs, or folders between your own devices when both are on the same Wi-Fi. Built for local, everyday transfers — not another cloud drive.",
   },
 ];
 
@@ -30,11 +30,12 @@ export function WhatMoves() {
           <p className="text-[13px] font-medium leading-5 text-muted-2">
             What Moves
           </p>
-          <h2 className="mt-2 max-w-[20ch] text-[32px] font-semibold leading-10 text-foreground sm:text-[40px] sm:leading-[48px]">
-            Three payload types. One clipboard flow.
+          <h2 className="mt-2 max-w-[22ch] text-[32px] font-semibold leading-10 text-foreground sm:text-[40px] sm:leading-[48px]">
+            Stop sending things to yourself.
           </h2>
           <p className="mt-4 max-w-[56ch] text-[16px] leading-6 text-muted">
-            All end-to-end encrypted. No accounts, no extra apps, no lock-in.
+            Clipboard, screenshots, and files between Mac and Android — end-to-end
+            encrypted, no accounts, no lock-in.
           </p>
         </FadeIn>
 

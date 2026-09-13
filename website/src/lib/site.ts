@@ -1,6 +1,6 @@
 export const SITE_URL = "https://rayclip.app";
 export const SITE_NAME = "Rayclip";
-export const SITE_LAST_MODIFIED = "2026-08-21";
+export const SITE_LAST_MODIFIED = "2026-09-13";
 export const CONTACT_EMAIL = "support@rayclip.app";
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.rayclip.app";
@@ -8,14 +8,14 @@ export const MAC_DOWNLOAD_URL = "/downloads/Rayclip.dmg";
 export const MAC_DOWNLOAD_FILENAME = "Rayclip.dmg";
 
 export const SITE_DESCRIPTION =
-  "Rayclip moves clipboard text, screenshots, and files between your Mac and Android devices with QR pairing, local Wi-Fi transfer where possible, and end-to-end encryption.";
+  "Rayclip syncs clipboard text and shares screenshots and files between your Mac and Android — so you can stop emailing yourself. QR pairing, no accounts, end-to-end encryption.";
 
 export const indexableRoutes = [
   {
     path: "/",
     title: "Rayclip",
     description:
-      "Mac and Android clipboard, screenshot, and file sharing that pairs once and keeps your own devices in sync.",
+      "Mac and Android clipboard sync and file sharing for people who live on both. Pair once, no accounts, stop sending things to yourself.",
   },
   {
     path: "/pricing",

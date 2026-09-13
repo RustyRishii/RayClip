@@ -23,42 +23,42 @@ export function DownloadButtons({
   const iconSize = size === "large" ? 22 : 17;
   const isDark = tone === "dark";
 
-  const buttonTone = isDark
-    ? "border border-white/20 bg-[#171717] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)] transition-colors hover:bg-[#252525]"
+  const blackButtonTone = isDark
+    ? "border border-white/20 bg-[#171717] text-white transition-colors hover:bg-[#252525]"
     : "border border-[#171717] bg-[#171717] text-white transition-colors hover:bg-[#252525]";
+
+  const playButton = showAndroid ? (
+    <a
+      href={PLAY_STORE_URL}
+      target="_blank"
+      rel="noreferrer"
+      className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${blackButtonTone} ${base}`}
+    >
+      <Smartphone
+        size={iconSize}
+        strokeWidth={2.2}
+        className="text-white"
+      />
+      <span className="text-white">Get on Google Play</span>
+    </a>
+  ) : null;
+
+  const macButton = (
+    <a
+      href={MAC_DOWNLOAD_URL}
+      download={MAC_DOWNLOAD_FILENAME}
+      rel="nofollow"
+      className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${blackButtonTone} ${base}`}
+    >
+      <Download size={iconSize} strokeWidth={2.2} className="text-white" />
+      <span className="text-white">Download Mac app</span>
+    </a>
+  );
 
   return (
     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
-      <a
-        href={MAC_DOWNLOAD_URL}
-        download={MAC_DOWNLOAD_FILENAME}
-        rel="nofollow"
-        className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${buttonTone} ${base}`}
-        style={{ color: "#fff" }}
-      >
-        <Download
-          size={iconSize}
-          strokeWidth={2.2}
-          color="#fff"
-          className="text-white"
-        />
-        <span className="text-white">Download for Mac</span>
-      </a>
-      {showAndroid ? (
-        <a
-          href={PLAY_STORE_URL}
-          target="_blank"
-          rel="noreferrer"
-          className={`inline-flex items-center justify-center gap-3 rounded-[10px] font-medium ${
-            isDark
-              ? "border border-white/20 bg-white text-[#171717] transition-colors hover:bg-[#f2f2f2]"
-              : "border border-[#171717] bg-white text-[#171717] transition-colors hover:bg-[#f4f4f4]"
-          } ${base}`}
-        >
-          <Smartphone size={iconSize} strokeWidth={2.2} />
-          <span>Install from Play Store</span>
-        </a>
-      ) : null}
+      {playButton}
+      {macButton}
     </div>
   );
 }

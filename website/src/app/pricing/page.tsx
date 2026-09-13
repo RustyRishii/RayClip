@@ -36,7 +36,7 @@ export default function PricingPage() {
               Simple pricing.
             </h1>
             <p className="mt-6 max-w-[620px] text-[18px] leading-7 text-muted sm:text-[20px] sm:leading-8">
-              Pay once for Rayclip on Android and use it with your Mac. Your
+              Buy once on Google Play, then pair with the free Mac app. Your
               purchase stays with the Play Store account you bought it from.
             </p>
             <div className="mt-9">

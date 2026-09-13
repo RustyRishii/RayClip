@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
-  title: "Rayclip — Mac and Android. Finally in sync.",
+  title: "Rayclip — Mac and Android clipboard & file sync",
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Rayclip — Mac and Android. Finally in sync.",
+    title: "Rayclip — Mac and Android clipboard & file sync",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Rayclip — Mac and Android. Finally in sync.",
+    title: "Rayclip — Mac and Android clipboard & file sync",
     description: SITE_DESCRIPTION,
     images: [absoluteUrl("/rayclip-icon.png")],
   },

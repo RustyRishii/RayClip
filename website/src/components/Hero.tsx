@@ -26,7 +26,7 @@ export function Hero() {
               className="rounded-[4px]"
               priority
             />
-            Universal clipboard for Mac &amp; Android
+            Clipboard &amp; files for Mac + Android
           </span>
         </FadeIn>
 
@@ -38,23 +38,32 @@ export function Hero() {
 
         <FadeIn delay={2}>
           <p className="mt-6 w-full max-w-[620px] text-[18px] leading-7 text-muted sm:text-[20px] sm:leading-8">
-            Move clipboard text, screenshots, and files between your devices.
-            No accounts, no cloud detours, no sending things to yourself.
+            Mac and Android finally feel connected. Sync clipboard text, move
+            screenshots, and share files — without WhatsApp-to-self, email
+            drafts, or another cloud account.
           </p>
         </FadeIn>
 
         <FadeIn delay={3}>
           <div className="mt-9">
             <DownloadButtons size="large" />
+            <p className="mt-4 text-[13px] leading-5 text-muted-2">
+              Buy once on Google Play · Mac app is free
+            </p>
           </div>
         </FadeIn>
 
         <FadeIn delay={4}>
-          <ul className="mt-8 grid w-full max-w-[620px] overflow-hidden rounded-[6px] border border-divider bg-panel text-left sm:grid-cols-3">
+          <ul className="mt-8 grid w-full max-w-[620px] grid-cols-3 overflow-hidden rounded-[6px] border border-divider bg-panel text-center sm:text-left">
             {facts.map((item) => (
-              <li key={item.label} className="border-b border-divider px-4 py-3 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
-                <p className="text-[12px] leading-4 text-muted-2">{item.label}</p>
-                <p className="mt-1 text-[13px] font-medium leading-5 text-foreground">
+              <li
+                key={item.label}
+                className="min-w-0 border-r border-divider px-2 py-3 last:border-r-0 sm:px-4"
+              >
+                <p className="text-[11px] leading-4 text-muted-2 sm:text-[12px]">
+                  {item.label}
+                </p>
+                <p className="mt-1 text-[12px] font-medium leading-4 text-foreground sm:text-[13px] sm:leading-5">
                   {item.value}
                 </p>
               </li>

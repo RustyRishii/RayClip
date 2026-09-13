@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PLAY_STORE_URL } from "@/lib/site";
 import { Logo } from "./Logo";
 
 const links = [
@@ -61,12 +62,14 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2 md:ml-auto md:flex">
-          <Link
-            href="/#download"
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noreferrer"
             className="btn-primary hidden h-10 items-center rounded-[6px] px-2.5 text-[14px] font-medium md:inline-flex"
           >
-            Download Apps
-          </Link>
+            Get on Play
+          </a>
         </div>
       </nav>
 
@@ -86,13 +89,15 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/#download"
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noreferrer"
             onClick={() => setOpen(false)}
             className="btn-primary mt-2 inline-flex h-10 items-center justify-center rounded-[6px] px-2.5 text-[14px] font-medium"
           >
-            Download Apps
-          </Link>
+            Get on Play
+          </a>
         </div>
       </div>
     </header>

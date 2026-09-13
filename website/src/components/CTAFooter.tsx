@@ -17,10 +17,11 @@ export function CTAFooter() {
                 Download
               </p>
               <h2 className="mt-2 text-[32px] font-semibold leading-10 sm:text-[40px] sm:leading-[48px]">
-                Get Rayclip for Mac and Android.
+                Get Rayclip on Google Play.
               </h2>
               <p className="mt-3 max-w-[52ch] text-[15px] leading-6 text-white/65 md:mx-0">
-                One-time purchase. No sign-up. Private by design.
+                One-time purchase on Android. Pair with the free Mac app. No
+                sign-up. Private by design.
               </p>
             </div>
             <div className="flex justify-center md:justify-end">
