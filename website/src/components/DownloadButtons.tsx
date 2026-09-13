@@ -9,12 +9,14 @@ interface DownloadButtonsProps {
   size?: "default" | "large";
   tone?: "light" | "dark";
   showAndroid?: boolean;
+  align?: "start" | "center";
 }
 
 export function DownloadButtons({
   size = "default",
   tone = "light",
   showAndroid = true,
+  align = "center",
 }: DownloadButtonsProps) {
   const base =
     size === "large"
@@ -55,8 +57,15 @@ export function DownloadButtons({
     </a>
   );
 
+  const alignClass =
+    align === "start"
+      ? "sm:justify-start"
+      : "sm:justify-center";
+
   return (
-    <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
+    <div
+      className={`flex flex-col items-stretch gap-3 sm:flex-row sm:items-center ${alignClass}`}
+    >
       {playButton}
       {macButton}
     </div>

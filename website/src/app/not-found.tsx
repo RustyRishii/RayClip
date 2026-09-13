@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const recoveryMarkdown = `# 404 - Page not found
 
@@ -48,6 +49,7 @@ export default function NotFound() {
           </pre>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

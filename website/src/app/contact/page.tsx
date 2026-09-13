@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
-import { Logo } from "@/components/Logo";
+import { SiteFooter } from "@/components/SiteFooter";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -73,17 +73,7 @@ export default function ContactPage() {
           </section>
         </article>
       </main>
-      <footer className="border-t border-divider bg-foreground px-5 py-8 text-background sm:px-6 xl:px-8">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 sm:flex-row">
-          <Logo size="sm" tone="dark" />
-          <Link
-            href="/"
-            className="link-underline text-[13px] leading-5 text-white/60 transition-colors hover:text-white"
-          >
-            Back to Rayclip
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

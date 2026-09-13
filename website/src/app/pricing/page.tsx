@@ -4,6 +4,7 @@ import { Check, ShieldCheck } from "lucide-react";
 import { DownloadButtons } from "@/components/DownloadButtons";
 import { Logo } from "@/components/Logo";
 import { Navbar } from "@/components/Navbar";
+import { SiteFooter } from "@/components/SiteFooter";
 import { PLAY_STORE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export default function PricingPage() {
               purchase stays with the Play Store account you bought it from.
             </p>
             <div className="mt-9">
-              <DownloadButtons size="large" />
+              <DownloadButtons size="large" align="start" />
             </div>
           </div>
 
@@ -99,6 +100,7 @@ export default function PricingPage() {
           </div>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }
