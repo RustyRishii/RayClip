@@ -85,12 +85,17 @@ final class LocalFileTransferManager: ObservableObject {
     private var activeOutgoingFileIDs = Set<String>()
     private var reachabilityResumeTimer: DispatchSourceTimer?
     private var resumePendingWhenReachable = false
+    /// True while this macOS user session is not the one on screen (fast user
+    /// switching). Another user's Rayclip may own port 47857 + the Bonjour
+    /// service then, so we stay fully offline until our session is active.
+    private var suspended = false
 
     private init() {
         restoreStagedState()
     }
 
     func start() {
+        guard !suspended else { return }
         guard let pairing = PairStore.load() else { stop(); return }
         if activeRoomId == pairing.roomId, listener != nil, browser != nil { return }
         stop()
@@ -99,6 +104,26 @@ final class LocalFileTransferManager: ObservableObject {
         startListener(pairing: pairing)
         startBrowser(pairing: pairing)
         startPeerAnnouncements(pairing: pairing)
+    }
+
+    /// Our user session was switched away: release the LAN port, stop
+    /// advertising, and withdraw the server-side LAN hint so the phone talks to
+    /// whichever Mac user is now on screen.
+    func suspend() {
+        suspended = true
+        stop()
+        guard let pairing = PairStore.load() else { return }
+        Task {
+            try? await api.withdrawLocalPeer(roomId: pairing.roomId,
+                                             token: pairing.roomToken,
+                                             deviceId: PairStore.deviceId)
+        }
+    }
+
+    /// Our user session is on screen again.
+    func resume() {
+        suspended = false
+        start()
     }
 
     func stop() {
@@ -1422,6 +1447,17 @@ final class LocalFileTransferManager: ObservableObject {
                     self.announceLocalPeer(pairing: pairing, immediate: true)
                 case .failed:
                     self.localListenPort = Self.fixedPort
+                    // Typically EADDRINUSE right after a fast user switch: the
+                    // other macOS user's Rayclip hasn't released 47857 yet.
+                    // Retry shortly while we're still the current listener.
+                    listener.cancel()
+                    self.queue.asyncAfter(deadline: .now() + 2) { [weak self] in
+                        guard let self, !self.suspended, self.listener === listener,
+                              let current = PairStore.load(),
+                              current.roomId == pairing.roomId else { return }
+                        self.listener = nil
+                        self.startListener(pairing: current)
+                    }
                 default:
                     break
                 }
@@ -1439,7 +1475,10 @@ final class LocalFileTransferManager: ObservableObject {
             guard let self else { return }
             if let endpoint = results.first(where: { result in
                 guard case .bonjour(let txt) = result.metadata else { return false }
-                return txt["room"] == pairing.roomId && txt["device"] != PairStore.deviceId
+                // Only the phone: skip ourselves and any other Mac sharing the room.
+                return txt["room"] == pairing.roomId
+                    && txt["device"] != PairStore.deviceId
+                    && !PairStore.isOtherMacDevice(txt["device"])
             })?.endpoint {
                 self.cachePeerEndpoint(endpoint, roomId: pairing.roomId)
                 self.resumePendingFilesWhenReachable(endpoint: endpoint)
@@ -1738,6 +1777,7 @@ final class LocalFileTransferManager: ObservableObject {
                   let pairing = PairStore.load(),
                   header.roomId == pairing.roomId,
                   header.sourceDeviceId != PairStore.deviceId,
+                  !PairStore.isOtherMacDevice(header.sourceDeviceId),
                   header.fileCount > 0,
                   header.fileCount <= Self.maxFiles,
                   header.auth == RayClipCrypto.fileTransferAuth(

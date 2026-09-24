@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var mode: Mode = .choose
     @State private var working = false
     @State private var showUnpairConfirmation = false
+    @State private var showLeaveConfirmation = false
     @State private var editingDeviceName = false
     @State private var deviceNameWarning: String?
     @State private var didAutoStartPairing = false
@@ -93,15 +94,30 @@ struct SettingsView: View {
         .frame(width: Self.preferredWindowSize.width, height: Self.preferredWindowSize.height)
         .tint(.black)
         .sheet(isPresented: $showPrivacy) { PrivacyView(isPresented: $showPrivacy) }
-        .alert("Unpair this device?", isPresented: $showUnpairConfirmation) {
+        .alert(syncManager.isSharedWithOtherMacs ? "Unpair all devices?" : "Unpair this device?",
+               isPresented: $showUnpairConfirmation) {
             Button("Cancel", role: .cancel) {}
-            Button("Unpair", role: .destructive) {
+            Button(syncManager.isSharedWithOtherMacs ? "Unpair All" : "Unpair", role: .destructive) {
                 syncManager.unpair()
                 mode = .choose
                 enteredCode = ""
             }
         } message: {
-            Text("Rayclip will stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired device" : syncManager.peerDeviceName).")
+            if syncManager.isSharedWithOtherMacs {
+                Text("Your phone and every Mac (including other macOS users) sharing this pairing will stop syncing and need to pair again.")
+            } else {
+                Text("Rayclip will stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired device" : syncManager.peerDeviceName).")
+            }
+        }
+        .alert("Remove this Mac?", isPresented: $showLeaveConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Remove", role: .destructive) {
+                syncManager.leaveSharedPairing()
+                mode = .choose
+                enteredCode = ""
+            }
+        } message: {
+            Text("Only this Mac user stops syncing. \(syncManager.peerDeviceName.isEmpty ? "Your phone" : syncManager.peerDeviceName) stays paired with your other Mac.")
         }
         .onAppear {
             if #available(macOS 13.0, *) {
@@ -421,6 +437,8 @@ struct SettingsView: View {
 
                 deviceNameField
 
+                joinExistingPairingButton
+
                 if working {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
@@ -470,6 +488,7 @@ struct SettingsView: View {
                     secondaryPillLabel("Cancel pairing", systemImage: "xmark")
                 }
                 .buttonStyle(.plain)
+                joinExistingPairingButton
                 errorText
                 Spacer(minLength: 0)
                 settingsFooter
@@ -485,9 +504,9 @@ struct SettingsView: View {
         horizontalSurface {
             VStack(alignment: .leading, spacing: 18) {
                 heroCopy(
-                    eyebrow: "CODE FALLBACK",
+                    eyebrow: "JOIN AN EXISTING PAIRING",
                     title: "Enter the 6-digit code",
-                    subtitle: "Open Rayclip on your other device, choose Show a pairing code, and type the code here."
+                    subtitle: "On the Mac user that's already paired, open Rayclip Settings → Overview → Add Another Mac, then type the code shown there."
                 )
 
                 TextField("123456", text: $enteredCode)
@@ -530,10 +549,25 @@ struct SettingsView: View {
             }
         } right: {
             logoShowcase(
-                title: "Code fallback",
-                subtitle: "QR is faster, but the code path stays here for devices that need it."
+                title: "One phone, every Mac user",
+                subtitle: "Join the pairing your other Mac user already has. Only the Mac user on screen syncs, so switching profiles just works."
             )
         }
+    }
+
+    /// Unpaired entry point for a second macOS user (or Mac) joining a pairing
+    /// that already exists, instead of re-pairing the phone.
+    private var joinExistingPairingButton: some View {
+        Button {
+            syncManager.cancelPairing()
+            syncManager.pairError = nil
+            enteredCode = ""
+            mode = .entering
+        } label: {
+            secondaryPillLabel("Join an existing pairing", systemImage: "person.2.fill")
+        }
+        .buttonStyle(.plain)
+        .disabled(working)
     }
 
     private func submit() {
@@ -617,6 +651,7 @@ struct SettingsView: View {
                 switch selectedTab {
                 case .overview:
                     pairedSummarySection
+                    addAnotherMacSection
                     pairedDeviceNameSection
                 case .settings:
                     generalSection
@@ -732,6 +767,58 @@ struct SettingsView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.green)
                     .labelStyle(.titleAndIcon)
+            }
+        }
+    }
+
+    private var addAnotherMacSection: some View {
+        settingsSection("Add Another Mac", systemImage: "person.2.fill") {
+            if let code = syncManager.inviteCode {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("On the other Mac user, open Rayclip, choose **Join an existing pairing**, and enter:")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .center, spacing: 12) {
+                        Text(spaced(code))
+                            .font(.system(size: 26, weight: .bold, design: .monospaced))
+                            .tracking(4)
+                            .textSelection(.enabled)
+                        Spacer(minLength: 0)
+                        ProgressView().controlSize(.small)
+                        Button("Cancel") { syncManager.cancelInvite() }
+                    }
+                    Text("This code expires in 2 minutes.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(syncManager.isSharedWithOtherMacs ? "Shared with another Mac" : "Use this phone on another Mac user")
+                            .font(.subheadline.weight(.medium))
+                        Text("Work and personal macOS users can share one pairing. Only the user on screen syncs, and Macs never sync with each other.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Button {
+                        Task { await syncManager.generateInvite() }
+                    } label: {
+                        if syncManager.creatingInvite {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Text("Show Code")
+                        }
+                    }
+                    .disabled(syncManager.creatingInvite)
+                }
+            }
+            if let err = syncManager.inviteError {
+                Text(err)
+                    .font(.caption)
+                    .foregroundStyle(.red)
             }
         }
     }
@@ -904,19 +991,43 @@ struct SettingsView: View {
 
     private var accountSection: some View {
         settingsSection("Device", systemImage: "person.crop.circle.badge.xmark") {
+            if syncManager.isSharedWithOtherMacs {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Remove this Mac")
+                            .font(.subheadline.weight(.medium))
+                        Text("Stop syncing on this Mac user only. Your phone and other Mac stay paired.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                    Button {
+                        showLeaveConfirmation = true
+                    } label: {
+                        Text("Remove")
+                    }
+                }
+
+                Divider()
+            }
+
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Unpair this device")
+                    Text(syncManager.isSharedWithOtherMacs ? "Unpair all devices" : "Unpair this device")
                         .font(.subheadline.weight(.medium))
-                    Text("Stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired phone" : syncManager.peerDeviceName).")
+                    Text(syncManager.isSharedWithOtherMacs
+                         ? "Disconnect your phone and every Mac sharing this pairing."
+                         : "Stop syncing with \(syncManager.peerDeviceName.isEmpty ? "your paired phone" : syncManager.peerDeviceName).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Button(role: .destructive) {
                     showUnpairConfirmation = true
                 } label: {
-                    Text("Unpair")
+                    Text(syncManager.isSharedWithOtherMacs ? "Unpair All" : "Unpair")
                 }
             }
         }

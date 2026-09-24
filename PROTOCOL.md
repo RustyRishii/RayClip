@@ -31,6 +31,39 @@ EncryptedSharedPreferences with a private-prefs fallback).
 
 Code safety: 120 s TTL · one-time · max 5 bad `status` auth attempts.
 
+### Adding another Mac to an existing pairing
+
+A room may hold more than one Mac (e.g. a work and a personal macOS user on
+the same machine, both using the same phone):
+
+1. **Paired Mac** → `POST /v1/rooms/{roomId}/invite` (Bearer `roomToken`)
+   `{ roomKey, deviceName, peerDeviceName }` → `{ code, qrValue, expiresInSec }`.
+   The server forgot `roomKey` after the original pairing, so the inviting Mac
+   hands it back for the ≤120 s invite window (same trust as normal pairing).
+   One live invite per room; a new one replaces the old.
+2. **Joining Mac** → the normal `POST /v1/pair/claim` → same
+   `{ roomId, roomKey, roomToken }`, `peerDeviceName` = the phone's name, and
+   `shared: true`.
+3. The inviting Mac polls the normal `GET /v1/pair/status` with its `roomToken`.
+
+Both Macs persist `sharedWithOtherMacs: true` in their pairing file.
+
+Rules for Macs sharing a room:
+
+- **Only the macOS user on screen syncs.** On
+  `NSWorkspace.sessionDidResignActive` the Mac drops its SSE stream, stops
+  battery reports, releases TCP `47857`, stops Bonjour, and withdraws its LAN
+  hint (`POST local-peer { deviceId, active:false }`). It resumes on
+  `sessionDidBecomeActive`.
+- **Macs never sync with each other.** A Mac ignores clips, images, statuses
+  and LAN payloads whose `sourceDeviceId` starts with `mac-` (and isn't its
+  own), skips `mac-` Bonjour peers, and asks for LAN hints with
+  `excludePlatform=mac`.
+- `POST /v1/rooms/{roomId}/leave` `{ deviceId, deviceName }` removes only the
+  calling device ("Remove this Mac"): the server drops its LAN hint, closes its
+  SSE streams and sends peers `event: leave` (`{ left: { deviceId, deviceName } }`,
+  informational). `unpair` still tears down the whole room for everyone.
+
 ## Clip endpoints (after pairing)
 
 All require `Authorization: Bearer <roomToken>`.
@@ -44,6 +77,12 @@ All require `Authorization: Bearer <roomToken>`.
   drops the room. Either device calls this when the user unpairs, so the other
   side can clear its pairing and tell the user ("Device unpaired"). An offline
   peer misses the event and learns lazily on its next request.
+- `POST /v1/rooms/{roomId}/invite`, `POST /v1/rooms/{roomId}/leave` — see
+  "Adding another Mac" above.
+- `POST /v1/rooms/{roomId}/local-peer` `{ deviceId, deviceName, platform, port, addresses }`
+  publishes a LAN hint (`{ deviceId, active:false }` withdraws it);
+  `GET …/local-peer?excludeDeviceId=…&excludePlatform=mac|android` returns the
+  freshest matching hint. `platform` falls back to the `mac-`/`android-` id prefix.
 
 Server stores only ciphertext + the two metadata fields, in memory, TTL 1 h.
 

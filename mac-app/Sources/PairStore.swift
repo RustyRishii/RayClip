@@ -8,6 +8,12 @@ struct Pairing: Codable {
     let roomKey: String
     let roomToken: String
     var peerDeviceName: String
+    /// True when more than one Mac (e.g. a work and a personal macOS user)
+    /// shares this room. Controls whether "Remove this Mac" is offered next to
+    /// "Unpair all devices". Optional so older pairing files still decode.
+    var sharedWithOtherMacs: Bool? = nil
+
+    var isShared: Bool { sharedWithOtherMacs == true }
 }
 
 /// Persists the pairing locally without touching Keychain so first-run and
@@ -46,6 +52,25 @@ enum PairStore {
         guard !clean.isEmpty, clean != pairing.peerDeviceName else { return }
         pairing.peerDeviceName = clean
         save(pairing)
+    }
+
+    /// Mark the stored pairing as shared with another Mac. Returns the updated
+    /// pairing (or nil when nothing is stored).
+    @discardableResult
+    static func markShared() -> Pairing? {
+        guard var pairing = load() else { return nil }
+        guard !pairing.isShared else { return pairing }
+        pairing.sharedWithOtherMacs = true
+        save(pairing)
+        return pairing
+    }
+
+    /// Device ids are prefixed by platform ("mac-…", "android-…"). Anything
+    /// Mac-shaped that isn't us is another Mac sharing the room.
+    static func isOtherMacDevice(_ deviceId: String?) -> Bool {
+        guard let id = deviceId?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !id.isEmpty, id != self.deviceId.lowercased() else { return false }
+        return id.hasPrefix("mac-")
     }
 
     static func clear() {

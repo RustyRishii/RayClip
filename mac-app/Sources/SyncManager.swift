@@ -32,6 +32,17 @@ final class SyncManager: ObservableObject {
     @Published var displayedPairQRValue: String?
     @Published var pairError: String?
 
+    // "Add another Mac" (join this room from another macOS user / Mac)
+    @Published var inviteCode: String?
+    @Published var inviteError: String?
+    @Published var creatingInvite = false
+    /// More than one Mac shares this pairing (drives "Remove this Mac").
+    @Published var isSharedWithOtherMacs = false
+    /// False while another macOS user is on screen (fast user switching). Sync,
+    /// the LAN receiver and Bonjour are paused so the phone reaches whichever
+    /// Mac user is actually in front of you.
+    @Published private(set) var isSessionActive = SyncManager.currentSessionIsOnConsole()
+
     // Last clip (menu bar panel)
     @Published var lastClipText = ""
     @Published var lastClipDeviceName = ""
@@ -55,6 +66,7 @@ final class SyncManager: ObservableObject {
     private var pendingPairing: Pairing?
 
     private var statusTask: Task<Void, Never>?
+    private var inviteTask: Task<Void, Never>?
     private var sseTask: Task<Void, Never>?
     private var batteryReportTimer: Timer?
     private var lastReportedMacBattery: MacBatteryMonitor.Status?
@@ -84,6 +96,7 @@ final class SyncManager: ObservableObject {
             pairing = p
             peerDeviceName = p.peerDeviceName
             isPaired = true
+            isSharedWithOtherMacs = p.isShared
         }
 
         // Watch the local clipboard with low latency. We gate on pasteboard
@@ -93,17 +106,28 @@ final class SyncManager: ObservableObject {
         }
         // Fallback fetch every 10s in case SSE silently drops.
         Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
-            guard let self, self.pairing != nil else { return }
+            guard let self, self.pairing != nil, self.isSessionActive else { return }
             Task { await self.fetchLatest() }
         }
         // SSE liveness watchdog: reconnect after >40s of silence.
         Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
-            guard let self, self.pairing != nil else { return }
+            guard let self, self.pairing != nil, self.isSessionActive else { return }
             if Date().timeIntervalSince(self.lastSseActivity) > 40 {
                 self.lastSseActivity = Date()
                 self.sseTask?.cancel()
                 self.connectSSE()
             }
+        }
+
+        // Fast user switching: only the macOS user on screen syncs.
+        let wsCenter = NSWorkspace.shared.notificationCenter
+        wsCenter.addObserver(forName: NSWorkspace.sessionDidResignActiveNotification,
+                             object: nil, queue: .main) { [weak self] _ in
+            self?.pauseForInactiveSession()
+        }
+        wsCenter.addObserver(forName: NSWorkspace.sessionDidBecomeActiveNotification,
+                             object: nil, queue: .main) { [weak self] _ in
+            self?.resumeForActiveSession()
         }
 
         // Watch internet reachability so the notch can prompt when offline.
@@ -113,6 +137,42 @@ final class SyncManager: ObservableObject {
         }
         pathMonitor.start(queue: DispatchQueue.global(qos: .utility))
 
+        if isPaired {
+            if isSessionActive {
+                startSync()
+            } else {
+                // Launched while another macOS user is on screen: stay idle.
+                LocalFileTransferManager.shared.suspend()
+            }
+        }
+    }
+
+    // MARK: - Fast user switching
+
+    /// Whether this process's macOS user session is the one on the console.
+    private static func currentSessionIsOnConsole() -> Bool {
+        guard let info = CGSessionCopyCurrentDictionary() as? [String: Any] else { return true }
+        return (info[kCGSessionOnConsoleKey as String] as? Bool) ?? true
+    }
+
+    /// Delivered on the main queue (see observer registration).
+    private func pauseForInactiveSession() {
+        guard isSessionActive else { return }
+        isSessionActive = false
+        sseTask?.cancel()
+        sseTask = nil
+        batteryReportTimer?.invalidate()
+        batteryReportTimer = nil
+        LocalFileTransferManager.shared.suspend()
+    }
+
+    /// Delivered on the main queue (see observer registration).
+    private func resumeForActiveSession() {
+        guard !isSessionActive else { return }
+        isSessionActive = true
+        // Nothing we did while away should be re-sent as "new".
+        lastPasteboardChangeCount = NSPasteboard.general.changeCount
+        LocalFileTransferManager.shared.resume()
         if isPaired { startSync() }
     }
 
@@ -196,12 +256,15 @@ final class SyncManager: ObservableObject {
         }
         do {
             let r = try await api.pairClaim(code: code, deviceName: PairStore.deviceName)
+            let shared = r.shared == true
             let p = Pairing(roomId: r.roomId, roomKey: r.roomKey,
-                            roomToken: r.roomToken, peerDeviceName: r.peerDeviceName)
+                            roomToken: r.roomToken, peerDeviceName: r.peerDeviceName,
+                            sharedWithOtherMacs: shared ? true : nil)
             PairStore.save(p)
             pairing = p
             peerDeviceName = r.peerDeviceName
             isPaired = true
+            isSharedWithOtherMacs = shared
             startSync()
             NotchController.shared.flashPairing("Paired with \(r.peerDeviceName)", symbol: "checkmark.circle.fill")
         } catch RayClipAPI.APIError.http(let status) where status == 404 {
@@ -211,8 +274,78 @@ final class SyncManager: ObservableObject {
         }
     }
 
+    // MARK: - Add another Mac (invite into this room)
+
+    /// Show a 6-digit code that another macOS user (or another Mac) enters to
+    /// join this same pairing — no need to re-pair the phone.
+    @MainActor
+    func generateInvite() async {
+        guard let p = pairing else { return }
+        inviteError = nil
+        creatingInvite = true
+        defer { creatingInvite = false }
+        do {
+            let r = try await api.invite(roomId: p.roomId, token: p.roomToken, roomKey: p.roomKey,
+                                         deviceName: PairStore.deviceName,
+                                         peerDeviceName: p.peerDeviceName)
+            inviteCode = r.code
+            startInvitePolling(code: r.code, token: p.roomToken, expiresInSec: r.expiresInSec)
+        } catch {
+            inviteError = "Couldn't create a code. Check your connection."
+        }
+    }
+
+    @MainActor
+    func cancelInvite() {
+        inviteTask?.cancel()
+        inviteTask = nil
+        inviteCode = nil
+        inviteError = nil
+    }
+
+    private func startInvitePolling(code: String, token: String, expiresInSec: Int) {
+        inviteTask?.cancel()
+        inviteTask = Task { [weak self] in
+            let deadline = Date().addingTimeInterval(TimeInterval(expiresInSec))
+            while !Task.isCancelled && Date() < deadline {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                if Task.isCancelled { return }
+                guard let self else { return }
+                if let status = try? await self.api.pairStatus(code: code, token: token),
+                   status.status == "claimed" {
+                    await self.completeInvite(joinedName: status.peerDeviceName ?? "Another Mac")
+                    return
+                }
+            }
+            await self?.expireInvite(code: code)
+        }
+    }
+
+    @MainActor
+    private func completeInvite(joinedName: String) {
+        inviteTask = nil
+        inviteCode = nil
+        noteSharedWithOtherMac()
+        NotchController.shared.flashPairing("Added \(joinedName)", symbol: "checkmark.circle.fill")
+    }
+
+    @MainActor
+    private func expireInvite(code: String) {
+        guard inviteCode == code else { return }
+        inviteCode = nil
+        inviteError = "Code expired. Create a new one."
+    }
+
+    /// Another Mac shares this room (learned from an invite or its traffic).
+    private func noteSharedWithOtherMac() {
+        guard pairing?.isShared != true else { return }
+        if let updated = PairStore.markShared() { pairing = updated }
+        DispatchQueue.main.async { self.isSharedWithOtherMacs = true }
+    }
+
     // MARK: - Unpair
 
+    /// Unpair everything: the phone and every Mac sharing this pairing.
     @MainActor
     func unpair() {
         // Tell the peer (so its notch/UI can show "Device unpaired" too), then
@@ -223,6 +356,24 @@ final class SyncManager: ObservableObject {
         }
         clearPairingState()
         NotchController.shared.flashPairing("Device unpaired", symbol: "iphone.slash")
+    }
+
+    /// Remove only this Mac (this macOS user). The phone and the other Mac
+    /// sharing the pairing keep syncing.
+    @MainActor
+    func leaveSharedPairing() {
+        guard let p = pairing else { return }
+        guard p.isShared else { unpair(); return }
+        let api = self.api
+        let deviceId = PairStore.deviceId
+        let deviceName = PairStore.deviceName
+        Task {
+            try? await api.withdrawLocalPeer(roomId: p.roomId, token: p.roomToken, deviceId: deviceId)
+            try? await api.leave(roomId: p.roomId, token: p.roomToken,
+                                 deviceId: deviceId, deviceName: deviceName)
+        }
+        clearPairingState()
+        NotchController.shared.flashPairing("This Mac was removed", symbol: "macbook")
     }
 
     /// The peer unpaired us (SSE `unpair` event). Tear down and tell the user.
@@ -236,6 +387,11 @@ final class SyncManager: ObservableObject {
     @MainActor
     private func clearPairingState() {
         statusTask?.cancel()
+        inviteTask?.cancel()
+        inviteTask = nil
+        inviteCode = nil
+        inviteError = nil
+        isSharedWithOtherMacs = false
         sseTask?.cancel()
         batteryReportTimer?.invalidate()
         batteryReportTimer = nil
@@ -276,6 +432,8 @@ final class SyncManager: ObservableObject {
             NotchController.shared.setPaired(true, peerName: name)
             NotchController.shared.clearPhoneBattery()
         }
+        // Paired while another macOS user is on screen: wait for our session.
+        guard isSessionActive else { return }
         LocalFileTransferManager.shared.start()
         connectSSE()
         startBatteryReporting()
@@ -309,7 +467,7 @@ final class SyncManager: ObservableObject {
     }
 
     private func checkLocalClipboard() {
-        guard let pairing else { return }
+        guard let pairing, isSessionActive else { return }
         let pb = NSPasteboard.general
         let currentChangeCount = pb.changeCount
         guard currentChangeCount != lastPasteboardChangeCount else { return }
@@ -351,7 +509,7 @@ final class SyncManager: ObservableObject {
     }
 
     private func connectSSE() {
-        guard let pairing else { return }
+        guard let pairing, isSessionActive else { return }
         sseTask?.cancel()
         sseTask = Task { [weak self] in
             guard let self, let url = self.api.eventsURL(roomId: pairing.roomId, deviceId: PairStore.deviceId) else { return }
@@ -388,9 +546,17 @@ final class SyncManager: ObservableObject {
             return
         }
 
+        // Another device left the room (e.g. the other Mac user removed
+        // itself). Informational only — we stay paired with the phone.
+        if obj["left"] != nil { return }
+
         // Image notification: metadata only, no ciphertext. Don't auto-apply —
         // surface it for on-demand fetch.
         if let status = obj["status"] as? [String: Any] {
+            if PairStore.isOtherMacDevice(status["sourceDeviceId"] as? String) {
+                noteSharedWithOtherMac()
+                return
+            }
             await applyStatus(status)
             return
         }
@@ -398,6 +564,9 @@ final class SyncManager: ObservableObject {
         if let image = obj["image"] as? [String: Any] {
             let sourceDeviceId = image["sourceDeviceId"] as? String ?? ""
             if sourceDeviceId == PairStore.deviceId { return } // our own upload echoed back
+            // Macs sharing a pairing only sync with the phone, never each other
+            // (keeps e.g. work and personal clipboards apart).
+            if PairStore.isOtherMacDevice(sourceDeviceId) { noteSharedWithOtherMac(); return }
             let deviceName = image["sourceDeviceName"] as? String ?? pairing.peerDeviceName
             var thumb: NSImage?
             if let tb = image["thumbnail"] as? String, !tb.isEmpty,
@@ -412,6 +581,7 @@ final class SyncManager: ObservableObject {
               let id = clip["id"] as? String,
               let ciphertext = clip["ciphertext"] as? String,
               let sourceDeviceId = clip["sourceDeviceId"] as? String else { return }
+        if PairStore.isOtherMacDevice(sourceDeviceId) { noteSharedWithOtherMac(); return }
         let deviceName = clip["sourceDeviceName"] as? String ?? pairing.peerDeviceName
         guard let text = RayClipCrypto.decrypt(ciphertext, keyBase64url: pairing.roomKey) else { return }
         if sourceDeviceId != PairStore.deviceId {
@@ -763,6 +933,7 @@ final class SyncManager: ObservableObject {
     private func fetchLatest() async {
         guard let pairing else { return }
         guard let dto = try? await api.fetchLatest(roomId: pairing.roomId, token: pairing.roomToken) else { return }
+        if PairStore.isOtherMacDevice(dto.sourceDeviceId) { noteSharedWithOtherMac(); return }
         guard let text = RayClipCrypto.decrypt(dto.ciphertext, keyBase64url: pairing.roomKey) else { return }
         await applyRemoteClip(text: text, id: dto.id, sourceDeviceId: dto.sourceDeviceId,
                               deviceName: dto.sourceDeviceName ?? pairing.peerDeviceName)

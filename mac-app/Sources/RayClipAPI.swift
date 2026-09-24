@@ -11,7 +11,15 @@ struct RayClipAPI {
         let expiresInSec: Int
         let qrValue: String?
     }
-    struct PairClaim: Decodable { let roomId, roomKey, roomToken, peerDeviceName: String }
+    struct PairClaim: Decodable {
+        let roomId, roomKey, roomToken, peerDeviceName: String
+        /// Present (true) when the code was an "add another Mac" invite.
+        let shared: Bool?
+    }
+    struct PairInvite: Decodable {
+        let code: String
+        let expiresInSec: Int
+    }
     struct PairStatus: Decodable { let status: String; let peerDeviceName: String? }
     struct ClipDTO: Decodable { let id, ciphertext, sourceDeviceId: String; let sourceDeviceName: String? }
     struct ClipEnvelope: Decodable { let clip: ClipDTO? }
@@ -86,6 +94,27 @@ struct RayClipAPI {
         let _: Ignored = try await post("/v1/rooms/\(roomId)/unpair", body: [:], token: token)
     }
 
+    /// Mint a 6-digit code that lets another device (e.g. a second macOS user)
+    /// join this same room. Claimed via the normal `pairClaim`; poll with
+    /// `pairStatus` using the room token.
+    func invite(roomId: String, token: String, roomKey: String,
+                deviceName: String, peerDeviceName: String) async throws -> PairInvite {
+        try await post(
+            "/v1/rooms/\(roomId)/invite",
+            body: ["roomKey": roomKey, "deviceName": deviceName, "peerDeviceName": peerDeviceName],
+            token: token
+        )
+    }
+
+    /// Remove only this device from the room; the phone and other Macs stay paired.
+    func leave(roomId: String, token: String, deviceId: String, deviceName: String) async throws {
+        let _: Ignored = try await post(
+            "/v1/rooms/\(roomId)/leave",
+            body: ["deviceId": deviceId, "deviceName": deviceName],
+            token: token
+        )
+    }
+
     func fetchStatus(roomId: String, token: String) async throws -> StatusDTO? {
         var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/status"))
         req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -128,6 +157,7 @@ struct RayClipAPI {
             body: [
                 "deviceId": deviceId,
                 "deviceName": deviceName,
+                "platform": "mac",
                 "port": port,
                 "addresses": addresses,
             ],
@@ -135,9 +165,19 @@ struct RayClipAPI {
         )
     }
 
+    /// Withdraw this device's LAN hint (e.g. its macOS user session went idle).
+    func withdrawLocalPeer(roomId: String, token: String, deviceId: String) async throws {
+        let _: Ignored = try await postJSON(
+            "/v1/rooms/\(roomId)/local-peer",
+            body: ["deviceId": deviceId, "active": false],
+            token: token
+        )
+    }
+
     func fetchLocalPeer(roomId: String, token: String, excludeDeviceId: String) async throws -> LocalPeerDTO? {
         let escaped = excludeDeviceId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? excludeDeviceId
-        var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/local-peer?excludeDeviceId=\(escaped)"))
+        // Never pick another Mac sharing the room — Macs only talk to the phone.
+        var req = URLRequest(url: try makeURL("/v1/rooms/\(roomId)/local-peer?excludeDeviceId=\(escaped)&excludePlatform=mac"))
         req.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         let env: LocalPeerEnvelope = try await send(req)
         return env.peer

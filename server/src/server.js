@@ -79,7 +79,7 @@ const server = http.createServer(async (req, res) => {
 
     // ---- room-scoped clip endpoints ----
     const roomMatch = pathname.match(
-      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status|local-peer|unpair)$/,
+      /^\/v1\/rooms\/([A-Za-z0-9_-]{16,64})\/(clips|clips\/latest|events|image|status|local-peer|unpair|invite|leave)$/,
     );
     if (roomMatch) {
       const roomId = roomMatch[1];
@@ -106,6 +106,10 @@ const server = http.createServer(async (req, res) => {
         return handleGetLocalPeer(res, room, url);
       if (method === "POST" && sub === "unpair")
         return handleUnpair(res, room, roomId);
+      if (method === "POST" && sub === "invite")
+        return handleInvite(req, res, room, roomId);
+      if (method === "POST" && sub === "leave")
+        return handleLeave(req, res, room);
       return sendJson(res, 405, { error: "method_not_allowed" });
     }
 
@@ -189,7 +193,10 @@ async function handlePairClaim(req, res) {
     roomId: pairing.roomId,
     roomKey: pairing.roomKey,
     roomToken: pairing.token,
-    peerDeviceName: pairing.displayDeviceName,
+    // For an invite ("add another Mac"), the joiner's peer is the room's
+    // phone, not the Mac that displayed the code.
+    peerDeviceName: pairing.claimPeerDeviceName || pairing.displayDeviceName,
+    ...(pairing.invite ? { shared: true } : {}),
   });
 }
 
@@ -381,15 +388,25 @@ async function handleSetLocalPeer(req, res, room) {
   const addresses = sanitizeAddressList(body.addresses);
 
   if (!deviceId) return sendJson(res, 400, { error: "missing_device_id" });
+  if (!room.localPeers) room.localPeers = new Map();
+
+  // A device going idle (e.g. its macOS user session was switched away)
+  // withdraws its hint so peers don't try to reach it.
+  if (body.active === false) {
+    room.localPeers.delete(deviceId);
+    room.lastActive = Date.now();
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     return sendJson(res, 400, { error: "invalid_port" });
   if (addresses.length === 0)
     return sendJson(res, 400, { error: "missing_addresses" });
 
-  if (!room.localPeers) room.localPeers = new Map();
   room.localPeers.set(deviceId, {
     deviceId,
     deviceName,
+    platform: sanitizePlatform(body.platform) || inferPlatform(deviceId),
     port,
     addresses,
     updatedAt: Date.now(),
@@ -401,6 +418,7 @@ async function handleSetLocalPeer(req, res, room) {
 function handleGetLocalPeer(res, room, url) {
   if (!room.localPeers) room.localPeers = new Map();
   const excludeDeviceId = sanitizeId(url.searchParams.get("excludeDeviceId") || "");
+  const excludePlatform = sanitizePlatform(url.searchParams.get("excludePlatform") || "");
   const now = Date.now();
   let freshest = null;
 
@@ -410,11 +428,94 @@ function handleGetLocalPeer(res, room, url) {
       continue;
     }
     if (excludeDeviceId && deviceId === excludeDeviceId) continue;
+    if (excludePlatform && (peer.platform || inferPlatform(deviceId)) === excludePlatform) continue;
     if (!Array.isArray(peer.addresses) || peer.addresses.length === 0) continue;
     if (!freshest || peer.updatedAt > freshest.updatedAt) freshest = peer;
   }
 
   sendJson(res, 200, { peer: freshest ? publicLocalPeer(freshest) : null });
+}
+
+// ---------------- invite (add another device to an existing room) ----------------
+//
+// A device that is already paired can mint a fresh 6-digit code that joins the
+// SAME room (e.g. a second macOS user profile on the same Mac). The server
+// forgot the room key after the original pairing, so the inviting device sends
+// it back for the ≤120 s invite window — the same brief trust as v1 pairing.
+// The code is claimed through the normal POST /v1/pair/claim and the inviting
+// device polls the normal GET /v1/pair/status (Bearer roomToken).
+
+async function handleInvite(req, res, room, roomId) {
+  const body = await readJson(req, res);
+  if (body === undefined) return;
+
+  const roomKey = typeof body.roomKey === "string" ? body.roomKey.trim() : "";
+  if (!/^[A-Za-z0-9_-]{43}$/.test(roomKey)) {
+    return sendJson(res, 400, { error: "invalid_room_key" });
+  }
+  const displayDeviceName = sanitizeName(body.deviceName) || "A device";
+  const claimPeerDeviceName = sanitizeName(body.peerDeviceName);
+
+  // One live invite per room: replace any earlier one.
+  for (const [code, p] of pairings) {
+    if (p.invite && p.roomId === roomId) pairings.delete(code);
+  }
+
+  const code = generateUniqueCode();
+  pairings.set(code, {
+    roomId,
+    roomKey,
+    token: room.token,
+    displayDeviceName,
+    claimPeerDeviceName,
+    peerDeviceName: "",
+    status: "waiting",
+    invite: true,
+    createdAt: Date.now(),
+    attempts: 0,
+  });
+  room.lastActive = Date.now();
+
+  sendJson(res, 200, {
+    code,
+    qrValue: buildPairQrValue(code),
+    expiresInSec: Math.floor(pairTtlMs / 1000),
+  });
+}
+
+// ---------------- leave (remove one device, keep the room) ----------------
+//
+// Unlike unpair, this only removes the calling device: the room and every
+// other device stay paired. Peers get an informational `event: leave`.
+
+async function handleLeave(req, res, room) {
+  const body = await readJson(req, res);
+  if (body === undefined) return;
+
+  const deviceId = sanitizeId(body.deviceId);
+  const deviceName = sanitizeName(body.deviceName);
+  if (!deviceId) return sendJson(res, 400, { error: "missing_device_id" });
+
+  if (room.localPeers) room.localPeers.delete(deviceId);
+  const payload = `event: leave\ndata: ${JSON.stringify({ left: { deviceId, deviceName } })}\n\n`;
+  for (const client of [...room.sseClients]) {
+    if (client.deviceId === deviceId) {
+      room.sseClients.delete(client);
+      try {
+        client.res.end();
+      } catch {
+        /* already closed */
+      }
+      continue;
+    }
+    try {
+      client.res.write(payload);
+    } catch {
+      /* dropped on next close */
+    }
+  }
+  room.lastActive = Date.now();
+  sendJson(res, 200, { ok: true });
 }
 
 // ---------------- unpair ----------------
@@ -434,6 +535,9 @@ function handleUnpair(res, room, roomId) {
     }
   }
   rooms.delete(roomId);
+  for (const [code, p] of pairings) {
+    if (p.invite && p.roomId === roomId) pairings.delete(code);
+  }
   sendJson(res, 200, { ok: true });
 }
 
@@ -718,6 +822,15 @@ function sanitizePlatform(value) {
   if (typeof value !== "string") return "";
   const platform = value.trim().toLowerCase();
   return platform === "android" || platform === "mac" ? platform : "";
+}
+
+// Older clients don't send `platform` with local-peer hints; their device ids
+// are prefixed ("mac-…" / "android-…") so we can still tell them apart.
+function inferPlatform(deviceId) {
+  const id = String(deviceId || "").toLowerCase();
+  if (id.startsWith("mac-")) return "mac";
+  if (id.startsWith("android-")) return "android";
+  return "";
 }
 
 function sanitizeAddressList(value) {
