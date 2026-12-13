@@ -8,11 +8,18 @@
     "render": "npm run browser:ensure && remotion render src/index.ts RayclipLaunch out/rayclip-launch.mp4 --codec=h264 --crf=16 --concurrency=1",
     "render:local-chrome": "remotion render src/index.ts RayclipLaunch out/rayclip-launch.mp4 --codec=h264 --crf=16 --concurrency=1 --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'",
     "render:preview": "npm run browser:ensure && remotion render src/index.ts RayclipLaunch out/rayclip-launch-preview.mp4 --codec=h264 --crf=24 --scale=0.5 --concurrency=1",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "score": "node scripts/make-score.mjs",
+    "render:mainvid": "npm run score && npm run browser:ensure && remotion render src/index.ts MainVid out/mainvid.mp4 --codec=h264 --crf=16 --concurrency=4",
+    "render:motion": "npm run browser:ensure && remotion render src/index.ts RayclipMotion out/rayclip-motion.mp4 --codec=h264 --crf=16 --concurrency=1",
+    "render:motion:preview": "npm run browser:ensure && remotion render src/index.ts RayclipMotion out/rayclip-motion-preview.mp4 --codec=h264 --crf=24 --scale=0.5 --concurrency=1"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",
     "@remotion/media": "^4.0.0",
+    "@remotion/motion-blur": "4.0.487",
+    "@remotion/noise": "4.0.487",
+    "@remotion/paths": "4.0.487",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "^4.0.0"

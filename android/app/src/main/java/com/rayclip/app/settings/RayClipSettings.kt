@@ -12,6 +12,7 @@ object RayClipSettings {
     private const val KEY_SYNC_ENABLED = "sync_enabled"
     private const val KEY_BUBBLE_ENABLED = "bubble_enabled"
     private const val KEY_BUBBLE_SNOOZE_UNTIL = "bubble_snooze_until"
+    private const val KEY_BUBBLE_SNOOZE_MINUTES = "bubble_snooze_minutes"
     private const val KEY_SCREENSHOT_MODE = "screenshot_mode"
     private const val KEY_LAST_SCREENSHOT_ID = "last_screenshot_id"
     private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
@@ -65,6 +66,17 @@ object RayClipSettings {
 
     fun setBubbleSnoozeUntil(context: Context, value: Long) {
         prefs(context).edit().putLong(KEY_BUBBLE_SNOOZE_UNTIL, value).apply()
+    }
+
+    /**
+     * Raw stored snooze length in minutes (or [com.rayclip.app.BubbleSnooze.UNTIL_RESUMED]).
+     * Use [com.rayclip.app.BubbleSnooze.durationMinutes] to read a validated value.
+     */
+    fun getBubbleSnoozeMinutes(context: Context, default: Int): Int =
+        prefs(context).getInt(KEY_BUBBLE_SNOOZE_MINUTES, default)
+
+    fun setBubbleSnoozeMinutes(context: Context, value: Int) {
+        prefs(context).edit().putInt(KEY_BUBBLE_SNOOZE_MINUTES, value).apply()
     }
 
     fun getScreenshotMode(context: Context): String =

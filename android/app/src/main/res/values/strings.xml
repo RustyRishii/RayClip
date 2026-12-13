@@ -50,10 +50,35 @@
     <string name="clear_clipboard_done">Clipboard cleared</string>
     <string name="send_ways_title">Other ways to send</string>
     <string name="clipboard_auto_paste_hint">Text clipboards are copied automatically. Just paste on your devices.</string>
-    <string name="send_help">Show a small button over other apps for one-tap sends. Drag it to the bottom or long-press it to snooze for 10 minutes.</string>
+    <string name="send_help">Show a small button over other apps for one-tap sends. Drag it to the bottom or long-press it to snooze.</string>
     <string name="btn_enable_overlay">Floating button (Display over other apps)</string>
+    <string name="snooze_duration_title">Snooze duration</string>
+    <string name="chevron_right" translatable="false">&#8250;</string>
+    <string name="snooze_duration_dialog_title">Snooze the floating button for</string>
+    <string name="snooze_until_resumed">Until I bring it back</string>
+    <plurals name="snooze_minutes">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <plurals name="snooze_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <!-- e.g. "1 hour 30 min": %1$s = hours part, %2$s = minutes part -->
+    <string name="snooze_hours_minutes">%1$s %2$s</string>
+    <string name="snooze_custom_enter">Enter custom minutes</string>
+    <string name="snooze_caption">Each time you snooze, it stays hidden this long</string>
+    <string name="snooze_caption_custom">Custom time · drag the slider to pick a preset</string>
+    <string name="snooze_caption_indefinite">Stays hidden until you tap Show now</string>
+    <string name="snooze_custom_title">Custom snooze</string>
+    <string name="snooze_custom_message">The floating button stays hidden for this many minutes each time you snooze it.</string>
+    <string name="snooze_custom_hint">Minutes</string>
+    <string name="snooze_custom_suffix">min</string>
+    <string name="snooze_custom_helper">Minimum %1$d, maximum %2$d (7 days)</string>
+    <string name="snooze_custom_error">Enter a number from %1$d to %2$d</string>
     <string name="bubble_snoozed_title">Floating button is snoozed</string>
-    <string name="bubble_snoozed_body">Bring it back now to send clipboard from other apps.</string>
+    <string name="bubble_snoozed_body_until">Comes back at %1$s. Bring it back now to send clipboard from other apps.</string>
+    <string name="bubble_snoozed_body_indefinite">Stays hidden until you bring it back.</string>
     <string name="bubble_show_now">Show now</string>
     <string name="bubble_warning_enable">Enable the floating button to send clipboard from any app.</string>
     <string name="bubble_warning_permission">Allow Display over other apps so Rayclip can show the floating button.</string>
@@ -101,7 +126,8 @@
     <string name="toast_clipboard_empty">Clipboard is empty</string>
     <string name="toast_nothing_selected">Nothing selected</string>
     <string name="toast_not_paired">Pair Rayclip with your Mac first</string>
-    <string name="toast_snoozed">Floating button snoozed for 10 min</string>
+    <string name="toast_snoozed">Floating button snoozed for %1$s</string>
+    <string name="toast_snoozed_indefinite">Floating button snoozed until you bring it back</string>
     <string name="bubble_snooze_target">Snooze</string>
     <string name="toast_unpaired">Device unpaired</string>
     <string name="files_toast_none">No files to send</string>
@@ -182,7 +208,34 @@
     <string name="notif_channel">Rayclip sync</string>
     <string name="notif_title">Rayclip running</string>
     <string name="notif_body">Clipboard sync active</string>
-    <string name="notif_body_snoozed">Floating button snoozed for 10 min</string>
-    <string name="notif_action_snooze">Snooze 10 min</string>
+    <string name="notif_body_snoozed">Floating button snoozed until %1$s</string>
+    <string name="notif_body_snoozed_indefinite">Floating button snoozed</string>
+    <string name="notif_action_snooze">Snooze %1$s</string>
+    <string name="notif_action_snooze_indefinite">Snooze</string>
     <string name="notif_action_show">Show now</string>
+
+    <!-- Quick Settings tile + launcher shortcut -->
+    <string name="tile_send_label">Send to Mac</string>
+    <string name="tile_send_subtitle">Rayclip</string>
+    <string name="tile_send_subtitle_unpaired">Not paired</string>
+    <string name="shortcut_send_short">Send clip</string>
+    <string name="shortcut_send_long">Send clipboard to Mac</string>
+    <string name="quick_send_title">Quick send</string>
+    <string name="quick_send_body">Send your clipboard without the floating button: add the \"Send to Mac\" tile to Quick Settings, or long-press the Rayclip app icon and choose \"Send clip\".</string>
+    <string name="quick_send_manual_tile">To add the tile, pull down Quick Settings, tap the edit (pencil) button, and drag \"Send to Mac\" into your tiles.</string>
+    <string name="btn_add_tile">Add Quick Settings tile</string>
+    <string name="tile_added">Tile added to Quick Settings</string>
+    <string name="tile_already_added">Tile is already in Quick Settings</string>
+    <string name="tile_add_failed">Couldn\'t add the tile. Add it from the Quick Settings edit panel.</string>
+    <string name="peer_mac_fallback">your Mac</string>
+    <string name="tile_dialog_reading">Reading clipboard…</string>
+    <string name="tile_dialog_sending">Sending to %1$s…</string>
+    <string name="tile_dialog_sent">Sent to %1$s</string>
+    <string name="tile_dialog_offline_title">Saved for later</string>
+    <string name="tile_dialog_offline_body">%1$s is offline. It\'ll get this clip when it reconnects.</string>
+    <string name="tile_dialog_failed_title">Couldn\'t send</string>
+    <string name="tile_dialog_failed_body">Check your connection and try again.</string>
+    <string name="tile_dialog_empty_body">Copy some text first, then tap the tile again.</string>
+    <string name="tile_dialog_close">Close</string>
+    <string name="tile_dialog_retry">Retry</string>
 </resources>

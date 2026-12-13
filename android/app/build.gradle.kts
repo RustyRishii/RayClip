@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -13,6 +15,36 @@ val posthogHost = providers.gradleProperty("POSTHOG_HOST").orNull
     ?: providers.environmentVariable("POSTHOG_HOST").orNull
     ?: "https://us.i.posthog.com"
 
+// ---- Release signing ----
+// Read from android/keystore.properties (git-ignored; see keystore.properties.example),
+// falling back to RAYCLIP_* environment variables (handy for CI). If anything is
+// missing, release builds still work but come out unsigned.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+
+fun signingValue(key: String, env: String): String? =
+    keystoreProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: providers.environmentVariable(env).orNull?.trim()?.takeIf { it.isNotEmpty() }
+
+val releaseStoreFile = signingValue("storeFile", "RAYCLIP_KEYSTORE_FILE")
+val releaseStorePassword = signingValue("storePassword", "RAYCLIP_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "RAYCLIP_KEY_ALIAS")
+val releaseKeyPassword = signingValue("keyPassword", "RAYCLIP_KEY_PASSWORD")
+val hasReleaseSigning = listOf(
+    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword,
+).all { it != null }
+
+if (!hasReleaseSigning &&
+    gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+) {
+    logger.warn(
+        "WARNING: Release signing not configured — output will be UNSIGNED. " +
+            "Copy android/keystore.properties.example to android/keystore.properties and fill it in."
+    )
+}
+
 android {
     namespace = "com.rayclip.app"
     compileSdk = 36
@@ -21,8 +53,8 @@ android {
         applicationId = "com.rayclip.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.3.3"
+        versionCode = 13
+        versionName = "0.3.5"
         buildConfigField("String", "POSTHOG_PROJECT_TOKEN", quoteBuildConfig(posthogProjectToken))
         buildConfigField("String", "POSTHOG_HOST", quoteBuildConfig(posthogHost))
     }
@@ -41,11 +73,24 @@ android {
         jvmTarget = "17"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                // Relative paths resolve from android/; absolute paths are used as-is.
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
         debug {
             applicationIdSuffix = ".debug"

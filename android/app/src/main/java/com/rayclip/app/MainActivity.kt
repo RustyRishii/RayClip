@@ -3,10 +3,13 @@ package com.rayclip.app
 import android.animation.ValueAnimator
 import android.Manifest
 import android.app.DownloadManager
+import android.app.StatusBarManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -15,6 +18,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -31,8 +35,11 @@ import android.text.TextWatcher
 import android.text.format.Formatter
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -45,6 +52,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -54,6 +62,8 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.databinding.ActivityMainBinding
+import com.rayclip.app.databinding.DialogSnoozeCustomBinding
+import com.rayclip.app.databinding.DialogSnoozeDurationBinding
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
@@ -201,6 +211,8 @@ class MainActivity : AppCompatActivity() {
         })
         binding.bubbleSwitch.setOnClickListener { onBubbleSwitchClicked() }
         binding.showBubbleNowButton.setOnClickListener { showBubbleNow() }
+        binding.snoozeDurationRow.setOnClickListener { showSnoozeDurationPicker() }
+        setupQuickSendCard()
         binding.ignoreBatteryButton.setOnClickListener { requestIgnoreBattery() }
         binding.toggleSyncButton.setOnClickListener { onToggleSync() }
         binding.openDownloadsButton.setOnClickListener { openDownloadsFolder() }
@@ -210,6 +222,10 @@ class MainActivity : AppCompatActivity() {
         binding.screenshotAuto.setOnClickListener { onScreenshotModeChosen(RayClipSettings.SCREENSHOT_AUTO) }
 
         setupBottomNav()
+
+        // Long-press-the-icon "Send clip" shortcut. Published here (foreground,
+        // user unlocked) rather than in Application, which can run in direct boot.
+        AppShortcuts.publish(this)
 
         requestNotifPermissionIfNeeded()
     }
@@ -504,6 +520,146 @@ class MainActivity : AppCompatActivity() {
         refreshUi()
     }
 
+    private fun showSnoozeDurationPicker() {
+        val presets = BubbleSnooze.OPTIONS_MINUTES
+        val currentMinutes = BubbleSnooze.durationMinutes(this)
+        // What Save will store. Starts as the current value (which may be a
+        // typed-in custom one) and follows the slider once the user drags it.
+        var selectedMinutes = currentMinutes
+        val view = DialogSnoozeDurationBinding.inflate(layoutInflater)
+
+        fun render() {
+            view.snoozeValueText.text = BubbleSnooze.durationLabel(this, selectedMinutes)
+            view.snoozeValueCaption.text = when {
+                BubbleSnooze.isIndefinite(selectedMinutes) -> getString(R.string.snooze_caption_indefinite)
+                BubbleSnooze.isCustom(selectedMinutes) -> getString(R.string.snooze_caption_custom)
+                else -> getString(R.string.snooze_caption)
+            }
+        }
+
+        view.snoozeSlider.valueFrom = 0f
+        view.snoozeSlider.valueTo = (presets.size - 1).toFloat()
+        view.snoozeSlider.value = BubbleSnooze.nearestPresetIndex(currentMinutes).toFloat()
+        view.snoozeSlider.setLabelFormatter { value ->
+            BubbleSnooze.durationLabel(this, presets[value.toInt().coerceIn(presets.indices)])
+        }
+        view.snoozeSlider.addOnChangeListener { slider, value, fromUser ->
+            if (!fromUser) return@addOnChangeListener
+            selectedMinutes = presets[value.toInt().coerceIn(presets.indices)]
+            slider.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            render()
+        }
+        view.snoozeMinLabel.text = BubbleSnooze.durationLabel(this, presets.first())
+        view.snoozeMaxLabel.text = BubbleSnooze.durationLabel(this, presets.last())
+        render()
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.snooze_duration_dialog_title)
+            .setView(view.root)
+            .setNegativeButton(R.string.btn_cancel, null)
+            .setPositiveButton(R.string.btn_save) { _, _ ->
+                if (selectedMinutes != currentMinutes) {
+                    saveSnoozeMinutes(selectedMinutes, custom = BubbleSnooze.isCustom(selectedMinutes))
+                }
+            }
+            .create()
+        view.snoozeCustomButton.setOnClickListener {
+            dialog.dismiss()
+            showCustomSnoozeInput(selectedMinutes)
+        }
+        dialog.show()
+    }
+
+    /** Ask for a snooze length in whole minutes ([BubbleSnooze.MIN_CUSTOM_MINUTES]..[BubbleSnooze.MAX_CUSTOM_MINUTES]). */
+    private fun showCustomSnoozeInput(currentMinutes: Int) {
+        val min = BubbleSnooze.MIN_CUSTOM_MINUTES
+        val max = BubbleSnooze.MAX_CUSTOM_MINUTES
+        val view = DialogSnoozeCustomBinding.inflate(layoutInflater)
+        view.customSnoozeLayout.helperText = getString(R.string.snooze_custom_helper, min, max)
+        if (!BubbleSnooze.isIndefinite(currentMinutes)) {
+            // ASCII digits regardless of locale, so the number field can parse it back.
+            view.customSnoozeInput.setText(String.format(Locale.ROOT, "%d", currentMinutes))
+            view.customSnoozeInput.setSelection(view.customSnoozeInput.length())
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.snooze_custom_title)
+            .setMessage(R.string.snooze_custom_message)
+            .setView(view.root)
+            .setNegativeButton(R.string.btn_cancel, null)
+            // Listener is attached in onShow so invalid input doesn't close the dialog.
+            .setPositiveButton(R.string.btn_save, null)
+            .create()
+
+        fun submit() {
+            val minutes = view.customSnoozeInput.text?.toString()?.trim()?.toIntOrNull()
+            if (minutes == null || minutes !in min..max) {
+                view.customSnoozeLayout.error = getString(R.string.snooze_custom_error, min, max)
+                return
+            }
+            dialog.dismiss()
+            saveSnoozeMinutes(minutes, custom = true)
+        }
+
+        view.customSnoozeInput.doAfterTextChanged { view.customSnoozeLayout.error = null }
+        view.customSnoozeInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) { submit(); true } else false
+        }
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener { submit() }
+            view.customSnoozeInput.requestFocus()
+        }
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        dialog.show()
+    }
+
+    private fun saveSnoozeMinutes(minutes: Int, custom: Boolean) {
+        RayClipSettings.setBubbleSnoozeMinutes(this, minutes)
+        Analytics.track(
+            Analytics.Event.SETTING_CHANGED,
+            mapOf("setting" to "bubble_snooze_minutes", "minutes" to minutes, "custom" to custom),
+        )
+        // refreshUi() restarts the (paired) service, which refreshes the
+        // notification's "Snooze …" action label to the new duration.
+        refreshUi()
+    }
+
+    private fun setupQuickSendCard() {
+        val canPrompt = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        binding.addTileButton.visibility = gone(canPrompt)
+        binding.quickSendManualTileText.visibility = gone(!canPrompt)
+        binding.addTileButton.setOnClickListener { requestAddQuickSettingsTile() }
+    }
+
+    private fun requestAddQuickSettingsTile() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val statusBar = getSystemService(StatusBarManager::class.java) ?: run {
+            toast(getString(R.string.tile_add_failed)); return
+        }
+        runCatching {
+            statusBar.requestAddTileService(
+                ComponentName(this, SendClipTileService::class.java),
+                getString(R.string.tile_send_label),
+                Icon.createWithResource(this, R.drawable.ic_tile_send),
+                mainExecutor,
+            ) { result ->
+                when (result) {
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> {
+                        Analytics.track(
+                            Analytics.Event.SETTING_CHANGED,
+                            mapOf("setting" to "qs_tile", "enabled" to true),
+                        )
+                        toast(getString(R.string.tile_added))
+                    }
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
+                        toast(getString(R.string.tile_already_added))
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit // user declined
+                    else -> toast(getString(R.string.tile_add_failed))
+                }
+            }
+        }.onFailure { toast(getString(R.string.tile_add_failed)) }
+    }
+
     private fun onOverlayPermissionResult() {
         if (BubbleOverlay.canDrawOverlays(this)) {
             completeOverlayPermissionGrant()
@@ -661,6 +817,7 @@ class MainActivity : AppCompatActivity() {
         updateDeviceNameUi()
         updateBubblePrompt()
         updateBubbleSnoozedCard()
+        updateSnoozeDurationRow()
         if (showHome) renderClipboardHistory()
         if (pairedTab == R.id.nav_folders) renderReceivedFileHistory()
     }
@@ -815,11 +972,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateBubbleSnoozedCard() {
+        val until = RayClipSettings.getBubbleSnoozeUntil(this)
         val snoozed = PairStore.isPaired(this) &&
             pairedTab == R.id.nav_home &&
             RayClipSettings.isBubbleEnabled(this) &&
-            System.currentTimeMillis() < RayClipSettings.getBubbleSnoozeUntil(this)
+            System.currentTimeMillis() < until
         binding.bubbleSnoozedCard.visibility = gone(snoozed)
+        if (snoozed) {
+            binding.bubbleSnoozedBody.text = if (BubbleSnooze.isIndefiniteUntil(until)) {
+                getString(R.string.bubble_snoozed_body_indefinite)
+            } else {
+                getString(R.string.bubble_snoozed_body_until, BubbleSnooze.returnTimeLabel(this, until))
+            }
+        }
+    }
+
+    private fun updateSnoozeDurationRow() {
+        val bubbleOn = RayClipSettings.isBubbleEnabled(this) && BubbleOverlay.canDrawOverlays(this)
+        binding.snoozeDurationRow.visibility = gone(bubbleOn)
+        binding.snoozeDurationValue.text =
+            BubbleSnooze.durationLabel(this, BubbleSnooze.durationMinutes(this))
     }
 
     private fun renderClipboardHistory() {

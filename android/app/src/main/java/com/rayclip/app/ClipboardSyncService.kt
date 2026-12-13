@@ -35,8 +35,9 @@ import java.security.MessageDigest
  *     is why sending is handled by explicit one-tap triggers instead.)
  *
  *  2. BUBBLE — host the floating overlay button (if enabled) that the user
- *     taps to send their clipboard. The bubble can be snoozed for 10 minutes
- *     (long-press it, or the notification action) and auto-returns.
+ *     taps to send their clipboard. The bubble can be snoozed for a
+ *     user-chosen duration ([BubbleSnooze]; long-press it, drag it to the
+ *     snooze target, or use the notification action) and auto-returns.
  *
  * Sending is NOT done here — it lives in [SendClipActivity] (bubble tap) and
  * [ProcessTextActivity] (text-selection toolbar), both of which run with
@@ -72,6 +73,10 @@ class ClipboardSyncService : Service() {
         override fun onReceive(c: Context?, intent: Intent?) { reportBattery(intent) }
     }
 
+    private val screenOnReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context?, intent: Intent?) { recheckSnooze() }
+    }
+
     override fun onCreate() {
         super.onCreate()
         clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -81,6 +86,11 @@ class ClipboardSyncService : Service() {
         val sticky = registerReceiver(batteryReceiver,
             android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         reportBattery(sticky)
+        // System broadcasts; only deliverable to runtime-registered receivers.
+        registerReceiver(screenOnReceiver, android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -118,6 +128,7 @@ class ClipboardSyncService : Service() {
         localFiles?.stop()
         localFiles = null
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
+        try { unregisterReceiver(screenOnReceiver) } catch (_: Exception) {}
         main.removeCallbacks(unsnoozeRunnable)
         main.removeCallbacks(clearFileSendMessageRunnable)
         hideBubble()
@@ -418,12 +429,18 @@ class ClipboardSyncService : Service() {
     }
 
     private fun snoozeBubble() {
-        val until = System.currentTimeMillis() + SNOOZE_DURATION_MS
+        val minutes = BubbleSnooze.durationMinutes(this)
+        val until = BubbleSnooze.snoozeUntil(minutes, System.currentTimeMillis())
         RayClipSettings.setBubbleSnoozeUntil(this, until)
         hideBubble()
         scheduleUnsnooze()
         refreshNotification()
-        Toast.makeText(this, getString(R.string.toast_snoozed), Toast.LENGTH_SHORT).show()
+        val message = if (BubbleSnooze.isIndefinite(minutes)) {
+            getString(R.string.toast_snoozed_indefinite)
+        } else {
+            getString(R.string.toast_snoozed, BubbleSnooze.durationLabel(this, minutes))
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun onSnoozeElapsed() {
@@ -432,11 +449,23 @@ class ClipboardSyncService : Service() {
         refreshNotification()
     }
 
+    /**
+     * Arm the in-process timer for the end of the snooze. Handler delays use
+     * uptime, which pauses in deep sleep, so long snoozes are also re-checked
+     * against the wall clock whenever the screen turns on ([screenOnReceiver]).
+     */
     private fun scheduleUnsnooze() {
         main.removeCallbacks(unsnoozeRunnable)
-        val delay = (RayClipSettings.getBubbleSnoozeUntil(this) - System.currentTimeMillis())
-            .coerceAtLeast(0L)
+        val until = RayClipSettings.getBubbleSnoozeUntil(this)
+        if (until <= 0L || BubbleSnooze.isIndefiniteUntil(until)) return
+        val delay = (until - System.currentTimeMillis()).coerceAtLeast(0L)
         main.postDelayed(unsnoozeRunnable, delay)
+    }
+
+    /** Screen came on: end the snooze if its wall-clock time has passed, else re-arm the timer. */
+    private fun recheckSnooze() {
+        if (RayClipSettings.getBubbleSnoozeUntil(this) <= 0L) return
+        if (isSnoozed()) scheduleUnsnooze() else onSnoozeElapsed()
     }
 
     private fun clearSnooze() {
@@ -480,7 +509,7 @@ class ClipboardSyncService : Service() {
             fileSendActive && progress != null -> progress.currentName
             fileSendActive -> getString(R.string.notif_file_sending_body_one)
             fileSendFinishedMessage != null -> fileSendFinishedMessage.orEmpty()
-            snoozed -> getString(R.string.notif_body_snoozed)
+            snoozed -> snoozedNotificationBody()
             else -> getString(R.string.notif_body)
         }
         val builder = Notification.Builder(this, NOTIF_CHANNEL_ID)
@@ -504,15 +533,36 @@ class ClipboardSyncService : Service() {
         // Offer a snooze/show toggle only while the bubble feature is on.
         if (RayClipSettings.isBubbleEnabled(this)) {
             if (snoozed) {
-                builder.addAction(action(R.string.notif_action_show, ACTION_SHOW_BUBBLE))
+                builder.addAction(action(getString(R.string.notif_action_show), ACTION_SHOW_BUBBLE))
             } else {
-                builder.addAction(action(R.string.notif_action_snooze, ACTION_SNOOZE_BUBBLE))
+                builder.addAction(action(snoozeActionLabel(), ACTION_SNOOZE_BUBBLE))
             }
         }
         return builder.build()
     }
 
-    private fun action(labelRes: Int, action: String): Notification.Action {
+    private fun snoozedNotificationBody(): String {
+        val until = RayClipSettings.getBubbleSnoozeUntil(this)
+        return if (BubbleSnooze.isIndefiniteUntil(until)) {
+            getString(R.string.notif_body_snoozed_indefinite)
+        } else {
+            getString(R.string.notif_body_snoozed, BubbleSnooze.returnTimeLabel(this, until))
+        }
+    }
+
+    private fun snoozeActionLabel(): String {
+        val minutes = BubbleSnooze.durationMinutes(this)
+        return if (BubbleSnooze.isIndefinite(minutes)) {
+            getString(R.string.notif_action_snooze_indefinite)
+        } else {
+            getString(R.string.notif_action_snooze, BubbleSnooze.durationLabel(this, minutes))
+        }
+    }
+
+    private fun action(labelRes: Int, action: String): Notification.Action =
+        action(getString(labelRes), action)
+
+    private fun action(label: String, action: String): Notification.Action {
         val pi = PendingIntent.getForegroundService(
             this, action.hashCode(),
             Intent(this, ClipboardSyncService::class.java).setAction(action),
@@ -520,7 +570,7 @@ class ClipboardSyncService : Service() {
         )
         return Notification.Action.Builder(
             Icon.createWithResource(this, R.drawable.ic_stat_rayclip),
-            getString(labelRes),
+            label,
             pi
         ).build()
     }
@@ -551,7 +601,6 @@ class ClipboardSyncService : Service() {
         private const val FILE_SEND_MESSAGE_MS = 6_000L
         const val ACTION_UNPAIRED = "com.rayclip.app.UNPAIRED"
         const val ACTION_PAIRING_UPDATED = "com.rayclip.app.PAIRING_UPDATED"
-        private const val SNOOZE_DURATION_MS = 10 * 60 * 1000L
 
         const val ACTION_SHOW_BUBBLE = "com.rayclip.app.SHOW_BUBBLE"
         const val ACTION_HIDE_BUBBLE = "com.rayclip.app.HIDE_BUBBLE"
@@ -579,20 +628,32 @@ class ClipboardSyncService : Service() {
             val intent = Intent(context, ClipboardSyncService::class.java)
                 .setAction(ACTION_BUBBLE_RESULT)
                 .putExtra(EXTRA_RESULT, result)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
+            startSafely(context, intent)
         }
 
         private fun launch(context: Context, action: String?) {
             val intent = Intent(context, ClipboardSyncService::class.java)
             if (action != null) intent.action = action
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startSafely(context, intent)
+        }
+
+        /**
+         * Android 12+ throws [android.app.ForegroundServiceStartNotAllowedException]
+         * when a foreground service is started from the background without an
+         * exemption — e.g. from [BootReceiver] when the system delivers
+         * BOOT_COMPLETED to a just-restarted app, which is exactly what happens
+         * when a Quick Settings tile tap cold-starts the process. Uncaught, that
+         * crashed the app, ate the tap, and made SystemUI disable the tile for a
+         * while. Missing one start is harmless: the next foreground entry point
+         * (app open, bubble tap, sync) starts the service again.
+         */
+        private fun startSafely(context: Context, intent: Intent) {
+            try {
                 context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "Foreground service start not allowed right now (${intent.action})", e)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Foreground service start rejected (${intent.action})", e)
             }
         }
     }

@@ -452,6 +452,45 @@
                                 android:textAppearance="?attr/textAppearanceBodySmall"
                                 android:textColor="@color/rayclip_header_subtle" />
 
+                            <LinearLayout
+                                android:id="@+id/snoozeDurationRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:background="?attr/selectableItemBackground"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:minHeight="48dp"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/snooze_duration_title"
+                                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                                    android:textColor="@color/rayclip_header_text" />
+
+                                <TextView
+                                    android:id="@+id/snoozeDurationValue"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                                    android:textColor="@color/rayclip_header_subtle" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:importantForAccessibility="no"
+                                    android:text="@string/chevron_right"
+                                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                                    android:textColor="@color/rayclip_header_subtle" />
+                            </LinearLayout>
+
                             <TextView
                                 android:id="@+id/bubbleWarningText"
                                 android:layout_width="match_parent"
@@ -497,10 +536,11 @@
                                     android:textColor="@color/rayclip_header_text" />
 
                                 <TextView
+                                    android:id="@+id/bubbleSnoozedBody"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
-                                    android:text="@string/bubble_snoozed_body"
+                                    android:text="@string/bubble_snoozed_body_indefinite"
                                     android:textAppearance="?attr/textAppearanceBodySmall"
                                     android:textColor="@color/rayclip_header_subtle" />
                             </LinearLayout>
@@ -716,6 +756,60 @@
                                     android:textAllCaps="false" />
                             </com.google.android.material.button.MaterialButtonToggleGroup>
 
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/quickSendCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:cardBackgroundColor="@color/rayclip_card"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/rayclip_separator"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="18dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/quick_send_title"
+                                android:textAppearance="?attr/textAppearanceTitleMedium"
+                                android:textColor="@color/rayclip_header_text" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/quick_send_body"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="@color/rayclip_header_subtle" />
+
+                            <TextView
+                                android:id="@+id/quickSendManualTileText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="@string/quick_send_manual_tile"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="@color/rayclip_header_subtle"
+                                android:visibility="gone" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/addTileButton"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="@string/btn_add_tile"
+                                android:textAllCaps="false"
+                                android:visibility="gone" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 

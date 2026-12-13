@@ -17,7 +17,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
         tools:ignore="BatteryLife" />
 
     <application
@@ -50,23 +51,24 @@
             android:exported="false"
             android:label="@string/title_why_permissions" />
 
-        <!-- Invisible trampoline: gains focus, reads clipboard, sends. Tapped via the bubble. -->
+        <!-- Invisible trampoline: gains focus, reads clipboard, sends. Launched by the
+             bubble, the in-app button, the Quick Settings tile, and the launcher shortcut. -->
         <activity
             android:name=".SendClipActivity"
-            android:exported="false"
             android:excludeFromRecents="true"
-            android:taskAffinity=""
+            android:exported="false"
             android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.Rayclip.Transparent" />
 
         <!-- Text-selection toolbar entry: "Rayclip" in the floating Copy/Share menu. -->
         <activity
             android:name=".ProcessTextActivity"
-            android:exported="true"
             android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:noHistory="true"
+            android:exported="true"
             android:label="@string/process_text_label"
+            android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.Rayclip.Transparent">
             <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />
@@ -78,11 +80,11 @@
         <!-- Android share sheet entry: share files/photos/videos to the paired Mac over LAN. -->
         <activity
             android:name=".ShareFilesActivity"
-            android:exported="true"
             android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:noHistory="true"
+            android:exported="true"
             android:label="@string/share_files_label"
+            android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.Rayclip.Transparent">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -103,6 +105,18 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="cross_device_clipboard_sync" />
+        </service>
+
+        <!-- Quick Settings "Send to Mac" tile. Only the system UI can bind to it. -->
+        <service
+            android:name=".SendClipTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_send"
+            android:label="@string/tile_send_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
 
         <provider

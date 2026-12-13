@@ -25,8 +25,18 @@ object PairStore {
     private const val K_ROOM_TOKEN = "room_token"
     private const val K_PEER_NAME = "peer_name"
 
+    // Building EncryptedSharedPreferences hits the Keystore (~90 ms on a Pixel 9a),
+    // and PairStore is read on hot paths like the Quick Settings tap — so build once.
+    @Volatile private var cached: SharedPreferences? = null
+
     private fun prefs(context: Context): SharedPreferences {
-        val app = context.applicationContext
+        cached?.let { return it }
+        return synchronized(this) {
+            cached ?: createPrefs(context.applicationContext).also { cached = it }
+        }
+    }
+
+    private fun createPrefs(app: Context): SharedPreferences {
         return try {
             val masterKey = MasterKey.Builder(app)
                 .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
