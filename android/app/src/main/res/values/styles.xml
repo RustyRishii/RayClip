@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ===== Type scale ===== -->
+    <style name="TextAppearance.Rayclip.Display" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/rc_ink</item>
+    </style>
+
+    <style name="TextAppearance.Rayclip.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textColor">@color/rc_ink</item>
+    </style>
+
+    <style name="TextAppearance.Rayclip.Headline" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/rc_ink</item>
+    </style>
+
+    <style name="TextAppearance.Rayclip.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingExtra">2sp</item>
+        <item name="android:textColor">@color/rc_ink_2</item>
+    </style>
+
+    <style name="TextAppearance.Rayclip.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingExtra">1sp</item>
+        <item name="android:textColor">@color/rc_ink_3</item>
+    </style>
+
+    <style name="TextAppearance.Rayclip.Overline" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/rc_ink_3</item>
+    </style>
+
+    <style name="TextAppearance.Rayclip.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <!-- ===== Surfaces ===== -->
+    <style name="Widget.Rayclip.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/rc_paper</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+
+    <style name="Widget.Rayclip.Card.Ink">
+        <item name="cardBackgroundColor">@color/rc_ink</item>
+    </style>
+
+    <!-- ===== Buttons ===== -->
+    <style name="Widget.Rayclip.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Rayclip.Button</item>
+        <item name="backgroundTint">@color/rc_ink</item>
+        <item name="android:textColor">@color/rc_on_ink</item>
+        <item name="iconTint">@color/rc_on_ink</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">10dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="rippleColor">#33FFFFFF</item>
+    </style>
+
+    <!-- White pill on a black card. -->
+    <style name="Widget.Rayclip.Button.Inverse">
+        <item name="backgroundTint">@color/rc_paper</item>
+        <item name="android:textColor">@color/rc_ink</item>
+        <item name="iconTint">@color/rc_ink</item>
+        <item name="rippleColor">#1A000000</item>
+    </style>
+
+    <!-- Quiet grey fill; for secondary actions. -->
+    <style name="Widget.Rayclip.Button.Soft">
+        <item name="backgroundTint">@color/rc_fill</item>
+        <item name="android:textColor">@color/rc_ink</item>
+        <item name="iconTint">@color/rc_ink</item>
+        <item name="rippleColor">#14000000</item>
+    </style>
+
+    <style name="Widget.Rayclip.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Rayclip.Button</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/rc_ink</item>
+        <item name="iconTint">@color/rc_ink</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="rippleColor">#14000000</item>
+    </style>
+
+    <!-- ===== Rows ===== -->
+    <!-- A tappable list row inside a card: icon tile, title/subtitle, chevron. -->
+    <style name="Widget.Rayclip.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">68dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Widget.Rayclip.RowIcon" parent="">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:background">@drawable/bg_icon_tile</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/rc_ink</item>
+    </style>
+
+    <style name="Widget.Rayclip.RowChevron" parent="">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:src">@drawable/ic_lc_chevron_right</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/rc_ink_3</item>
+    </style>
+
+    <style name="Widget.Rayclip.RowText" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">14dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Widget.Rayclip.Divider" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginStart">70dp</item>
+        <item name="android:background">@color/rc_hairline</item>
+    </style>
+
+    <style name="Widget.Rayclip.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxStrokeColor">@color/rc_ink</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="hintTextColor">@color/rc_ink</item>
+    </style>
+
+    <!-- Borderless grey search pill. -->
+    <style name="Widget.Rayclip.SearchField" parent="Widget.Material3.TextInputLayout.FilledBox.Dense">
+        <item name="boxBackgroundColor">@color/rc_paper</item>
+        <item name="boxCornerRadiusTopStart">18dp</item>
+        <item name="boxCornerRadiusTopEnd">18dp</item>
+        <item name="boxCornerRadiusBottomStart">18dp</item>
+        <item name="boxCornerRadiusBottomEnd">18dp</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="startIconDrawable">@drawable/ic_lc_search</item>
+        <item name="startIconTint">@color/rc_ink_3</item>
+        <item name="hintEnabled">false</item>
+    </style>
+
+    <style name="Widget.Rayclip.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/switch_thumb</item>
+        <item name="trackTint">@color/switch_track</item>
+        <item name="trackDecorationTint">@color/switch_track_decoration</item>
+    </style>
+
+    <style name="Widget.Rayclip.Slider" parent="Widget.Material3.Slider">
+        <item name="thumbColor">@color/rc_ink</item>
+        <item name="trackColorActive">@color/rc_ink</item>
+        <item name="trackColorInactive">@color/rc_hairline</item>
+        <item name="tickColorActive">@color/rc_on_ink_2</item>
+        <item name="tickColorInactive">@color/rc_ink_3</item>
+        <item name="haloColor">#1F000000</item>
+    </style>
+
+    <style name="Widget.Rayclip.SectionLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Rayclip.Overline</item>
+    </style>
+
+    <style name="Widget.Rayclip.Step" parent="">
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Rayclip.Body</item>
+        <item name="android:textColor">@color/rc_ink</item>
+    </style>
+
+    <!-- One option of a segmented control (MaterialButtonToggleGroup). -->
+    <style name="Widget.Rayclip.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Rayclip.Button</item>
+        <item name="android:textSize">14sp</item>
+        <item name="strokeColor">@color/rc_hairline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="rippleColor">#14000000</item>
+    </style>
+
+    <style name="Widget.Rayclip.NavItem" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">60dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Widget.Rayclip.NavPill" parent="">
+        <item name="android:layout_width">60dp</item>
+        <item name="android:layout_height">32dp</item>
+    </style>
+
+    <style name="Widget.Rayclip.NavIcon" parent="">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.Rayclip.NavLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/rc_ink</item>
+    </style>
+
+    <style name="ThemeOverlay.Rayclip.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/rc_ink</item>
+        <item name="colorSurface">@color/rc_paper</item>
+        <item name="colorSurfaceContainerHigh">@color/rc_paper</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Rayclip.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Rayclip.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Rayclip.Button.Text</item>
+    </style>
+
+    <style name="ShapeAppearance.Rayclip.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+</resources>

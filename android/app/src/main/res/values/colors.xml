@@ -1,31 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="rayclip_brand">#000000</color>
-    <color name="rayclip_brand_secondary">#1A1A1A</color>
-    <color name="rayclip_brand_tint">#EFEFF0</color>
-    <color name="rayclip_deep">#000000</color>
+    <!-- Rayclip design system: monochrome. One ink, one paper, a few greys.
+         Colour is reserved for status only (success / warning / error). -->
+    <color name="rc_ink">#0A0A0A</color>
+    <color name="rc_ink_2">#52525B</color>
+    <color name="rc_ink_3">#656569</color>
+    <color name="rc_paper">#FFFFFF</color>
+    <color name="rc_canvas">#F6F6F6</color>
+    <color name="rc_fill">#F4F4F5</color>
+    <color name="rc_hairline">#E7E7EA</color>
+    <color name="rc_on_ink">#FFFFFF</color>
+    <color name="rc_on_ink_2">#A1A1AA</color>
+    <color name="rc_ink_raised">#1C1C1E</color>
 
-    <color name="rayclip_brand_12">#14000000</color>
-    <color name="rayclip_secondary_30">#26000000</color>
-    <color name="rayclip_tint_18">#12000000</color>
-    <color name="rayclip_text_dark">#000000</color>
-    <color name="rayclip_text_dark_55">#8C000000</color>
-    <color name="rayclip_header_text">#000000</color>
-    <color name="rayclip_header_subtle">#99000000</color>
-    <color name="rayclip_card">#FFFFFFFF</color>
-    <color name="rayclip_separator">#18000000</color>
-
-    <color name="rayclip_success">#22C55E</color>
-    <color name="rayclip_warning">#F59E0B</color>
-    <color name="rayclip_error">#EF4444</color>
-    <color name="rayclip_bubble_sending">#2563EB</color>
-    <color name="rayclip_bubble_icon">#7A7A7A</color>
-
-    <!-- Semantic surfaces / accents (night variants live in values-night). -->
-    <!-- Mac Settings gradient dark stop, composited over RayClip's #F6F6F7 backdrop. -->
-    <color name="rayclip_surface">#E2E2E3</color>
-    <!-- Text/icon color drawn on top of the brand fill (inverts in dark). -->
-    <color name="rayclip_on_brand">#FFFFFF</color>
-    <!-- Always-black scrim for the status bar + splash, in both themes. -->
+    <!-- Legacy names, mapped onto the system above (still referenced in code). -->
+    <color name="rayclip_brand">@color/rc_ink</color>
+    <color name="rayclip_text_dark">@color/rc_ink</color>
+    <color name="rayclip_text_dark_55">@color/rc_ink_3</color>
+    <color name="rayclip_header_text">@color/rc_ink</color>
+    <color name="rayclip_header_subtle">@color/rc_ink_2</color>
+    <color name="rayclip_separator">@color/rc_hairline</color>
+    <color name="rayclip_on_brand">@color/rc_on_ink</color>
     <color name="rayclip_scrim">#000000</color>
+
+    <color name="rayclip_success">#16A34A</color>
+    <color name="rayclip_warning">#D97706</color>
+    <color name="rayclip_error">#DC2626</color>
+    <color name="rayclip_error_tint">#FDECEC</color>
+    <color name="rayclip_bubble_sending">@color/rc_ink</color>
+    <color name="rayclip_bubble_icon">@color/rc_ink</color>
 </resources>

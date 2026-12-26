@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Subtle well behind the clipboard preview in the Quick Settings send card. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/rayclip_brand_tint" />
-    <corners android:radius="14dp" />
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/rc_fill" />
+    <corners android:radius="16dp" />
 </shape>

@@ -1,6 +1,5 @@
 package com.rayclip.app
 
-import android.animation.ValueAnimator
 import android.Manifest
 import android.app.DownloadManager
 import android.app.StatusBarManager
@@ -29,11 +28,8 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 import android.text.Editable
 import android.text.TextUtils
-import android.text.SpannableString
-import android.text.Spanned
 import android.text.TextWatcher
 import android.text.format.Formatter
-import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -88,7 +84,6 @@ class MainActivity : AppCompatActivity() {
     private var lastScreenKey: String? = null
     private var pairedTab = R.id.nav_home
     private var editingDeviceName = false
-    private var bubbleWarningAnimator: ValueAnimator? = null
     private var waitingForOverlayPermission = false
     private var overlayPermissionWatchStartedAt = 0L
     private val localClipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
@@ -149,8 +144,8 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        window.statusBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
-        window.navigationBarColor = ContextCompat.getColor(this, R.color.rayclip_surface)
+        window.statusBarColor = ContextCompat.getColor(this, R.color.rc_canvas)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.rc_paper)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             var flags = window.decorView.systemUiVisibility
             flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
@@ -165,6 +160,11 @@ class MainActivity : AppCompatActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val navigationBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
             view.setPadding(bars.left, bars.top, bars.right, 0)
+            // The tab bar absorbs the bottom inset only after pairing.
+            val bottom = if (binding.bottomNav.visibility == View.VISIBLE) 0 else navigationBars.bottom
+            binding.contentScroll.apply {
+                setPadding(paddingLeft, paddingTop, paddingRight, dp(24) + bottom)
+            }
             binding.bottomNav.setPadding(
                 dp(BOTTOM_NAV_HORIZONTAL_PADDING_DP),
                 dp(BOTTOM_NAV_TOP_PADDING_DP),
@@ -197,6 +197,11 @@ class MainActivity : AppCompatActivity() {
         binding.whyPermissionsButton.setOnClickListener {
             startActivity(Intent(this, PermissionsActivity::class.java))
         }
+        binding.getMacRow.setOnClickListener { openGetMac("settings") }
+        binding.getMacRowUnpaired.setOnClickListener { openGetMac("unpaired") }
+        binding.rateAppRow.setOnClickListener { openPlayStoreListing() }
+        binding.shareAppRow.setOnClickListener { shareApp() }
+        binding.versionText.text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
 
         maybeShowOnboarding()
 
@@ -227,7 +232,7 @@ class MainActivity : AppCompatActivity() {
         // user unlocked) rather than in Application, which can run in direct boot.
         AppShortcuts.publish(this)
 
-        requestNotifPermissionIfNeeded()
+        if (PairStore.isPaired(this)) requestNotifPermissionIfNeeded()
     }
 
     override fun onResume() {
@@ -269,7 +274,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        bubbleWarningAnimator?.cancel()
         waitingForOverlayPermission = false
         super.onDestroy()
     }
@@ -351,6 +355,7 @@ class MainActivity : AppCompatActivity() {
     private fun completePairing(pn: RayClipApi.PairNew, peerName: String, method: String) {
         stopPolling()
         PairStore.save(this, Pairing(pn.roomId, pn.roomKey, pn.roomToken, peerName))
+        requestNotifPermissionIfNeeded()
         RayClipSettings.setSyncEnabled(this, true)
         ClipboardSyncService.start(this)
         Analytics.track(
@@ -385,6 +390,7 @@ class MainActivity : AppCompatActivity() {
                     onSuccess = { pc ->
                         PairStore.save(this, Pairing(pc.roomId, pc.roomKey, pc.roomToken,
                             pc.peerDeviceName.ifEmpty { "Mac" }))
+                        requestNotifPermissionIfNeeded()
                         RayClipSettings.setSyncEnabled(this, true)
                         ClipboardSyncService.start(this)
                         Analytics.track(
@@ -755,6 +761,7 @@ class MainActivity : AppCompatActivity() {
         val screenKey = if (paired) "paired" else uiState.name
         if (screenKey != lastScreenKey) {
             lastScreenKey = screenKey
+            binding.contentScroll.scrollTo(0, 0)
             android.transition.TransitionManager.beginDelayedTransition(
                 binding.root as android.view.ViewGroup,
                 android.transition.AutoTransition().apply { duration = 220 }
@@ -764,9 +771,10 @@ class MainActivity : AppCompatActivity() {
         binding.showCodeContainer.visibility = gone(!paired && uiState == UiState.SHOWING)
         binding.enterCodeContainer.visibility = gone(!paired && uiState == UiState.ENTERING)
         binding.pairedContainer.visibility = gone(paired || uiState == UiState.CHOOSE)
-        binding.bottomNav.visibility = gone(paired)
-        binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
-        updateDeviceNameUi()
+        if (binding.bottomNav.visibility != gone(paired)) {
+            binding.bottomNav.visibility = gone(paired)
+            ViewCompat.requestApplyInsets(binding.root)
+        }
 
         if (paired) {
             val peer = PairStore.load(this)?.peerDeviceName.orEmpty()
@@ -774,7 +782,7 @@ class MainActivity : AppCompatActivity() {
                 RayClipSettings.setSyncEnabled(this, true)
             }
             val syncOn = true
-            setConnectedStatus(peer)
+            binding.statusText.text = getString(R.string.paired_device, peer.ifBlank { "Mac" })
             binding.toggleSyncButton.visibility = View.GONE
             binding.bubbleSwitch.isChecked =
                 RayClipSettings.isBubbleEnabled(this) && BubbleOverlay.canDrawOverlays(this)
@@ -799,7 +807,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             pairedTab = R.id.nav_home
             binding.statusText.text = getString(R.string.status_not_paired)
-            binding.statusText.setTextColor(ContextCompat.getColor(this, R.color.rayclip_header_subtle))
+            binding.statusText.setTextColor(ContextCompat.getColor(this, R.color.rc_ink_2))
             updateBottomNavSelection()
             refreshPairedTab()
         }
@@ -811,11 +819,18 @@ class MainActivity : AppCompatActivity() {
         binding.homeTabContainer.visibility = gone(showHome)
         binding.foldersTabContainer.visibility = gone(paired && pairedTab == R.id.nav_folders)
         binding.settingsTabContainer.visibility = gone(paired && pairedTab == R.id.nav_settings)
-        binding.deviceNameCard.visibility = gone(!paired || pairedTab == R.id.nav_settings)
         binding.bubbleCard.visibility = gone(paired)
         binding.bubbleSettingsCard.visibility = gone(paired)
+        binding.headerTitle.setText(
+            when {
+                !paired -> R.string.app_name
+                pairedTab == R.id.nav_folders -> R.string.nav_folders
+                pairedTab == R.id.nav_settings -> R.string.nav_settings
+                else -> R.string.app_name
+            }
+        )
+        binding.statusText.visibility = gone(paired && showHome)
         updateDeviceNameUi()
-        updateBubblePrompt()
         updateBubbleSnoozedCard()
         updateSnoozeDurationRow()
         if (showHome) renderClipboardHistory()
@@ -833,6 +848,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun selectBottomTab(tabId: Int) {
         if (pairedTab == tabId) return
+        currentFocus?.clearFocus()
+        WindowCompat.getInsetsController(window, binding.root).hide(WindowInsetsCompat.Type.ime())
+        binding.contentScroll.scrollTo(0, 0)
         pairedTab = tabId
         Analytics.track(
             Analytics.Event.SETTING_CHANGED,
@@ -848,7 +866,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateBottomNavSelection() {
-        val selectedIcon = ContextCompat.getColor(this, R.color.rayclip_brand)
+        val selectedIcon = ContextCompat.getColor(this, R.color.rc_on_ink)
         val unselectedIcon = ContextCompat.getColor(this, R.color.rayclip_text_dark_55)
         val textColor = ContextCompat.getColor(this, R.color.rayclip_text_dark)
         val selectedPill = ContextCompat.getDrawable(this, R.drawable.bottom_nav_selected_pill)
@@ -897,8 +915,8 @@ class MainActivity : AppCompatActivity() {
     private fun updateScreenshotModeSelection(mode: String) {
         val selectedBg = ContextCompat.getColor(this, R.color.rayclip_brand)
         val selectedText = ContextCompat.getColor(this, R.color.rayclip_on_brand)
-        val normalBg = ContextCompat.getColor(this, R.color.rayclip_surface)
-        val normalText = ContextCompat.getColor(this, R.color.rayclip_text_dark)
+        val normalBg = ContextCompat.getColor(this, R.color.rc_paper)
+        val normalText = ContextCompat.getColor(this, R.color.rc_ink_2)
         val pairs = listOf(
             binding.screenshotOff to RayClipSettings.SCREENSHOT_OFF,
             binding.screenshotOneTap to RayClipSettings.SCREENSHOT_ONE_TAP,
@@ -908,29 +926,8 @@ class MainActivity : AppCompatActivity() {
             val selected = buttonMode == mode
             button.backgroundTintList = ColorStateList.valueOf(if (selected) selectedBg else normalBg)
             button.setTextColor(if (selected) selectedText else normalText)
+            button.strokeWidth = if (selected) 0 else dp(1)
         }
-    }
-
-    private fun setConnectedStatus(peer: String) {
-        val label = if (peer.isNotBlank()) {
-            "● Connected with $peer"
-        } else {
-            "● Connected"
-        }
-        val span = SpannableString(label)
-        span.setSpan(
-            ForegroundColorSpan(ContextCompat.getColor(this, R.color.rayclip_success)),
-            0,
-            1,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        span.setSpan(
-            ForegroundColorSpan(ContextCompat.getColor(this, R.color.rayclip_header_subtle)),
-            2,
-            label.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        binding.statusText.text = span
     }
 
     private fun updateDeviceNameUi() {
@@ -954,21 +951,6 @@ class MainActivity : AppCompatActivity() {
             else null
         binding.deviceNameEditButton.isEnabled = !editingDeviceName || valid
         return valid
-    }
-
-    private fun updateBubblePrompt() {
-        val showPrompt = PairStore.isPaired(this) &&
-            pairedTab == R.id.nav_home &&
-            (!RayClipSettings.isBubbleEnabled(this) || !BubbleOverlay.canDrawOverlays(this))
-        binding.bubbleWarningText.visibility = gone(showPrompt)
-        binding.bubbleWarningText.text = getString(
-            if (!BubbleOverlay.canDrawOverlays(this)) {
-                R.string.bubble_warning_permission
-            } else {
-                R.string.bubble_warning_enable
-            }
-        )
-        if (showPrompt) startBubbleWarningAnimation() else stopBubbleWarningAnimation()
     }
 
     private fun updateBubbleSnoozedCard() {
@@ -997,6 +979,13 @@ class MainActivity : AppCompatActivity() {
     private fun renderClipboardHistory() {
         val query = binding.clipboardSearchInput.text?.toString()?.trim().orEmpty()
         val allEntries = ClipboardHistory.list(this)
+        // Keep local clips accessible before pairing without an empty second dashboard.
+        binding.homeTabContainer.visibility = gone(
+            pairedTab == R.id.nav_home && (PairStore.isPaired(this) ||
+                (uiState == UiState.CHOOSE && allEntries.isNotEmpty()))
+        )
+        binding.clearClipboardButton.visibility = gone(allEntries.isNotEmpty() && query.isBlank())
+        binding.clipboardSearchLayout.visibility = gone(allEntries.isNotEmpty() || query.isNotEmpty())
         val entries = if (query.isBlank()) {
             allEntries
         } else {
@@ -1024,11 +1013,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun clipboardHistoryRow(entry: ClipboardHistory.Entry): View {
         val card = MaterialCardView(this).apply {
-            radius = dp(18).toFloat()
+            radius = dp(20).toFloat()
             cardElevation = 0f
-            setCardBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_card))
-            strokeWidth = dp(1)
-            strokeColor = ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator)
+            strokeWidth = 0
+            setCardBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.rc_paper))
             isClickable = true
             isFocusable = true
             setOnClickListener { copyClipboardEntry(entry) }
@@ -1036,23 +1024,33 @@ class MainActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(16), dp(12), dp(16))
+            setPadding(dp(16), dp(14), dp(6), dp(14))
         }
+        val fromMac = entry.source == ClipboardHistory.SOURCE_MAC
+        row.addView(ImageView(this).apply {
+            setImageResource(if (fromMac) R.drawable.ic_lc_laptop else R.drawable.ic_lc_phone)
+            setBackgroundResource(R.drawable.bg_icon_tile)
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+        }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(12) })
         val textColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
         textColumn.addView(TextView(this).apply {
             text = entry.text
-            maxLines = 5
+            maxLines = 4
             ellipsize = TextUtils.TruncateAt.END
-            textSize = 18f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
+            textSize = 16f
+            setLineSpacing(dp(2).toFloat(), 1f)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rc_ink))
         })
         textColumn.addView(TextView(this).apply {
-            text = clipboardTime(entry.createdAtMillis)
-            setPadding(0, dp(7), 0, 0)
-            textSize = 13f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_subtle))
+            text = getString(
+                if (fromMac) R.string.clip_from_mac else R.string.clip_from_phone,
+                clipboardTime(entry.createdAtMillis)
+            )
+            setPadding(0, dp(8), 0, 0)
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rc_ink_3))
         })
         row.addView(textColumn, LinearLayout.LayoutParams(
             0,
@@ -1060,7 +1058,7 @@ class MainActivity : AppCompatActivity() {
             1f,
         ))
         row.addView(clipboardDeleteButton(entry), LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-            marginStart = dp(12)
+            marginStart = dp(4)
         })
         card.addView(row, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1070,21 +1068,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun clipboardDeleteButton(entry: ClipboardHistory.Entry): View =
-        FrameLayout(this).apply {
-            isClickable = true
-            isFocusable = true
-            background = outlinedRoundedRect(
-                fill = Color.TRANSPARENT,
-                stroke = ContextCompat.getColor(this@MainActivity, R.color.rayclip_separator),
-                radiusDp = 14
-            )
+        ImageView(this).apply {
+            setImageResource(R.drawable.ic_lc_trash)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rc_ink_3))
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            val attrs = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
+            background = attrs.getDrawable(0)
+            attrs.recycle()
             contentDescription = getString(R.string.clipboard_history_delete)
             setOnClickListener { ClipboardHistory.delete(this@MainActivity, entry.id) }
-            addView(ImageView(this@MainActivity).apply {
-                setImageResource(R.drawable.ic_trash_24)
-                imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rayclip_error))
-                scaleType = ImageView.ScaleType.CENTER
-            }, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
         }
 
     private fun copyClipboardEntry(entry: ClipboardHistory.Entry) {
@@ -1136,7 +1129,7 @@ class MainActivity : AppCompatActivity() {
         val entries = ReceivedFileHistory.list(this)
         binding.historyList.removeAllViews()
         binding.emptyHistoryText.visibility = gone(entries.isEmpty())
-        binding.deleteHistoryButton.isEnabled = entries.isNotEmpty()
+        binding.deleteHistoryButton.visibility = gone(entries.isNotEmpty())
         entries.forEach { entry ->
             binding.historyList.addView(historyRow(entry))
         }
@@ -1146,53 +1139,57 @@ class MainActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(84)
-            setPadding(0, dp(8), 0, dp(8))
+            minimumHeight = dp(72)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             isClickable = true
             isFocusable = true
+            val attrs = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+            background = attrs.getDrawable(0)
+            attrs.recycle()
             setOnClickListener { openHistoryEntry(entry) }
         }
 
         val badge = TextView(this).apply {
             gravity = Gravity.CENTER
             text = fileBadge(entry.name, entry.mimeType)
-            textSize = 13f
+            textSize = 11f
+            letterSpacing = 0.04f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_on_brand))
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rc_on_ink))
             background = roundedRect(
-                fill = ContextCompat.getColor(this@MainActivity, R.color.rayclip_brand),
-                radiusDp = 14,
+                fill = ContextCompat.getColor(this@MainActivity, R.color.rc_ink),
+                radiusDp = 12,
             )
         }
-        row.addView(badge, LinearLayout.LayoutParams(dp(58), dp(58)))
+        row.addView(badge, LinearLayout.LayoutParams(dp(44), dp(44)))
 
         val textColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), 0, dp(10), 0)
+            setPadding(dp(14), 0, dp(8), 0)
         }
         row.addView(textColumn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         textColumn.addView(TextView(this).apply {
             text = entry.name
             maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            textSize = 18f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_text))
+            ellipsize = TextUtils.TruncateAt.MIDDLE
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rc_ink))
         })
         textColumn.addView(TextView(this).apply {
             text = historySubtitle(entry)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            textSize = 14f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_header_subtle))
+            textSize = 13f
+            setPadding(0, dp(2), 0, 0)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rc_ink_3))
         })
 
-        row.addView(TextView(this).apply {
-            text = "\u22EE"
-            gravity = Gravity.CENTER
-            textSize = 26f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rayclip_text_dark))
-        }, LinearLayout.LayoutParams(dp(32), ViewGroup.LayoutParams.MATCH_PARENT))
+        row.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_lc_chevron_right)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.rc_ink_3))
+        }, LinearLayout.LayoutParams(dp(20), dp(20)))
 
         return row
     }
@@ -1206,7 +1203,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             getString(R.string.files_history_unknown_size)
         }
-        return "$date   $time   $size"
+        return "$date · $time · $size"
     }
 
     private fun fileBadge(name: String, mimeType: String): String {
@@ -1255,37 +1252,6 @@ class MainActivity : AppCompatActivity() {
             setColor(fill)
             cornerRadius = dp(radiusDp).toFloat()
         }
-
-    private fun outlinedRoundedRect(fill: Int, stroke: Int, radiusDp: Int): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(fill)
-            cornerRadius = dp(radiusDp).toFloat()
-            setStroke(dp(1), stroke)
-        }
-
-    private fun startBubbleWarningAnimation() {
-        if (bubbleWarningAnimator?.isRunning == true) return
-        val normal = ContextCompat.getColor(this, R.color.rayclip_separator)
-        val warning = ContextCompat.getColor(this, R.color.rayclip_error)
-        binding.bubbleSettingsCard.strokeWidth = dp(2)
-        binding.bubbleSettingsCard.setStrokeColor(warning)
-        bubbleWarningAnimator = ValueAnimator.ofArgb(warning, normal).apply {
-            duration = 780L
-            repeatMode = ValueAnimator.REVERSE
-            repeatCount = ValueAnimator.INFINITE
-            addUpdateListener { animator ->
-                binding.bubbleSettingsCard.setStrokeColor(animator.animatedValue as Int)
-            }
-            start()
-        }
-    }
-
-    private fun stopBubbleWarningAnimation() {
-        bubbleWarningAnimator?.cancel()
-        bubbleWarningAnimator = null
-        binding.bubbleSettingsCard.strokeWidth = dp(1)
-        binding.bubbleSettingsCard.setStrokeColor(ContextCompat.getColor(this, R.color.rayclip_separator))
-    }
 
     private fun onDeviceNameEditSave() {
         if (!editingDeviceName) {
@@ -1354,6 +1320,32 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
+    private fun openGetMac(from: String) {
+        Analytics.track(Analytics.Event.SETTING_CHANGED, mapOf("setting" to "get_mac_clicked", "from" to from))
+        openUrl(getString(R.string.get_mac_url))
+    }
+
+    private fun openPlayStoreListing() {
+        Analytics.track(Analytics.Event.SETTING_CHANGED, mapOf("setting" to "rate_clicked"))
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$PLAY_PACKAGE"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+        runCatching { startActivity(market) }
+            .onFailure { openUrl("https://play.google.com/store/apps/details?id=$PLAY_PACKAGE") }
+    }
+
+    private fun shareApp() {
+        Analytics.track(Analytics.Event.SETTING_CHANGED, mapOf("setting" to "share_clicked"))
+        val send = Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app_text))
+        runCatching { startActivity(Intent.createChooser(send, getString(R.string.share_app))) }
+    }
+
+    private fun openUrl(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            .onFailure { toast(getString(R.string.link_open_failed)) }
+    }
+
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
@@ -1380,9 +1372,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** Play listing id; fixed so the debug build also opens the real store page. */
+        private const val PLAY_PACKAGE = "com.rayclip.app"
         private const val OVERLAY_PERMISSION_WATCH_TIMEOUT_MS = 90_000L
         private const val BOTTOM_NAV_HORIZONTAL_PADDING_DP = 28
-        private const val BOTTOM_NAV_TOP_PADDING_DP = 2
-        private const val BOTTOM_NAV_BASE_BOTTOM_PADDING_DP = 6
+        private const val BOTTOM_NAV_TOP_PADDING_DP = 8
+        private const val BOTTOM_NAV_BASE_BOTTOM_PADDING_DP = 8
     }
 }

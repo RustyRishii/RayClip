@@ -57,7 +57,7 @@ class BubbleView(context: Context) : View(context) {
     private val ringRect = RectF()
     private val glyphPath = Path()
     private val icon: Drawable? =
-        ContextCompat.getDrawable(context, android.R.drawable.ic_menu_send)?.mutate()?.apply {
+        ContextCompat.getDrawable(context, R.drawable.ic_lc_send)?.mutate()?.apply {
             setTint(iconColor)
         }
 

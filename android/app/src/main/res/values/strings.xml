@@ -7,27 +7,23 @@
     <string name="share_files_label">Rayclip</string>
     <string name="bubble_desc">Send clipboard to Rayclip</string>
 
-    <string name="hint_device_name">This device\'s name (e.g. Pixel 8)</string>
     <string name="btn_edit">Edit</string>
     <string name="btn_save">Save</string>
     <string name="device_name_limit_warning">Device name must be 20 characters or less.</string>
 
     <!-- Status line -->
     <string name="status_not_paired">Not paired yet.</string>
-    <string name="status_paired_with">Paired with %1$s.</string>
-    <string name="status_paired">Paired. Clipboard syncing.</string>
-    <string name="status_stopped">Sync is stopped.</string>
 
     <!-- Pairing: choose -->
-    <string name="pair_intro">Link this phone with your Mac to sync your clipboard. Scan the QR for quickest setup, or use a 6-digit code.</string>
-    <string name="btn_scan_qr">Scan QR to pair</string>
+    <string name="pair_intro">Open Rayclip on your Mac, then scan the QR code on its screen.</string>
+    <string name="btn_scan_qr">Scan QR code</string>
     <string name="btn_show_code">Show pairing QR</string>
-    <string name="btn_enter_code">Enter a code from my Mac</string>
-    <string name="section_device_name">Device name</string>
+    <string name="btn_enter_code">Enter code instead</string>
+    <string name="section_device_name">Phone name</string>
     <string name="title_pair_phone">Pair with your Mac</string>
 
     <!-- Pairing: showing a code -->
-    <string name="show_code_help">On your Mac, open Rayclip and scan this QR. You can still use the code below.</string>
+    <string name="show_code_help">On your Mac, open Rayclip and scan this code.</string>
     <string name="qr_code_content_desc">Pairing QR code</string>
     <string name="waiting_for_peer">Waiting for your Mac… (expires in 2 min)</string>
     <string name="btn_cancel">Cancel</string>
@@ -41,19 +37,18 @@
 
     <!-- Paired -->
     <string name="btn_unpair">Unpair this device</string>
-    <string name="title_send">Send a clip</string>
-    <string name="btn_send_clipboard_now">Send to Mac</string>
+    <string name="btn_send_clipboard_now">Send clipboard to Mac</string>
+    <string name="clip_from_phone">Phone  ·  %1$s</string>
+    <string name="clip_from_mac">Mac  ·  %1$s</string>
+    <string name="paired_device">Paired · %1$s</string>
     <string name="btn_clear_clipboard">Clear all</string>
     <string name="clear_clipboard_title">Clear clipboard?</string>
     <string name="clear_clipboard_body">This removes the current Android clipboard and RayClip clipboard history on this phone.</string>
     <string name="clear_clipboard_confirm">Clear</string>
     <string name="clear_clipboard_done">Clipboard cleared</string>
-    <string name="send_ways_title">Other ways to send</string>
-    <string name="clipboard_auto_paste_hint">Text clipboards are copied automatically. Just paste on your devices.</string>
-    <string name="send_help">Show a small button over other apps for one-tap sends. Drag it to the bottom or long-press it to snooze.</string>
+    <string name="send_help">Tap to send from any app. Hold to snooze.</string>
     <string name="btn_enable_overlay">Floating button (Display over other apps)</string>
     <string name="snooze_duration_title">Snooze duration</string>
-    <string name="chevron_right" translatable="false">&#8250;</string>
     <string name="snooze_duration_dialog_title">Snooze the floating button for</string>
     <string name="snooze_until_resumed">Until I bring it back</string>
     <plurals name="snooze_minutes">
@@ -84,29 +79,25 @@
     <string name="bubble_warning_permission">Allow Display over other apps so Rayclip can show the floating button.</string>
     <string name="bubble_permission_opening">Allow Display over other apps to enable the floating button</string>
     <string name="bubble_enabled_toast">Floating button enabled</string>
-    <string name="clipboard_history_title">Clipboard history</string>
+    <string name="clipboard_history_title">Recent clips</string>
     <string name="clipboard_search_hint">Search copied text</string>
-    <string name="clipboard_history_empty">No clips from the last 10 days.</string>
+    <string name="clipboard_history_empty">Things you copy will show up here for 10 days.</string>
     <string name="clipboard_history_no_results">No matching clips.</string>
-    <string name="clipboard_history_copy">Copy</string>
     <string name="clipboard_history_delete">Delete</string>
     <string name="clipboard_history_copied">Copied to clipboard</string>
-    <string name="btn_ignore_battery">Disable battery optimization</string>
+    <string name="btn_ignore_battery">Keep Rayclip running</string>
     <string name="btn_start">Start sync</string>
-    <string name="btn_stop">Stop sync</string>
     <string name="nav_home">Home</string>
     <string name="nav_folders">Files</string>
     <string name="nav_settings">Settings</string>
-    <string name="title_files">Files</string>
-    <string name="files_history_title">History</string>
-    <string name="files_stored_hint">All files are stored in Downloads/Rayclip.</string>
+    <string name="files_history_title">Received</string>
+    <string name="files_stored_hint">Saved in Downloads/Rayclip</string>
     <string name="files_open_folder">Open folder</string>
-    <string name="files_delete_history">Delete history</string>
-    <string name="files_history_empty">Files received from your Mac will appear here.</string>
+    <string name="files_delete_history">Clear history</string>
+    <string name="files_history_empty">Files from your Mac will appear here.\nTo send a file, tap Share in another app and choose Rayclip.</string>
     <string name="files_history_cleared">History deleted</string>
     <string name="files_history_unknown_size">Unknown size</string>
     <string name="files_open_failed">Couldn\'t open Downloads</string>
-    <string name="title_settings">Settings</string>
     <string name="unpair_confirm_title">Unpair this device?</string>
     <string name="unpair_confirm_body">Rayclip will stop syncing with your Mac.</string>
     <string name="unpair_confirm_action">Unpair</string>
@@ -129,7 +120,6 @@
     <string name="toast_snoozed">Floating button snoozed for %1$s</string>
     <string name="toast_snoozed_indefinite">Floating button snoozed until you bring it back</string>
     <string name="bubble_snooze_target">Snooze</string>
-    <string name="toast_unpaired">Device unpaired</string>
     <string name="files_toast_none">No files to send</string>
     <string name="files_toast_same_wifi">Keep both devices on Wi-Fi</string>
     <string name="files_toast_failed">File send failed</string>
@@ -163,11 +153,11 @@
     <string name="notif_file_failed">Send failed</string>
 
     <!-- Screenshot sync -->
-    <string name="title_screenshots">Screenshot sync</string>
-    <string name="screenshots_help">Automatically send new screenshots to your Mac, or ask before each send.</string>
+    <string name="title_screenshots">Screenshots</string>
+    <string name="screenshots_help">Send new screenshots to your Mac.</string>
     <string name="screenshot_mode_off">Off</string>
-    <string name="screenshot_mode_one_tap">Ask each time</string>
-    <string name="screenshot_mode_auto">Send automatically</string>
+    <string name="screenshot_mode_one_tap">Ask me</string>
+    <string name="screenshot_mode_auto">Always</string>
     <string name="shot_channel">Screenshot sync</string>
     <string name="shot_prompt_title">New screenshot</string>
     <string name="shot_prompt_body">Send it to your Mac?</string>
@@ -182,12 +172,12 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_get_started">Get started</string>
-    <string name="onb1_title">Your clipboard, everywhere</string>
-    <string name="onb1_body">Copy on your phone, paste on your Mac — and the other way around. No iCloud, no account.</string>
-    <string name="onb2_title">Why the floating button?</string>
-    <string name="onb2_body">Android asks for Display over other apps so Rayclip can show a small send button above apps like WhatsApp, Photos, and Chrome. It only sends when you tap it; it does not read your screen.</string>
-    <string name="onb3_title">Encrypted, and private</string>
-    <string name="onb3_body">Every clip is end-to-end encrypted — only your paired devices can read it. Send text with one tap, and screenshots too.</string>
+    <string name="onb1_title">Copy here.\nPaste there.</string>
+    <string name="onb1_body">Copy text on your phone, tap Send, then paste on your Mac. Text from your Mac arrives automatically.</string>
+    <string name="onb2_title">One tap from any app</string>
+    <string name="onb2_body">Use the floating button or the Send to Mac tile in Quick Settings. You choose when to send.</string>
+    <string name="onb3_title">Private by design</string>
+    <string name="onb3_body">Everything is end-to-end encrypted. Only your phone and your Mac can read it.</string>
 
     <!-- Why permissions -->
     <string name="title_why_permissions">Why these permissions?</string>
@@ -221,7 +211,7 @@
     <string name="shortcut_send_short">Send clip</string>
     <string name="shortcut_send_long">Send clipboard to Mac</string>
     <string name="quick_send_title">Quick send</string>
-    <string name="quick_send_body">Send your clipboard without the floating button: add the \"Send to Mac\" tile to Quick Settings, or long-press the Rayclip app icon and choose \"Send clip\".</string>
+    <string name="quick_send_body">Send without the floating button: use the \"Send to Mac\" Quick Settings tile, or long-press the app icon.</string>
     <string name="quick_send_manual_tile">To add the tile, pull down Quick Settings, tap the edit (pencil) button, and drag \"Send to Mac\" into your tiles.</string>
     <string name="btn_add_tile">Add Quick Settings tile</string>
     <string name="tile_added">Tile added to Quick Settings</string>
@@ -238,4 +228,25 @@
     <string name="tile_dialog_empty_body">Copy some text first, then tap the tile again.</string>
     <string name="tile_dialog_close">Close</string>
     <string name="tile_dialog_retry">Retry</string>
+
+    <!-- Redesign -->
+    <string name="how_title">After pairing</string>
+    <string name="how_step_1">Copy text on your phone.</string>
+    <string name="how_step_2">Tap Send clipboard to Mac.</string>
+    <string name="how_step_3">Press ⌘V on your Mac to paste.</string>
+    <string name="get_mac_title">Get Rayclip for Mac</string>
+    <string name="get_mac_body">Need the Mac app? Download it from rayclip.app</string>
+    <string name="get_mac_row_title">Rayclip for Mac</string>
+    <string name="get_mac_row_body">Set it up on another Mac</string>
+    <string name="get_mac_url" translatable="false">https://rayclip.app/?utm_source=android_app&amp;utm_medium=app&amp;utm_campaign=get_mac</string>
+    <string name="rate_app">Rate Rayclip</string>
+    <string name="share_app">Tell a friend</string>
+    <string name="share_app_text">I use Rayclip to copy and paste between my Android phone and my Mac. Try it: https://rayclip.app</string>
+    <string name="bubble_title">Floating button</string>
+    <string name="section_this_phone">This phone</string>
+    <string name="battery_row_body">Reduce delays while your phone is idle</string>
+    <string name="version_label">Rayclip %1$s</string>
+    <string name="status_connected">Connected to %1$s</string>
+    <string name="status_connected_plain">Connected</string>
+    <string name="link_open_failed">Couldn\'t open the link</string>
 </resources>

@@ -1,16 +1,16 @@
-# Graph Report - RayClip  (2026-11-30)
+# Graph Report - RayClip  (2026-12-13)
 
 ## Corpus Check
-- 217 files · ~386,624 words
+- 217 files · ~383,953 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2123 nodes · 4737 edges · 180 communities (154 shown, 26 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 46 edges (avg confidence: 0.8)
+- 2120 nodes · 4736 edges · 182 communities (156 shown, 26 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 49 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `80fd5b64`
+- Built from commit: `e62e4ce8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -84,6 +84,7 @@
 - [[_COMMUNITY_Community 70|Community 70]]
 - [[_COMMUNITY_Community 71|Community 71]]
 - [[_COMMUNITY_Community 72|Community 72]]
+- [[_COMMUNITY_Community 73|Community 73]]
 - [[_COMMUNITY_Community 74|Community 74]]
 - [[_COMMUNITY_Community 75|Community 75]]
 - [[_COMMUNITY_Community 76|Community 76]]
@@ -128,13 +129,15 @@
 - [[_COMMUNITY_Community 174|Community 174]]
 - [[_COMMUNITY_Community 175|Community 175]]
 - [[_COMMUNITY_Community 176|Community 176]]
+- [[_COMMUNITY_Community 177|Community 177]]
 - [[_COMMUNITY_Community 178|Community 178]]
 - [[_COMMUNITY_Community 179|Community 179]]
+- [[_COMMUNITY_Community 180|Community 180]]
 - [[_COMMUNITY_Community 181|Community 181]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `LocalFileTransferManager` - 108 edges
-2. `MainActivity` - 83 edges
+2. `MainActivity` - 81 edges
 3. `SyncManager` - 74 edges
 4. `NotchController` - 69 edges
 5. `LocalFileTransfer` - 63 edges
@@ -159,23 +162,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (180 total, 26 thin omitted)
+## Communities (182 total, 26 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
-Nodes (34): Codable, DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int (+26 more)
+Nodes (32): DispatchSourceTimer, FileHandle, LocalPayload, Bool, Data, Double, Int, Int64 (+24 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.07
 Nodes (35): Boolean, ByteArray, Int, Intent, JSONObject, List, Long, Pairing (+27 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.12
-Nodes (7): DispatchWorkItem, DownloadItem, NSImage, TimeInterval, NotchPanel, NSSound, NotchController
+Cohesion: 0.11
+Nodes (5): DownloadItem, NSImage, NotchPanel, NSSound, NotchController
 
 ### Community 3 - "Community 3"
 Cohesion: 0.06
-Nodes (28): Any, Bool, Data, Date, Int, Int64, NSImage, Pairing (+20 more)
+Nodes (29): Codable, Any, Bool, Data, Date, Int, Int64, NSImage (+21 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.09
@@ -191,7 +194,7 @@ Nodes (52): authorizeRoom(), base64url(), bearerEquals(), bearerToken(), broadca
 
 ### Community 7 - "Community 7"
 Cohesion: 0.06
-Nodes (19): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, Long, RayClipApi, Runnable (+11 more)
+Nodes (18): ActivityMainBinding, Boolean, Bundle, ClipboardManager, Int, Long, RayClipApi, Runnable (+10 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.12
@@ -234,8 +237,8 @@ Cohesion: 0.18
 Nodes (8): Canvas, Float, Int, ValueAnimator, BubbleView, Result, State, Drawable
 
 ### Community 19 - "Community 19"
-Cohesion: 0.14
-Nodes (14): AnyTransition, ButtonStyle, Bool, Content, DispatchWorkItem, String, Void, NotchController (+6 more)
+Cohesion: 0.23
+Nodes (6): AnyTransition, DispatchWorkItem, String, NotchController, NSHapticFeedbackManager, NotchView
 
 ### Community 20 - "Community 20"
 Cohesion: 0.07
@@ -254,8 +257,8 @@ Cohesion: 0.21
 Nodes (5): RayClipApi, String, Listener, RayClipSseClient, HttpURLConnection
 
 ### Community 24 - "Community 24"
-Cohesion: 0.19
-Nodes (15): Configuration, Color, DownloadItem, Int, NSImage, TimeInterval, AndroidPhoneGlyph, BatteryAlertPill (+7 more)
+Cohesion: 0.12
+Nodes (23): ButtonStyle, Configuration, Bool, Color, Content, DownloadItem, Int, NSImage (+15 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.15
@@ -282,8 +285,8 @@ Cohesion: 0.18
 Nodes (10): description, engines, node, name, private, scripts, check, start (+2 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.17
-Nodes (10): Identifiable, BatteryAlertPresentation, notch, pill, HomeContent, screenshot, String, Tab (+2 more)
+Cohesion: 0.15
+Nodes (11): Identifiable, BatteryAlertPresentation, notch, pill, HomeContent, screenshot, String, Tab (+3 more)
 
 ### Community 33 - "Community 33"
 Cohesion: 0.33
@@ -385,21 +388,25 @@ Nodes (3): For /graphify explain, For /graphify path, graphify reference: query,
 Cohesion: 0.50
 Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphify reference: incremental update and cluster-only
 
+### Community 73 - "Community 73"
+Cohesion: 0.38
+Nodes (3): DispatchWorkItem, TimeInterval, Banner
+
 ### Community 78 - "Community 78"
 Cohesion: 0.47
 Nodes (4): Bool, Int, MacBatteryMonitor, Status
 
 ### Community 79 - "Community 79"
-Cohesion: 0.16
-Nodes (8): Bool, CGFloat, NSRect, NotchView, NSCoder, NSEvent, NSPanel, NotchPanel
+Cohesion: 0.17
+Nodes (7): Bool, NSRect, NotchView, NSCoder, NSEvent, NSPanel, NotchPanel
 
 ### Community 80 - "Community 80"
-Cohesion: 0.22
-Nodes (7): CGSize, URL, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard, NotchDropHostingView
+Cohesion: 0.19
+Nodes (8): CGFloat, CGSize, URL, NSDraggingInfo, NSDragOperation, NSHostingView, NSPasteboard, NotchDropHostingView
 
 ### Community 81 - "Community 81"
-Cohesion: 0.21
-Nodes (9): Equatable, Int, String, UUID, Banner, BatteryPill, Tone, charging (+1 more)
+Cohesion: 0.24
+Nodes (8): Equatable, Int, String, UUID, BatteryPill, Tone, charging, low
 
 ### Community 82 - "Community 82"
 Cohesion: 0.19
@@ -474,16 +481,16 @@ Cohesion: 0.23
 Nodes (7): Any, Context, Int, String, Analytics, Event, Map
 
 ### Community 165 - "Community 165"
-Cohesion: 0.09
-Nodes (37): CAM, camAt(), FLY, key(), KF, LAP, LID_TEXT, lidAngle() (+29 more)
+Cohesion: 0.12
+Nodes (21): CAM, camAt(), FLY, key(), KF, LAP, LID_TEXT, lidAngle() (+13 more)
 
 ### Community 166 - "Community 166"
-Cohesion: 0.09
-Nodes (27): CameraSection(), ScreenRest(), CipherInner(), CipherSection(), DOTS, FONT5x7, ORDER, Rain() (+19 more)
+Cohesion: 0.11
+Nodes (17): ScreenRest(), DOTS, FONT5x7, ORDER, Rain(), STATS, TARGET, clamp01() (+9 more)
 
 ### Community 167 - "Community 167"
-Cohesion: 0.16
-Nodes (23): phonePose(), clipGroupTransform(), clipToScreen(), dash(), EX, hit(), lerp(), BlurWhen() (+15 more)
+Cohesion: 0.17
+Nodes (24): phonePose(), CipherInner(), clipGroupTransform(), ClipMap, clipToScreen(), dash(), hit(), lerp() (+16 more)
 
 ### Community 168 - "Community 168"
 Cohesion: 0.24
@@ -498,16 +505,16 @@ Cohesion: 0.09
 Nodes (14): QR, AppHeader(), Arc(), BottomNav(), ClipChip(), Head(), HistoryRow(), MacTop() (+6 more)
 
 ### Community 172 - "Community 172"
-Cohesion: 0.08
-Nodes (27): C, CAM, camAt(), edgeL, edgeR, FLY, key(), KF (+19 more)
+Cohesion: 0.09
+Nodes (33): lidToWorld(), phoneToWorld(), project(), rotX(), rotY(), CAM, camAt(), edgeL (+25 more)
 
 ### Community 173 - "Community 173"
 Cohesion: 0.09
-Nodes (18): AppIcon(), NOTCH_REST, CipherSection(), CODE, DOTS, FONT5x7, ORDER, Rain() (+10 more)
+Nodes (19): glyph(), AppIcon(), NOTCH_REST, CipherSection(), CODE, DOTS, FONT5x7, ORDER (+11 more)
 
 ### Community 174 - "Community 174"
-Cohesion: 0.24
-Nodes (14): Montage(), morph(), PhoneBody(), HUD(), physics(), tb(), lidAngle(), LidScreen() (+6 more)
+Cohesion: 0.21
+Nodes (14): bf(), Cam, cl, Grain(), HUD(), leadIn(), Letters(), rad() (+6 more)
 
 ### Community 175 - "Community 175"
 Cohesion: 0.28
@@ -517,12 +524,20 @@ Nodes (6): Boolean, Context, Int, Long, String, BubbleSnooze
 Cohesion: 0.15
 Nodes (8): Backdrop(), cl, ClipCard(), Mac(), Mono(), P, Phone(), Words()
 
+### Community 177 - "Community 177"
+Cohesion: 0.20
+Nodes (9): EX, ROWS, C, E, LINE_END, Annot(), ROWS, Type() (+1 more)
+
 ### Community 179 - "Community 179"
 Cohesion: 0.17
 Nodes (10): Int, Intent, Pairing, String, Outcome, SendClipTileService, ClipboardTextSender, Dialog (+2 more)
 
+### Community 180 - "Community 180"
+Cohesion: 0.31
+Nodes (9): CameraSection(), CipherSection(), useBeat(), GridSection(), CUTS, Open(), ResolveSection(), Type() (+1 more)
+
 ## Knowledge Gaps
-- **486 isolated node(s):** `@opencode-ai/plugin`, `COMMANDS`, `COMMANDS`, `fs`, `path` (+481 more)
+- **485 isolated node(s):** `@opencode-ai/plugin`, `COMMANDS`, `COMMANDS`, `fs`, `path` (+480 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -532,14 +547,14 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `NotchController` connect `Community 2` to `Community 32`, `Community 73`, `Community 79`, `Community 80`, `Community 81`, `Community 20`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Why does `LocalFileTransferManager` connect `Community 0` to `Community 20`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Why does `Task` connect `Community 3` to `Community 0`, `Community 16`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **What connects `@opencode-ai/plugin`, `COMMANDS`, `COMMANDS` to the rest of the system?**
-  _486 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _485 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.06964818127608825 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07148129921259842 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.07363253856942496 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10804597701149425 - nodes in this community are weakly interconnected._

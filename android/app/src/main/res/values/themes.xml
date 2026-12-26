@@ -1,22 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.Rayclip" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/rayclip_brand</item>
-        <item name="colorOnPrimary">@color/rayclip_on_brand</item>
-        <item name="colorPrimaryContainer">@color/rayclip_brand_tint</item>
-        <item name="colorOnPrimaryContainer">@color/rayclip_deep</item>
+    <!-- Always light: the brand is black ink on white paper. -->
+    <style name="Theme.Rayclip" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/rc_ink</item>
+        <item name="colorOnPrimary">@color/rc_on_ink</item>
+        <item name="colorPrimaryContainer">@color/rc_fill</item>
+        <item name="colorOnPrimaryContainer">@color/rc_ink</item>
+        <item name="colorSecondary">@color/rc_ink</item>
+        <item name="colorOnSecondary">@color/rc_on_ink</item>
+        <item name="colorSecondaryContainer">@color/rc_fill</item>
+        <item name="colorOnSecondaryContainer">@color/rc_ink</item>
+        <item name="colorTertiary">@color/rc_ink</item>
+        <item name="colorOnTertiary">@color/rc_on_ink</item>
+        <item name="colorSurface">@color/rc_paper</item>
+        <item name="colorOnSurface">@color/rc_ink</item>
+        <item name="colorOnSurfaceVariant">@color/rc_ink_2</item>
+        <item name="colorSurfaceContainer">@color/rc_paper</item>
+        <item name="colorSurfaceContainerHigh">@color/rc_paper</item>
+        <item name="colorOutline">@color/rc_ink_3</item>
+        <item name="colorOutlineVariant">@color/rc_hairline</item>
+        <item name="colorError">@color/rayclip_error</item>
+        <item name="android:colorBackground">@color/rc_canvas</item>
+        <item name="android:windowBackground">@color/rc_canvas</item>
 
-        <item name="colorSecondary">@color/rayclip_brand</item>
-        <item name="colorOnSecondary">@color/rayclip_on_brand</item>
-        <item name="colorSecondaryContainer">@color/rayclip_brand_tint</item>
-        <item name="colorOnSecondaryContainer">@color/rayclip_deep</item>
+        <item name="materialButtonStyle">@style/Widget.Rayclip.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.Rayclip.Card</item>
+        <item name="materialSwitchStyle">@style/Widget.Rayclip.Switch</item>
+        <item name="sliderStyle">@style/Widget.Rayclip.Slider</item>
+        <item name="textInputStyle">@style/Widget.Rayclip.TextField</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Rayclip.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Rayclip.Dialog</item>
 
-        <item name="colorTertiary">@color/rayclip_brand_tint</item>
-        <item name="colorOnTertiary">@color/rayclip_deep</item>
-        <item name="colorOutline">@color/rayclip_brand_secondary</item>
-        <item name="android:statusBarColor">@color/rayclip_surface</item>
+        <item name="android:statusBarColor">@color/rc_canvas</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/rayclip_surface</item>
+        <item name="android:navigationBarColor">@color/rc_paper</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/rayclip_scrim</item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@mipmap/ic_launcher</item>

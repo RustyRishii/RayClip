@@ -4,7 +4,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.graphics.drawable.GradientDrawable
 import android.widget.ImageView
+import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
@@ -24,9 +27,9 @@ class OnboardingActivity : AppCompatActivity() {
     private data class Page(val icon: Int, val title: Int, val body: Int)
 
     private val pages = listOf(
-        Page(android.R.drawable.ic_menu_share, R.string.onb1_title, R.string.onb1_body),
-        Page(android.R.drawable.ic_menu_send, R.string.onb2_title, R.string.onb2_body),
-        Page(android.R.drawable.ic_lock_lock, R.string.onb3_title, R.string.onb3_body),
+        Page(R.drawable.art_transfer, R.string.onb1_title, R.string.onb1_body),
+        Page(R.drawable.art_send, R.string.onb2_title, R.string.onb2_body),
+        Page(R.drawable.art_lock, R.string.onb3_title, R.string.onb3_body),
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,14 +76,15 @@ class OnboardingActivity : AppCompatActivity() {
     private val dotViews = mutableListOf<View>()
 
     private fun buildDots() {
-        val size = dp(8)
-        val margin = dp(4)
         pages.indices.forEach { _ ->
             val dot = View(this).apply {
-                layoutParams = ViewGroup.MarginLayoutParams(size, size).also {
-                    it.marginStart = margin; it.marginEnd = margin
+                layoutParams = LinearLayout.LayoutParams(dp(8), dp(8)).also {
+                    it.marginStart = dp(3); it.marginEnd = dp(3)
                 }
-                background = ContextCompatDot()
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(4).toFloat()
+                    setColor(ContextCompat.getColor(this@OnboardingActivity, R.color.rc_ink))
+                }
             }
             dotViews.add(dot)
             binding.dots.addView(dot)
@@ -88,20 +92,14 @@ class OnboardingActivity : AppCompatActivity() {
         updateDots(0)
     }
 
+    /** Active page is a wide pill; the rest are faint dots. */
     private fun updateDots(selected: Int) {
         dotViews.forEachIndexed { i, v ->
-            v.alpha = if (i == selected) 1f else 0.3f
+            val active = i == selected
+            v.alpha = if (active) 1f else 0.2f
+            v.layoutParams = v.layoutParams.apply { width = dp(if (active) 24 else 8) }
         }
     }
-
-    private fun ContextCompatDot() =
-        android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
-            val color = com.google.android.material.color.MaterialColors.getColor(
-                binding.root, com.google.android.material.R.attr.colorPrimary
-            )
-            setColor(color)
-        }
 
     private fun dp(v: Int): Int =
         (v * resources.displayMetrics.density).toInt()

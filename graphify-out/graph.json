@@ -1252,7 +1252,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "mainvid_camera_lidtoworld",
-      "community": 165,
+      "community": 172,
       "norm_label": "lidtoworld()"
     },
     {
@@ -1272,7 +1272,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "mainvid_camera_phonetoworld",
-      "community": 165,
+      "community": 172,
       "norm_label": "phonetoworld()"
     },
     {
@@ -1332,7 +1332,7 @@
       "source_location": "L112",
       "_origin": "ast",
       "id": "mainvid_camera_phonebody",
-      "community": 174,
+      "community": 165,
       "norm_label": "phonebody()"
     },
     {
@@ -1382,7 +1382,7 @@
       "source_location": "L298",
       "_origin": "ast",
       "id": "mainvid_camera_morph",
-      "community": 174,
+      "community": 165,
       "norm_label": "morph()"
     },
     {
@@ -1402,7 +1402,7 @@
       "source_location": "L339",
       "_origin": "ast",
       "id": "mainvid_camera_montage",
-      "community": 174,
+      "community": 165,
       "norm_label": "montage()"
     },
     {
@@ -1412,7 +1412,7 @@
       "source_location": "L405",
       "_origin": "ast",
       "id": "mainvid_camera_camerasection",
-      "community": 166,
+      "community": 180,
       "norm_label": "camerasection()"
     },
     {
@@ -1512,7 +1512,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "mainvid_cipher_cipherinner",
-      "community": 166,
+      "community": 167,
       "norm_label": "cipherinner()"
     },
     {
@@ -1522,7 +1522,7 @@
       "source_location": "L215",
       "_origin": "ast",
       "id": "mainvid_cipher_ciphersection",
-      "community": 166,
+      "community": 180,
       "norm_label": "ciphersection()"
     },
     {
@@ -1652,7 +1652,7 @@
       "source_location": "L220",
       "_origin": "ast",
       "id": "mainvid_grid_gridsection",
-      "community": 166,
+      "community": 180,
       "norm_label": "gridsection()"
     },
     {
@@ -1662,7 +1662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "mainvid_mainvid",
-      "community": 166,
+      "community": 180,
       "norm_label": "mainvid.tsx"
     },
     {
@@ -1672,7 +1672,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "mainvid_mainvid_cuts",
-      "community": 166,
+      "community": 180,
       "norm_label": "cuts"
     },
     {
@@ -1762,7 +1762,7 @@
       "source_location": "L117",
       "_origin": "ast",
       "id": "mainvid_open_open",
-      "community": 166,
+      "community": 180,
       "norm_label": "open()"
     },
     {
@@ -1792,7 +1792,7 @@
       "source_location": "L129",
       "_origin": "ast",
       "id": "mainvid_resolve_resolvesection",
-      "community": 166,
+      "community": 180,
       "norm_label": "resolvesection()"
     },
     {
@@ -1802,7 +1802,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "mainvid_type",
-      "community": 167,
+      "community": 177,
       "norm_label": "type.tsx"
     },
     {
@@ -1812,7 +1812,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "mainvid_type_annot",
-      "community": 167,
+      "community": 177,
       "norm_label": "annot()"
     },
     {
@@ -1822,7 +1822,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "mainvid_type_rows",
-      "community": 167,
+      "community": 177,
       "norm_label": "rows"
     },
     {
@@ -1842,7 +1842,7 @@
       "source_location": "L173",
       "_origin": "ast",
       "id": "mainvid_type_type",
-      "community": 166,
+      "community": 180,
       "norm_label": "type()"
     },
     {
@@ -1852,7 +1852,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "mainvid_core",
-      "community": 165,
+      "community": 174,
       "norm_label": "core.tsx"
     },
     {
@@ -1862,7 +1862,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "mainvid_core_bf",
-      "community": 165,
+      "community": 174,
       "norm_label": "bf()"
     },
     {
@@ -1872,7 +1872,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "mainvid_core_cl",
-      "community": 165,
+      "community": 174,
       "norm_label": "cl"
     },
     {
@@ -1882,7 +1882,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "mainvid_core_usebeat",
-      "community": 166,
+      "community": 180,
       "norm_label": "usebeat()"
     },
     {
@@ -1892,7 +1892,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "mainvid_core_tb",
-      "community": 174,
+      "community": 167,
       "norm_label": "tb()"
     },
     {
@@ -1912,7 +1912,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "mainvid_core_clamp01",
-      "community": 165,
+      "community": 166,
       "norm_label": "clamp01()"
     },
     {
@@ -1922,7 +1922,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "mainvid_core_ex",
-      "community": 167,
+      "community": 177,
       "norm_label": "ex"
     },
     {
@@ -1932,7 +1932,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "mainvid_core_physics",
-      "community": 174,
+      "community": 165,
       "norm_label": "physics()"
     },
     {
@@ -1962,7 +1962,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "mainvid_core_glyph",
-      "community": 165,
+      "community": 173,
       "norm_label": "glyph()"
     },
     {
@@ -1972,7 +1972,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "mainvid_core_scrambleto",
-      "community": 165,
+      "community": 174,
       "norm_label": "scrambleto()"
     },
     {
@@ -1982,7 +1982,7 @@
       "source_location": "L98",
       "_origin": "ast",
       "id": "mainvid_core_v3",
-      "community": 165,
+      "community": 174,
       "norm_label": "v3"
     },
     {
@@ -1992,7 +1992,7 @@
       "source_location": "L99",
       "_origin": "ast",
       "id": "mainvid_core_cam",
-      "community": 165,
+      "community": 174,
       "norm_label": "cam"
     },
     {
@@ -2002,7 +2002,7 @@
       "source_location": "L100",
       "_origin": "ast",
       "id": "mainvid_core_rad",
-      "community": 165,
+      "community": 174,
       "norm_label": "rad()"
     },
     {
@@ -2012,7 +2012,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "mainvid_core_rotx",
-      "community": 165,
+      "community": 172,
       "norm_label": "rotx()"
     },
     {
@@ -2022,7 +2022,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "mainvid_core_roty",
-      "community": 165,
+      "community": 172,
       "norm_label": "roty()"
     },
     {
@@ -2032,7 +2032,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "mainvid_core_stage",
-      "community": 165,
+      "community": 174,
       "norm_label": "stage"
     },
     {
@@ -2042,7 +2042,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "mainvid_core_project",
-      "community": 165,
+      "community": 172,
       "norm_label": "project()"
     },
     {
@@ -2062,7 +2062,7 @@
       "source_location": "L125",
       "_origin": "ast",
       "id": "mainvid_core_clipmap",
-      "community": 165,
+      "community": 167,
       "norm_label": "clipmap"
     },
     {
@@ -2082,7 +2082,7 @@
       "source_location": "L133",
       "_origin": "ast",
       "id": "mainvid_core_screentoclip",
-      "community": 165,
+      "community": 174,
       "norm_label": "screentoclip()"
     },
     {
@@ -2092,7 +2092,7 @@
       "source_location": "L139",
       "_origin": "ast",
       "id": "mainvid_core_leadin",
-      "community": 165,
+      "community": 174,
       "norm_label": "leadin()"
     },
     {
@@ -2122,7 +2122,7 @@
       "source_location": "L159",
       "_origin": "ast",
       "id": "mainvid_core_sections",
-      "community": 165,
+      "community": 174,
       "norm_label": "sections"
     },
     {
@@ -2142,7 +2142,7 @@
       "source_location": "L208",
       "_origin": "ast",
       "id": "mainvid_core_grain",
-      "community": 165,
+      "community": 174,
       "norm_label": "grain()"
     },
     {
@@ -2152,7 +2152,7 @@
       "source_location": "L222",
       "_origin": "ast",
       "id": "mainvid_core_letters",
-      "community": 165,
+      "community": 174,
       "norm_label": "letters()"
     },
     {
@@ -2412,7 +2412,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "motion_lib_c",
-      "community": 172,
+      "community": 177,
       "norm_label": "c"
     },
     {
@@ -2452,7 +2452,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "motion_lib_e",
-      "community": 167,
+      "community": 177,
       "norm_label": "e"
     },
     {
@@ -2712,7 +2712,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "reel_camera_lidangle",
-      "community": 174,
+      "community": 172,
       "norm_label": "lidangle()"
     },
     {
@@ -2722,7 +2722,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "reel_camera_lidtoworld",
-      "community": 165,
+      "community": 172,
       "norm_label": "lidtoworld()"
     },
     {
@@ -2742,7 +2742,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "reel_camera_phonepose",
-      "community": 174,
+      "community": 172,
       "norm_label": "phonepose()"
     },
     {
@@ -2752,7 +2752,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "reel_camera_phonetoworld",
-      "community": 174,
+      "community": 172,
       "norm_label": "phonetoworld()"
     },
     {
@@ -2842,7 +2842,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "reel_camera_line_end",
-      "community": 172,
+      "community": 177,
       "norm_label": "line_end"
     },
     {
@@ -2862,7 +2862,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "reel_camera_lidscreen",
-      "community": 174,
+      "community": 172,
       "norm_label": "lidscreen()"
     },
     {
@@ -2872,7 +2872,7 @@
       "source_location": "L129",
       "_origin": "ast",
       "id": "reel_camera_phonebody",
-      "community": 174,
+      "community": 165,
       "norm_label": "phonebody()"
     },
     {
@@ -2882,7 +2882,7 @@
       "source_location": "L172",
       "_origin": "ast",
       "id": "reel_camera_stage3d",
-      "community": 174,
+      "community": 172,
       "norm_label": "stage3d()"
     },
     {
@@ -2962,7 +2962,7 @@
       "source_location": "L356",
       "_origin": "ast",
       "id": "reel_camera_morph",
-      "community": 174,
+      "community": 165,
       "norm_label": "morph()"
     },
     {
@@ -2972,7 +2972,7 @@
       "source_location": "L365",
       "_origin": "ast",
       "id": "reel_camera_montage",
-      "community": 174,
+      "community": 165,
       "norm_label": "montage()"
     },
     {
@@ -2982,7 +2982,7 @@
       "source_location": "L430",
       "_origin": "ast",
       "id": "reel_camera_camerasection",
-      "community": 166,
+      "community": 180,
       "norm_label": "camerasection()"
     },
     {
@@ -3082,7 +3082,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "reel_cipher_cipherinner",
-      "community": 166,
+      "community": 167,
       "norm_label": "cipherinner()"
     },
     {
@@ -3302,7 +3302,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reel_type",
-      "community": 172,
+      "community": 177,
       "norm_label": "type.tsx"
     },
     {
@@ -3312,7 +3312,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "reel_type_rows",
-      "community": 172,
+      "community": 177,
       "norm_label": "rows"
     },
     {
@@ -3322,7 +3322,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "reel_type_word",
-      "community": 172,
+      "community": 177,
       "norm_label": "word"
     },
     {
@@ -3342,7 +3342,7 @@
       "source_location": "L174",
       "_origin": "ast",
       "id": "reel_type_type",
-      "community": 172,
+      "community": 177,
       "norm_label": "type()"
     },
     {
@@ -3352,7 +3352,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reel_core",
-      "community": 165,
+      "community": 174,
       "norm_label": "core.tsx"
     },
     {
@@ -3362,7 +3362,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "reel_core_stage",
-      "community": 172,
+      "community": 174,
       "norm_label": "stage"
     },
     {
@@ -3372,7 +3372,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "reel_core_project",
-      "community": 165,
+      "community": 172,
       "norm_label": "project()"
     },
     {
@@ -3382,7 +3382,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "reel_core_depth",
-      "community": 165,
+      "community": 172,
       "norm_label": "depth()"
     },
     {
@@ -3392,7 +3392,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "reel_core_annot",
-      "community": 172,
+      "community": 177,
       "norm_label": "annot()"
     },
     {
@@ -6379,7 +6379,7 @@
       "label": "MainActivity",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L76",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity",
       "community": 7,
@@ -6399,7 +6399,7 @@
       "label": "ActivityMainBinding",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L78",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "activitymainbinding",
       "community": 7,
@@ -6409,7 +6409,7 @@
       "label": "RayClipApi",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L79",
+      "source_location": "L75",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_rayclipapi",
       "community": 7,
@@ -6419,7 +6419,7 @@
       "label": "ClipboardManager",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L80",
+      "source_location": "L76",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_clipboardmanager",
       "community": 7,
@@ -6429,7 +6429,7 @@
       "label": "UiState",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L82",
+      "source_location": "L78",
       "_origin": "ast",
       "id": "app_mainactivity_uistate",
       "community": 7,
@@ -6439,7 +6439,7 @@
       "label": "Runnable",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L86",
+      "source_location": "L82",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_runnable",
       "community": 7,
@@ -6449,27 +6449,17 @@
       "label": "String",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L88",
+      "source_location": "L84",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string",
       "community": 7,
       "norm_label": "string"
     },
     {
-      "label": "ValueAnimator",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L91",
-      "_origin": "ast",
-      "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_valueanimator",
-      "community": 7,
-      "norm_label": "valueanimator"
-    },
-    {
       "label": ".onCreate()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L147",
+      "source_location": "L142",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_oncreate",
       "community": 7,
@@ -6479,7 +6469,7 @@
       "label": "Bundle",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L147",
+      "source_location": "L142",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_bundle",
       "community": 7,
@@ -6489,7 +6479,7 @@
       "label": ".onResume()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L233",
+      "source_location": "L238",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onresume",
       "community": 7,
@@ -6499,7 +6489,7 @@
       "label": ".onWindowFocusChanged()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L252",
+      "source_location": "L257",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onwindowfocuschanged",
       "community": 7,
@@ -6509,7 +6499,7 @@
       "label": "Boolean",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L252",
+      "source_location": "L257",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_boolean",
       "community": 7,
@@ -6519,7 +6509,7 @@
       "label": ".maybeShowOnboarding()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L258",
+      "source_location": "L263",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_maybeshowonboarding",
       "community": 7,
@@ -6529,7 +6519,7 @@
       "label": ".onPause()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L264",
+      "source_location": "L269",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onpause",
       "community": 7,
@@ -6539,7 +6529,7 @@
       "label": ".onDestroy()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L271",
+      "source_location": "L276",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_ondestroy",
       "community": 7,
@@ -6549,7 +6539,7 @@
       "label": ".onShowCode()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L279",
+      "source_location": "L283",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onshowcode",
       "community": 7,
@@ -6559,7 +6549,7 @@
       "label": ".startPolling()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L312",
+      "source_location": "L316",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_startpolling",
       "community": 7,
@@ -6569,7 +6559,7 @@
       "label": ".stopPolling()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L345",
+      "source_location": "L349",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_stoppolling",
       "community": 7,
@@ -6579,7 +6569,7 @@
       "label": ".completePairing()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L351",
+      "source_location": "L355",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_completepairing",
       "community": 7,
@@ -6589,7 +6579,7 @@
       "label": ".onPair()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L366",
+      "source_location": "L371",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onpair",
       "community": 7,
@@ -6599,7 +6589,7 @@
       "label": ".pairWithCode()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L372",
+      "source_location": "L377",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_pairwithcode",
       "community": 7,
@@ -6609,7 +6599,7 @@
       "label": ".onScanQrToPair()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L410",
+      "source_location": "L416",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onscanqrtopair",
       "community": 7,
@@ -6619,7 +6609,7 @@
       "label": ".onUnpair()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L443",
+      "source_location": "L449",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onunpair",
       "community": 7,
@@ -6629,7 +6619,7 @@
       "label": ".performUnpair()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L452",
+      "source_location": "L458",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_performunpair",
       "community": 7,
@@ -6639,7 +6629,7 @@
       "label": ".onSendClipboardNow()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L472",
+      "source_location": "L478",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onsendclipboardnow",
       "community": 7,
@@ -6649,7 +6639,7 @@
       "label": ".onToggleSync()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L481",
+      "source_location": "L487",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_ontogglesync",
       "community": 7,
@@ -6659,7 +6649,7 @@
       "label": ".onBubbleSwitchClicked()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L492",
+      "source_location": "L498",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onbubbleswitchclicked",
       "community": 7,
@@ -6669,7 +6659,7 @@
       "label": ".showBubbleNow()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L517",
+      "source_location": "L523",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_showbubblenow",
       "community": 7,
@@ -6679,7 +6669,7 @@
       "label": ".showSnoozeDurationPicker()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L523",
+      "source_location": "L529",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_showsnoozedurationpicker",
       "community": 7,
@@ -6689,7 +6679,7 @@
       "label": ".showCustomSnoozeInput()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L574",
+      "source_location": "L580",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_showcustomsnoozeinput",
       "community": 7,
@@ -6699,7 +6689,7 @@
       "label": "Int",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L574",
+      "source_location": "L580",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_int",
       "community": 7,
@@ -6709,7 +6699,7 @@
       "label": ".saveSnoozeMinutes()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L616",
+      "source_location": "L622",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_savesnoozeminutes",
       "community": 7,
@@ -6719,7 +6709,7 @@
       "label": ".setupQuickSendCard()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L627",
+      "source_location": "L633",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_setupquicksendcard",
       "community": 7,
@@ -6729,7 +6719,7 @@
       "label": ".requestAddQuickSettingsTile()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L634",
+      "source_location": "L640",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_requestaddquicksettingstile",
       "community": 7,
@@ -6739,7 +6729,7 @@
       "label": ".onOverlayPermissionResult()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L663",
+      "source_location": "L669",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onoverlaypermissionresult",
       "community": 7,
@@ -6749,7 +6739,7 @@
       "label": ".enableBubble()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L670",
+      "source_location": "L676",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_enablebubble",
       "community": 7,
@@ -6759,7 +6749,7 @@
       "label": ".scheduleOverlayPermissionCheck()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L680",
+      "source_location": "L686",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_scheduleoverlaypermissioncheck",
       "community": 7,
@@ -6769,7 +6759,7 @@
       "label": "Long",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L680",
+      "source_location": "L686",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_long",
       "community": 7,
@@ -6779,7 +6769,7 @@
       "label": ".checkOverlayPermissionFromSettings()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L684",
+      "source_location": "L690",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_checkoverlaypermissionfromsettings",
       "community": 7,
@@ -6789,7 +6779,7 @@
       "label": ".completeOverlayPermissionGrant()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L704",
+      "source_location": "L710",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_completeoverlaypermissiongrant",
       "community": 7,
@@ -6799,7 +6789,7 @@
       "label": ".onScreenshotModeChosen()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L713",
+      "source_location": "L719",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_onscreenshotmodechosen",
       "community": 7,
@@ -6809,7 +6799,7 @@
       "label": ".imagePermission()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L739",
+      "source_location": "L745",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_imagepermission",
       "community": 7,
@@ -6819,7 +6809,7 @@
       "label": ".hasImagePermission()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L746",
+      "source_location": "L752",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_hasimagepermission",
       "community": 7,
@@ -6829,7 +6819,7 @@
       "label": ".refreshUi()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L751",
+      "source_location": "L757",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_refreshui",
       "community": 7,
@@ -6839,7 +6829,7 @@
       "label": ".refreshPairedTab()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L808",
+      "source_location": "L816",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_refreshpairedtab",
       "community": 7,
@@ -6849,7 +6839,7 @@
       "label": ".gone()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L825",
+      "source_location": "L840",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_gone",
       "community": 7,
@@ -6859,7 +6849,7 @@
       "label": ".setupBottomNav()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L827",
+      "source_location": "L842",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_setupbottomnav",
       "community": 7,
@@ -6869,7 +6859,7 @@
       "label": ".selectBottomTab()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L834",
+      "source_location": "L849",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_selectbottomtab",
       "community": 7,
@@ -6879,7 +6869,7 @@
       "label": ".updateBottomNavSelection()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L850",
+      "source_location": "L868",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_updatebottomnavselection",
       "community": 7,
@@ -6889,7 +6879,7 @@
       "label": "BottomNavItem",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L889",
+      "source_location": "L907",
       "_origin": "ast",
       "id": "app_mainactivity_bottomnavitem",
       "community": 7,
@@ -6899,27 +6889,17 @@
       "label": ".updateScreenshotModeSelection()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L897",
+      "source_location": "L915",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_updatescreenshotmodeselection",
       "community": 7,
       "norm_label": ".updatescreenshotmodeselection()"
     },
     {
-      "label": ".setConnectedStatus()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L914",
-      "_origin": "ast",
-      "id": "app_mainactivity_mainactivity_setconnectedstatus",
-      "community": 7,
-      "norm_label": ".setconnectedstatus()"
-    },
-    {
       "label": ".updateDeviceNameUi()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L936",
+      "source_location": "L933",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_updatedevicenameui",
       "community": 7,
@@ -6929,27 +6909,17 @@
       "label": ".validateDeviceName()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L948",
+      "source_location": "L945",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_validatedevicename",
       "community": 7,
       "norm_label": ".validatedevicename()"
     },
     {
-      "label": ".updateBubblePrompt()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L959",
-      "_origin": "ast",
-      "id": "app_mainactivity_mainactivity_updatebubbleprompt",
-      "community": 7,
-      "norm_label": ".updatebubbleprompt()"
-    },
-    {
       "label": ".updateBubbleSnoozedCard()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L974",
+      "source_location": "L956",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_updatebubblesnoozedcard",
       "community": 7,
@@ -6959,7 +6929,7 @@
       "label": ".updateSnoozeDurationRow()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L990",
+      "source_location": "L972",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_updatesnoozedurationrow",
       "community": 7,
@@ -6969,7 +6939,7 @@
       "label": ".renderClipboardHistory()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L997",
+      "source_location": "L979",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_renderclipboardhistory",
       "community": 7,
@@ -6979,7 +6949,7 @@
       "label": ".clipboardHistoryRow()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1025",
+      "source_location": "L1014",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_clipboardhistoryrow",
       "community": 7,
@@ -6989,7 +6959,7 @@
       "label": "ClipboardHistory",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1025",
+      "source_location": "L1014",
       "_origin": "ast",
       "id": "clipboardhistory",
       "community": 7,
@@ -6999,7 +6969,7 @@
       "label": "View",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1025",
+      "source_location": "L1014",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_view",
       "community": 7,
@@ -7009,7 +6979,7 @@
       "label": ".clipboardDeleteButton()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1072",
+      "source_location": "L1070",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_clipboarddeletebutton",
       "community": 7,
@@ -7019,7 +6989,7 @@
       "label": ".copyClipboardEntry()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1090",
+      "source_location": "L1083",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_copyclipboardentry",
       "community": 7,
@@ -7029,7 +6999,7 @@
       "label": ".confirmClearClipboard()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1096",
+      "source_location": "L1089",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_confirmclearclipboard",
       "community": 7,
@@ -7039,7 +7009,7 @@
       "label": ".clearClipboard()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1105",
+      "source_location": "L1098",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_clearclipboard",
       "community": 7,
@@ -7049,7 +7019,7 @@
       "label": ".captureCurrentClipboard()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1117",
+      "source_location": "L1110",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_capturecurrentclipboard",
       "community": 7,
@@ -7059,7 +7029,7 @@
       "label": ".readCurrentClipboardText()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1122",
+      "source_location": "L1115",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_readcurrentclipboardtext",
       "community": 7,
@@ -7069,7 +7039,7 @@
       "label": ".clipboardTime()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1132",
+      "source_location": "L1125",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_clipboardtime",
       "community": 7,
@@ -7079,7 +7049,7 @@
       "label": ".renderReceivedFileHistory()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1135",
+      "source_location": "L1128",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_renderreceivedfilehistory",
       "community": 7,
@@ -7089,7 +7059,7 @@
       "label": ".historyRow()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1145",
+      "source_location": "L1138",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_historyrow",
       "community": 7,
@@ -7099,7 +7069,7 @@
       "label": "ReceivedFileHistory",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1145",
+      "source_location": "L1138",
       "_origin": "ast",
       "id": "receivedfilehistory",
       "community": 7,
@@ -7109,7 +7079,7 @@
       "label": ".historySubtitle()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1200",
+      "source_location": "L1197",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_historysubtitle",
       "community": 7,
@@ -7119,7 +7089,7 @@
       "label": ".fileBadge()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1212",
+      "source_location": "L1209",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_filebadge",
       "community": 7,
@@ -7129,7 +7099,7 @@
       "label": ".openHistoryEntry()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1224",
+      "source_location": "L1221",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_openhistoryentry",
       "community": 7,
@@ -7139,7 +7109,7 @@
       "label": ".openDownloadsFolder()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1233",
+      "source_location": "L1230",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_opendownloadsfolder",
       "community": 7,
@@ -7149,7 +7119,7 @@
       "label": ".deleteReceivedFileHistory()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1247",
+      "source_location": "L1244",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_deletereceivedfilehistory",
       "community": 7,
@@ -7159,7 +7129,7 @@
       "label": ".roundedRect()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1253",
+      "source_location": "L1250",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_roundedrect",
       "community": 7,
@@ -7169,47 +7139,17 @@
       "label": "GradientDrawable",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1253",
+      "source_location": "L1250",
       "_origin": "ast",
       "id": "gradientdrawable",
-      "community": 7,
+      "community": 11,
       "norm_label": "gradientdrawable"
-    },
-    {
-      "label": ".outlinedRoundedRect()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1259",
-      "_origin": "ast",
-      "id": "app_mainactivity_mainactivity_outlinedroundedrect",
-      "community": 7,
-      "norm_label": ".outlinedroundedrect()"
-    },
-    {
-      "label": ".startBubbleWarningAnimation()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1266",
-      "_origin": "ast",
-      "id": "app_mainactivity_mainactivity_startbubblewarninganimation",
-      "community": 7,
-      "norm_label": ".startbubblewarninganimation()"
-    },
-    {
-      "label": ".stopBubbleWarningAnimation()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1283",
-      "_origin": "ast",
-      "id": "app_mainactivity_mainactivity_stopbubblewarninganimation",
-      "community": 7,
-      "norm_label": ".stopbubblewarninganimation()"
     },
     {
       "label": ".onDeviceNameEditSave()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1290",
+      "source_location": "L1256",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_ondevicenameeditsave",
       "community": 7,
@@ -7219,7 +7159,7 @@
       "label": ".persistDeviceName()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1303",
+      "source_location": "L1269",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_persistdevicename",
       "community": 7,
@@ -7229,7 +7169,7 @@
       "label": ".saveDeviceNameNow()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1308",
+      "source_location": "L1274",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_savedevicenamenow",
       "community": 7,
@@ -7239,7 +7179,7 @@
       "label": ".parsePairCodeFromQr()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1322",
+      "source_location": "L1288",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_parsepaircodefromqr",
       "community": 7,
@@ -7249,7 +7189,7 @@
       "label": ".createPairQrBitmap()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1333",
+      "source_location": "L1299",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_createpairqrbitmap",
       "community": 7,
@@ -7259,7 +7199,7 @@
       "label": "Bitmap",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1333",
+      "source_location": "L1299",
       "_origin": "ast",
       "id": "bitmap",
       "community": 7,
@@ -7269,7 +7209,7 @@
       "label": ".spaced()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1352",
+      "source_location": "L1318",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_spaced",
       "community": 7,
@@ -7279,17 +7219,57 @@
       "label": ".toast()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1355",
+      "source_location": "L1321",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_toast",
       "community": 7,
       "norm_label": ".toast()"
     },
     {
+      "label": ".openGetMac()",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1323",
+      "_origin": "ast",
+      "id": "app_mainactivity_mainactivity_opengetmac",
+      "community": 7,
+      "norm_label": ".opengetmac()"
+    },
+    {
+      "label": ".openPlayStoreListing()",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1328",
+      "_origin": "ast",
+      "id": "app_mainactivity_mainactivity_openplaystorelisting",
+      "community": 7,
+      "norm_label": ".openplaystorelisting()"
+    },
+    {
+      "label": ".shareApp()",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1336",
+      "_origin": "ast",
+      "id": "app_mainactivity_mainactivity_shareapp",
+      "community": 7,
+      "norm_label": ".shareapp()"
+    },
+    {
+      "label": ".openUrl()",
+      "file_type": "code",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1344",
+      "_origin": "ast",
+      "id": "app_mainactivity_mainactivity_openurl",
+      "community": 7,
+      "norm_label": ".openurl()"
+    },
+    {
       "label": ".dp()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1357",
+      "source_location": "L1349",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_dp",
       "community": 7,
@@ -7299,7 +7279,7 @@
       "label": ".requestIgnoreBattery()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1360",
+      "source_location": "L1352",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_requestignorebattery",
       "community": 7,
@@ -7309,7 +7289,7 @@
       "label": ".requestNotifPermissionIfNeeded()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L1374",
+      "source_location": "L1366",
       "_origin": "ast",
       "id": "app_mainactivity_mainactivity_requestnotifpermissionifneeded",
       "community": 7,
@@ -7329,7 +7309,7 @@
       "label": "OnboardingActivity",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L20",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "app_onboardingactivity_onboardingactivity",
       "community": 11,
@@ -7339,7 +7319,7 @@
       "label": "ActivityOnboardingBinding",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L22",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "activityonboardingbinding",
       "community": 11,
@@ -7349,7 +7329,7 @@
       "label": "Page",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L24",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "app_onboardingactivity_page",
       "community": 11,
@@ -7359,7 +7339,7 @@
       "label": ".onCreate()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L32",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "app_onboardingactivity_onboardingactivity_oncreate",
       "community": 11,
@@ -7369,7 +7349,7 @@
       "label": "Bundle",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L32",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_onboardingactivity_kt_bundle",
       "community": 11,
@@ -7379,7 +7359,7 @@
       "label": ".finishOnboarding()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L59",
+      "source_location": "L62",
       "_origin": "ast",
       "id": "app_onboardingactivity_onboardingactivity_finishonboarding",
       "community": 11,
@@ -7389,7 +7369,7 @@
       "label": ".buildDots()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L75",
+      "source_location": "L78",
       "_origin": "ast",
       "id": "app_onboardingactivity_onboardingactivity_builddots",
       "community": 11,
@@ -7399,7 +7379,7 @@
       "label": ".updateDots()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L91",
+      "source_location": "L96",
       "_origin": "ast",
       "id": "app_onboardingactivity_onboardingactivity_updatedots",
       "community": 11,
@@ -7409,27 +7389,17 @@
       "label": "Int",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L91",
+      "source_location": "L96",
       "_origin": "ast",
       "id": "android_app_src_main_java_com_rayclip_app_onboardingactivity_kt_int",
       "community": 11,
       "norm_label": "int"
     },
     {
-      "label": ".ContextCompatDot()",
-      "file_type": "code",
-      "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L97",
-      "_origin": "ast",
-      "id": "app_onboardingactivity_onboardingactivity_contextcompatdot",
-      "community": 11,
-      "norm_label": ".contextcompatdot()"
-    },
-    {
       "label": ".dp()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L106",
+      "source_location": "L104",
       "_origin": "ast",
       "id": "app_onboardingactivity_onboardingactivity_dp",
       "community": 11,
@@ -7439,7 +7409,7 @@
       "label": "PageAdapter",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L111",
+      "source_location": "L109",
       "_origin": "ast",
       "id": "app_onboardingactivity_pageadapter",
       "community": 11,
@@ -7459,7 +7429,7 @@
       "label": "VH",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L112",
+      "source_location": "L110",
       "_origin": "ast",
       "id": "app_onboardingactivity_vh",
       "community": 11,
@@ -7469,17 +7439,17 @@
       "label": "ImageView",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L113",
+      "source_location": "L111",
       "_origin": "ast",
       "id": "imageview",
-      "community": 11,
+      "community": 7,
       "norm_label": "imageview"
     },
     {
       "label": "TextView",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L114",
+      "source_location": "L112",
       "_origin": "ast",
       "id": "textview",
       "community": 7,
@@ -7489,7 +7459,7 @@
       "label": ".onCreateViewHolder()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L118",
+      "source_location": "L116",
       "_origin": "ast",
       "id": "app_onboardingactivity_pageadapter_oncreateviewholder",
       "community": 11,
@@ -7499,7 +7469,7 @@
       "label": "ViewGroup",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L118",
+      "source_location": "L116",
       "_origin": "ast",
       "id": "viewgroup",
       "community": 11,
@@ -7509,7 +7479,7 @@
       "label": ".onBindViewHolder()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L124",
+      "source_location": "L122",
       "_origin": "ast",
       "id": "app_onboardingactivity_pageadapter_onbindviewholder",
       "community": 11,
@@ -7519,7 +7489,7 @@
       "label": ".getItemCount()",
       "file_type": "code",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L131",
+      "source_location": "L129",
       "_origin": "ast",
       "id": "app_onboardingactivity_pageadapter_getitemcount",
       "community": 11,
@@ -12174,7 +12144,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "codable",
-      "community": 0,
+      "community": 3,
       "norm_label": "codable"
     },
     {
@@ -12404,7 +12374,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_cgfloat",
-      "community": 79,
+      "community": 80,
       "norm_label": "cgfloat"
     },
     {
@@ -12444,7 +12414,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "sources_notchcontroller_tab_files",
-      "community": 0,
+      "community": 32,
       "norm_label": "files"
     },
     {
@@ -12494,7 +12464,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "sources_notchcontroller_banner",
-      "community": 81,
+      "community": 73,
       "norm_label": "banner"
     },
     {
@@ -12634,7 +12604,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_dispatchworkitem",
-      "community": 2,
+      "community": 73,
       "norm_label": "dispatchworkitem"
     },
     {
@@ -12654,7 +12624,7 @@
       "source_location": "L104",
       "_origin": "ast",
       "id": "mac_app_sources_notchcontroller_swift_timeinterval",
-      "community": 2,
+      "community": 73,
       "norm_label": "timeinterval"
     },
     {
@@ -12684,7 +12654,7 @@
       "source_location": "L130",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_activate",
-      "community": 2,
+      "community": 73,
       "norm_label": ".activate()"
     },
     {
@@ -12714,7 +12684,7 @@
       "source_location": "L167",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_noteclip",
-      "community": 73,
+      "community": 2,
       "norm_label": ".noteclip()"
     },
     {
@@ -12724,7 +12694,7 @@
       "source_location": "L180",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_playincomingfeedback",
-      "community": 73,
+      "community": 2,
       "norm_label": ".playincomingfeedback()"
     },
     {
@@ -12744,7 +12714,7 @@
       "source_location": "L187",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_togglesoundenabled",
-      "community": 73,
+      "community": 2,
       "norm_label": ".togglesoundenabled()"
     },
     {
@@ -12754,7 +12724,7 @@
       "source_location": "L191",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_setsoundenabled",
-      "community": 73,
+      "community": 2,
       "norm_label": ".setsoundenabled()"
     },
     {
@@ -12784,7 +12754,7 @@
       "source_location": "L220",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_revealfiles",
-      "community": 2,
+      "community": 73,
       "norm_label": ".revealfiles()"
     },
     {
@@ -12814,7 +12784,7 @@
       "source_location": "L266",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showfirstrunwelcomeprompt",
-      "community": 2,
+      "community": 73,
       "norm_label": ".showfirstrunwelcomeprompt()"
     },
     {
@@ -12844,7 +12814,7 @@
       "source_location": "L287",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_revealonlaunch",
-      "community": 2,
+      "community": 73,
       "norm_label": ".revealonlaunch()"
     },
     {
@@ -12904,7 +12874,7 @@
       "source_location": "L354",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_select",
-      "community": 81,
+      "community": 73,
       "norm_label": ".select()"
     },
     {
@@ -12934,7 +12904,7 @@
       "source_location": "L371",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_flashpairing",
-      "community": 81,
+      "community": 73,
       "norm_label": ".flashpairing()"
     },
     {
@@ -12984,7 +12954,7 @@
       "source_location": "L407",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_pin",
-      "community": 2,
+      "community": 73,
       "norm_label": ".pin()"
     },
     {
@@ -12994,7 +12964,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_flashbanner",
-      "community": 81,
+      "community": 73,
       "norm_label": ".flashbanner()"
     },
     {
@@ -13004,7 +12974,7 @@
       "source_location": "L425",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showbatterypill",
-      "community": 2,
+      "community": 73,
       "norm_label": ".showbatterypill()"
     },
     {
@@ -13024,7 +12994,7 @@
       "source_location": "L440",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_playbatteryalertfeedback",
-      "community": 73,
+      "community": 2,
       "norm_label": ".playbatteryalertfeedback()"
     },
     {
@@ -13054,7 +13024,7 @@
       "source_location": "L500",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showbatterychargealert",
-      "community": 81,
+      "community": 73,
       "norm_label": ".showbatterychargealert()"
     },
     {
@@ -13074,7 +13044,7 @@
       "source_location": "L539",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_showchargingstartedalert",
-      "community": 81,
+      "community": 73,
       "norm_label": ".showchargingstartedalert()"
     },
     {
@@ -13084,7 +13054,7 @@
       "source_location": "L554",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_presentbatteryalert",
-      "community": 81,
+      "community": 73,
       "norm_label": ".presentbatteryalert()"
     },
     {
@@ -13164,7 +13134,7 @@
       "source_location": "L618",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_firstweburl",
-      "community": 73,
+      "community": 2,
       "norm_label": ".firstweburl()"
     },
     {
@@ -13174,7 +13144,7 @@
       "source_location": "L633",
       "_origin": "ast",
       "id": "sources_notchcontroller_notchcontroller_measurenotch",
-      "community": 2,
+      "community": 80,
       "norm_label": ".measurenotch()"
     },
     {
@@ -13814,7 +13784,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_bool",
-      "community": 19,
+      "community": 24,
       "norm_label": "bool"
     },
     {
@@ -13934,7 +13904,7 @@
       "source_location": "L428",
       "_origin": "ast",
       "id": "sources_notchview_notchview_tabbutton",
-      "community": 19,
+      "community": 24,
       "norm_label": ".tabbutton()"
     },
     {
@@ -13964,7 +13934,7 @@
       "source_location": "L927",
       "_origin": "ast",
       "id": "sources_notchview_notchview_screenshotcard",
-      "community": 19,
+      "community": 24,
       "norm_label": ".screenshotcard()"
     },
     {
@@ -14004,7 +13974,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "sources_notchview_notchview_notchbutton",
-      "community": 19,
+      "community": 24,
       "norm_label": ".notchbutton()"
     },
     {
@@ -14014,7 +13984,7 @@
       "source_location": "L980",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_void",
-      "community": 19,
+      "community": 24,
       "norm_label": "void"
     },
     {
@@ -14024,7 +13994,7 @@
       "source_location": "L1001",
       "_origin": "ast",
       "id": "sources_notchview_launchingnotchbutton",
-      "community": 19,
+      "community": 24,
       "norm_label": "launchingnotchbutton"
     },
     {
@@ -14184,7 +14154,7 @@
       "source_location": "L1434",
       "_origin": "ast",
       "id": "sources_notchview_hoverpointermodifier",
-      "community": 19,
+      "community": 24,
       "norm_label": "hoverpointermodifier"
     },
     {
@@ -14194,7 +14164,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "viewmodifier",
-      "community": 19,
+      "community": 24,
       "norm_label": "viewmodifier"
     },
     {
@@ -14204,7 +14174,7 @@
       "source_location": "L1439",
       "_origin": "ast",
       "id": "sources_notchview_hoverpointermodifier_body",
-      "community": 19,
+      "community": 24,
       "norm_label": ".body()"
     },
     {
@@ -14214,7 +14184,7 @@
       "source_location": "L1439",
       "_origin": "ast",
       "id": "mac_app_sources_notchview_swift_content",
-      "community": 19,
+      "community": 24,
       "norm_label": "content"
     },
     {
@@ -14234,7 +14204,7 @@
       "source_location": "L1466",
       "_origin": "ast",
       "id": "sources_notchview_view_pointinghand",
-      "community": 19,
+      "community": 24,
       "norm_label": ".pointinghand()"
     },
     {
@@ -14244,7 +14214,7 @@
       "source_location": "L1470",
       "_origin": "ast",
       "id": "sources_notchview_view_interactivehoverfeedback",
-      "community": 19,
+      "community": 24,
       "norm_label": ".interactivehoverfeedback()"
     },
     {
@@ -14254,7 +14224,7 @@
       "source_location": "L1477",
       "_origin": "ast",
       "id": "sources_notchview_pressablebuttonstyle",
-      "community": 19,
+      "community": 24,
       "norm_label": "pressablebuttonstyle"
     },
     {
@@ -14264,7 +14234,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "buttonstyle",
-      "community": 19,
+      "community": 24,
       "norm_label": "buttonstyle"
     },
     {
@@ -38033,17 +38003,6 @@
       "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string"
     },
     {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L59",
-      "weight": 1.0,
-      "context": "field",
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity",
-      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_valueanimator"
-    },
-    {
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
@@ -38417,6 +38376,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1366",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity",
+      "target": "app_mainactivity_mainactivity_opengetmac"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L730",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -38427,11 +38396,21 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L953",
+      "source_location": "L1371",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_outlinedroundedrect"
+      "target": "app_mainactivity_mainactivity_openplaystorelisting"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1387",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity",
+      "target": "app_mainactivity_mainactivity_openurl"
     },
     {
       "relation": "method",
@@ -38607,16 +38586,6 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L557",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_setconnectedstatus"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L600",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -38632,6 +38601,16 @@
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
       "target": "app_mainactivity_mainactivity_setupquicksendcard"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1379",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity",
+      "target": "app_mainactivity_mainactivity_shareapp"
     },
     {
       "relation": "method",
@@ -38677,31 +38656,11 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L635",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_startbubblewarninganimation"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L243",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
       "target": "app_mainactivity_mainactivity_startpolling"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L652",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_stopbubblewarninganimation"
     },
     {
       "relation": "method",
@@ -38732,16 +38691,6 @@
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity",
       "target": "app_mainactivity_mainactivity_updatebottomnavselection"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L620",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity",
-      "target": "app_mainactivity_mainactivity_updatebubbleprompt"
     },
     {
       "relation": "method",
@@ -38937,6 +38886,28 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1366",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_opengetmac",
+      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1387",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_openurl",
+      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L295",
       "weight": 1.0,
       "context": "parameter_type",
@@ -38964,17 +38935,6 @@
       "context": "return_type",
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_readcurrentclipboardtext",
-      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L557",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_setconnectedstatus",
       "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_string"
     },
     {
@@ -39180,6 +39140,28 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L200",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_oncreate",
+      "target": "app_mainactivity_mainactivity_opengetmac"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L202",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_oncreate",
+      "target": "app_mainactivity_mainactivity_openplaystorelisting"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L177",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -39240,6 +39222,17 @@
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_oncreate",
       "target": "app_mainactivity_mainactivity_setupquicksendcard"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L203",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_oncreate",
+      "target": "app_mainactivity_mainactivity_shareapp"
     },
     {
       "relation": "calls",
@@ -39488,6 +39481,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L353",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_completepairing",
+      "target": "app_mainactivity_mainactivity_requestnotifpermissionifneeded"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L292",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -39537,6 +39541,17 @@
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_pairwithcode",
       "target": "app_mainactivity_mainactivity_refreshui"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L388",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_pairwithcode",
+      "target": "app_mainactivity_mainactivity_requestnotifpermissionifneeded"
     },
     {
       "relation": "calls",
@@ -39756,17 +39771,6 @@
       "context": "return_type",
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_gone",
-      "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_int"
-    },
-    {
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L953",
-      "weight": 1.0,
-      "context": "parameter_type",
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_outlinedroundedrect",
       "target": "android_app_src_main_java_com_rayclip_app_mainactivity_kt_int"
     },
     {
@@ -40027,17 +40031,6 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L516",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_refreshui",
-      "target": "app_mainactivity_mainactivity_setconnectedstatus"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L569",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -40104,17 +40097,6 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L552",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_refreshpairedtab",
-      "target": "app_mainactivity_mainactivity_updatebubbleprompt"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L580",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -40174,17 +40156,6 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_renderreceivedfilehistory",
-      "target": "app_mainactivity_mainactivity_gone"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L624",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_updatebubbleprompt",
       "target": "app_mainactivity_mainactivity_gone"
     },
     {
@@ -40258,6 +40229,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L925",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_updatescreenshotmodeselection",
+      "target": "app_mainactivity_mainactivity_dp"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L662",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -40274,28 +40256,6 @@
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_updatedevicenameui",
       "target": "app_mainactivity_mainactivity_validatedevicename"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L632",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_updatebubbleprompt",
-      "target": "app_mainactivity_mainactivity_startbubblewarninganimation"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L632",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_updatebubbleprompt",
-      "target": "app_mainactivity_mainactivity_stopbubblewarninganimation"
     },
     {
       "relation": "calls",
@@ -40424,6 +40384,17 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1017",
+      "weight": 1.0,
+      "source": "app_mainactivity_mainactivity_clipboardhistoryrow",
+      "target": "imageview"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L722",
       "weight": 1.0,
       "source": "app_mainactivity_mainactivity_clipboardhistoryrow",
@@ -40483,17 +40454,6 @@
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_clipboarddeletebutton",
       "target": "app_mainactivity_mainactivity_dp"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L770",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_clipboarddeletebutton",
-      "target": "app_mainactivity_mainactivity_outlinedroundedrect"
     },
     {
       "relation": "calls",
@@ -40628,6 +40588,17 @@
       "target": "app_mainactivity_mainactivity_roundedrect"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1202",
+      "weight": 1.0,
+      "source": "app_mainactivity_mainactivity_historyrow",
+      "target": "imageview"
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
@@ -40727,48 +40698,15 @@
       "target": "gradientdrawable"
     },
     {
-      "relation": "references",
-      "context": "return_type",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L953",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
+      "source_location": "L84",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_outlinedroundedrect",
+      "source": "app_onboardingactivity_onboardingactivity_builddots",
       "target": "gradientdrawable"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L956",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_outlinedroundedrect",
-      "target": "app_mainactivity_mainactivity_dp"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L639",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_startbubblewarninganimation",
-      "target": "app_mainactivity_mainactivity_dp"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
-      "source_location": "L655",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_mainactivity_mainactivity_stopbubblewarninganimation",
-      "target": "app_mainactivity_mainactivity_dp"
     },
     {
       "relation": "calls",
@@ -40808,11 +40746,44 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1389",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_openurl",
+      "target": "app_mainactivity_mainactivity_toast"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
       "source_location": "L733",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "app_mainactivity_mainactivity_requestignorebattery",
       "target": "app_mainactivity_mainactivity_toast"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1368",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_opengetmac",
+      "target": "app_mainactivity_mainactivity_openurl"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/MainActivity.kt",
+      "source_location": "L1376",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_mainactivity_mainactivity_openplaystorelisting",
+      "target": "app_mainactivity_mainactivity_openurl"
     },
     {
       "relation": "contains",
@@ -40874,16 +40845,6 @@
       "confidence_score": 1.0,
       "source": "app_onboardingactivity_onboardingactivity",
       "target": "app_onboardingactivity_onboardingactivity_builddots"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L89",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_onboardingactivity_onboardingactivity",
-      "target": "app_onboardingactivity_onboardingactivity_contextcompatdot"
     },
     {
       "relation": "method",
@@ -40974,17 +40935,6 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L75",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "app_onboardingactivity_onboardingactivity_builddots",
-      "target": "app_onboardingactivity_onboardingactivity_contextcompatdot"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
       "source_location": "L68",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -41012,6 +40962,17 @@
       "confidence_score": 1.0,
       "source": "app_onboardingactivity_onboardingactivity_updatedots",
       "target": "android_app_src_main_java_com_rayclip_app_onboardingactivity_kt_int"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
+      "source_location": "L100",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "app_onboardingactivity_onboardingactivity_updatedots",
+      "target": "app_onboardingactivity_onboardingactivity_dp"
     },
     {
       "relation": "references",
@@ -41050,7 +41011,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "android/app/src/main/java/com/rayclip/app/OnboardingActivity.kt",
-      "source_location": "L111",
+      "source_location": "L109",
       "weight": 1.0,
       "context": "generic_arg",
       "source": "app_onboardingactivity_pageadapter",
@@ -71754,5 +71715,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "80fd5b64bac216824fb659f66b80cc344c9ea9c7"
+  "built_at_commit": "e62e4ce807fb5a6457e8457a27de9821e89b5e15"
 }

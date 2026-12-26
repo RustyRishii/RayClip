@@ -4,107 +4,72 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/rayclip_surface"
-    android:fitsSystemWindows="false"
+    android:background="@color/rc_canvas"
     android:orientation="vertical">
 
+    <!-- ===== Header ===== -->
     <LinearLayout
         android:id="@+id/topHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/rayclip_surface"
-        android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="18dp"
-        android:paddingBottom="12dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp">
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_icon_tile_ink"
+            android:padding="7dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_stat_rayclip" />
 
         <TextView
+            android:id="@+id/headerTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_name"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textColor="@color/rayclip_header_text" />
+            android:textAppearance="@style/TextAppearance.Rayclip.Display"
+            android:textSize="25sp" />
 
         <TextView
             android:id="@+id/statusText"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:gravity="end|center_vertical"
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:tag="ph-no-capture"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="@color/rayclip_header_subtle" />
+            android:textColor="@color/rc_ink_2"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="MacBook Air" />
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/contentScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:scrollbars="none"
         android:fillViewport="true"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="20dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="4dp">
+            android:orientation="vertical">
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/deviceNameCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:tag="ph-no-capture"
-                app:cardBackgroundColor="@color/rayclip_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/rayclip_separator"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/section_device_name"
-                        android:textAppearance="?attr/textAppearanceTitleSmall"
-                        android:textColor="@color/rayclip_header_text" />
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/deviceNameLayout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:hint="@string/hint_device_name">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/deviceNameInput"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:imeOptions="actionDone"
-                            android:inputType="text"
-                            android:singleLine="true" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/deviceNameEditButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginTop="2dp"
-                        android:minHeight="40dp"
-                        android:text="@string/btn_edit" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
+            <!-- ===== Not paired: choose how to pair ===== -->
             <LinearLayout
                 android:id="@+id/chooseContainer"
                 android:layout_width="match_parent"
@@ -113,69 +78,150 @@
                 android:visibility="gone">
 
                 <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Rayclip.Card.Ink"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardBackgroundColor="@color/rayclip_card"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/rayclip_separator"
-                    app:strokeWidth="1dp">
+                    android:layout_height="wrap_content">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="18dp">
+                        android:padding="22dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="132dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/art_transfer" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
                             android:text="@string/title_pair_phone"
-                            android:textAppearance="?attr/textAppearanceTitleLarge"
-                            android:textColor="@color/rayclip_header_text" />
+                            android:textAppearance="@style/TextAppearance.Rayclip.Title"
+                            android:textColor="@color/rc_on_ink"
+                            android:textSize="24sp" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="@string/pair_intro"
-                            android:textAppearance="?attr/textAppearanceBodyMedium"
-                            android:textColor="@color/rayclip_header_subtle" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/scanQrButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="18dp"
-                            android:icon="@android:drawable/ic_menu_camera"
-                            android:text="@string/btn_scan_qr" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/showCodeButton"
-                            style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="@string/btn_show_code"
-                            android:visibility="gone" />
+                            android:text="@string/pair_intro"
+                            android:textAppearance="@style/TextAppearance.Rayclip.Body"
+                            android:textColor="@color/rc_on_ink_2" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/scanQrButton"
+                            style="@style/Widget.Rayclip.Button.Inverse"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="22dp"
+                            android:text="@string/btn_scan_qr"
+                            app:icon="@drawable/ic_lc_qr" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/enterCodeButton"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Rayclip.Button.Text"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/btn_enter_code" />
+                            android:layout_marginTop="6dp"
+                            android:text="@string/btn_enter_code"
+                            android:textColor="@color/rc_on_ink"
+                            app:icon="@drawable/ic_lc_keyboard"
+                            app:iconGravity="textStart"
+                            app:iconTint="@color/rc_on_ink"
+                            app:rippleColor="#33FFFFFF" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/showCodeButton"
+                            style="@style/Widget.Rayclip.Button.Text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/btn_show_code"
+                            android:textColor="@color/rc_on_ink"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- How it works -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/how_title"
+                            android:textAppearance="@style/TextAppearance.Rayclip.Overline" />
+
+                        <TextView
+                            style="@style/Widget.Rayclip.Step"
+                            app:drawableStartCompat="@drawable/ic_lc_copy"
+                            android:text="@string/how_step_1" />
+
+                        <TextView
+                            style="@style/Widget.Rayclip.Step"
+                            app:drawableStartCompat="@drawable/ic_lc_send"
+                            android:text="@string/how_step_2" />
+
+                        <TextView
+                            style="@style/Widget.Rayclip.Step"
+                            app:drawableStartCompat="@drawable/ic_lc_keyboard"
+                            android:text="@string/how_step_3" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Get the Mac app -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:id="@+id/getMacRowUnpaired"
+                        style="@style/Widget.Rayclip.Row"
+                        android:minHeight="76dp">
+
+                        <ImageView
+                            style="@style/Widget.Rayclip.RowIcon"
+                            android:src="@drawable/ic_lc_laptop" />
+
+                        <LinearLayout style="@style/Widget.Rayclip.RowText">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/get_mac_title"
+                                android:textAppearance="@style/TextAppearance.Rayclip.Headline" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/get_mac_body"
+                                android:textAppearance="@style/TextAppearance.Rayclip.Caption" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/Widget.Rayclip.RowChevron"
+                            android:src="@drawable/ic_lc_external" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
+            <!-- ===== Pairing: showing a QR/code ===== -->
             <LinearLayout
                 android:id="@+id/showCodeContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:tag="ph-no-capture"
                 android:visibility="gone">
@@ -183,55 +229,40 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardBackgroundColor="@color/rayclip_card"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/rayclip_separator"
-                    app:strokeWidth="1dp">
+                        android:layout_marginTop="12dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical"
-                        android:padding="18dp">
+                        android:padding="22dp">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="@string/show_code_help"
-                            android:textAppearance="?attr/textAppearanceBodyMedium"
-                            android:textColor="@color/rayclip_header_subtle" />
+                            android:textAppearance="@style/TextAppearance.Rayclip.Body" />
 
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="236dp"
-                            android:layout_height="236dp"
-                            android:layout_marginTop="16dp"
-                            app:cardBackgroundColor="@android:color/white"
-                            app:cardCornerRadius="18dp"
-                            app:cardElevation="0dp"
-                            app:strokeColor="@color/rayclip_separator"
-                            app:strokeWidth="1dp">
-
-                            <ImageView
-                                android:id="@+id/qrCodeImage"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@string/qr_code_content_desc"
-                                android:padding="14dp" />
-                        </com.google.android.material.card.MaterialCardView>
+                        <ImageView
+                            android:id="@+id/qrCodeImage"
+                            android:layout_width="232dp"
+                            android:layout_height="232dp"
+                            android:layout_marginTop="18dp"
+                            android:background="@drawable/bg_qr_frame"
+                            android:contentDescription="@string/qr_code_content_desc"
+                            android:padding="16dp" />
 
                         <TextView
                             android:id="@+id/codeText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
+                            android:layout_marginTop="18dp"
                             android:fontFamily="monospace"
-                            android:letterSpacing="0.18"
-                            android:textColor="@color/rayclip_header_text"
-                            android:textSize="40sp"
+                            android:letterSpacing="0.16"
+                            android:textColor="@color/rc_ink"
+                            android:textSize="36sp"
                             android:textStyle="bold"
                             tools:text="481 920" />
 
@@ -239,22 +270,22 @@
                             android:id="@+id/waitingText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="6dp"
                             android:text="@string/waiting_for_peer"
-                            android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="@color/rayclip_header_subtle" />
+                            android:textAppearance="@style/TextAppearance.Rayclip.Caption" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/cancelCodeButton"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
+                            style="@style/Widget.Rayclip.Button.Soft"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="18dp"
                             android:text="@string/btn_cancel" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
+            <!-- ===== Pairing: entering a code ===== -->
             <LinearLayout
                 android:id="@+id/enterCodeContainer"
                 android:layout_width="match_parent"
@@ -266,39 +297,39 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardBackgroundColor="@color/rayclip_card"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/rayclip_separator"
-                    app:strokeWidth="1dp">
+                        android:layout_marginTop="12dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="18dp">
+                        android:padding="22dp">
+
+                        <ImageView
+                            style="@style/Widget.Rayclip.RowIcon"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:padding="12dp"
+                            android:src="@drawable/ic_lc_keyboard" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
                             android:text="@string/title_enter_code"
-                            android:textAppearance="?attr/textAppearanceTitleLarge"
-                            android:textColor="@color/rayclip_header_text" />
+                            android:textAppearance="@style/TextAppearance.Rayclip.Title" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="@string/enter_code_help"
-                            android:textAppearance="?attr/textAppearanceBodyMedium"
-                            android:textColor="@color/rayclip_header_subtle" />
+                            android:textAppearance="@style/TextAppearance.Rayclip.Body" />
 
                         <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
+                            android:layout_marginTop="18dp"
                             android:hint="@string/hint_code">
 
                             <com.google.android.material.textfield.TextInputEditText
@@ -309,38 +340,40 @@
                                 android:gravity="center"
                                 android:imeOptions="actionDone"
                                 android:inputType="number"
+                                android:letterSpacing="0.3"
                                 android:maxLength="6"
-                                android:textSize="24sp" />
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/pairButton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="16dp"
                             android:text="@string/btn_pair" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/scanQrPairButton"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Widget.Rayclip.Button.Soft"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:icon="@android:drawable/ic_menu_camera"
-                            android:text="@string/btn_scan_qr" />
+                            android:layout_marginTop="10dp"
+                            android:text="@string/btn_scan_qr"
+                            app:icon="@drawable/ic_lc_qr" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/backButton"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
+                            style="@style/Widget.Rayclip.Button.Text"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
                             android:layout_marginTop="4dp"
                             android:text="@string/btn_back" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
+            <!-- ===== Paired ===== -->
             <LinearLayout
                 android:id="@+id/pairedContainer"
                 android:layout_width="match_parent"
@@ -348,230 +381,209 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <!-- Home tab -->
                 <LinearLayout
                     android:id="@+id/homeTabContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <!-- Hero: send clipboard -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/bubbleCard"
+                        style="@style/Widget.Rayclip.Card.Ink"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="@color/rayclip_card"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_separator"
-                        app:strokeWidth="1dp">
+                        android:layout_height="wrap_content">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="18dp">
+                            android:padding="22dp">
 
-                            <TextView
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="102dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/art_transfer" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/sendClipboardButton"
+                                style="@style/Widget.Rayclip.Button.Inverse"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/title_send"
-                                android:textAppearance="?attr/textAppearanceTitleLarge"
-                                android:textColor="@color/rayclip_header_text" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/clipboard_auto_paste_hint"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="@color/rayclip_header_subtle" />
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="18dp"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/sendClipboardButton"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginEnd="8dp"
-                                    android:layout_weight="1"
-                                    android:minHeight="52dp"
-                                    android:icon="@android:drawable/ic_menu_upload"
-                                    android:text="@string/btn_send_clipboard_now"
-                                    android:textAllCaps="false" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/clearClipboardButton"
-                                    style="@style/Widget.Material3.Button.OutlinedButton"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:layout_weight="1"
-                                    android:minHeight="52dp"
-                                    android:text="@string/btn_clear_clipboard"
-                                    android:textAllCaps="false"
-                                    android:textColor="@color/rayclip_error"
-                                    app:icon="@drawable/ic_trash_24"
-                                    app:iconTint="@color/rayclip_error"
-                                    app:strokeColor="@color/rayclip_separator" />
-                            </LinearLayout>
+                                android:layout_marginTop="14dp"
+                                android:text="@string/btn_send_clipboard_now"
+                                app:icon="@drawable/ic_lc_send" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- Floating button -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/bubbleSettingsCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="@color/rayclip_card"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_separator"
-                        app:strokeWidth="1dp">
+                        android:layout_marginTop="12dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="18dp"
-                            android:paddingVertical="12dp">
+                            android:orientation="vertical">
 
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/bubbleSwitch"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/btn_enable_overlay" />
+                            <LinearLayout
+                                style="@style/Widget.Rayclip.Row"
+                                android:background="@null"
+                                android:clickable="false"
+                                android:focusable="false"
+                                android:paddingTop="16dp"
+                                android:paddingBottom="16dp">
 
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/send_help"
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="@color/rayclip_header_subtle" />
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_bubble" />
+
+                                <LinearLayout style="@style/Widget.Rayclip.RowText">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/bubble_title"
+                                        android:textAppearance="@style/TextAppearance.Rayclip.Headline" />
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="@string/send_help"
+                                        android:textAppearance="@style/TextAppearance.Rayclip.Caption" />
+                                </LinearLayout>
+
+                                <com.google.android.material.materialswitch.MaterialSwitch
+                                    android:id="@+id/bubbleSwitch"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:contentDescription="@string/btn_enable_overlay" />
+                            </LinearLayout>
+
 
                             <LinearLayout
                                 android:id="@+id/snoozeDurationRow"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:background="?attr/selectableItemBackground"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:gravity="center_vertical"
-                                android:minHeight="48dp"
-                                android:orientation="horizontal"
+                                style="@style/Widget.Rayclip.Row"
                                 android:visibility="gone">
+
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_clock" />
 
                                 <TextView
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginStart="14dp"
                                     android:layout_weight="1"
                                     android:text="@string/snooze_duration_title"
-                                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                                    android:textColor="@color/rayclip_header_text" />
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+                                    android:textStyle="normal" />
 
                                 <TextView
                                     android:id="@+id/snoozeDurationValue"
                                     android:layout_width="wrap_content"
+                                    android:maxWidth="116dp"
+                                    android:gravity="end"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="12dp"
-                                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                                    android:textColor="@color/rayclip_header_subtle" />
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Body"
+                                    tools:text="10 min" />
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
-                                    android:importantForAccessibility="no"
-                                    android:text="@string/chevron_right"
-                                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                                    android:textColor="@color/rayclip_header_subtle" />
+                                <ImageView style="@style/Widget.Rayclip.RowChevron" />
                             </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/bubbleWarningText"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="@string/bubble_warning_enable"
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="@color/rayclip_error"
-                                android:visibility="gone" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- Snoozed notice -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/bubbleSnoozedCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:visibility="gone"
-                        app:cardBackgroundColor="@color/rayclip_card"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_separator"
-                        app:strokeWidth="1dp">
+                        android:visibility="gone">
 
                         <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:padding="18dp">
+                            style="@style/Widget.Rayclip.Row"
+                            android:background="@null"
+                            android:clickable="false"
+                            android:focusable="false">
 
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                            <ImageView
+                                style="@style/Widget.Rayclip.RowIcon"
+                                android:src="@drawable/ic_lc_clock" />
+
+                            <LinearLayout style="@style/Widget.Rayclip.RowText">
 
                                 <TextView
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="@string/bubble_snoozed_title"
-                                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                                    android:textColor="@color/rayclip_header_text" />
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Headline" />
 
                                 <TextView
                                     android:id="@+id/bubbleSnoozedBody"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
+                                    android:layout_marginTop="2dp"
                                     android:text="@string/bubble_snoozed_body_indefinite"
-                                    android:textAppearance="?attr/textAppearanceBodySmall"
-                                    android:textColor="@color/rayclip_header_subtle" />
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Caption" />
                             </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/showBubbleNowButton"
+                                style="@style/Widget.Rayclip.Button"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
+                                android:layout_marginStart="10dp"
+                                android:minHeight="40dp"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="16dp"
                                 android:text="@string/bubble_show_now"
-                                android:textAllCaps="false" />
+                                android:textSize="14sp"
+                                app:cornerRadius="14dp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <TextView
-                        android:id="@+id/clipboardHistoryTitle"
+                    <!-- History -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="26dp"
-                        android:text="@string/clipboard_history_title"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                        android:textColor="@color/rayclip_header_text" />
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="4dp">
+
+                        <TextView
+                            android:id="@+id/clipboardHistoryTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/clipboard_history_title"
+                            android:textAppearance="@style/TextAppearance.Rayclip.Title" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/clearClipboardButton"
+                            style="@style/Widget.Rayclip.Button.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="40dp"
+                            android:text="@string/btn_clear_clipboard"
+                            android:textColor="@color/rc_ink_2"
+                            android:textSize="14sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/clipboardSearchLayout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        style="@style/Widget.Rayclip.SearchField"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:hintEnabled="false"
-                        app:startIconDrawable="@android:drawable/ic_menu_search">
+                        android:layout_marginTop="8dp"
+                        app:endIconMode="clear_text">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/clipboardSearchInput"
@@ -580,28 +592,42 @@
                             android:hint="@string/clipboard_search_hint"
                             android:imeOptions="actionSearch"
                             android:inputType="text"
-                            android:singleLine="true" />
+                            android:minHeight="52dp"
+                            android:paddingTop="14dp"
+                            android:paddingBottom="14dp"
+                            android:singleLine="true"
+                            android:tag="ph-no-capture"
+                            android:textSize="15sp" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView
                         android:id="@+id/clipboardHistoryEmpty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_empty_state"
+                        android:drawablePadding="12dp"
                         android:gravity="center"
+                        android:paddingStart="24dp"
+                        android:paddingTop="32dp"
+                        android:paddingEnd="24dp"
+                        android:paddingBottom="32dp"
                         android:text="@string/clipboard_history_empty"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/rayclip_header_subtle" />
+                        android:textAppearance="@style/TextAppearance.Rayclip.Body"
+                        android:visibility="gone"
+                        app:drawableTint="@color/rc_ink_3"
+                        app:drawableTopCompat="@drawable/ic_lc_copy" />
 
                     <LinearLayout
                         android:id="@+id/clipboardHistoryList"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:tag="ph-no-capture"
-                        android:orientation="vertical" />
+                        android:orientation="vertical"
+                        android:tag="ph-no-capture" />
                 </LinearLayout>
 
+                <!-- Files tab -->
                 <LinearLayout
                     android:id="@+id/foldersTabContainer"
                     android:layout_width="match_parent"
@@ -609,78 +635,95 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/files_history_title"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                        android:textColor="@color/rayclip_header_text" />
+                        android:layout_height="116dp"
+                        android:layout_marginTop="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/art_files" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
                         android:text="@string/files_stored_hint"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/rayclip_header_subtle" />
+                        android:textAppearance="@style/TextAppearance.Rayclip.Body" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                        android:id="@+id/openDownloadsButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/files_open_folder"
+                            app:icon="@drawable/ic_lc_folder_open" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
-                        android:orientation="horizontal">
+                        android:gravity="center_vertical">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/openDownloadsButton"
+                        <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
                             android:layout_weight="1"
-                            android:minHeight="52dp"
-                            android:text="@string/files_open_folder"
-                            android:textAllCaps="false"
-                            android:textColor="@color/rayclip_on_brand"
-                            app:backgroundTint="@color/rayclip_brand"
-                            app:cornerRadius="16dp"
-                            app:icon="@drawable/ic_folder_24"
-                            app:iconTint="@color/rayclip_on_brand" />
+                            android:paddingStart="4dp"
+                            android:text="@string/files_history_title"
+                            android:textAppearance="@style/TextAppearance.Rayclip.Title" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/deleteHistoryButton"
-                            android:layout_width="0dp"
+                            style="@style/Widget.Rayclip.Button.Text"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:minHeight="52dp"
-                            android:text="@string/files_delete_history"
-                            android:textAllCaps="false"
-                            android:textColor="@color/rayclip_on_brand"
-                            app:backgroundTint="@color/rayclip_brand"
-                            app:cornerRadius="16dp"
-                            app:icon="@drawable/ic_trash_24"
-                            app:iconTint="@color/rayclip_on_brand" />
+                            android:text="@string/files_delete_history" />
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/emptyHistoryText"
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
-                        android:gravity="center"
-                        android:text="@string/files_history_empty"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/rayclip_header_subtle" />
+                        android:layout_marginTop="12dp">
 
-                    <LinearLayout
-                        android:id="@+id/historyList"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:tag="ph-no-capture"
-                        android:orientation="vertical" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/emptyHistoryText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:drawablePadding="12dp"
+                                android:gravity="center"
+                                android:paddingStart="24dp"
+                                android:paddingTop="32dp"
+                                android:paddingEnd="24dp"
+                                android:paddingBottom="32dp"
+                                android:text="@string/files_history_empty"
+                                android:textAppearance="@style/TextAppearance.Rayclip.Body"
+                                app:drawableTint="@color/rc_ink_3"
+                                app:drawableTopCompat="@drawable/ic_lc_folder" />
+
+                            <LinearLayout
+                                android:id="@+id/historyList"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:tag="ph-no-capture" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
+                <!-- Settings tab -->
                 <LinearLayout
                     android:id="@+id/settingsTabContainer"
                     android:layout_width="match_parent"
@@ -688,327 +731,449 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
+                    <!-- Screenshots -->
+                    <TextView
+                        style="@style/Widget.Rayclip.SectionLabel"
+                        android:text="@string/title_screenshots" />
+
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="@color/rayclip_card"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_separator"
-                        app:strokeWidth="1dp">
+                        android:layout_marginTop="8dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="18dp">
+                            android:padding="16dp">
 
-                            <TextView
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/title_screenshots"
-                                android:textAppearance="?attr/textAppearanceTitleMedium"
-                                android:textColor="@color/rayclip_header_text" />
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
 
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="@string/screenshots_help"
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="@color/rayclip_header_subtle" />
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_image" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="14dp"
+                                    android:layout_weight="1"
+                                    android:text="@string/screenshots_help"
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Caption"
+                                    android:textColor="@color/rc_ink_2" />
+                            </LinearLayout>
 
                             <com.google.android.material.button.MaterialButtonToggleGroup
                                 android:id="@+id/screenshotModeGroup"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="14dp"
-                                android:orientation="vertical"
                                 app:selectionRequired="true"
                                 app:singleSelection="true">
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotOff"
-                                    style="@style/Widget.Material3.Button.OutlinedButton"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="56dp"
-                                    android:gravity="center"
-                                    android:text="@string/screenshot_mode_off"
-                                    android:textAllCaps="false" />
+                                    style="@style/Widget.Rayclip.Segment"
+                                    android:text="@string/screenshot_mode_off" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotOneTap"
-                                    style="@style/Widget.Material3.Button.OutlinedButton"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="56dp"
-                                    android:gravity="center"
-                                    android:text="@string/screenshot_mode_one_tap"
-                                    android:textAllCaps="false" />
+                                    style="@style/Widget.Rayclip.Segment"
+                                    android:text="@string/screenshot_mode_one_tap" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/screenshotAuto"
-                                    style="@style/Widget.Material3.Button.OutlinedButton"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="56dp"
-                                    android:gravity="center"
-                                    android:text="@string/screenshot_mode_auto"
-                                    android:textAllCaps="false" />
+                                    style="@style/Widget.Rayclip.Segment"
+                                    android:text="@string/screenshot_mode_auto" />
                             </com.google.android.material.button.MaterialButtonToggleGroup>
-
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Quick send -->
+                    <TextView
+                        style="@style/Widget.Rayclip.SectionLabel"
+                        android:text="@string/quick_send_title" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/quickSendCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="@color/rayclip_card"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_separator"
-                        app:strokeWidth="1dp">
+                        android:layout_marginTop="8dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="18dp">
+                            android:padding="16dp">
 
-                            <TextView
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/quick_send_title"
-                                android:textAppearance="?attr/textAppearanceTitleMedium"
-                                android:textColor="@color/rayclip_header_text" />
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
 
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="@string/quick_send_body"
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="@color/rayclip_header_subtle" />
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_zap" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="14dp"
+                                    android:layout_weight="1"
+                                    android:text="@string/quick_send_body"
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Caption"
+                                    android:textColor="@color/rc_ink_2" />
+                            </LinearLayout>
 
                             <TextView
                                 android:id="@+id/quickSendManualTileText"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:layout_marginTop="12dp"
+                                android:background="@drawable/bg_icon_tile"
+                                android:padding="12dp"
                                 android:text="@string/quick_send_manual_tile"
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="@color/rayclip_header_subtle"
+                                android:textAppearance="@style/TextAppearance.Rayclip.Caption"
+                                android:textColor="@color/rc_ink_2"
                                 android:visibility="gone" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/addTileButton"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rayclip.Button.Soft"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
+                                android:layout_marginTop="14dp"
                                 android:text="@string/btn_add_tile"
-                                android:textAllCaps="false"
-                                android:visibility="gone" />
+                                android:visibility="gone"
+                                app:icon="@drawable/ic_lc_grid" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- This phone -->
+                    <TextView
+                        style="@style/Widget.Rayclip.SectionLabel"
+                        android:text="@string/section_this_phone" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/deviceNameCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:tag="ph-no-capture">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="12dp">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/deviceNameLayout"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="@string/section_device_name">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/deviceNameInput"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:imeOptions="actionDone"
+                                    android:inputType="text"
+                                    android:singleLine="true" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/deviceNameEditButton"
+                                style="@style/Widget.Rayclip.Button.Text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:text="@string/btn_edit" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="@color/rayclip_card"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_separator"
-                        app:strokeWidth="1dp">
+                        android:layout_marginTop="12dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="18dp"
-                            android:paddingVertical="12dp">
+                            android:orientation="vertical">
 
-                            <com.google.android.material.button.MaterialButton
+                            <LinearLayout
                                 android:id="@+id/ignoreBatteryButton"
-                                style="@style/Widget.Material3.Button.TonalButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/btn_ignore_battery" />
+                                style="@style/Widget.Rayclip.Row">
+
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_battery" />
+
+                                <LinearLayout style="@style/Widget.Rayclip.RowText">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/btn_ignore_battery"
+                                        android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+                                        android:textStyle="normal" />
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="@string/battery_row_body"
+                                        android:textAppearance="@style/TextAppearance.Rayclip.Caption" />
+                                </LinearLayout>
+
+                                <ImageView style="@style/Widget.Rayclip.RowChevron" />
+                            </LinearLayout>
+
+                            <View style="@style/Widget.Rayclip.Divider" />
+
+                            <LinearLayout
+                                android:id="@+id/whyPermissionsButton"
+                                style="@style/Widget.Rayclip.Row">
+
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_shield" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="14dp"
+                                    android:layout_weight="1"
+                                    android:text="@string/why_permissions_link"
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+                                    android:textStyle="normal" />
+
+                                <ImageView style="@style/Widget.Rayclip.RowChevron" />
+                            </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/toggleSyncButton"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                style="@style/Widget.Rayclip.Button.Soft"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
                                 android:text="@string/btn_start"
                                 android:visibility="gone" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- Rayclip -->
+                    <TextView
+                        style="@style/Widget.Rayclip.SectionLabel"
+                        android:text="@string/app_name" />
+
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="@color/rayclip_card"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/rayclip_separator"
-                        app:strokeWidth="1dp">
+                        android:layout_marginTop="8dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="18dp">
+                            android:orientation="vertical">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/whyPermissionsButton"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/why_permissions_link" />
+                            <LinearLayout
+                                android:id="@+id/getMacRow"
+                                style="@style/Widget.Rayclip.Row">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/unpairButton"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/btn_unpair"
-                                android:textColor="@color/rayclip_error" />
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_laptop" />
+
+                                <LinearLayout style="@style/Widget.Rayclip.RowText">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/get_mac_row_title"
+                                        android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+                                        android:textStyle="normal" />
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="@string/get_mac_row_body"
+                                        android:textAppearance="@style/TextAppearance.Rayclip.Caption" />
+                                </LinearLayout>
+
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowChevron"
+                                    android:src="@drawable/ic_lc_external" />
+                            </LinearLayout>
+
+                            <View style="@style/Widget.Rayclip.Divider" />
+
+                            <LinearLayout
+                                android:id="@+id/rateAppRow"
+                                style="@style/Widget.Rayclip.Row">
+
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_star" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="14dp"
+                                    android:layout_weight="1"
+                                    android:text="@string/rate_app"
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+                                    android:textStyle="normal" />
+
+                                <ImageView style="@style/Widget.Rayclip.RowChevron" />
+                            </LinearLayout>
+
+                            <View style="@style/Widget.Rayclip.Divider" />
+
+                            <LinearLayout
+                                android:id="@+id/shareAppRow"
+                                style="@style/Widget.Rayclip.Row">
+
+                                <ImageView
+                                    style="@style/Widget.Rayclip.RowIcon"
+                                    android:src="@drawable/ic_lc_share" />
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="14dp"
+                                    android:layout_weight="1"
+                                    android:text="@string/share_app"
+                                    android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+                                    android:textStyle="normal" />
+
+                                <ImageView style="@style/Widget.Rayclip.RowChevron" />
+                            </LinearLayout>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp">
+
+                        <LinearLayout
+                            android:id="@+id/unpairButton"
+                            style="@style/Widget.Rayclip.Row">
+
+                            <ImageView
+                                style="@style/Widget.Rayclip.RowIcon"
+                                android:background="@drawable/bg_icon_tile_error"
+                                android:src="@drawable/ic_lc_unlink"
+                                app:tint="@color/rayclip_error" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="14dp"
+                                android:layout_weight="1"
+                                android:text="@string/btn_unpair"
+                                android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+                                android:textColor="@color/rayclip_error"
+                                android:textStyle="normal" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/versionText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Rayclip.Caption"
+                        tools:text="Rayclip 0.4.0" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
+    <!-- ===== Bottom navigation ===== -->
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/rayclip_surface"
-        android:baselineAligned="false"
-        android:gravity="center"
-        android:minHeight="72dp"
+        android:background="@drawable/bg_bottom_nav"
         android:orientation="horizontal"
-        android:paddingHorizontal="28dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="6dp"
-        android:visibility="gone"
-        tools:visibility="visible">
+        android:paddingStart="28dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="28dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
 
         <LinearLayout
             android:id="@+id/navHomeItem"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            style="@style/Widget.Rayclip.NavItem">
 
             <FrameLayout
                 android:id="@+id/navHomePill"
-                android:layout_width="62dp"
-                android:layout_height="30dp">
+                style="@style/Widget.Rayclip.NavPill">
 
                 <ImageView
                     android:id="@+id/navHomeIcon"
-                    android:layout_width="23dp"
-                    android:layout_height="23dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_home"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/sf_house_fill" />
+                    style="@style/Widget.Rayclip.NavIcon"
+                    android:src="@drawable/ic_lc_home" />
             </FrameLayout>
 
             <TextView
                 android:id="@+id/navHomeLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:includeFontPadding="false"
-                android:text="@string/nav_home"
-                android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textColor="@color/rayclip_text_dark" />
+                style="@style/Widget.Rayclip.NavLabel"
+                android:text="@string/nav_home" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/navFilesItem"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            style="@style/Widget.Rayclip.NavItem">
 
             <FrameLayout
                 android:id="@+id/navFilesPill"
-                android:layout_width="62dp"
-                android:layout_height="30dp">
+                style="@style/Widget.Rayclip.NavPill">
 
                 <ImageView
                     android:id="@+id/navFilesIcon"
-                    android:layout_width="23dp"
-                    android:layout_height="23dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_folders"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/sf_folder_fill" />
+                    style="@style/Widget.Rayclip.NavIcon"
+                    android:src="@drawable/ic_lc_folder" />
             </FrameLayout>
 
             <TextView
                 android:id="@+id/navFilesLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:includeFontPadding="false"
-                android:text="@string/nav_folders"
-                android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textColor="@color/rayclip_text_dark" />
+                style="@style/Widget.Rayclip.NavLabel"
+                android:text="@string/nav_folders" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/navSettingsItem"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            style="@style/Widget.Rayclip.NavItem">
 
             <FrameLayout
                 android:id="@+id/navSettingsPill"
-                android:layout_width="62dp"
-                android:layout_height="30dp">
+                style="@style/Widget.Rayclip.NavPill">
 
                 <ImageView
                     android:id="@+id/navSettingsIcon"
-                    android:layout_width="23dp"
-                    android:layout_height="23dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_settings"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/sf_gearshape_fill" />
+                    style="@style/Widget.Rayclip.NavIcon"
+                    android:src="@drawable/ic_lc_settings" />
             </FrameLayout>
 
             <TextView
                 android:id="@+id/navSettingsLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:includeFontPadding="false"
-                android:text="@string/nav_settings"
-                android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textColor="@color/rayclip_text_dark" />
+                style="@style/Widget.Rayclip.NavLabel"
+                android:text="@string/nav_settings" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

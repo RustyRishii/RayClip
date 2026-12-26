@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom-navigation tab ids (used as plain keys by MainActivity). -->
+    <item name="nav_home" type="id" />
+    <item name="nav_folders" type="id" />
+    <item name="nav_settings" type="id" />
+</resources>

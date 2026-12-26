@@ -1,27 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="@color/rayclip_surface"
-    android:orientation="vertical"
-    android:fitsSystemWindows="true">
+    android:background="@color/rc_canvas"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:paddingHorizontal="16dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/skipButton"
+            style="@style/Widget.Rayclip.Button.Text"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="wrap_content"
             android:layout_gravity="end|center_vertical"
-            android:gravity="center"
-            android:paddingHorizontal="10dp"
             android:text="@string/onboarding_skip"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="@color/rayclip_header_subtle" />
+            android:textColor="@color/rc_ink_2" />
     </FrameLayout>
 
     <androidx.viewpager2.widget.ViewPager2
@@ -35,15 +34,18 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:orientation="horizontal"
-        android:layout_marginBottom="18dp" />
+        android:layout_marginBottom="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/nextButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="28dp"
-        app:cornerRadius="24dp"
-        android:text="@string/onboarding_next" />
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:text="@string/onboarding_next"
+        app:icon="@drawable/ic_lc_chevron_right"
+        app:iconGravity="end" />
 </LinearLayout>

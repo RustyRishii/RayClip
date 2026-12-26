@@ -1,58 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
-    app:cardBackgroundColor="@color/rayclip_card"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/rayclip_separator"
-    app:strokeWidth="1dp">
+    android:baselineAligned="false"
+    android:gravity="top"
+    android:orientation="horizontal"
+    android:padding="16dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:gravity="top"
-        android:orientation="horizontal"
-        android:padding="16dp">
+    <ImageView
+        android:id="@+id/rowIcon"
+        style="@style/Widget.Rayclip.RowIcon" />
 
-        <FrameLayout
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginEnd="14dp"
-            android:background="@color/rayclip_brand_tint">
+    <LinearLayout style="@style/Widget.Rayclip.RowText">
 
-            <ImageView
-                android:id="@+id/rowIcon"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                app:tint="@color/rayclip_header_text" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/rowTitle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:textAppearance="@style/TextAppearance.Rayclip.Headline" />
 
-            <TextView
-                android:id="@+id/rowTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textColor="@color/rayclip_header_text" />
-
-            <TextView
-                android:id="@+id/rowBody"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/rayclip_header_subtle" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/rowBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/TextAppearance.Rayclip.Body"
+            android:textSize="14sp" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>

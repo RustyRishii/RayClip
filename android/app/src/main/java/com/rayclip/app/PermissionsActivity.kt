@@ -16,15 +16,15 @@ class PermissionsActivity : AppCompatActivity() {
         val binding = ActivityPermissionsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        fill(binding.permOverlay, android.R.drawable.ic_menu_send,
+        fill(binding.permOverlay, R.drawable.ic_lc_bubble,
             R.string.perm_overlay_title, R.string.perm_overlay_body)
-        fill(binding.permNotif, android.R.drawable.ic_popup_reminder,
+        fill(binding.permNotif, R.drawable.ic_lc_bell,
             R.string.perm_notif_title, R.string.perm_notif_body)
-        fill(binding.permImages, android.R.drawable.ic_menu_gallery,
+        fill(binding.permImages, R.drawable.ic_lc_image,
             R.string.perm_images_title, R.string.perm_images_body)
-        fill(binding.permBattery, android.R.drawable.ic_lock_idle_charging,
+        fill(binding.permBattery, R.drawable.ic_lc_battery,
             R.string.perm_battery_title, R.string.perm_battery_body)
-        fill(binding.permInternet, android.R.drawable.ic_menu_share,
+        fill(binding.permInternet, R.drawable.ic_lc_wifi,
             R.string.perm_internet_title, R.string.perm_internet_body)
     }
 

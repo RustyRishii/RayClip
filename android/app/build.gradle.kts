@@ -53,8 +53,8 @@ android {
         applicationId = "com.rayclip.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.3.5"
+        versionCode = 14
+        versionName = "0.3.6"
         buildConfigField("String", "POSTHOG_PROJECT_TOKEN", quoteBuildConfig(posthogProjectToken))
         buildConfigField("String", "POSTHOG_HOST", quoteBuildConfig(posthogHost))
     }

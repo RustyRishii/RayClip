@@ -1,47 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/rayclip_surface"
+    android:fillViewport="true">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:gravity="center"
     android:orientation="vertical"
-    android:paddingHorizontal="32dp"
-    android:paddingBottom="8dp">
+    android:paddingHorizontal="24dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="16dp">
 
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="108dp"
-        android:layout_height="108dp"
-        app:cardBackgroundColor="@color/rayclip_card"
-        app:cardCornerRadius="30dp"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/rayclip_separator"
-        app:strokeWidth="1dp">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="210dp"
+        android:background="@drawable/bg_hero_tile">
 
         <ImageView
             android:id="@+id/pageIcon"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            app:tint="@color/rayclip_header_text" />
-    </com.google.android.material.card.MaterialCardView>
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/pageTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="34dp"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-        android:textColor="@color/rayclip_header_text" />
+        android:layout_marginTop="40dp"
+        android:textAppearance="@style/TextAppearance.Rayclip.Display"
+        android:textSize="34sp" />
 
     <TextView
         android:id="@+id/pageBody"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textColor="@color/rayclip_header_subtle" />
+        android:layout_marginTop="14dp"
+        android:textAppearance="@style/TextAppearance.Rayclip.Body"
+        android:textSize="16sp" />
 </LinearLayout>
+</ScrollView>
