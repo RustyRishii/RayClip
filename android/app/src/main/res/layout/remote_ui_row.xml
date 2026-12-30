@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Rayclip.Row">
+
+    <ImageView
+        android:id="@+id/rowIcon"
+        style="@style/Widget.Rayclip.RowIcon"
+        android:layout_marginEnd="14dp" />
+
+    <LinearLayout
+        style="@style/Widget.Rayclip.RowText"
+        android:layout_marginStart="0dp">
+
+        <TextView
+            android:id="@+id/rowTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Rayclip.Headline"
+            android:textStyle="normal" />
+
+        <TextView
+            android:id="@+id/rowBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Rayclip.Caption" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/rowValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:gravity="end"
+        android:maxWidth="140dp"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Rayclip.Body"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/rowChevron"
+        style="@style/Widget.Rayclip.RowChevron" />
+</LinearLayout>

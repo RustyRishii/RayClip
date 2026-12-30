@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import com.rayclip.app.remoteui.uiText
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 
@@ -29,17 +30,17 @@ class ProcessTextActivity : Activity() {
         }
 
         when {
-            pairing == null -> toast(app, getString(R.string.toast_not_paired))
-            selected.isEmpty() -> toast(app, getString(R.string.toast_nothing_selected))
+            pairing == null -> toast(app, uiText(R.string.toast_not_paired))
+            selected.isEmpty() -> toast(app, uiText(R.string.toast_nothing_selected))
             else -> {
-                toast(app, getString(R.string.toast_sending))
+                toast(app, uiText(R.string.toast_sending))
                 ClipboardTextSender.send(app, selected, pairing, source = "process_text") { result ->
                     val message = when (result) {
                         ClipboardTextSender.Result.DELIVERED -> R.string.toast_sent
                         ClipboardTextSender.Result.SAVED_OFFLINE -> R.string.toast_sent_offline
                         ClipboardTextSender.Result.FAILED -> R.string.toast_send_failed
                     }
-                    toast(app, getString(message))
+                    toast(app, uiText(message))
                 }
             }
         }

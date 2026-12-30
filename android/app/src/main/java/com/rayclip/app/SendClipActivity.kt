@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import com.rayclip.app.remoteui.uiText
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 
@@ -44,10 +45,10 @@ class SendClipActivity : Activity() {
             ClipboardHistory.add(app, text, ClipboardHistory.SOURCE_ANDROID)
         }
         when {
-            pairing == null -> toast(app, getString(R.string.toast_not_paired))
-            text.isNullOrEmpty() -> toast(app, getString(R.string.toast_clipboard_empty))
+            pairing == null -> toast(app, uiText(R.string.toast_not_paired))
+            text.isNullOrEmpty() -> toast(app, uiText(R.string.toast_clipboard_empty))
             else -> {
-                toast(app, getString(R.string.toast_sending))
+                toast(app, uiText(R.string.toast_sending))
                 ClipboardTextSender.send(
                     app,
                     text,
@@ -56,15 +57,15 @@ class SendClipActivity : Activity() {
                 ) { result ->
                     when (result) {
                         ClipboardTextSender.Result.DELIVERED -> {
-                            toast(app, getString(R.string.toast_sent))
+                            toast(app, uiText(R.string.toast_sent))
                             if (flashBubble) ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_OK)
                         }
                         ClipboardTextSender.Result.SAVED_OFFLINE -> {
-                            toast(app, getString(R.string.toast_sent_offline))
+                            toast(app, uiText(R.string.toast_sent_offline))
                             if (flashBubble) ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_WARN)
                         }
                         ClipboardTextSender.Result.FAILED -> {
-                            toast(app, getString(R.string.toast_send_failed))
+                            toast(app, uiText(R.string.toast_send_failed))
                             if (flashBubble) ClipboardSyncService.notifyBubble(app, ClipboardSyncService.RESULT_FAIL)
                         }
                     }

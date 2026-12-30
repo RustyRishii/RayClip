@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import com.rayclip.app.remoteui.uiQuantity
+import com.rayclip.app.remoteui.uiText
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 
@@ -22,7 +24,7 @@ class ShareFilesActivity : Activity() {
         }
 
         if (!PairStore.isPaired(this)) {
-            Toast.makeText(this, getString(R.string.toast_not_paired), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, uiText(R.string.toast_not_paired), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -34,7 +36,7 @@ class ShareFilesActivity : Activity() {
         }
 
         if (sharedText.isNullOrEmpty()) {
-            Toast.makeText(this, getString(R.string.toast_nothing_selected), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, uiText(R.string.toast_nothing_selected), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -64,7 +66,7 @@ class ShareFilesActivity : Activity() {
         }
         val selectedCount = uris.take(MAX_FILES).size
         Toast.makeText(this,
-            resources.getQuantityString(R.plurals.files_toast_sending, selectedCount, selectedCount),
+            uiQuantity(R.plurals.files_toast_sending, selectedCount, selectedCount),
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -115,17 +117,17 @@ class ShareFilesActivity : Activity() {
     private fun sendSharedText(text: String) {
         val app = applicationContext
         val pairing = PairStore.load(this) ?: run {
-            Toast.makeText(this, getString(R.string.toast_not_paired), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, uiText(R.string.toast_not_paired), Toast.LENGTH_SHORT).show()
             return
         }
-        Toast.makeText(this, getString(R.string.toast_sending), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, uiText(R.string.toast_sending), Toast.LENGTH_SHORT).show()
         ClipboardTextSender.send(app, text, pairing, source = "share_sheet") { result ->
             val message = when (result) {
                 ClipboardTextSender.Result.DELIVERED -> R.string.toast_sent
                 ClipboardTextSender.Result.SAVED_OFFLINE -> R.string.toast_sent_offline
                 ClipboardTextSender.Result.FAILED -> R.string.toast_send_failed
             }
-            Toast.makeText(app, app.getString(message), Toast.LENGTH_SHORT).show()
+            Toast.makeText(app, app.uiText(message), Toast.LENGTH_SHORT).show()
         }
     }
 

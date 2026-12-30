@@ -19,6 +19,9 @@ import android.util.Log
 import android.widget.Toast
 import com.rayclip.app.api.RayClipApi
 import com.rayclip.app.api.RayClipSseClient
+import com.rayclip.app.remoteui.RemoteUi
+import com.rayclip.app.remoteui.tinted
+import com.rayclip.app.remoteui.uiText
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
@@ -50,6 +53,17 @@ class ClipboardSyncService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var sse: RayClipSseClient? = null
     private var bubble: BubbleOverlay? = null
+    private var shownLook: Any? = null
+    private val onUiPublished: () -> Unit = {
+        refreshNotification()
+        if (bubbleLook() != shownLook) {
+            // Redraw with the new look, but only if it is on screen now.
+            val visible = bubble?.isShowing == true
+            hideBubble()
+            bubble = null
+            if (visible) showBubble()
+        }
+    }
     private var screenshotWatcher: ScreenshotWatcher? = null
     private var localFiles: LocalFileTransfer? = null
     private val unsnoozeRunnable = Runnable { onSnoozeElapsed() }
@@ -82,6 +96,7 @@ class ClipboardSyncService : Service() {
         clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         api = RayClipApi(this)
         localFiles = LocalFileTransfer(this)
+        RemoteUi.observe(onUiPublished)
         // Sticky broadcast: registering returns the current battery immediately.
         val sticky = registerReceiver(batteryReceiver,
             android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -121,6 +136,7 @@ class ClipboardSyncService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        RemoteUi.stopObserving(onUiPublished)
         sse?.stop()
         sse = null
         screenshotWatcher?.stop()
@@ -243,8 +259,8 @@ class ClipboardSyncService : Service() {
      *  and stop. */
     private fun handleRemoteUnpair() {
         if (!PairStore.isPaired(this)) return
-        val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { getString(R.string.peer_fallback) }
-            ?: getString(R.string.peer_fallback)
+        val peer = PairStore.load(this)?.peerDeviceName?.ifEmpty { uiText(R.string.peer_fallback) }
+            ?: uiText(R.string.peer_fallback)
         PairStore.clear(this)
         RayClipSettings.setSyncEnabled(this, false)
         localFiles?.stop()
@@ -263,8 +279,9 @@ class ClipboardSyncService : Service() {
         )
         val n = Notification.Builder(this, EVENTS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_rayclip)
-            .setContentTitle(getString(R.string.notif_unpaired_title))
-            .setContentText(getString(R.string.notif_unpaired_body, peer))
+            .tinted()
+            .setContentTitle(uiText(R.string.notif_unpaired_title))
+            .setContentText(uiText(R.string.notif_unpaired_body, peer))
             .setContentIntent(tap)
             .setAutoCancel(true)
             .build()
@@ -277,7 +294,7 @@ class ClipboardSyncService : Service() {
             nm.createNotificationChannel(
                 NotificationChannel(
                     EVENTS_CHANNEL_ID,
-                    getString(R.string.notif_events_channel),
+                    uiText(R.string.notif_events_channel),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
                     description = "Pairing & connection alerts"
@@ -367,9 +384,9 @@ class ClipboardSyncService : Service() {
                     fileSendProgress = null
                     fileSendFinishedMessage = when (result) {
                         LocalFileTransfer.FileSendResult.SUCCESS -> null
-                        LocalFileTransfer.FileSendResult.CANCELED -> getString(R.string.notif_file_canceled)
-                        LocalFileTransfer.FileSendResult.UNREACHABLE -> getString(R.string.notif_file_unreachable)
-                        LocalFileTransfer.FileSendResult.FAILED -> getString(R.string.notif_file_failed)
+                        LocalFileTransfer.FileSendResult.CANCELED -> uiText(R.string.notif_file_canceled)
+                        LocalFileTransfer.FileSendResult.UNREACHABLE -> uiText(R.string.notif_file_unreachable)
+                        LocalFileTransfer.FileSendResult.FAILED -> uiText(R.string.notif_file_failed)
                     }
                     if (fileSendFinishedMessage != null) {
                         main.removeCallbacks(clearFileSendMessageRunnable)
@@ -380,7 +397,7 @@ class ClipboardSyncService : Service() {
             }
         }) ?: run {
             fileSendActive = false
-            fileSendFinishedMessage = getString(R.string.notif_file_failed)
+            fileSendFinishedMessage = uiText(R.string.notif_file_failed)
             refreshNotification()
         }
     }
@@ -389,7 +406,7 @@ class ClipboardSyncService : Service() {
         localFiles?.cancelActiveSend()
         fileSendActive = false
         fileSendProgress = null
-        fileSendFinishedMessage = getString(R.string.notif_file_canceled)
+        fileSendFinishedMessage = uiText(R.string.notif_file_canceled)
         main.removeCallbacks(clearFileSendMessageRunnable)
         main.postDelayed(clearFileSendMessageRunnable, FILE_SEND_MESSAGE_MS)
         refreshNotification()
@@ -413,7 +430,10 @@ class ClipboardSyncService : Service() {
         }
         if (bubble == null) bubble = BubbleOverlay(this) { snoozeBubble() }
         bubble?.show()
+        shownLook = bubbleLook()
     }
+
+    private fun bubbleLook() = RemoteUi.current.let { it.bubble to it.theme }
 
     private fun hideBubble() {
         bubble?.hide()
@@ -436,9 +456,9 @@ class ClipboardSyncService : Service() {
         scheduleUnsnooze()
         refreshNotification()
         val message = if (BubbleSnooze.isIndefinite(minutes)) {
-            getString(R.string.toast_snoozed_indefinite)
+            uiText(R.string.toast_snoozed_indefinite)
         } else {
-            getString(R.string.toast_snoozed, BubbleSnooze.durationLabel(this, minutes))
+            uiText(R.string.toast_snoozed, BubbleSnooze.durationLabel(this, minutes))
         }
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
@@ -501,19 +521,20 @@ class ClipboardSyncService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val progress = fileSendProgress
-        val title = if (fileSendActive) getString(R.string.notif_file_sending_title)
-            else getString(R.string.notif_title)
+        val title = if (fileSendActive) uiText(R.string.notif_file_sending_title)
+            else uiText(R.string.notif_title)
         val body = when {
             fileSendActive && progress != null && progress.fileCount > 1 ->
-                getString(R.string.notif_file_sending_body_many, progress.fileCount)
+                uiText(R.string.notif_file_sending_body_many, progress.fileCount)
             fileSendActive && progress != null -> progress.currentName
-            fileSendActive -> getString(R.string.notif_file_sending_body_one)
+            fileSendActive -> uiText(R.string.notif_file_sending_body_one)
             fileSendFinishedMessage != null -> fileSendFinishedMessage.orEmpty()
             snoozed -> snoozedNotificationBody()
-            else -> getString(R.string.notif_body)
+            else -> uiText(R.string.notif_body)
         }
         val builder = Notification.Builder(this, NOTIF_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_rayclip)
+            .tinted()
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(tap)
@@ -533,7 +554,7 @@ class ClipboardSyncService : Service() {
         // Offer a snooze/show toggle only while the bubble feature is on.
         if (RayClipSettings.isBubbleEnabled(this)) {
             if (snoozed) {
-                builder.addAction(action(getString(R.string.notif_action_show), ACTION_SHOW_BUBBLE))
+                builder.addAction(action(uiText(R.string.notif_action_show), ACTION_SHOW_BUBBLE))
             } else {
                 builder.addAction(action(snoozeActionLabel(), ACTION_SNOOZE_BUBBLE))
             }
@@ -544,23 +565,23 @@ class ClipboardSyncService : Service() {
     private fun snoozedNotificationBody(): String {
         val until = RayClipSettings.getBubbleSnoozeUntil(this)
         return if (BubbleSnooze.isIndefiniteUntil(until)) {
-            getString(R.string.notif_body_snoozed_indefinite)
+            uiText(R.string.notif_body_snoozed_indefinite)
         } else {
-            getString(R.string.notif_body_snoozed, BubbleSnooze.returnTimeLabel(this, until))
+            uiText(R.string.notif_body_snoozed, BubbleSnooze.returnTimeLabel(this, until))
         }
     }
 
     private fun snoozeActionLabel(): String {
         val minutes = BubbleSnooze.durationMinutes(this)
         return if (BubbleSnooze.isIndefinite(minutes)) {
-            getString(R.string.notif_action_snooze_indefinite)
+            uiText(R.string.notif_action_snooze_indefinite)
         } else {
-            getString(R.string.notif_action_snooze, BubbleSnooze.durationLabel(this, minutes))
+            uiText(R.string.notif_action_snooze, BubbleSnooze.durationLabel(this, minutes))
         }
     }
 
     private fun action(labelRes: Int, action: String): Notification.Action =
-        action(getString(labelRes), action)
+        action(uiText(labelRes), action)
 
     private fun action(label: String, action: String): Notification.Action {
         val pi = PendingIntent.getForegroundService(
@@ -581,7 +602,7 @@ class ClipboardSyncService : Service() {
             nm.createNotificationChannel(
                 NotificationChannel(
                     NOTIF_CHANNEL_ID,
-                    getString(R.string.notif_channel),
+                    uiText(R.string.notif_channel),
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
                     setShowBadge(false)

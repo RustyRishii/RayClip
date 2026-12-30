@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -20,8 +21,12 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.Window
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import com.rayclip.app.databinding.DialogTileSendBinding
+import com.rayclip.app.remoteui.RemoteUi
+import com.rayclip.app.remoteui.TextApplier
+import com.rayclip.app.remoteui.ThemeApplier
+import com.rayclip.app.remoteui.dp
+import com.rayclip.app.remoteui.uiText
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.PairStore
 import com.rayclip.app.settings.Pairing
@@ -97,8 +102,17 @@ class SendClipTileService : TileService() {
             )
         }
         this.dialog = dialog
-        val peer = pairing.peerDeviceName.ifBlank { getString(R.string.peer_mac_fallback) }
-        view.tileSendTitle.text = getString(R.string.tile_dialog_reading)
+        val theme = RemoteUi.current.theme
+        TextApplier.apply(view.root)
+        ThemeApplier.apply(view.root, theme)
+        if (!theme.isDefault) {
+            dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
+                setColor(theme.color("surface"))
+                cornerRadius = view.root.dp(theme.cardCorner).toFloat()
+            })
+        }
+        val peer = pairing.peerDeviceName.ifBlank { uiText(R.string.peer_mac_fallback) }
+        view.tileSendTitle.text = uiText(R.string.tile_dialog_reading)
         view.tileSendClose.setOnClickListener { dialog.dismiss() }
 
         // Read as soon as the card has focus — that's what unlocks clipboard access.
@@ -159,7 +173,7 @@ class SendClipTileService : TileService() {
         peer: String,
         text: String,
     ) {
-        view.tileSendTitle.text = getString(R.string.tile_dialog_sending, peer)
+        view.tileSendTitle.text = uiText(R.string.tile_dialog_sending, peer)
         view.tileSendProgress.visibility = View.VISIBLE
         view.tileSendIcon.visibility = View.GONE
         view.tileSendDetail.visibility = View.GONE
@@ -198,29 +212,29 @@ class SendClipTileService : TileService() {
             ClipboardTextSender.Result.SAVED_OFFLINE -> R.string.toast_sent_offline
             ClipboardTextSender.Result.FAILED -> R.string.toast_send_failed
         }
-        Toast.makeText(applicationContext, getString(msg), Toast.LENGTH_SHORT).show()
+        Toast.makeText(applicationContext, uiText(msg), Toast.LENGTH_SHORT).show()
     }
 
     private fun showResult(view: DialogTileSendBinding, outcome: Outcome, peer: String) {
-        val (iconRes, colorRes) = when (outcome) {
-            Outcome.SENT -> R.drawable.ic_status_ok to R.color.rayclip_success
-            Outcome.OFFLINE -> R.drawable.ic_status_later to R.color.rayclip_warning
-            Outcome.FAILED, Outcome.EMPTY -> R.drawable.ic_status_error to R.color.rayclip_error
+        val (iconRes, color) = when (outcome) {
+            Outcome.SENT -> R.drawable.ic_status_ok to "success"
+            Outcome.OFFLINE -> R.drawable.ic_status_later to "warning"
+            Outcome.FAILED, Outcome.EMPTY -> R.drawable.ic_status_error to "error"
         }
         view.tileSendProgress.visibility = View.GONE
         view.tileSendIcon.setImageResource(iconRes)
-        view.tileSendIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, colorRes))
+        view.tileSendIcon.imageTintList = ColorStateList.valueOf(RemoteUi.current.theme.color(color))
         view.tileSendIcon.visibility = View.VISIBLE
         view.tileSendTitle.text = when (outcome) {
-            Outcome.SENT -> getString(R.string.tile_dialog_sent, peer)
-            Outcome.OFFLINE -> getString(R.string.tile_dialog_offline_title)
-            Outcome.FAILED -> getString(R.string.tile_dialog_failed_title)
-            Outcome.EMPTY -> getString(R.string.toast_clipboard_empty)
+            Outcome.SENT -> uiText(R.string.tile_dialog_sent, peer)
+            Outcome.OFFLINE -> uiText(R.string.tile_dialog_offline_title)
+            Outcome.FAILED -> uiText(R.string.tile_dialog_failed_title)
+            Outcome.EMPTY -> uiText(R.string.toast_clipboard_empty)
         }
         val detail = when (outcome) {
-            Outcome.OFFLINE -> getString(R.string.tile_dialog_offline_body, peer)
-            Outcome.FAILED -> getString(R.string.tile_dialog_failed_body)
-            Outcome.EMPTY -> getString(R.string.tile_dialog_empty_body)
+            Outcome.OFFLINE -> uiText(R.string.tile_dialog_offline_body, peer)
+            Outcome.FAILED -> uiText(R.string.tile_dialog_failed_body)
+            Outcome.EMPTY -> uiText(R.string.tile_dialog_empty_body)
             Outcome.SENT -> null
         }
         view.tileSendDetail.text = detail
@@ -270,13 +284,13 @@ class SendClipTileService : TileService() {
     private fun updateTile() {
         val tile = qsTile ?: return
         val pairing = PairStore.load(this)
-        val label = getString(R.string.tile_send_label)
+        val label = uiText(R.string.tile_send_label)
         val subtitle = when {
-            pairing == null -> getString(R.string.tile_send_subtitle_unpaired)
+            pairing == null -> uiText(R.string.tile_send_subtitle_unpaired)
             pairing.peerDeviceName.isNotBlank() -> pairing.peerDeviceName
-            else -> getString(R.string.tile_send_subtitle)
+            else -> uiText(R.string.tile_send_subtitle)
         }
-        val description = getString(R.string.bubble_desc)
+        val description = uiText(R.string.bubble_desc)
         // SystemUI only keeps ~3 custom tiles bound and favours the ones that
         // updated *least* recently. Calling updateTile() on every QS open
         // pushed us to the back of that queue, so a tap had to wait seconds

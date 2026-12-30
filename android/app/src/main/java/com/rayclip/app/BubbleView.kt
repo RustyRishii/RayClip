@@ -16,6 +16,8 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.core.content.ContextCompat
+import com.rayclip.app.remoteui.RemoteUi
+import com.rayclip.app.remoteui.UiAssets
 
 /**
  * The floating bubble's visual. States:
@@ -32,15 +34,19 @@ class BubbleView(context: Context) : View(context) {
 
     private var state = State.IDLE
     private var resultKind = Result.OK
-    private val sendingColor = ContextCompat.getColor(context, R.color.rayclip_bubble_sending)
-    private val successColor = ContextCompat.getColor(context, R.color.rayclip_success)
-    private val warningColor = ContextCompat.getColor(context, R.color.rayclip_warning)
-    private val errorColor = ContextCompat.getColor(context, R.color.rayclip_error)
-    private val iconColor = ContextCompat.getColor(context, R.color.rayclip_bubble_icon)
-    private val idleBorderColor = Color.BLACK
+    private val theme = RemoteUi.current.theme
+    private val look = RemoteUi.current.bubble
+    private val successColor = theme.color("success")
+    private val warningColor = theme.color("warning")
+    private val errorColor = theme.color("error")
+    private val iconColor = look.iconColor?.let(theme::resolve)
+        ?: ContextCompat.getColor(context, R.color.rayclip_bubble_icon)
+    private val sendingColor = look.iconColor?.let(theme::resolve)
+        ?: ContextCompat.getColor(context, R.color.rayclip_bubble_sending)
+    private val idleBorderColor = look.border?.let(theme::resolve) ?: Color.BLACK
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL; color = Color.WHITE
+        style = Paint.Style.FILL; color = look.background?.let(theme::resolve) ?: Color.WHITE
     }
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
@@ -57,7 +63,7 @@ class BubbleView(context: Context) : View(context) {
     private val ringRect = RectF()
     private val glyphPath = Path()
     private val icon: Drawable? =
-        ContextCompat.getDrawable(context, R.drawable.ic_lc_send)?.mutate()?.apply {
+        ContextCompat.getDrawable(context, UiAssets.ICONS[look.icon] ?: R.drawable.ic_lc_send)?.mutate()?.apply {
             setTint(iconColor)
         }
 

@@ -85,14 +85,10 @@
     <string name="clipboard_history_no_results">No matching clips.</string>
     <string name="clipboard_history_delete">Delete</string>
     <string name="clipboard_history_copied">Copied to clipboard</string>
-    <string name="btn_ignore_battery">Keep Rayclip running</string>
-    <string name="btn_start">Start sync</string>
     <string name="nav_home">Home</string>
     <string name="nav_folders">Files</string>
     <string name="nav_settings">Settings</string>
     <string name="files_history_title">Received</string>
-    <string name="files_stored_hint">Saved in Downloads/Rayclip</string>
-    <string name="files_open_folder">Open folder</string>
     <string name="files_delete_history">Clear history</string>
     <string name="files_history_empty">Files from your Mac will appear here.\nTo send a file, tap Share in another app and choose Rayclip.</string>
     <string name="files_history_cleared">History deleted</string>
@@ -153,7 +149,6 @@
     <string name="notif_file_failed">Send failed</string>
 
     <!-- Screenshot sync -->
-    <string name="title_screenshots">Screenshots</string>
     <string name="screenshots_help">Send new screenshots to your Mac.</string>
     <string name="screenshot_mode_off">Off</string>
     <string name="screenshot_mode_one_tap">Ask me</string>
@@ -171,18 +166,9 @@
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
-    <string name="onboarding_get_started">Get started</string>
-    <string name="onb1_title">Copy here.\nPaste there.</string>
-    <string name="onb1_body">Copy text on your phone, tap Send, then paste on your Mac. Text from your Mac arrives automatically.</string>
-    <string name="onb2_title">One tap from any app</string>
-    <string name="onb2_body">Use the floating button or the Send to Mac tile in Quick Settings. You choose when to send.</string>
-    <string name="onb3_title">Private by design</string>
-    <string name="onb3_body">Everything is end-to-end encrypted. Only your phone and your Mac can read it.</string>
 
     <!-- Why permissions -->
     <string name="title_why_permissions">Why these permissions?</string>
-    <string name="why_permissions_link">Why these permissions?</string>
-    <string name="perm_intro">Rayclip asks for as little as possible, and explains each one. Nothing is required until you turn on the feature that needs it.</string>
     <string name="perm_overlay_title">Display over other apps</string>
     <string name="perm_overlay_body">Draws the floating send button so you can send your clipboard from any app with one tap. Also lets that tap work while another app is open.</string>
     <string name="perm_notif_title">Notifications</string>
@@ -210,7 +196,6 @@
     <string name="tile_send_subtitle_unpaired">Not paired</string>
     <string name="shortcut_send_short">Send clip</string>
     <string name="shortcut_send_long">Send clipboard to Mac</string>
-    <string name="quick_send_title">Quick send</string>
     <string name="quick_send_body">Send without the floating button: use the \"Send to Mac\" Quick Settings tile, or long-press the app icon.</string>
     <string name="quick_send_manual_tile">To add the tile, pull down Quick Settings, tap the edit (pencil) button, and drag \"Send to Mac\" into your tiles.</string>
     <string name="btn_add_tile">Add Quick Settings tile</string>
@@ -229,24 +214,13 @@
     <string name="tile_dialog_close">Close</string>
     <string name="tile_dialog_retry">Retry</string>
 
-    <!-- Redesign -->
-    <string name="how_title">After pairing</string>
-    <string name="how_step_1">Copy text on your phone.</string>
-    <string name="how_step_2">Tap Send clipboard to Mac.</string>
-    <string name="how_step_3">Press ⌘V on your Mac to paste.</string>
-    <string name="get_mac_title">Get Rayclip for Mac</string>
-    <string name="get_mac_body">Need the Mac app? Download it from rayclip.app</string>
-    <string name="get_mac_row_title">Rayclip for Mac</string>
-    <string name="get_mac_row_body">Set it up on another Mac</string>
     <string name="get_mac_url" translatable="false">https://rayclip.app/?utm_source=android_app&amp;utm_medium=app&amp;utm_campaign=get_mac</string>
-    <string name="rate_app">Rate Rayclip</string>
     <string name="share_app">Tell a friend</string>
     <string name="share_app_text">I use Rayclip to copy and paste between my Android phone and my Mac. Try it: https://rayclip.app</string>
     <string name="bubble_title">Floating button</string>
-    <string name="section_this_phone">This phone</string>
-    <string name="battery_row_body">Reduce delays while your phone is idle</string>
     <string name="version_label">Rayclip %1$s</string>
     <string name="status_connected">Connected to %1$s</string>
     <string name="status_connected_plain">Connected</string>
+    <string name="battery_already_allowed">Already allowed to keep running</string>
     <string name="link_open_failed">Couldn\'t open the link</string>
 </resources>

@@ -21,6 +21,8 @@ import android.view.WindowManager
 import android.view.animation.AnticipateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
+import com.rayclip.app.remoteui.RemoteUi
+import com.rayclip.app.remoteui.uiText
 import kotlin.math.abs
 
 /**
@@ -52,10 +54,10 @@ class BubbleOverlay(
         if (!canDrawOverlays(context)) return
         dismissing = false
 
-        val size = dp(52)
+        val size = dp(RemoteUi.current.bubble.size)
         val bubble = BubbleView(context).apply {
             elevation = dp(6).toFloat()
-            contentDescription = context.getString(R.string.bubble_desc)
+            contentDescription = context.uiText(R.string.bubble_desc)
         }
 
         params = WindowManager.LayoutParams(
@@ -87,6 +89,8 @@ class BubbleOverlay(
             .setDuration(360)
             .start()
     }
+
+    val isShowing: Boolean get() = view != null
 
     fun hide() {
         val v = view ?: return
@@ -329,7 +333,7 @@ class BubbleOverlay(
     ).toInt()
 
     private class SnoozeTargetView(context: Context) : View(context) {
-        private val label = context.getString(R.string.bubble_snooze_target)
+        private val label = context.uiText(R.string.bubble_snooze_target)
         private var active = false
         private val circlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL

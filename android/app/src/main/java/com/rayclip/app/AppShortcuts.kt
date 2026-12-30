@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.rayclip.app.remoteui.uiText
 
 /**
  * Launcher shortcut: long-press the Rayclip icon → "Send clip".
@@ -30,8 +31,8 @@ object AppShortcuts {
     fun publish(context: Context) {
         try {
             val shortcut = ShortcutInfoCompat.Builder(context, ID_SEND_CLIPBOARD)
-                .setShortLabel(context.getString(R.string.shortcut_send_short))
-                .setLongLabel(context.getString(R.string.shortcut_send_long))
+                .setShortLabel(context.uiText(R.string.shortcut_send_short))
+                .setLongLabel(context.uiText(R.string.shortcut_send_long))
                 .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_send))
                 .setIntent(SendClipActivity.intent(context, SendClipActivity.SOURCE_APP_SHORTCUT))
                 .build()

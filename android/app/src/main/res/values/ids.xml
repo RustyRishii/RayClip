@@ -4,4 +4,12 @@
     <item name="nav_home" type="id" />
     <item name="nav_folders" type="id" />
     <item name="nav_settings" type="id" />
+    <!-- Tag key: a view's original colours, kept by ThemeApplier. -->
+    <item name="remote_ui_original" type="id" />
+    <item name="remote_ui_original_text" type="id" />
+    <!-- Tag keys: which built-in text a view is showing, kept by TextApplier. -->
+    <item name="remote_ui_reworded" type="id" />
+    <item name="remote_ui_text" type="id" />
+    <item name="remote_ui_hint" type="id" />
+    <item name="remote_ui_description" type="id" />
 </resources>

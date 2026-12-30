@@ -23,6 +23,9 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.rayclip.app.api.RayClipApi
+import com.rayclip.app.remoteui.tinted
+import com.rayclip.app.remoteui.uiQuantity
+import com.rayclip.app.remoteui.uiText
 import com.rayclip.app.settings.ClipboardHistory
 import com.rayclip.app.settings.Pairing
 import com.rayclip.app.settings.PairStore
@@ -125,13 +128,13 @@ class LocalFileTransfer(private val context: Context) {
     fun sendFromIntent(intent: Intent?, observer: FileSendObserver? = null) {
         val pairing = PairStore.load(app)
         if (pairing == null) {
-            toast(app.getString(R.string.toast_not_paired))
+            toast(app.uiText(R.string.toast_not_paired))
             observer?.onFinished(FileSendResult.FAILED)
             return
         }
         val uris = extractUris(intent).take(MAX_FILES)
         if (uris.isEmpty()) {
-            toast(app.getString(R.string.files_toast_none))
+            toast(app.uiText(R.string.files_toast_none))
             observer?.onFinished(FileSendResult.FAILED)
             return
         }
@@ -140,14 +143,14 @@ class LocalFileTransfer(private val context: Context) {
             Analytics.Event.FILE_TRANSFER_ATTEMPTED,
             mapOf("file_count_bucket" to fileCountBucket),
         )
-        toast(app.resources.getQuantityString(R.plurals.files_toast_sending, uris.size, uris.size))
+        toast(app.uiQuantity(R.plurals.files_toast_sending, uris.size, uris.size))
         activeSendCanceled.set(false)
         io.execute {
             acquireTransferLocks()
             val sources = prepareSources(uris)
             if (sources.isEmpty()) {
                 releaseTransferLocks()
-                toast(app.getString(R.string.files_toast_failed))
+                toast(app.uiText(R.string.files_toast_failed))
                 Analytics.track(
                     Analytics.Event.FILE_TRANSFER_RESULT,
                     mapOf("file_count_bucket" to fileCountBucket, "result" to "failed"),
@@ -160,11 +163,11 @@ class LocalFileTransfer(private val context: Context) {
                     sources.forEach { it.cleanup?.invoke() }
                     when (result) {
                         FileSendResult.SUCCESS -> {
-                            toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
+                            toast(app.uiQuantity(R.plurals.files_toast_sent, sources.size, sources.size))
                         }
-                        FileSendResult.CANCELED -> toast(app.getString(R.string.files_toast_canceled))
-                        FileSendResult.UNREACHABLE -> toast(app.getString(R.string.files_toast_same_wifi))
-                        FileSendResult.FAILED -> toast(app.getString(R.string.files_toast_failed))
+                        FileSendResult.CANCELED -> toast(app.uiText(R.string.files_toast_canceled))
+                        FileSendResult.UNREACHABLE -> toast(app.uiText(R.string.files_toast_same_wifi))
+                        FileSendResult.FAILED -> toast(app.uiText(R.string.files_toast_failed))
                     }
                     Analytics.track(
                         Analytics.Event.FILE_TRANSFER_RESULT,
@@ -825,13 +828,13 @@ class LocalFileTransfer(private val context: Context) {
                 }
             }
             if (notifyUser) {
-                toast(app.resources.getQuantityString(R.plurals.files_toast_sent, sources.size, sources.size))
+                toast(app.uiQuantity(R.plurals.files_toast_sent, sources.size, sources.size))
             }
             PairStore.load(app)?.let { cachePeer(it, peer) }
             true
         } catch (e: Exception) {
             Log.w(TAG, "File send failed: ${e.message}")
-            if (notifyUser) toast(app.getString(R.string.files_toast_failed))
+            if (notifyUser) toast(app.uiText(R.string.files_toast_failed))
             false
         }
     }
@@ -954,7 +957,7 @@ class LocalFileTransfer(private val context: Context) {
                 if (saved.isNotEmpty()) {
                     recordReceivedHistory(saved)
                     postReceivedNotification(saved)
-                    toast(app.resources.getQuantityString(R.plurals.files_toast_received, saved.size, saved.size))
+                    toast(app.uiQuantity(R.plurals.files_toast_received, saved.size, saved.size))
                 }
             }
         } catch (e: Exception) {
@@ -1289,11 +1292,11 @@ class LocalFileTransfer(private val context: Context) {
         if (nm.getNotificationChannel(EVENTS_CHANNEL_ID) == null) {
             nm.createNotificationChannel(NotificationChannel(
                 EVENTS_CHANNEL_ID,
-                app.getString(R.string.notif_events_channel),
+                app.uiText(R.string.notif_events_channel),
                 NotificationManager.IMPORTANCE_DEFAULT
             ))
         }
-        val title = app.resources.getQuantityString(R.plurals.files_notif_received_title, files.size, files.size)
+        val title = app.uiQuantity(R.plurals.files_notif_received_title, files.size, files.size)
         val body = files.take(2).joinToString(", ") { it.name } + if (files.size > 2) "..." else ""
         val openIntent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(files.first().uri, files.first().mimeType)
@@ -1307,6 +1310,7 @@ class LocalFileTransfer(private val context: Context) {
         )
         val notification = Notification.Builder(app, EVENTS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_rayclip)
+            .tinted()
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(tap)

@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.rayclip.app.remoteui.tinted
+import com.rayclip.app.remoteui.uiText
 
 /**
  * Notifications for the screenshot-sync flow:
@@ -29,15 +31,15 @@ object ScreenshotNotifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = baseBuilder(context)
-            .setContentTitle(context.getString(R.string.shot_prompt_title))
-            .setContentText(context.getString(R.string.shot_prompt_body))
+            .setContentTitle(context.uiText(R.string.shot_prompt_title))
+            .setContentText(context.uiText(R.string.shot_prompt_body))
             .setCategory(Notification.CATEGORY_STATUS)
             .setPriority(Notification.PRIORITY_HIGH)
             .setDefaults(Notification.DEFAULT_ALL)
             .setAutoCancel(true)
             .addAction(
                 Notification.Action.Builder(
-                    null, context.getString(R.string.shot_action_send), send
+                    null, context.uiText(R.string.shot_action_send), send
                 ).build()
             )
             .build()
@@ -48,8 +50,8 @@ object ScreenshotNotifier {
         ensureChannel(context)
         nm(context).cancel(PROMPT_ID)
         val n = baseBuilder(context)
-            .setContentTitle(context.getString(R.string.app_name))
-            .setContentText(context.getString(messageRes))
+            .setContentTitle(context.uiText(R.string.app_name))
+            .setContentText(context.uiText(messageRes))
             .setCategory(Notification.CATEGORY_STATUS)
             .setPriority(Notification.PRIORITY_HIGH)
             .setDefaults(Notification.DEFAULT_ALL)
@@ -62,6 +64,7 @@ object ScreenshotNotifier {
     private fun baseBuilder(context: Context): Notification.Builder =
         Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_rayclip)
+            .tinted()
 
     private fun nm(context: Context) =
         context.getSystemService(NotificationManager::class.java)
@@ -72,7 +75,7 @@ object ScreenshotNotifier {
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    context.getString(R.string.shot_channel),
+                    context.uiText(R.string.shot_channel),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     description = "Screenshot sync prompts"

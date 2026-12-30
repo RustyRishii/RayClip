@@ -2,6 +2,8 @@ package com.rayclip.app
 
 import android.content.Context
 import android.text.format.DateUtils
+import com.rayclip.app.remoteui.uiQuantity
+import com.rayclip.app.remoteui.uiText
 import com.rayclip.app.settings.RayClipSettings
 
 /**
@@ -60,17 +62,16 @@ object BubbleSnooze {
 
     /** "5 min", "1 hour", "1 hour 30 min", "8 hours", or "Until I bring it back". */
     fun durationLabel(context: Context, minutes: Int): String {
-        val res = context.resources
-        if (isIndefinite(minutes)) return context.getString(R.string.snooze_until_resumed)
-        if (minutes < 60) return res.getQuantityString(R.plurals.snooze_minutes, minutes, minutes)
+        if (isIndefinite(minutes)) return context.uiText(R.string.snooze_until_resumed)
+        if (minutes < 60) return context.uiQuantity(R.plurals.snooze_minutes, minutes, minutes)
         val hours = minutes / 60
         val rest = minutes % 60
-        val hoursLabel = res.getQuantityString(R.plurals.snooze_hours, hours, hours)
+        val hoursLabel = context.uiQuantity(R.plurals.snooze_hours, hours, hours)
         if (rest == 0) return hoursLabel
-        return context.getString(
+        return context.uiText(
             R.string.snooze_hours_minutes,
             hoursLabel,
-            res.getQuantityString(R.plurals.snooze_minutes, rest, rest),
+            context.uiQuantity(R.plurals.snooze_minutes, rest, rest),
         )
     }
 

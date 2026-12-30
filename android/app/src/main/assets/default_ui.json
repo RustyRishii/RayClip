@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "tabs": {
+    "home": { "label": "Home", "icon": "home" },
+    "files": { "label": "Files", "icon": "folder" },
+    "settings": { "label": "Settings", "icon": "settings" }
+  },
+  "home": [
+    { "type": "native", "id": "send_card" },
+    { "type": "native", "id": "bubble_card" },
+    { "type": "native", "id": "bubble_snoozed" },
+    { "type": "native", "id": "clipboard_history", "marginTop": 14 }
+  ],
+  "files": [
+    { "type": "image", "source": "files", "height": 116, "marginTop": 18 },
+    { "type": "text", "text": "Saved in Downloads/Rayclip", "align": "center", "marginTop": 8 },
+    {
+      "type": "button",
+      "text": "Open folder",
+      "icon": "folder_open",
+      "action": "open_downloads",
+      "marginTop": 14
+    },
+    { "type": "native", "id": "file_history", "marginTop": 18 }
+  ],
+  "settings": [
+    { "type": "section", "text": "Screenshots" },
+    { "type": "native", "id": "screenshots_card" },
+    { "type": "section", "text": "Quick send" },
+    { "type": "native", "id": "quick_send_card" },
+    { "type": "section", "text": "This phone" },
+    { "type": "native", "id": "device_name_card" },
+    {
+      "type": "card",
+      "children": [
+        {
+          "type": "row",
+          "icon": "battery",
+          "title": "Keep Rayclip running",
+          "body": "Reduce delays while your phone is idle",
+          "action": "ignore_battery"
+        },
+        {
+          "type": "row",
+          "icon": "shield",
+          "title": "Why these permissions?",
+          "action": "open_permissions"
+        }
+      ]
+    },
+    { "type": "section", "text": "Rayclip" },
+    {
+      "type": "card",
+      "children": [
+        {
+          "type": "row",
+          "icon": "laptop",
+          "title": "Rayclip for Mac",
+          "body": "Set it up on another Mac",
+          "action": "get_mac"
+        },
+        { "type": "row", "icon": "star", "title": "Rate Rayclip", "action": "rate_app" },
+        { "type": "row", "icon": "share", "title": "Tell a friend", "action": "share_app" }
+      ]
+    },
+    { "type": "native", "id": "unpair", "marginTop": 20 },
+    { "type": "native", "id": "version", "marginTop": 20 }
+  ],
+  "pairing": [
+    { "type": "native", "id": "pair_card" },
+    {
+      "type": "card",
+      "padding": 20,
+      "children": [
+        { "type": "text", "style": "overline", "text": "After pairing" },
+        {
+          "type": "text",
+          "icon": "copy",
+          "text": "Copy text on your phone.",
+          "textColor": "text",
+          "marginTop": 12
+        },
+        {
+          "type": "text",
+          "icon": "send",
+          "text": "Tap Send clipboard to Mac.",
+          "textColor": "text",
+          "marginTop": 12
+        },
+        {
+          "type": "text",
+          "icon": "keyboard",
+          "text": "Press ⌘V on your Mac to paste.",
+          "textColor": "text",
+          "marginTop": 12
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "children": [
+        {
+          "type": "row",
+          "icon": "laptop",
+          "title": "Get Rayclip for Mac",
+          "body": "Need the Mac app? Download it from rayclip.app",
+          "action": "get_mac"
+        }
+      ]
+    },
+    { "type": "native", "id": "clipboard_history", "marginTop": 14 }
+  ],
+  "pairing_code": [{"type": "native", "id": "code_card", "marginTop": 12}],
+  "permissions": [
+    {
+      "type": "text",
+      "style": "display",
+      "size": 26,
+      "text": "Why these permissions?",
+      "marginTop": 20
+    },
+    {
+      "type": "text",
+      "text": "Rayclip asks for as little as possible, and explains each one. Nothing is required until you turn on the feature that needs it.",
+      "marginTop": 8
+    },
+    { "type": "native", "id": "permission_details", "marginTop": 16 }
+  ],
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Get started",
+    "pages": [
+      {
+        "content": [
+          {
+            "type": "image",
+            "source": "transfer",
+            "height": 210,
+            "background": "primary",
+            "corner": 44
+          },
+          {
+            "type": "text",
+            "style": "display",
+            "size": 34,
+            "text": "Copy here.\nPaste there.",
+            "marginTop": 40
+          },
+          {
+            "type": "text",
+            "size": 16,
+            "text": "Copy text on your phone, tap Send, then paste on your Mac. Text from your Mac arrives automatically.",
+            "marginTop": 14
+          }
+        ]
+      },
+      {
+        "content": [
+          {
+            "type": "image",
+            "source": "send",
+            "height": 210,
+            "background": "primary",
+            "corner": 44
+          },
+          {
+            "type": "text",
+            "style": "display",
+            "size": 34,
+            "text": "One tap from any app",
+            "marginTop": 40
+          },
+          {
+            "type": "text",
+            "size": 16,
+            "text": "Use the floating button or the Send to Mac tile in Quick Settings. You choose when to send.",
+            "marginTop": 14
+          }
+        ]
+      },
+      {
+        "content": [
+          {
+            "type": "image",
+            "source": "lock",
+            "height": 210,
+            "background": "primary",
+            "corner": 44
+          },
+          {
+            "type": "text",
+            "style": "display",
+            "size": 34,
+            "text": "Private by design",
+            "marginTop": 40
+          },
+          {
+            "type": "text",
+            "size": 16,
+            "text": "Everything is end-to-end encrypted. Only your phone and your Mac can read it.",
+            "marginTop": 14
+          }
+        ]
+      }
+    ]
+  }
+}

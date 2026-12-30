@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "240691508880",
+    "project_id": "rayclip-8b639",
+    "storage_bucket": "rayclip-8b639.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:240691508880:android:8756b55291b93e5b314a15",
+        "android_client_info": {
+          "package_name": "com.rayclip.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCW6a_afHDZCcTe4NG0UGswMUE4IBM3ieE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:240691508880:android:bd9ded7d3ff1f476314a15",
+        "android_client_info": {
+          "package_name": "com.rayclip.app.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCW6a_afHDZCcTe4NG0UGswMUE4IBM3ieE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,31 +1,34 @@
 package com.rayclip.app
 
-import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
-import com.rayclip.app.databinding.ActivityPermissionsBinding
+import com.rayclip.app.databinding.BlockPermissionDetailsBinding
 import com.rayclip.app.databinding.ItemPermissionRowBinding
+import com.rayclip.app.remoteui.NativeBlock
+import com.rayclip.app.remoteui.RemoteScreenActivity
+import com.rayclip.app.remoteui.RemoteUi
+import com.rayclip.app.remoteui.UiSchema
+import com.rayclip.app.remoteui.UiScreen
 
 /**
- * Static "Why these permissions?" screen — each permission with a plain-English
- * reason. Reachable from the paired screen.
+ * "Why these permissions?" screen. The layout around it can change remotely, but each permission's
+ * plain-English reason is fixed in the app.
  */
-class PermissionsActivity : AppCompatActivity() {
+class PermissionsActivity : RemoteScreenActivity() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val binding = ActivityPermissionsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun screen() = UiScreen(title = null, content = RemoteUi.screen(UiSchema.PERMISSIONS))
 
-        fill(binding.permOverlay, R.drawable.ic_lc_bubble,
+    override fun nativeBlocks(): Map<String, NativeBlock> {
+        val details = BlockPermissionDetailsBinding.inflate(layoutInflater)
+        fill(details.permOverlay, R.drawable.ic_lc_bubble,
             R.string.perm_overlay_title, R.string.perm_overlay_body)
-        fill(binding.permNotif, R.drawable.ic_lc_bell,
+        fill(details.permNotif, R.drawable.ic_lc_bell,
             R.string.perm_notif_title, R.string.perm_notif_body)
-        fill(binding.permImages, R.drawable.ic_lc_image,
+        fill(details.permImages, R.drawable.ic_lc_image,
             R.string.perm_images_title, R.string.perm_images_body)
-        fill(binding.permBattery, R.drawable.ic_lc_battery,
+        fill(details.permBattery, R.drawable.ic_lc_battery,
             R.string.perm_battery_title, R.string.perm_battery_body)
-        fill(binding.permInternet, R.drawable.ic_lc_wifi,
+        fill(details.permInternet, R.drawable.ic_lc_wifi,
             R.string.perm_internet_title, R.string.perm_internet_body)
+        return mapOf("permission_details" to NativeBlock(details.root))
     }
 
     private fun fill(row: ItemPermissionRowBinding, icon: Int, title: Int, body: Int) {
